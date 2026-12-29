@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+</head>
+
+<style>
+	.total-grupos-etarios {
+		font-size: 1.5em;
+		padding: 10px 8px !important;
+	}
+
+	.fila-tabla-grupos_etarios {
+		cursor: pointer;
+	}
+
+	.lds-ellipsis {
+		display: inline-block;
+		position: relative;
+		width: 80px;
+		height: 30px;
+	}
+
+	.lds-ellipsis div {
+		position: absolute;
+		top: 6px;
+		width: 15px;
+		height: 15px;
+		border-radius: 50%;
+		background: #00529C;
+		animation-timing-function: cubic-bezier(0, 1, 1, 0);
+	}
+
+	.lds-ellipsis div:nth-child(1) {
+		left: 8px;
+		animation: lds-ellipsis1 0.6s infinite;
+	}
+
+	.lds-ellipsis div:nth-child(2) {
+		left: 8px;
+		animation: lds-ellipsis2 0.6s infinite;
+	}
+
+	.lds-ellipsis div:nth-child(3) {
+		left: 32px;
+		animation: lds-ellipsis2 0.6s infinite;
+	}
+
+	.lds-ellipsis div:nth-child(4) {
+		left: 56px;
+		animation: lds-ellipsis3 0.6s infinite;
+	}
+
+	.active {
+		pointer-events: auto;
+	}
+
+	.disabled {
+		pointer-events: none;
+	}
+
+
+	@keyframes lds-ellipsis1 {
+		0% {
+			transform: scale(0);
+		}
+
+		100% {
+			transform: scale(1);
+		}
+	}
+
+	@keyframes lds-ellipsis3 {
+		0% {
+			transform: scale(1);
+		}
+
+		100% {
+			transform: scale(0);
+		}
+	}
+
+	@keyframes lds-ellipsis2 {
+		0% {
+			transform: translate(0, 0);
+		}
+
+		100% {
+			transform: translate(24px, 0);
+		}
+	}
+
+	#footTablaTotalesTd>td {
+
+		background-color: transparent;
+		color: #fff;
+		text-align: right;
+		font-family: Apex new bold;
+		font-size: 12px;
+	}
+</style>
+
+<body>
+	<div class="abs-center mt-2 " style="font-size: 16px">
+		<span><b>Población Objetivo</b></span><br>
+		<div class="hr-1"></div>
+	</div>
+	<div align="left" class="mb-3 mt-3">
+		<a href="#">
+			<button id="btn_agregar_grupo_etario" class="boton-agregar mt-3" type="button" data-toggle="modal"
+				data-target="#agregarGrupoEtarioModal">
+				<img src="css/img/icono-agregar.png" class="agregar" alt="Icono agregar"> Agregar
+			</button>
+		</a>
+	</div>
+	<div class="table-responsive" id="tabla_grupos_etarios">
+		<table id="tabla_grupos_etarios_hover" class="table-striped dtabla-hover-aux-tablas-dtabla" style="width: 175%">
+			<caption>
+				<div class="hr-2"></div>
+			</caption>
+			<thead>
+				<tr>
+					<th class="color-head">Grupo Etario<br></th>
+					<th class="color-head">Número de Personas<br></th>
+					<th class="color-head">Descripción<br></th>
+					<th class="color-head">Acción<br></th>
+				</tr>
+			</thead>
+			<tbody>
+			</tbody>
+			<tfoot>
+				<tr id="footTablaTotalesTd" style="background-color: #51338880 !important;">
+					<td>
+						<div class="total_2">TOTAL</div>
+					</td>
+					<td style="font-size: 13px;" id="totalGruposEtarios" class="font-weight-bold total-grupos-etarios">
+					</td>
+					<td></td>
+					<td></td>
+				</tr>
+			</tfoot>
+		</table>
+
+	</div>
+	<div align="left" class="mb-3 mt-3">
+		<a href="#">
+			<button id="btn_agregar_sector_condicion" class="boton-agregar mt-3 d-none" type="button"
+				data-toggle="modal" data-target="#agregarGrupoEtnicoModal">
+				<img src="css/img/icono-agregar.png" class="agregar" alt="Icono agregar"> Agregar
+			</button>
+		</a>
+	</div>
+	<div class="table-responsive" id="tabla_sectores_condiciones">
+		<table id="tabla_sectores_hover" class="table-striped dtabla-hover-aux-tablas-dtabla" style="width: 160%">
+			<caption>
+				<div class="hr-2"></div>
+			</caption>
+			<thead>
+				<tr>
+					<th class="color-head" style="word-break: break-word;">Grupos / Situaciones / Condiciones / Sectores<br></th>
+
+					<th class="color-head">Número de Personas<br></th>
+					<th class="color-head">Descripción<br></th>
+
+					<th class="color-head">Acción<br></th>
+				</tr>
+			</thead>
+			<tbody>
+			</tbody>
+		</table>
+	</div>
+	<form id="formEditarProyectoInversionEnfoqueGenero" method="post">
+		<div class="row mt-3">
+			<div class="col-sm-12">
+				<div class="texto">
+					<label>Enfoque de género:</label>
+				</div>
+			</div>
+		</div>
+
+		<div class="row">
+			<div class="col-sm-12">
+				<textarea name="enfoqueGenero" id="campoAggGrupoEtarioEnfoqueGenero" maxlength="2000" rows="" cols="4"
+					class="form-control inputAreaGenerico"></textarea>
+
+			</div>
+			<input type="hidden" name="idProyInversion" id="campoIdProyInvParaEditarEnfoqueGenero">
+			<div style="margin-left: auto;" class="d-flex mt-4 align-items-center">
+				<a href="/Segplan/consultar-proyecto-entidad/1" id="cancelar" class="cancelar">Cancelar</a><span>&nbsp;&nbsp;</span>
+				<button class="botonEditarEnfoqueGenero" type="submit" id="boton-modal">
+					<img src="css/img/icono-guardar.png" class="guardar" alt="Icono guardar">&nbsp;&nbsp;Guardar
+				</button>
+			</div>
+		</div>
+	</form>
+	<div class="float-right">
+			<a th:href="@{/consultar-proyecto-entidad/1}"><button type="button"
+					class="boton-regresar">
+					<img src="css/img/volver-over.png" class="volver" alt="Iconos volver">&nbsp;&nbsp;
+					Volver
+				</button></a>
+		</div>
+		<br><br>
+	<div th:include="bp/inscripcion-proyectos/modales/modal-agregar-grupo.html"></div>
+	<div th:include="bp/inscripcion-proyectos/modales/modal-agregar-grupo-etnico.html"></div>
+	<script th:inline="javascript">
+
+		$(document).ready(function () {
+			let accion = false;
+
+			$("#tab09-action").click(function (e) {
+				if (!accion) {
+					accion = true;
+					let idProyectoInversion = idProyectoDeInversion;
+					let idPoblacionSeleccionado;
+					let totalSumaFilaNumeroTablaEtarios = 0;
+					let selectorTrEditando;
+
+					let $tablaGruposEtarios = $("#tabla_grupos_etarios");
+					let $tablaSectores = $("#tabla_sectores_condiciones");
+
+					agregarCamposDeFiltro($tablaGruposEtarios);
+					agregarCamposDeFiltro($tablaSectores);
+
+					let $dataTableGruposEtarios;
+					let $dataTableSectores = crearDataTableSectores($tablaSectores);
+
+					$(".filter").on("click", function (e) {
+						e.stopPropagation();
+					});
+
+					/**
+					 * @description elementos dom para la interaccion de la tabla GRUPOS ETARIOS
+					 * @constant $btnAgregarGrupoEtario -->> boton de agregar "grupo etario"
+					 */
+					let $btnAgregarGrupoEtario = $("#btn_agregar_grupo_etario");
+
+					/**
+					 * @description elementos dom para la interaccion de la tabla SECTORES
+					 * @constant $btnAgregarGrupoEtario -->> boton de agregar "sector"
+					 */
+					let $btnAgregarSector = $("#btn_agregar_sector_condicion");
+
+					//Select2
+					$.fn.modal.Constructor.prototype._enforceFocus = function () { };
+					$(".js-selector-single-grupo-etario").select2({
+						dropdownParent: $('#agregarGrupoEtarioModal'),
+						language: {
+
+
+							noResults: function () {
+
+								return "No hay resultado";
+							},
+							searching: function () {
+
+								return "Buscando..";
+							}
+						}
+					});
+					$(".js-selector-single-sector-condicion").select2({
+						dropdownParent: $('#agregarGrupoEtnicoModal'),
+						language: {
+
+
+							noResults: function () {
+
+								return "No hay resultado";
+							},
+							searching: function () {
+
+								return "Buscando..";
+							}
+						}
+					});
+
+
+					if (agregar === "1") {
+						$("#campoAggGrupoEtarioEnfoqueGenero").val(enfoqueGeneroProyectoInversion);
+						$("#campoIdProyInvParaEditarEnfoqueGenero").val(idProyectoDeInversion);
+					} else if (editar === "1") {
+						$("#campoAggGrupoEtarioEnfoqueGenero").val(proyecto.enfoqueGenero);
+						$("#campoIdProyInvParaEditarEnfoqueGenero").val(proyecto.idProyInversion);
+					}
+
+
+					//submit editar enfoque genero
+					$(document).on('submit', '#formEditarProyectoInversionEnfoqueGenero', function (e) {
+						e.preventDefault();
+						let dataS = $(this).serialize();
+						$.ajax({
+							type: "POST",
+							url: "/Segplan/" + "editarEnfoqueGeneroProyectoInversion/" + idProyectoInversion,
+							data: dataS,
+							beforeSend: function () {
+								Swal.fire({
+									title: 'Cargando...',
+									allowOutsideClick: () => !Swal.isLoading(),
+									onBeforeOpen: () => {
+										Swal.showLoading();
+									}
+								});
+							},
+							success: function (response) {
+								if (response.msgRespuesta === "Se ha modificado correctamente el enfoque de género") {
+									Swal.close();
+									Swal.fire({
+										title: 'Operación exitosa!',
+										text: response.msgRespuesta,
+										allowOutsideClick: () => false
+									}).then(() => {
+										$("#campoAggGrupoEtarioEnfoqueGenero").val(response.enfoqueGenero);
+									})
+								} else {
+									Swal.close();
+									Swal.fire({
+										title: "¡Información!",
+										text: response.msgRespuesta,
+										confirmButtonText: 'Aceptar',
+										allowOutsideClick: () => false
+									})
+								}
+							},
+							error: function () {
+								Swal.close();
+								Swal.fire({
+									title: 'Oops...',
+									text: 'Algo salio mal',
+								})
+							}
+						});
+					});
+
+					function limpiarFormularioEtarios() {
+						$("#campoNumeroAdd").attr("readonly", false);
+						$("#campoNumeroAdd").attr("disabled", false);
+						$("#campoDescAdd").attr("readonly", false);
+						$("#campoDescAdd").attr("disabled", false);
+						$("#selectorAggEtarioId").attr("readonly", false);
+						$("#selectorAggEtarioId").attr("disabled", false);
+						$("#selectorAggEtarioId").removeClass("requerido");
+						$("#campoDescAdd").attr("readonly", false);
+
+						//limpiarCampos
+						$("#campoNumeroAdd").val("");
+						$("#campoNumeroAdd").removeClass("requerido");
+						$("#campoDescAdd").val("");
+						$('#selectorAggEtarioId').val(null).trigger('change');
+						$("#selectorAggEtarioId").next().find(".select2-selection").removeClass("requerido");
+
+						//setear idPoblacion para no tener un valor guardado
+						$("#campoEditarIdPoblacion").val(null);
+
+					}
+
+					function limpiarFormularioSectoresCondiciones() {
+						$("#selectorAggSectorCondicionId").attr("readonly", false);
+						$("#selectorAggSectorCondicionId").attr("disabled", false);
+						$("#selectorAggSectorCondicionId").removeClass("requerido");
+						$("#camboDescAddSectorCondicion").attr("readonly", false);
+
+						//limpiarCampos
+						$("#camboNumeroAddSectorCondicion").val("");
+						$("#camboNumeroAddSectorCondicion").removeClass("requerido");
+						$("#camboDescAddSectorCondicion").val("");
+						$('#selectorAggSectorCondicionId').val(null).trigger('change');
+						$("#selectorAggSectorCondicionId").next().find(".select2-selection").removeClass("requerido");
+
+						//setear idEtnico para no tener un valor guardado
+						$("#campoEditarIdEtnico").val(null);
+
+					}
+
+					function bloquearFormularioEtariosEditar() {
+						$("#selectorAggEtarioId").attr("readonly", true);
+						$("#selectorAggEtarioId").attr("disabled", true);
+						$("#campoDescAdd").attr("readonly", true);
+					}
+
+					function excluirFormularioAgregarEtario() {
+						$("#campoDescAdd").attr("readonly", true);
+						$("#campoDescAdd").attr("disabled", true);
+						$("#campoNumeroAdd").attr("readonly", true);
+						$("#campoNumeroAdd").attr("disabled", true);
+						//limpiarCampos
+						$("#campoNumeroAdd").val("");
+						$("#campoDescAdd").val("");
+					}
+
+					function quitarExcluirFormularioAgregarEtario() {
+						$("#campoDescAdd").attr("readonly", false);
+						$("#campoDescAdd").attr("disabled", false);
+						$("#campoNumeroAdd").attr("readonly", false);
+						$("#campoNumeroAdd").attr("disabled", false);
+					}
+
+					function agregarCamposDeFiltro($table) {
+						$table.find("table thead th").each(function () {
+							let title = $(this).text();
+							if (title !== "Acción") {
+								$(this).html(
+									'<div class="form-group" id="centrado2">' +
+									'<label for="th" class="blanco">' +
+									title +
+									"</label>" +
+									'<div class="centrado">' +
+									'<input class="form-control filter" id="nombre1" type="text"  placeholder="&#xf0b0; Filtrar ' +
+									title +
+									'" />' +
+									"</div>" +
+									"</div>"
+								);
+							}
+						});
+					}
+
+					function agregarFiltrosDataTable($dataTable) {
+						$dataTable.columns().every(function () {
+							let that = this;
+
+							$("input", this.header()).on("keyup change clear", function () {
+								if (that.search() !== this.value) {
+									that.search(this.value).draw();
+								}
+							});
+						});
+					}
+
+					function accionFila(selector, idPoblacion, numero, argumento) {
+						$(".aux-reset-selector-fila-etario").removeClass("seleccionada-fila-aux-taba-dtabla");
+						$(selector).addClass("seleccionada-fila-aux-taba-dtabla");
+						// >>>>>>>>> reinicializarDatatableSectores
+						$dataTableSectores.clear();
+						$dataTableSectores.destroy();
+						// >>>>>>>>>reinicializarDatatableSectores
+						idPoblacionSeleccionado = idPoblacion;
+						if (numero === 0) {
+							$btnAgregarSector.addClass("d-none");
+							$dataTableSectores = crearDataTableSectores($tablaSectores);
+
+						} else if (argumento.trim() === "NOIGE") {
+							$btnAgregarSector.addClass("d-none");
+							$dataTableSectores = crearDataTableSectores($tablaSectores);
+						} else {
+							$btnAgregarSector.removeClass("d-none");
+
+							ajaxSectores(idPoblacion);
+						}
+
+					}
+
+					function crearDataTableSectores($element) {
+						let $dataTableCreado = $element.find("table").DataTable({
+							language: {
+								info: '<div class="formato">_END_ de _TOTAL_ registros</div>',
+								infoEmpty: '<div class="formato">0 de 0.</div>',
+								infoFiltered: "(filtrados de un total de _MAX_ registros)",
+								zeroRecords: "No hay información para mostrar",
+								responsive: true,
+								paginate: {
+									first:
+										'<img src="css/img/icono-flecha-doble-izquierda.png" class="flecha-paginador">',
+									last:
+										'<img src="css/img/icono-flecha-doble-derecha.png" class="flecha-paginador">',
+									next:
+										'<img src="css/img/icono-flecha-derecha.png" class="flecha-paginador">',
+									previous:
+										'<img src="css/img/icono-flecha-izquierda.png" class="flecha-paginador">',
+								},
+								lengthMenu: "_MENU_",
+								columnDefs: [
+									{
+										targets: -1,
+										data: null,
+										defaultContent: '<button class"btn btn-primary">editar<button>',
+									},
+								],
+							},
+							initComplete: function (settings, json) {
+								if (tipoDeAccion === "consul") {
+									$('.btnPoblacionBloquearEdit').attr('disabled', true);
+									$('.btnPoblacionEliminarEli').attr('disabled', true);
+									$("#btn_agregar_sector_condicion").attr('disabled', true);
+								}
+
+							},
+							lengthMenu: [ [ 5, 10, 25, 50, -1 ], [ 5, 10, 25, 50, "Mostrar Todo" ] ],
+							pageLength: 5,
+							pagingType: "full_numbers",
+							dom:
+								"<'row'<'col-sm-5 col-md-7'>>" +
+								"<'row'<'col-sm-8 col-md-7'tr>>" +
+								"<'row'<'col-sm-8 col-md-7'><'col-sm-2 col-md-1'l><'col-sm-1 col-md-1'i><'col-sm-1 col-md-3'p>>",
+						});
+						$('div.dataTables_length select').addClass("formato-2");
+						agregarFiltrosDataTable($dataTableCreado);
+						return $dataTableCreado;
+					}
+					function crearDataTableGruposEtarios($element) {
+						let $dataTableCreado = $element.find("table").DataTable({
+							columnDefs: [
+								{ "orderable": false, "targets":3},
+								{ "width": "20%", "targets": [0,1] },
+								{ "width": "40%", "targets": [2] },
+								{ "width": "10%", "targets": [3] },
+							],
+							language: {
+								info: '<div class="formato">_END_ de _TOTAL_ registros</div>',
+								infoEmpty: '<div class="formato">0 de 0.</div>',
+								infoFiltered: "(filtrados de un total de _MAX_ registros)",
+								zeroRecords: "No hay información para mostrar",
+								responsive: true,
+								paginate: {
+									first:
+										'<img src="css/img/icono-flecha-doble-izquierda.png" class="flecha-paginador">',
+									last:
+										'<img src="css/img/icono-flecha-doble-derecha.png" class="flecha-paginador">',
+									next:
+										'<img src="css/img/icono-flecha-derecha.png" class="flecha-paginador">',
+									previous:
+										'<img src="css/img/icono-flecha-izquierda.png" class="flecha-paginador">',
+								},
+								lengthMenu: "_MENU_",
+								columnDefs: [
+									{
+										targets: -1,
+										data: null,
+										defaultContent: '<button class"btn btn-primary">editar<button>',
+									},
+								],
+							},
+							initComplete: function (settings, json) {
+								if (tipoDeAccion === "consul") {
+									$('.btn-aux-disabled-consulta-tabla-etarios').attr('disabled', true);
+									$btnAgregarGrupoEtario.attr('disabled', true);
+								}
+
+							},
+							drawCallback: function (settings) {
+								let api = this.api();
+								let data = api.rows({ page: 'current' }).data();
+								let suma = 0;
+								for (let i = 0; i < data.length; i++) {
+									const element = data[i];
+									suma += parseInt(element[1].toString().replace(/\./g, ""));
+								}
+
+								$("#totalGruposEtarios").html(suma.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.'));
+								$("#campoTotalSumaEtarios").val(suma.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.'))
+							},
+							lengthMenu: [ [ 5, 10, 25, 50, -1 ], [ 5, 10, 25, 50, "Mostrar Todo" ] ],
+							pageLength: 5,
+							pagingType: "full_numbers",
+							dom:
+								"<'row'<'col-sm-5 col-md-7'>>" +
+								"<'row'<'col-sm-8 col-md-7'tr>>" +
+								"<'row'<'col-sm-8 col-md-7'><'col-sm-2 col-md-1'l><'col-sm-1 col-md-1'i><'col-sm-1 col-md-3'p>>",
+						});
+						$('div.dataTables_length select').addClass("formato-2");
+						agregarFiltrosDataTable($dataTableCreado);
+						return $dataTableCreado;
+					}
+
+					function ajaxGruposEtarios(selector) {
+						$.ajax({
+							type: "GET",
+							url: "/Segplan/" + "obtenerPoblacion/" + idProyectoInversion,
+							beforeSend: function () {
+								Swal.fire({
+									title: 'Cargando...',
+									allowOutsideClick: () => !Swal.isLoading(),
+									onBeforeOpen: () => {
+										Swal.showLoading();
+									}
+								});
+							},
+							success: function (data) {
+								Swal.close();
+								// let idFilaGrupoEtario = 1;
+								if (data.lstObjectsDTO.length === 0) {
+								} else {
+
+									data.lstObjectsDTO.forEach(function (item) {
+										contenido = "";
+
+										let selectorFila = `fila-tabla-grupos-etarios-id-${item.idPoblacion}`;
+										let btnEditar = `
+										<button  id="editar-grupo-etario-${item.idPoblacion}" class="btnAction btn-aux-disabled-consulta-tabla-etarios">
+											<img style='width: 20px; height:20px' class='ver-editar-etario-aux' src="css/img/icono-1-azul.png" class="editar">
+										</button>
+										`;
+										let btnEliminar = `
+										<button id="eliminar-grupo-etario-${item.idPoblacion}" class="btnAction btn-aux-disabled-consulta-tabla-etarios">
+											<img style='width: 20px; height:20px' class='ver-eliminar-etario-aux' src="css/img/icono-eliminar.png" class="eliminar-pp">
+										</button>
+										`;
+										let acciones = `
+										<div class="centrarItems">
+											${btnEditar}
+											${btnEliminar}
+										</div>
+										`;
+										//Validacion descripcion vacia
+										let row;
+										if (item.descripcion) {
+											row = `
+										<tr class='aux-reset-selector-fila-etario ${selectorFila}'>
+											<td>${item.stringLsEtario}</td>
+											<td class="text-right">${item.numero.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.')}</td>
+											<td>${item.descripcion}</td>
+											<td>${acciones}</td>
+										</tr>
+										`;
+										} else {
+											row = `
+										<tr class='aux-reset-selector-fila-etario ${selectorFila}'>
+											<td>${item.stringLsEtario}</td>
+											<td class="text-right">${item.numero.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.')}</td>
+											<td></td>
+											<td>${acciones}</td>
+										</tr>
+										`;
+										}
+										contenido += row;
+										$tablaGruposEtarios.find("table tbody").append(contenido);
+										$(`#editar-grupo-etario-${item.idPoblacion}`).click((e) => {
+											e.stopPropagation();
+											let idPoblacion = item.idPoblacion
+											let numero = item.numero.toString().replace(/\./g, "")
+											let descripcion = item.descripcion
+											let idLsEtario = item.idLsEtario
+											let StringLsEtario = item.stringLsEtario
+
+											//mostrar input string detalle
+											$("#campoDescAdd").val(descripcion);
+
+											//mostrar input string numero
+											$("#campoNumeroAdd").val(numero);
+
+											//mostrar selector
+											$("#selectorAggEtarioId").val(idLsEtario);
+											$("#selectorAggEtarioId").trigger('change');
+											$("#selectorAggEtarioId").attr("readonly", true);
+											$("#selectorAggEtarioId").attr("disabled", true);
+
+											//setear idPoblacion
+											$("#campoEditarIdPoblacion").val(idPoblacion);
+
+											//setear idProyInversion
+											$("#campoEditarIdProyInversion").val(item.idProyInversion);
+
+											$("#agregarGrupoEtarioModal").modal("show");
+
+										});
+										$(`#eliminar-grupo-etario-${item.idPoblacion}`).click((e) => {
+											e.stopPropagation();
+											Swal.fire({
+												title: '¡Advertencia!',
+												text: "¿Está seguro de eliminar este registro?",
+												showCancelButton: true,
+												confirmButtonColor: '#3085d6',
+												cancelButtonColor: '#d33',
+												confirmButtonText: 'Aceptar',
+												cancelButtonText: 'Cancelar'
+											}).then((result) => {
+												if (result.value) {
+													ajaxEliminarGrupoEtario(item.idPoblacion);
+												}
+											})
+										});
+										$(`.${selectorFila}`).click(() => accionFila(`.${selectorFila}`, item.idPoblacion, item.numero, item.argumentoLsEtario));
+
+									});
+
+								}
+								$dataTableGruposEtarios = crearDataTableGruposEtarios($tablaGruposEtarios);
+								hoverTablaEtarios();
+							},
+							error: function () {
+								$dataTableGruposEtarios = crearDataTableGruposEtarios($tablaGruposEtarios);
+								Swal.close();
+								Swal.fire({
+									title: 'Oops...',
+									text: 'Algo salio mal',
+								})
+							},
+							complete: function (data) { },
+						});
+					}
+
+					function ajaxAgregarActualizarSector(dataSerialize) {
+
+						$.ajax({
+							type: "POST",
+							url: '/Segplan/' + 'registrarSectorCondicion/' + idPoblacionSeleccionado,
+							data: dataSerialize,
+							beforeSend: function () {
+								Swal.fire({
+									title: 'Cargando...',
+									allowOutsideClick: () => !Swal.isLoading(),
+									onBeforeOpen: () => {
+										Swal.showLoading();
+									}
+								});
+							},
+							success: function (response) {
+								switch (response.codigoRespuesta) {
+									case 200:
+										Swal.close();
+										Swal.fire({
+											title: 'Operación exitosa!',
+											text: response.msgRespuesta,
+											allowOutsideClick: () => false
+										}).then(() => {
+											// >>>>>>>>>reinicializarDatatableSectores
+											$dataTableSectores.clear();
+											$dataTableSectores.destroy();
+											// >>>>>>>>>reinicializarDatatableSectores
+											ajaxSectores(idPoblacionSeleccionado);
+											limpiarFormularioSectoresCondiciones();//
+											$("#agregarGrupoEtnicoModal").modal("hide");
+										})
+										break;
+									default:
+										Swal.close();
+										Swal.fire({
+											title: "¡Información!",
+											text: response.msgRespuesta,
+											confirmButtonText: 'Aceptar',
+											allowOutsideClick: () => false
+										})
+										break;
+								}
+
+							}, error: function () {
+								Swal.close();
+								Swal.fire({
+									title: 'Oops...',
+									text: 'Algo salio mal',
+								})
+							},
+							complete: function (data) {
+
+							},
+						});
+					}
+
+					function ajaxAgregarActualizarGrupoEtario(dataSerialize, valAuxIdPoblacion) {
+						$.ajax({
+							type: "POST",
+							url: '/Segplan/' + 'registrarGruposEtarios/' + idProyectoInversion,
+							data: dataSerialize,
+							beforeSend: function () {
+								Swal.fire({
+									title: 'Cargando...',
+									allowOutsideClick: () => !Swal.isLoading(),
+									onBeforeOpen: () => {
+										Swal.showLoading();
+									}
+								});
+							},
+							success: function (response) {
+								switch (response.codigoRespuesta) {
+									case 200:
+										Swal.close();
+										Swal.fire({
+											title: 'Operación exitosa!',
+											text: response.msgRespuesta,
+											allowOutsideClick: () => false
+										}).then(() => {
+											// >>>>>>>>>reinicializarDatatableEtarios
+											$dataTableGruposEtarios.clear();
+											$dataTableGruposEtarios.destroy();
+											// >>>>>>>>>reinicializarDatatableEtarios
+											// >>>>>>>>>reinicializarDatatableSectores
+											$dataTableSectores.clear();
+											$dataTableSectores.destroy();
+											$dataTableSectores = crearDataTableSectores($tablaSectores);
+											$btnAgregarSector.addClass("d-none");
+											// >>>>>>>>>reinicializarDatatableSectores
+											ajaxGruposEtarios(valAuxIdPoblacion);
+											limpiarFormularioEtarios();
+											$("#agregarGrupoEtarioModal").modal("hide");
+										})
+										break;
+									default:
+										Swal.close();
+										Swal.fire({
+											title: "¡Información!",
+											text: response.msgRespuesta,
+											confirmButtonText: 'Aceptar',
+											allowOutsideClick: () => false
+										})
+										break;
+								}
+
+							}, error: function () {
+								Swal.close();
+								Swal.fire({
+									title: 'Oops...',
+									text: 'Algo salio mal',
+								})
+							},
+							complete: function (data) {
+
+							},
+						});
+					}
+
+					function ajaxEliminarSector(idEtnico) {
+						let data;
+						$.ajax({
+							type: "POST",
+							url: "/Segplan/eliminarSector/" + idEtnico,
+							data: data,
+							beforeSend: function () {
+								Swal.fire({
+									title: 'Cargando...',
+									allowOutsideClick: () => !Swal.isLoading(),
+									onBeforeOpen: () => {
+										Swal.showLoading();
+									}
+								});
+							},
+							success: function (response) {
+								switch (response.codigoRespuesta) {
+									case 200:
+										Swal.close();
+										Swal.fire({
+											title: 'Operación exitosa!',
+											text: response.msgRespuesta,
+											allowOutsideClick: () => false
+										}).then(() => {
+											// >>>>>>>>>reinicializarDatatableSectores
+											$dataTableSectores.clear();
+											$dataTableSectores.destroy();
+											// >>>>>>>>>reinicializarDatatableSectores
+											ajaxSectores(idPoblacionSeleccionado);
+											limpiarFormularioSectoresCondiciones();
+										})
+										break;
+									default:
+										Swal.close();
+										Swal.fire({
+											title: "¡Información!",
+											text: response.msgRespuesta,
+											confirmButtonText: 'Aceptar',
+											allowOutsideClick: () => false
+										})
+										break;
+								}
+
+							},
+							error: function () {
+								Swal.close();
+								Swal.fire({
+									title: 'Oops...',
+									text: 'Algo salio mal',
+								})
+							},
+							complete: function (data) {
+							},
+						});
+					}
+
+					function ajaxEliminarGrupoEtario(idPoblacion) {
+						let data;
+						$.ajax({
+							type: "POST",
+							url: "/Segplan/eliminarGrupoEtario/" + idPoblacion,
+							data: data,
+							beforeSend: function () {
+								Swal.fire({
+									title: 'Cargando...',
+									allowOutsideClick: () => !Swal.isLoading(),
+									onBeforeOpen: () => {
+										Swal.showLoading();
+									}
+								});
+							},
+							success: function (response) {
+								switch (response.codigoRespuesta) {
+									case 200:
+										Swal.close();
+										Swal.fire({
+											title: 'Operación exitosa!',
+											text: response.msgRespuesta,
+											allowOutsideClick: () => false
+										}).then(() => {
+											// >>>>>>>>>reinicializarDatatableEtarios
+											$dataTableGruposEtarios.clear();
+											$dataTableGruposEtarios.destroy();
+											// >>>>>>>>>reinicializarDatatableEtarios
+											ajaxGruposEtarios("L");
+										})
+										break;
+									default:
+										Swal.close();
+										Swal.fire({
+											title: "¡Información!",
+											text: response.msgRespuesta,
+											confirmButtonText: 'Aceptar',
+											allowOutsideClick: () => false
+										})
+										break;
+								}
+
+							},
+							error: function () {
+								Swal.close();
+								Swal.fire({
+									title: 'Oops...',
+									text: 'Algo salio mal',
+								})
+							},
+							complete: function (data) {
+							},
+						});
+					}
+
+					function ajaxSectores(idGrupoEtario) {
+						$.ajax({
+							type: "GET",
+							url: "/Segplan/obtenerSectores/" + idGrupoEtario,
+							beforeSend: function () {
+								Swal.fire({
+									title: 'Cargando...',
+									allowOutsideClick: () => !Swal.isLoading(),
+									onBeforeOpen: () => {
+										Swal.showLoading();
+									}
+								});
+							},
+							success: function (response) {
+								console.log("RES-SET")
+								console.log(response)
+								$btnAgregarSector.removeClass("d-none");
+								Swal.close();
+								if (response.lstObjectsDTO.length === 0) {
+								} else {
+
+									response.lstObjectsDTO.forEach(function (item) {
+										contenido = "";
+										let btnEditar = `
+										<button id="editar-sector-condicion-${item.idEtnico}" class="btnAction btnPoblacionBloquearEdit">
+											<img src="css/img/icono-1-azul.png" class="editar ver-editar-sector-aux">
+										</button>
+										`;
+										let btnEliminar = `
+										<button id="eliminar-sector-condicion-${item.idEtnico}" class="btnAction btnPoblacionEliminarEli">
+											<img src="css/img/icono-eliminar.png" class="eliminar-pp ver-eliminar-sector-aux">
+										</button>
+										`;
+										let acciones = `
+										<div class="centrarItems">
+											${btnEditar}
+											${btnEliminar}
+										</div>
+										`;
+										let row;
+										if (item.descripcion) {
+											row = `
+										<tr class='fila-hover'>
+											<td>${item.stringLsEtnico}</td>
+											<td class="text-right">${item.numero.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.')}</td>
+											<td>${item.descripcion}</td>
+											<td>${acciones}</td>
+										</tr>
+										`;
+										} else {
+											row = `
+										<tr class='fila-hover'>
+											<td>${item.stringLsEtnico}</td>
+											<td class="text-right">${item.numero.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.')}</td>
+											<td></td>
+											<td>${acciones}</td>
+										</tr>
+										`;
+										}
+										contenido += row;
+										$tablaSectores.find("table tbody").append(contenido);
+
+										$(`#editar-sector-condicion-${item.idEtnico}`).click(() => {
+											e.stopPropagation();
+											let idEtnico = item.idEtnico
+											let numero = item.numero.toString().replace(/\./g, "")
+											let descripcion = item.descripcion
+											let idLsEtnico = item.idLsEtnico
+											let stringLsEtnico = item.stringLsEtnico
+
+											//mostrar input string detalle
+											$("#camboDescAddSectorCondicion").val(descripcion);
+
+											//mostrar input string numero
+											$("#camboNumeroAddSectorCondicion").val(numero);
+
+											//mostrar selector
+											$("#selectorAggSectorCondicionId").val(idLsEtnico);
+											$("#selectorAggSectorCondicionId").trigger('change');
+											$("#selectorAggSectorCondicionId").attr("readonly", true);
+											$("#selectorAggSectorCondicionId").attr("disabled", true);
+
+											//setear idEtnico
+											$("#campoEditarIdEtnico").val(idEtnico);
+
+											//setear idProyInversion
+											$("#campoEditarSectorIdProyInversion").val(item.idProyInversion);
+											$("#agregarGrupoEtnicoModal").modal("show");
+										}
+										);
+										$(`#eliminar-sector-condicion-${item.idEtnico}`).click(() => {
+											e.stopPropagation();
+											Swal.fire({
+												title: '¡Advertencia!',
+												text: "¿Está seguro de eliminar este registro?",
+												showCancelButton: true,
+												confirmButtonColor: '#3085d6',
+												cancelButtonColor: '#d33',
+												confirmButtonText: 'Aceptar',
+												cancelButtonText: 'Cancelar'
+											}).then((result) => {
+												if (result.value) {
+													ajaxEliminarSector(item.idEtnico);
+												}
+											})
+
+										}
+										);
+									});
+
+								}
+								$dataTableSectores = crearDataTableSectores($tablaSectores);
+								hoverTablaSectores();
+							},
+							error: function () {
+								$btnAgregarSector.addClass("d-none");
+								Swal.close();
+								Swal.fire({
+									title: 'Oops...',
+									text: 'Algo salio mal',
+								})
+								$dataTableSectores = crearDataTableSectores($tablaSectores);
+							},
+							complete: function () {
+							},
+						});
+					}
+
+					function modalAgregar() {
+
+						$('#campoNumeroAdd').on('input', function () {
+							this.value = this.value.replace(/[^0-9]/g, '');
+							$("#campoNumeroAdd").removeClass("requerido");
+						});
+
+						$('#camboNumeroAddSectorCondicion').on('input', function () {
+							this.value = this.value.replace(/[^0-9]/g, '');
+							$("#camboNumeroAddSectorCondicion").removeClass("requerido");
+						});
+
+						$("#btnCancelarModalAggEtario").click(function (e) {
+							e.preventDefault();
+							limpiarFormularioEtarios();
+
+						});
+
+						$("#btnCancelarModalAggSector").click(function (e) {
+							e.preventDefault();
+							limpiarFormularioSectoresCondiciones();
+
+						});
+
+						$("#btnEquisModalAggEtario").click(function (e) {
+							e.preventDefault();
+							limpiarFormularioEtarios();
+
+						});
+						$("#btnEquisModalAggSector").click(function (e) {
+							e.preventDefault();
+							limpiarFormularioSectoresCondiciones();
+
+						});
+
+						$('#selectorAggEtarioId').on('change', function (e) {
+							$("#selectorAggEtarioId").removeClass("requerido");
+							let selectedValueText = $("#selectorAggEtarioId").children("option:selected").attr("data-text-noige");
+							if (selectedValueText) {
+								if (selectedValueText.trim() === "NOIGE") {
+									//excluirFormularioAgregarEtario();
+									return;
+								} else {
+									return;
+								}
+							}
+						});
+
+						$('#selectorAggSectorCondicionId').on('change', function (e) {
+							$("#selectorAggSectorCondicionId").removeClass("requerido");
+
+						});
+
+						//-------------Accion de Guardar Sector ------------------------------
+						$(document).on('submit', '#formAgregarSectorCondicion', function (e) {
+							e.preventDefault();
+
+							let variables = $('.required-add-sector-condicion');
+							let contador = variables.length;
+							let selectedValueText = $("#selectorAggSectorCondicionId").children("option:selected").text();
+							let selectedValueId = $("#selectorAggSectorCondicionId").children("option:selected").val();
+
+							if (selectedValueText === undefined || selectedValueText === "") {
+								$("#selectorAggSectorCondicionId").next().find(".select2-selection").addClass("requerido");
+							} else {
+								$("#selectorAggSectorCondicionId").next().find(".select2-selection").removeClass("requerido");
+							}
+
+							let validacion = true;
+							for (var i = 0; i < variables.length; i++) {
+								if ($(variables[i]).val() == '' || $(variables[i]).val() == undefined) {
+									$(variables[i]).addClass("requerido");
+									$(variables[i]).next().find(".select2-selection").addClass("requerido");
+									validacion = false;
+								} else {
+									$(variables[i]).removeClass("requerido");
+									$(variables[i]).next().find(".select2-selection").removeClass("requerido");
+								}
+							}
+
+
+							if (!validacion) {
+								Swal.fire({
+									title: 'Información',
+									text: "Existen campos obligatorios que no se han registrado",
+									confirmButtonText: 'Aceptar',
+									allowOutsideClick: () => false
+								});
+							} else {
+								let data = $(this).serialize();
+								ajaxAgregarActualizarSector(data);
+							}
+
+						});
+
+						//-------------Accion de Guardar ------------------------------
+						$(document).on('submit', '#formAgregarGruposEtarios', function (e) {
+							e.preventDefault();
+
+							// >>>>>>>>>>inicio validacion campos>>>>>>>>>>>>
+							let variables = $('.required-add-etario');
+							let contador = variables.length;
+							let selectedValueText = $("#selectorAggEtarioId").children("option:selected").attr("data-text-noige");
+							let selectedValueId = $("#selectorAggEtarioId").children("option:selected").val();
+
+							let validacionGeneral = true;
+
+							if (selectedValueText === undefined) {
+								$("#selectorAggEtarioId").next().find(".select2-selection").addClass("requerido");
+								validacionGeneral = false;
+							} else {
+								$("#selectorAggEtarioId").next().find(".select2-selection").removeClass("requerido");
+							}
+
+
+							if (selectedValueText) {
+							} else {
+								selectedValueText = "";
+							}
+							if (selectedValueText) {
+								if (selectedValueText.trim() === "NOIGE") {
+								} else {
+								}
+							}
+
+							for (var i = 0; i < variables.length; i++) {
+								if ($(variables[i]).val() == '' || $(variables[i]).val() == undefined) {
+									$(variables[i]).addClass("requerido");
+									$(variables[i]).next().find(".select2-selection").addClass("requerido");
+									validacionGeneral = false;
+								} else {
+									$(variables[i]).removeClass("requerido");
+									$(variables[i]).next().find(".select2-selection").removeClass("requerido");
+								}
+							}
+
+							if (!validacionGeneral) {
+								Swal.fire({
+									title: 'Información',
+									text: "Existen campos obligatorios que no se han registrado",
+									confirmButtonText: 'Aceptar',
+									allowOutsideClick: () => false
+								});
+							} else {
+
+								let data = $(this).serialize();
+								//
+								let valAuxIdPoblacion = $("#campoEditarIdPoblacion").val();
+								ajaxAgregarActualizarGrupoEtario(data, valAuxIdPoblacion);
+
+							}
+
+
+						});
+
+					}
+
+					$btnAgregarGrupoEtario.click(function (e) {
+						e.preventDefault();
+						limpiarFormularioEtarios();
+					});
+
+					$btnAgregarSector.click(function (e) {
+						e.preventDefault();
+						limpiarFormularioSectoresCondiciones();
+					});
+
+					function hoverTablaEtarios() {
+						$('#tabla_grupos_etarios_hover tbody').on('mouseover', 'tr', function () {
+							$(this).find('.ver-editar-etario-aux').attr("src", "css/img/editar-rollover.png");
+							$(this).find('.ver-eliminar-etario-aux').attr("src", "css/img/eliminar-rollover.png");
+						});
+						$('#tabla_grupos_etarios_hover tbody').on('mouseleave', 'tr', function () {
+							$(this).find('.ver-editar-etario-aux').attr("src", "css/img/icono-1-azul.png");
+							$(this).find('.ver-eliminar-etario-aux').attr("src", "css/img/icono-eliminar.png");
+						});
+					}
+
+					function hoverTablaSectores() {
+						$('#tabla_sectores_hover tbody').on('mouseover', 'tr', function () {
+							$(this).find('.ver-editar-sector-aux').attr("src", "css/img/editar-rollover.png");
+							$(this).find('.ver-eliminar-sector-aux').attr("src", "css/img/eliminar-rollover.png");
+						});
+						$('#tabla_sectores_hover tbody').on('mouseleave', 'tr', function () {
+							$(this).find('.ver-editar-sector-aux').attr("src", "css/img/icono-1-azul.png");
+							$(this).find('.ver-eliminar-sector-aux').attr("src", "css/img/icono-eliminar.png");
+						});
+					}
+
+
+					function main() {
+						ajaxGruposEtarios("L");
+						modalAgregar();
+					}
+
+					main();
+				}
+			});
+		});
+	</script>
+</body>
+
+</html>

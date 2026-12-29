@@ -1,0 +1,636 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.16.0.final using JasperReports Library version 6.4.3  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Gráfica consolida por año_mensu" pageWidth="842" pageHeight="595" columnWidth="802" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="6fd3a8ec-aadd-45e2-a9cb-6d68419b9fb0">
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="SPDD"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w1" value="0"/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w2" value="1000"/>
+	<property name="ireport.jasperserver.url" value="http://10.5.49.3:8081/jasperserver/"/>
+	<property name="ireport.jasperserver.user" value="jasperadmin"/>
+	<property name="ireport.jasperserver.report.resource" value="/reports/ReportesPA/RepoGrafico_01_files/main_jrxml"/>
+	<property name="ireport.jasperserver.reportUnit" value="/reports/ReportesPA/RepoGrafico_01"/>
+	<subDataset name="CrossDataSet" uuid="7bb9caf6-d4a3-483a-8677-4078e8bb18fc">
+		<property name="com.jaspersoft.studio.data.defaultdataadapter" value="SPDD"/>
+		<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w1" value="0"/>
+		<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w2" value="1000"/>
+		<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+		<parameter name="VIGENCIA" class="java.lang.Integer">
+			<defaultValueExpression><![CDATA[2021]]></defaultValueExpression>
+		</parameter>
+		<parameter name="ID_PROY_INVERSION" class="java.lang.Integer">
+			<defaultValueExpression><![CDATA[547]]></defaultValueExpression>
+		</parameter>
+		<parameter name="ID_TAREA" class="java.lang.Integer">
+			<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+		</parameter>
+		<queryString>
+			<![CDATA[WITH MONTH_TABLE (VIGENCIA, MES_NOMBRE, MES) AS (
+    SELECT $P{VIGENCIA}                            AS VIGENCIA,
+           to_char(ADD_MONTHS(TO_DATE('01/01/1000', 'DD/MM/RRRR'), 0), 'Month',
+                   'NLS_DATE_LANGUAGE = spanish') as MES_NOMBRE,
+           1                                      AS MES
+    FROM DUAL
+    UNION ALL
+    SELECT VIGENCIA,
+           to_char(ADD_MONTHS(TO_DATE('01/01/1000', 'DD/MM/RRRR'), MES), 'Month',
+                   'NLS_DATE_LANGUAGE = spanish') as MES_NOMBRE,
+           MES + 1                                AS MES
+    FROM MONTH_TABLE
+    WHERE MES <= 12
+),
+     TAREAS_POR_NIVEL (ID_TAREA,
+                       DESCRIPCION,
+                       ID_PA_CRONOGRAMA,
+                       VIGENCIA,
+                       ID_PROY_INVERSION,
+                       ID_TAREA_PADRE,
+                       NIVEL,
+                       ID_LS_ESTADO_TAREA,
+                       ID_LS_TIPO_TAREA,
+                       PONDERACION) AS (
+         SELECT ID_TAREA,
+                DESCRIPCION,
+                SPDD_PA_CRONOGRAMA.ID_PA_CRONOGRAMA,
+                VIGENCIA,
+                ID_PROY_INVERSION,
+                ID_TAREA_PADRE,
+                1 as NIVEL,
+                ID_LS_ESTADO_TAREA,
+                ID_LS_TIPO_TAREA,
+                PONDERACION
+         FROM SPDD_PA_CRONOGRAMA
+                  INNER JOIN SPDD_PA_CRONOGRAMA_TAREA
+                             on SPDD_PA_CRONOGRAMA.ID_PA_CRONOGRAMA = SPDD_PA_CRONOGRAMA_TAREA.ID_PA_CRONOGRAMA
+                                 and SPDD_PA_CRONOGRAMA.ID_PROY_INVERSION = $P{ID_PROY_INVERSION}
+         UNION ALL
+         SELECT SPDD_PA_CRONOGRAMA_TAREA.ID_TAREA,
+                SPDD_PA_CRONOGRAMA_TAREA.DESCRIPCION,
+                TPN.ID_PA_CRONOGRAMA,
+                VIGENCIA,
+                ID_PROY_INVERSION,
+                SPDD_PA_CRONOGRAMA_TAREA.ID_TAREA_PADRE,
+                NIVEL + 1 as NIVEL,
+                SPDD_PA_CRONOGRAMA_TAREA.ID_LS_ESTADO_TAREA,
+                SPDD_PA_CRONOGRAMA_TAREA.ID_LS_TIPO_TAREA,
+                SPDD_PA_CRONOGRAMA_TAREA.PONDERACION
+         FROM TAREAS_POR_NIVEL TPN
+                  INNER JOIN SPDD_PA_CRONOGRAMA_TAREA
+                             ON TPN.ID_TAREA = SPDD_PA_CRONOGRAMA_TAREA.ID_TAREA_PADRE
+     )
+select P_INV.ID_PROY_INVERSION,
+       P_INV.NOMBRE,
+       TAREAS_POR_NIVEL.ID_TAREA,
+       NVL(TAREAS_POR_NIVEL.DESCRIPCION, '')       as DESCIPCION_TAREA,
+       MONTH_TABLE.VIGENCIA,
+       MONTH_TABLE.MES,
+       MONTH_TABLE.MES_NOMBRE,
+       'Programado ' || MONTH_TABLE.VIGENCIA        as TIPO,
+       NVL(SPDD_PA_CRONOGRAMA_PROGRAMA.VALOR, 0.0) as VALOR
+from TAREAS_POR_NIVEL
+         inner join SPDD_BP_PROYECTO_INVERSION P_INV
+                    on P_INV.ID_PROY_INVERSION = TAREAS_POR_NIVEL.ID_PROY_INVERSION
+         inner join MONTH_TABLE on TAREAS_POR_NIVEL.VIGENCIA = MONTH_TABLE.VIGENCIA
+         left join SPDD_PA_CRONOGRAMA_PROGRAMA
+                   on TAREAS_POR_NIVEL.ID_TAREA = SPDD_PA_CRONOGRAMA_PROGRAMA.ID_TAREA
+                       and MONTH_TABLE.VIGENCIA = SPDD_PA_CRONOGRAMA_PROGRAMA.VIGENCIA
+                       and MONTH_TABLE.MES = SPDD_PA_CRONOGRAMA_PROGRAMA.MES
+WHERE ($P{ID_TAREA} IS NULL
+    OR TAREAS_POR_NIVEL.ID_TAREA = $P{ID_TAREA})
+  and (ID_LS_TIPO_TAREA = 550 OR NIVEL = 3) -- Igual a 'No Desagregar' o de tercer nivel
+  and ID_LS_ESTADO_TAREA <> 608             -- Diferente a "Congelado"
+  and PONDERACION is not null
+UNION ALL
+select P_INV.ID_PROY_INVERSION,
+       P_INV.NOMBRE,
+       TAREAS_POR_NIVEL.ID_TAREA,
+       NVL(TAREAS_POR_NIVEL.DESCRIPCION, '') as DESCIPCION_TAREA,
+       MONTH_TABLE.VIGENCIA,
+       MONTH_TABLE.MES,
+       MONTH_TABLE.MES_NOMBRE,
+       'Ejecutado ' || MONTH_TABLE.VIGENCIA        as TIPO,
+       NVL(SPDD_PA_TAREA_SEG.EJECUTADO, 0.0) as VALOR
+from TAREAS_POR_NIVEL
+         inner join SPDD_BP_PROYECTO_INVERSION P_INV
+                    on P_INV.ID_PROY_INVERSION = TAREAS_POR_NIVEL.ID_PROY_INVERSION
+         inner join MONTH_TABLE on TAREAS_POR_NIVEL.VIGENCIA = MONTH_TABLE.VIGENCIA
+         left join SPDD_PA_TAREA_SEG
+                   on TAREAS_POR_NIVEL.ID_TAREA = SPDD_PA_TAREA_SEG.ID_TAREA
+                       and MONTH_TABLE.VIGENCIA = SPDD_PA_TAREA_SEG.VIGENCIA
+                       and MONTH_TABLE.MES = SPDD_PA_TAREA_SEG.MES
+WHERE ($P{ID_TAREA} IS NULL
+    OR TAREAS_POR_NIVEL.ID_TAREA = $P{ID_TAREA})
+  and (ID_LS_TIPO_TAREA = 550 OR NIVEL = 3) -- Igual a 'No Desagregar' o de tercer nivel
+  and ID_LS_ESTADO_TAREA <> 608             -- Diferente a "Congelado"
+  and PONDERACION is not null
+ORDER BY ID_TAREA, VIGENCIA, MES, TIPO]]>
+		</queryString>
+		<field name="ID_PROY_INVERSION" class="java.math.BigDecimal">
+			<property name="com.jaspersoft.studio.field.name" value="ID_PROY_INVERSION"/>
+			<property name="com.jaspersoft.studio.field.label" value="ID_PROY_INVERSION"/>
+		</field>
+		<field name="NOMBRE" class="java.lang.String">
+			<property name="com.jaspersoft.studio.field.name" value="NOMBRE"/>
+			<property name="com.jaspersoft.studio.field.label" value="NOMBRE"/>
+		</field>
+		<field name="ID_TAREA" class="java.math.BigDecimal">
+			<property name="com.jaspersoft.studio.field.name" value="ID_TAREA"/>
+			<property name="com.jaspersoft.studio.field.label" value="ID_TAREA"/>
+		</field>
+		<field name="DESCIPCION_TAREA" class="java.lang.String">
+			<property name="com.jaspersoft.studio.field.name" value="DESCIPCION_TAREA"/>
+			<property name="com.jaspersoft.studio.field.label" value="DESCIPCION_TAREA"/>
+		</field>
+		<field name="VIGENCIA" class="java.math.BigDecimal">
+			<property name="com.jaspersoft.studio.field.name" value="VIGENCIA"/>
+			<property name="com.jaspersoft.studio.field.label" value="VIGENCIA"/>
+		</field>
+		<field name="MES" class="java.math.BigDecimal">
+			<property name="com.jaspersoft.studio.field.name" value="MES"/>
+			<property name="com.jaspersoft.studio.field.label" value="MES"/>
+		</field>
+		<field name="MES_NOMBRE" class="java.lang.String">
+			<property name="com.jaspersoft.studio.field.name" value="MES_NOMBRE"/>
+			<property name="com.jaspersoft.studio.field.label" value="MES_NOMBRE"/>
+		</field>
+		<field name="TIPO" class="java.lang.String">
+			<property name="com.jaspersoft.studio.field.name" value="TIPO"/>
+			<property name="com.jaspersoft.studio.field.label" value="TIPO"/>
+		</field>
+		<field name="VALOR" class="java.math.BigDecimal">
+			<property name="com.jaspersoft.studio.field.name" value="VALOR"/>
+			<property name="com.jaspersoft.studio.field.label" value="VALOR"/>
+		</field>
+	</subDataset>
+	<parameter name="VIGENCIA" class="java.lang.Integer">
+		<parameterDescription><![CDATA[Vigencia del reporte]]></parameterDescription>
+		<defaultValueExpression><![CDATA[2021]]></defaultValueExpression>
+	</parameter>
+	<parameter name="ID_TAREA" class="java.lang.Integer" isForPrompting="false">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
+	<parameter name="ID_PROY_INVERSION" class="java.lang.Integer">
+		<parameterDescription><![CDATA[Identificador del proyecto de inversión]]></parameterDescription>
+		<defaultValueExpression><![CDATA[547]]></defaultValueExpression>
+	</parameter>
+	<parameter name="NOMBRE_REPORTE" class="java.lang.String">
+		<defaultValueExpression><![CDATA["Plan de Desarrollo BOGOTÁ MEJOR PARA TODOS \nAvance de las Tareas del Proyecto de Inversión 7338-Construcción de redes locales para el servicio de acueducto Vigencia 2019 con corte a 39/09/2019 \n102 - Personería Distrital"]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[WITH MONTH_TABLE (VIGENCIA, MES_NOMBRE, MES) AS (
+    SELECT $P{VIGENCIA}                            AS VIGENCIA,
+           to_char(ADD_MONTHS(TO_DATE('01/01/1000', 'DD/MM/RRRR'), 0), 'Month',
+                   'NLS_DATE_LANGUAGE = spanish') as MES_NOMBRE,
+           1                                      AS MES
+    FROM DUAL
+    UNION ALL
+    SELECT VIGENCIA,
+           to_char(ADD_MONTHS(TO_DATE('01/01/1000', 'DD/MM/RRRR'), MES), 'Month',
+                   'NLS_DATE_LANGUAGE = spanish') as MES_NOMBRE,
+           MES + 1                                AS MES
+    FROM MONTH_TABLE
+    WHERE MES <= 12
+),
+     TAREAS_POR_NIVEL (ID_TAREA,
+                       DESCRIPCION,
+                       ID_PA_CRONOGRAMA,
+                       VIGENCIA,
+                       ID_PROY_INVERSION,
+                       ID_TAREA_PADRE,
+                       NIVEL,
+                       ID_LS_ESTADO_TAREA,
+                       ID_LS_TIPO_TAREA,
+                       PONDERACION) AS (
+         SELECT ID_TAREA,
+                DESCRIPCION,
+                SPDD_PA_CRONOGRAMA.ID_PA_CRONOGRAMA,
+                VIGENCIA,
+                ID_PROY_INVERSION,
+                ID_TAREA_PADRE,
+                1 as NIVEL,
+                ID_LS_ESTADO_TAREA,
+                ID_LS_TIPO_TAREA,
+                PONDERACION
+         FROM SPDD_PA_CRONOGRAMA
+                  INNER JOIN SPDD_PA_CRONOGRAMA_TAREA
+                             on SPDD_PA_CRONOGRAMA.ID_PA_CRONOGRAMA = SPDD_PA_CRONOGRAMA_TAREA.ID_PA_CRONOGRAMA
+                                 and SPDD_PA_CRONOGRAMA.ID_PROY_INVERSION = $P{ID_PROY_INVERSION}
+         UNION ALL
+         SELECT SPDD_PA_CRONOGRAMA_TAREA.ID_TAREA,
+                SPDD_PA_CRONOGRAMA_TAREA.DESCRIPCION,
+                TPN.ID_PA_CRONOGRAMA,
+                VIGENCIA,
+                ID_PROY_INVERSION,
+                SPDD_PA_CRONOGRAMA_TAREA.ID_TAREA_PADRE,
+                NIVEL + 1 as NIVEL,
+                SPDD_PA_CRONOGRAMA_TAREA.ID_LS_ESTADO_TAREA,
+                SPDD_PA_CRONOGRAMA_TAREA.ID_LS_TIPO_TAREA,
+                SPDD_PA_CRONOGRAMA_TAREA.PONDERACION
+         FROM TAREAS_POR_NIVEL TPN
+                  INNER JOIN SPDD_PA_CRONOGRAMA_TAREA
+                             ON TPN.ID_TAREA = SPDD_PA_CRONOGRAMA_TAREA.ID_TAREA_PADRE
+     )
+select P_INV.ID_PROY_INVERSION,
+       P_INV.NOMBRE,
+       TAREAS_POR_NIVEL.ID_TAREA,
+       NVL(TAREAS_POR_NIVEL.DESCRIPCION, '')       as DESCIPCION_TAREA,
+       MONTH_TABLE.VIGENCIA,
+       MONTH_TABLE.MES,
+       MONTH_TABLE.MES_NOMBRE,
+       'Programado ' || MONTH_TABLE.VIGENCIA        as TIPO,
+       NVL(SPDD_PA_CRONOGRAMA_PROGRAMA.VALOR, 0.0) as VALOR
+from TAREAS_POR_NIVEL
+         inner join SPDD_BP_PROYECTO_INVERSION P_INV
+                    on P_INV.ID_PROY_INVERSION = TAREAS_POR_NIVEL.ID_PROY_INVERSION
+         inner join MONTH_TABLE on TAREAS_POR_NIVEL.VIGENCIA = MONTH_TABLE.VIGENCIA
+         left join SPDD_PA_CRONOGRAMA_PROGRAMA
+                   on TAREAS_POR_NIVEL.ID_TAREA = SPDD_PA_CRONOGRAMA_PROGRAMA.ID_TAREA
+                       and MONTH_TABLE.VIGENCIA = SPDD_PA_CRONOGRAMA_PROGRAMA.VIGENCIA
+                       and MONTH_TABLE.MES = SPDD_PA_CRONOGRAMA_PROGRAMA.MES
+WHERE ($P{ID_TAREA} IS NULL
+    OR TAREAS_POR_NIVEL.ID_TAREA = $P{ID_TAREA})
+  and (ID_LS_TIPO_TAREA = 550 OR NIVEL = 3) -- Igual a 'No Desagregar' o de tercer nivel
+  and ID_LS_ESTADO_TAREA <> 608             -- Diferente a "Congelado"
+  and PONDERACION is not null
+UNION ALL
+select P_INV.ID_PROY_INVERSION,
+       P_INV.NOMBRE,
+       TAREAS_POR_NIVEL.ID_TAREA,
+       NVL(TAREAS_POR_NIVEL.DESCRIPCION, '') as DESCIPCION_TAREA,
+       MONTH_TABLE.VIGENCIA,
+       MONTH_TABLE.MES,
+       MONTH_TABLE.MES_NOMBRE,
+       'Ejecutado ' || MONTH_TABLE.VIGENCIA        as TIPO,
+       NVL(SPDD_PA_TAREA_SEG.EJECUTADO, 0.0) as VALOR
+from TAREAS_POR_NIVEL
+         inner join SPDD_BP_PROYECTO_INVERSION P_INV
+                    on P_INV.ID_PROY_INVERSION = TAREAS_POR_NIVEL.ID_PROY_INVERSION
+         inner join MONTH_TABLE on TAREAS_POR_NIVEL.VIGENCIA = MONTH_TABLE.VIGENCIA
+         left join SPDD_PA_TAREA_SEG
+                   on TAREAS_POR_NIVEL.ID_TAREA = SPDD_PA_TAREA_SEG.ID_TAREA
+                       and MONTH_TABLE.VIGENCIA = SPDD_PA_TAREA_SEG.VIGENCIA
+                       and MONTH_TABLE.MES = SPDD_PA_TAREA_SEG.MES
+WHERE ($P{ID_TAREA} IS NULL
+    OR TAREAS_POR_NIVEL.ID_TAREA = $P{ID_TAREA})
+  and (ID_LS_TIPO_TAREA = 550 OR NIVEL = 3) -- Igual a 'No Desagregar' o de tercer nivel
+  and ID_LS_ESTADO_TAREA <> 608             -- Diferente a "Congelado"
+  and PONDERACION is not null
+ORDER BY ID_TAREA, VIGENCIA, MES, TIPO]]>
+	</queryString>
+	<field name="ID_PROY_INVERSION" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="ID_PROY_INVERSION"/>
+		<property name="com.jaspersoft.studio.field.label" value="ID_PROY_INVERSION"/>
+	</field>
+	<field name="NOMBRE" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="NOMBRE"/>
+		<property name="com.jaspersoft.studio.field.label" value="NOMBRE"/>
+	</field>
+	<field name="ID_TAREA" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="ID_TAREA"/>
+		<property name="com.jaspersoft.studio.field.label" value="ID_TAREA"/>
+	</field>
+	<field name="DESCIPCION_TAREA" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="DESCIPCION_TAREA"/>
+		<property name="com.jaspersoft.studio.field.label" value="DESCIPCION_TAREA"/>
+	</field>
+	<field name="VIGENCIA" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="VIGENCIA"/>
+		<property name="com.jaspersoft.studio.field.label" value="VIGENCIA"/>
+	</field>
+	<field name="MES" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="MES"/>
+		<property name="com.jaspersoft.studio.field.label" value="MES"/>
+	</field>
+	<field name="MES_NOMBRE" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="MES_NOMBRE"/>
+		<property name="com.jaspersoft.studio.field.label" value="MES_NOMBRE"/>
+	</field>
+	<field name="TIPO" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="TIPO"/>
+		<property name="com.jaspersoft.studio.field.label" value="TIPO"/>
+	</field>
+	<field name="VALOR" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="VALOR"/>
+		<property name="com.jaspersoft.studio.field.label" value="VALOR"/>
+	</field>
+	<group name="Group1">
+		<groupExpression><![CDATA[$F{ID_TAREA}]]></groupExpression>
+		<groupHeader>
+			<band height="30">
+				<textField>
+					<reportElement x="0" y="0" width="802" height="30" uuid="4bc37147-8835-402d-9858-dc6cc1c830b3"/>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="Arial" size="12" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{ID_TAREA}+" - "+$F{DESCIPCION_TAREA}]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupHeader>
+		<groupFooter>
+			<band height="345">
+				<lineChart>
+					<chart isShowLegend="true" renderType="image">
+						<reportElement key="" x="0" y="0" width="802" height="330" uuid="56b988cd-a52d-4992-83a0-0825250a4be0"/>
+						<chartTitle position="Top">
+							<font fontName="Arial" size="14" isBold="true"/>
+						</chartTitle>
+						<chartSubtitle/>
+						<chartLegend position="Bottom">
+							<font fontName="Arial" size="12"/>
+						</chartLegend>
+					</chart>
+					<categoryDataset>
+						<dataset resetType="Group" resetGroup="Group1"/>
+						<categorySeries>
+							<seriesExpression><![CDATA[$F{TIPO}]]></seriesExpression>
+							<categoryExpression><![CDATA[$F{MES_NOMBRE}]]></categoryExpression>
+							<valueExpression><![CDATA[$F{VALOR}]]></valueExpression>
+						</categorySeries>
+					</categoryDataset>
+					<linePlot isShowLines="true" isShowShapes="true">
+						<plot labelRotation="0.0"/>
+						<categoryAxisFormat labelRotation="0.0">
+							<axisFormat labelColor="#000000" tickLabelColor="#000000" axisLineColor="#000000">
+								<labelFont>
+									<font fontName="Arial" size="12"/>
+								</labelFont>
+								<tickLabelFont>
+									<font fontName="Arial" size="12"/>
+								</tickLabelFont>
+							</axisFormat>
+						</categoryAxisFormat>
+						<valueAxisFormat>
+							<axisFormat labelColor="#000000" tickLabelColor="#000000" tickLabelMask="#0.00 '%'" axisLineColor="#000000">
+								<labelFont>
+									<font fontName="Arial" size="10"/>
+								</labelFont>
+								<tickLabelFont>
+									<font fontName="Arial" size="10"/>
+								</tickLabelFont>
+							</axisFormat>
+						</valueAxisFormat>
+						<rangeAxisMinValueExpression><![CDATA[0.0]]></rangeAxisMinValueExpression>
+						<rangeAxisMaxValueExpression><![CDATA[100.0]]></rangeAxisMaxValueExpression>
+					</linePlot>
+				</lineChart>
+			</band>
+			<band height="35">
+				<crosstab>
+					<reportElement x="0" y="0" width="802" height="30" uuid="59492743-3d71-4123-8427-83c410e7427b">
+						<property name="com.jaspersoft.studio.layout" value="com.jaspersoft.studio.editor.layout.VerticalRowLayout"/>
+					</reportElement>
+					<crosstabDataset>
+						<dataset resetType="Report">
+							<datasetRun subDataset="CrossDataSet" uuid="200a1966-39f2-4614-892a-2f014264604a">
+								<datasetParameter name="VIGENCIA">
+									<datasetParameterExpression><![CDATA[$P{VIGENCIA}]]></datasetParameterExpression>
+								</datasetParameter>
+								<datasetParameter name="ID_TAREA">
+									<datasetParameterExpression><![CDATA[$F{ID_TAREA}.intValue()]]></datasetParameterExpression>
+								</datasetParameter>
+								<datasetParameter name="ID_PROY_INVERSION">
+									<datasetParameterExpression><![CDATA[$P{ID_PROY_INVERSION}]]></datasetParameterExpression>
+								</datasetParameter>
+								<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+							</datasetRun>
+						</dataset>
+					</crosstabDataset>
+					<rowGroup name="DESCIPCION_TAREA" width="60" mergeHeaderCells="false">
+						<bucket order="None" class="java.lang.Object">
+							<bucketExpression><![CDATA[$F{TIPO}]]></bucketExpression>
+						</bucket>
+						<crosstabRowHeader>
+							<cellContents mode="Opaque">
+								<property name="com.jaspersoft.studio.unit.height" value="px"/>
+								<box topPadding="2" leftPadding="3" bottomPadding="2" rightPadding="3">
+									<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+									<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+									<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+									<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+								</box>
+								<textField>
+									<reportElement x="0" y="0" width="54" height="11" uuid="d8f37de3-bc94-4d4b-996f-1813f2b8c965"/>
+									<box padding="0">
+										<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+										<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+										<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+										<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+									</box>
+									<textElement>
+										<font fontName="Arial" size="8"/>
+									</textElement>
+									<textFieldExpression><![CDATA[$V{DESCIPCION_TAREA}]]></textFieldExpression>
+								</textField>
+							</cellContents>
+						</crosstabRowHeader>
+						<crosstabTotalRowHeader>
+							<cellContents mode="Opaque">
+								<staticText>
+									<reportElement x="0" y="0" width="60" height="20" uuid="f83a0907-36e9-4167-b5b5-24092782d919"/>
+									<text><![CDATA[Total DESCIPCION_TAREA]]></text>
+								</staticText>
+							</cellContents>
+						</crosstabTotalRowHeader>
+					</rowGroup>
+					<columnGroup name="MES_NOMBRE" height="15">
+						<bucket order="None" class="java.lang.String">
+							<bucketExpression><![CDATA[$F{MES_NOMBRE}]]></bucketExpression>
+						</bucket>
+						<crosstabColumnHeader>
+							<cellContents mode="Opaque">
+								<property name="com.jaspersoft.studio.unit.height" value="px"/>
+								<box topPadding="2" leftPadding="3" bottomPadding="3" rightPadding="2">
+									<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+									<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+									<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+									<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+								</box>
+								<textField>
+									<reportElement x="0" y="0" width="55" height="10" uuid="51d47085-52e5-46dc-8e40-eeb064aaff7b"/>
+									<box padding="0">
+										<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+										<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+										<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+										<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+									</box>
+									<textElement>
+										<font fontName="Arial" size="8"/>
+									</textElement>
+									<textFieldExpression><![CDATA[$V{MES_NOMBRE}]]></textFieldExpression>
+								</textField>
+							</cellContents>
+						</crosstabColumnHeader>
+						<crosstabTotalColumnHeader>
+							<cellContents mode="Opaque">
+								<staticText>
+									<reportElement x="0" y="0" width="60" height="20" uuid="aa35863d-13bc-4821-a2b2-8ac1811b7fea"/>
+									<text><![CDATA[Total MES_NOMBRE]]></text>
+								</staticText>
+							</cellContents>
+						</crosstabTotalColumnHeader>
+					</columnGroup>
+					<measure name="VALOR_MEASURE" class="java.lang.String" calculation="Sum">
+						<measureExpression><![CDATA[String.format("%.2f", $F{VALOR}.floatValue())+" %"]]></measureExpression>
+					</measure>
+					<crosstabCell width="60" height="15">
+						<cellContents mode="Opaque">
+							<box topPadding="2" leftPadding="3" bottomPadding="3" rightPadding="2">
+								<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+								<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+								<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+								<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							</box>
+							<textField>
+								<reportElement x="0" y="0" width="55" height="10" uuid="c42a9929-1c76-4c65-91ac-4d8178ba1652"/>
+								<box padding="0">
+									<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+									<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+									<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+									<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+								</box>
+								<textElement>
+									<font fontName="Arial" size="8"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$V{VALOR_MEASURE}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabCell>
+					<crosstabCell width="60" height="20" columnTotalGroup="MES_NOMBRE">
+						<cellContents mode="Opaque">
+							<textField>
+								<reportElement x="0" y="0" width="60" height="20" uuid="6b24b82c-0da8-437f-b72b-21be971e7155"/>
+								<textFieldExpression><![CDATA[$V{VALOR_MEASURE}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabCell>
+					<crosstabCell width="60" height="20" rowTotalGroup="DESCIPCION_TAREA">
+						<cellContents mode="Opaque"/>
+					</crosstabCell>
+					<crosstabCell width="60" height="20" rowTotalGroup="DESCIPCION_TAREA" columnTotalGroup="MES_NOMBRE">
+						<cellContents mode="Opaque"/>
+					</crosstabCell>
+				</crosstab>
+			</band>
+		</groupFooter>
+	</group>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<pageHeader>
+		<band height="80" splitType="Stretch">
+			<image vAlign="Middle">
+				<reportElement x="0" y="0" width="80" height="80" uuid="d3d905fd-06e7-4377-838f-6d36e8e8c4ec"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<imageExpression><![CDATA["repo:LOGO_1.png"]]></imageExpression>
+			</image>
+			<textField>
+				<reportElement x="80" y="0" width="630" height="80" uuid="ec7dc857-cd9c-4934-b50c-8bb1e0f6ee86">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box topPadding="0" leftPadding="0" bottomPadding="0" rightPadding="0"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="12" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{NOMBRE_REPORTE}]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageHeader>
+	<pageFooter>
+		<band height="38">
+			<staticText>
+				<reportElement mode="Opaque" x="260" y="14" width="230" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="2d616d1b-b89f-4eda-a0ad-afb13247eb24"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" size="7"/>
+				</textElement>
+				<text><![CDATA[Código del Reporte:]]></text>
+			</staticText>
+			<textField pattern="EEEEE dd MMMMM yyyy hh:mm aaa">
+				<reportElement mode="Opaque" x="360" y="2" width="130" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="d021f6c1-8d34-45a7-bebf-59d532a94538">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Arial" size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[new java.util.Date()]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement mode="Opaque" x="0" y="26" width="260" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="24aa4a9b-48b5-444f-8b58-baac079a4ec2"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[ ]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="490" y="26" width="85" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="9b78c7d8-c9ef-4928-a86b-a2945ad1e7ee"/>
+				<box rightPadding="14"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Arial" size="7"/>
+				</textElement>
+				<text><![CDATA[20/12/2020]]></text>
+			</staticText>
+			<textField>
+				<reportElement mode="Opaque" x="490" y="2" width="55" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="2c3f1a1e-3489-4bfd-b1a4-c919fe2fd5d9">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Arial" size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Página " + $V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+			<textField evaluationTime="Report">
+				<reportElement mode="Opaque" x="545" y="2" width="30" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="7b100267-e6ef-42e5-8877-a57367c8c0da">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<box rightPadding="2"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial" size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[" de " + $V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement mode="Opaque" x="0" y="14" width="260" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="48dda9f9-a58e-4c21-a1c9-ea9ee78b32f9"/>
+				<box leftPadding="2"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" size="7"/>
+				</textElement>
+				<text><![CDATA[Herramienta de seguimiento al Plan de Desarrollo Distrital - SEGPLAN]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="260" y="2" width="100" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="cacda36b-79b3-4e47-88a7-9c45f67ccd0c"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" size="7"/>
+				</textElement>
+				<text><![CDATA[Fecha de Impresión:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="490" y="14" width="85" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="31230b3c-aa7a-494c-a310-4fb21ef89b29"/>
+				<box bottomPadding="0" rightPadding="14"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Arial" size="7"/>
+				</textElement>
+				<text><![CDATA[1]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="260" y="26" width="230" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="6443b109-4dca-4d62-b951-a2e65d78ee0f"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" size="7"/>
+				</textElement>
+				<text><![CDATA[Fecha de la versión del diseño:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="0" y="2" width="260" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="b7218037-1aab-44aa-bc61-a863a4614735">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box leftPadding="2"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" size="7"/>
+				</textElement>
+				<text><![CDATA[Secretaria Distrital de Planeación / Subsecretaría de Planeación de la Inversión]]></text>
+			</staticText>
+		</band>
+	</pageFooter>
+</jasperReport>

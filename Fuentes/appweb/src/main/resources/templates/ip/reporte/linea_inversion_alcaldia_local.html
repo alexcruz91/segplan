@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:include="/header :: headFragment">
+<meta charset="UTF-8">
+<title id="pageTitle">Línea de Inversión por Alcaldía Local</title>
+</head>
+<link rel="stylesheet" type="text/css" th:href="@{/css/afs/listas.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/modal/modal.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/ip/estructura-pdd.css}">
+<link th:href="@{/css/modal/select2.css}" rel="stylesheet">
+<script src="js/ext/select2.min.js"></script>
+
+<body>
+	<header th:replace="/home:: header"></header>
+	<nav aria-label="breadcrumb">
+		<ul class="breadcrumb" id="migas">
+			<li class="breadcrumb-item"><em class="fa fa-home">&nbsp;&nbsp;|&nbsp;&nbsp;</em><a>Instrumentos de Planeación</a></li>
+			<li class="breadcrumb-item" aria-current="page">Reportes</li>
+			<li class="breadcrumb-item active" aria-current="page" id="act">Línea de Inversión por Alcaldía Local</li>
+		</ul>
+	</nav>
+	<div class="form-container3">
+		<div class="abs-center" style="font-size:25px">
+            <span>Línea de Inversión por Alcaldía Local</span><br>
+            <div class="hr-1"></div>
+        </div>
+		<br> <br>
+        <div class="row mt-3">
+            <div class="col-sm-4">
+                <div class="texto-archivo-plano mt-2 input-2">
+                    <label>PDL: <b style="color: grey">*</b></label>
+                </div>
+                <select id="select_pdl" style="width: 100% !important;" class="form-control js-example-basic-single">
+                </select>
+            </div>
+        </div>
+		<br>
+		<div class="row containerButonReporteIP">
+			<div class="col-sm-12 ">
+				<button class="btnReporteIP mt-1" onclick="generarReportePDF('0')">PDF</button>
+				<button class="btnReporteIP mt-1" onclick="generarReporteExcel('1')">Excel</button>
+				<button class="btnReporteIP mt-1" onclick="generarReporteArchivoPlano('2')">Archivo Plano</button>
+			</div>
+		</div>
+
+		<br>
+		<br>
+<script th:inline="javascript">
+	let idPdls = 0;
+ 
+	$(document).ready(function() {
+        $('.js-example-basic-single').select2({
+            language : {
+                noResults : function() {return "No hay resultado";},
+                searching : function() {return "Buscando..";}
+            }
+        });
+	    cargarPdl();
+	    $('#select_pdl').next().find('.select2-selection').removeClass('requerido');
+		$("#select_pdl").on('change', function () {
+			$('#select_pdl').next().find('.select2-selection').removeClass('requerido');
+			idPdls = $(this).val();            
+		});
+    });
+
+    function cargarPdl(){
+        console.log("/Segplan/obtener-todos-pdl-new");
+        $.ajax({
+            type: "GET",
+			url: "/Segplan/obtener-todos-pdl-new",
+			beforeSend: msgCargando(),
+            success: function (response) {
+				Swal.close();                
+                llenarSelectPdl(response)
+            }
+        });
+	}
+
+	function llenarSelectPdl(response){
+        let opt = '<option value="0">Seleccione una opción</option>';
+        for (let i = 0; i < response.lstObjectsDTO.length; i++) {
+            opt +='<option value="' + response.lstObjectsDTO[i].idPlanLocal + '" >' + response.lstObjectsDTO[i].consecutivo + ' - ' + response.lstObjectsDTO[i].nombrePlan + '</option>';
+        }
+        $("#select_pdl").html(opt);
+	}
+
+	function generarReportePDF(tipoarchivo) {
+		if(idPdls !== 0){
+			$.ajax({
+				type: "POST",
+				url: "/Segplan/obtener_linea_inversion_alcaldia_local",
+				responseType: 'Content-Type',
+				beforeSend: msgCargando(),
+				data:{
+					idPdl: idPdls,
+					tipoDoc: tipoarchivo
+				},
+				success: function (response) {
+					Swal.close();
+					if (response.codigoRespuesta === 200) {
+						var arrrayBuffer = base64ToArrayBuffer(response.reporteEnBytes); //data is the base64 encoded string
+						function base64ToArrayBuffer(base64) {
+							var binaryString = window.atob(base64);
+							var binaryLen = binaryString.length;
+							var bytes = new Uint8Array(binaryLen);
+							for (var i = 0; i < binaryLen; i++) {
+								var ascii = binaryString.charCodeAt(i);
+								bytes[i] = ascii;
+							}
+							return bytes;
+						}
+						if(tipoarchivo === "0"){
+							var blob = new Blob([arrrayBuffer], {type: "application/pdf"});
+						}else if(tipoarchivo === "1"){
+							var blob = new Blob([arrrayBuffer], {type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+						}else if(tipoarchivo === "2"){
+							var blob = new Blob([arrrayBuffer], {type: "text/csv"});
+						}
+						var link = document.createElement('a');
+						link.href = window.URL.createObjectURL(blob);
+						link.download = response.nombrePlantilla;
+						link.click();
+					} else if(response.codigoRespuesta === 500) {
+						Swal.fire({
+							title: "¡Información!",
+							text: "No se encuentra información para los criterios de búsqueda ingresados",
+							confirmButtonText: 'Aceptar',
+							allowOutsideClick: () => false
+						});
+					}else{
+						Swal.fire({
+							title: '¡Información!',
+							text: 'Ha ocurrido un error!',
+							confirmButtonText: 'Aceptar',
+							allowOutsideClick: () => false
+						});
+					}
+				}
+			});
+        }
+	}
+
+	function generarReporteExcel(tipoarchivo) {
+		if(idPdls !== 0){
+			$.ajax({
+				type: "POST",
+				url: "/Segplan/obtener_linea_inversion_alcaldia_local",
+				responseType: 'Content-Type',
+				beforeSend: msgCargando(),
+				data:{
+					idPdl: idPdls,
+					tipoDoc: tipoarchivo
+				},
+				success: function (response) {
+					Swal.close();
+					if (response.codigoRespuesta === 200) {
+						var arrrayBuffer = base64ToArrayBuffer(response.reporteEnBytes); //data is the base64 encoded string
+						function base64ToArrayBuffer(base64) {
+							var binaryString = window.atob(base64);
+							var binaryLen = binaryString.length;
+							var bytes = new Uint8Array(binaryLen);
+							for (var i = 0; i < binaryLen; i++) {
+								var ascii = binaryString.charCodeAt(i);
+								bytes[i] = ascii;
+							}
+							return bytes;
+						}
+						if(tipoarchivo === "0"){
+							var blob = new Blob([arrrayBuffer], {type: "application/pdf"});
+						}else if(tipoarchivo === "1"){
+							var blob = new Blob([arrrayBuffer], {type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+						}else if(tipoarchivo === "2"){
+							var blob = new Blob([arrrayBuffer], {type: "text/csv"});
+						}
+						var link = document.createElement('a');
+						link.href = window.URL.createObjectURL(blob);
+						link.download = response.nombrePlantilla;
+						link.click();
+					} else if(response.codigoRespuesta === 500) {
+						Swal.fire({
+							title: "¡Información!",
+							text: "No se encuentra información para los criterios de búsqueda ingresados",
+							confirmButtonText: 'Aceptar',
+							allowOutsideClick: () => false
+						});
+					}else{
+						Swal.fire({
+							title: '¡Información!',
+							text: 'Ha ocurrido un error!',
+							confirmButtonText: 'Aceptar',
+							allowOutsideClick: () => false
+						});
+					}
+				}
+			});
+		}
+	}
+
+	function generarReporteArchivoPlano(tipoarchivo) {
+		if(idPdls !== 0){
+			$.ajax({
+				type: "POST",
+				url: "/Segplan/obtener_linea_inversion_alcaldia_local",
+				responseType: 'Content-Type',
+				beforeSend: msgCargando(),
+				data:{
+					idPdl: idPdls,
+					tipoDoc: tipoarchivo
+				},
+				success: function (response) {
+					Swal.close();
+					if (response.codigoRespuesta === 200) {
+						var arrrayBuffer = base64ToArrayBuffer(response.reporteEnBytes); //data is the base64 encoded string
+						function base64ToArrayBuffer(base64) {
+							var binaryString = window.atob(base64);
+							var binaryLen = binaryString.length;
+							var bytes = new Uint8Array(binaryLen);
+							for (var i = 0; i < binaryLen; i++) {
+								var ascii = binaryString.charCodeAt(i);
+								bytes[i] = ascii;
+							}
+							return bytes;
+						}
+						if(tipoarchivo === "0"){
+							var blob = new Blob([arrrayBuffer], {type: "application/pdf"});
+						}else if(tipoarchivo === "1"){
+							var blob = new Blob([arrrayBuffer], {type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+						}else if(tipoarchivo === "2"){
+							var blob = new Blob([arrrayBuffer], {type: "text/csv"});
+						}
+						var link = document.createElement('a');
+						link.href = window.URL.createObjectURL(blob);
+						link.download = response.nombrePlantilla;
+						link.click();
+					} else if(response.codigoRespuesta === 500) {
+						Swal.fire({
+							title: "¡Información!",
+							text: "No se encuentra información para los criterios de búsqueda ingresados",
+							confirmButtonText: 'Aceptar',
+							allowOutsideClick: () => false
+						});
+					}else{
+						Swal.fire({
+							title: '¡Información!',
+							text: 'Ha ocurrido un error!',
+							confirmButtonText: 'Aceptar',
+							allowOutsideClick: () => false
+						});
+					}
+				}
+			});
+		}
+	}
+
+	function validarSeleccionPdl() {
+        $('#select_pdl').next().find('.select2-selection').addClass('requerido');
+        Swal.fire({
+            title: "¡Información!",
+            text: "Existen campos obligatorios que no se han registrado",
+            confirmButtonText: 'Aceptar',
+            allowOutsideClick: () => false
+        }); 
+    }
+
+
+    function msgCargando(){
+        Swal.fire({
+            title: 'Cargando...',
+            position: 'top',
+            allowOutsideClick: () => !Swal.isLoading(),
+            onBeforeOpen: () => { Swal.showLoading(); }
+        });
+    }
+
+
+</script>
+	</div>
+	<br/>
+	<footer th:replace="/home:: footer"></footer>
+</body>
+</html>

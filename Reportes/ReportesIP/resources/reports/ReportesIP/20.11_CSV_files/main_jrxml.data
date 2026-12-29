@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.20.5.final using JasperReports Library version 6.4.3  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Metas_PDL_y_sus_indicadores" pageWidth="300" pageHeight="100" columnWidth="300" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" isIgnorePagination="true" uuid="676e09f3-be4d-4d40-b7f9-b70822a86520">
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="SPDD"/>
+	<property name="ireport.jasperserver.url" value="http://10.5.49.3:8081/jasperserver/"/>
+	<property name="ireport.jasperserver.user" value="jasperadmin"/>
+	<property name="ireport.jasperserver.report.resource" value="/reports/ReportesIP/20.11_CSV_files/main_jrxml"/>
+	<property name="ireport.jasperserver.reportUnit" value="/reports/ReportesIP/20.11_CSV"/>
+	<property name="net.sf.jasperreports.export.csv.write.bom" value="true"/>
+	<property name="net.sf.jasperreports.export.csv.field.delimiter" value=";"/>
+	<parameter name="PDL" class="java.lang.Integer"/>
+	<queryString language="SQL">
+		<![CDATA[SELECT DISTINCT 
+fpdd.CONSECUTIVO ||' - '||fpdd.NOMBRE_PLAN AS NOMBRE_PLAN, 
+(CASE WHEN fmetap1.COMPLEMENTO IS NULL THEN '' ELSE 
+	fmetap1.ID_META_PRODUCTO||' - '||
+	(SELECT RESULTADO FROM SPDD_ARGUMENTO_LISTA_SIMPLE WHERE ID_ARGUMENTO = fmetap1.ID_LS_VERBO)||' '||
+	fmetap1.MAGNITUD||' '||
+	(SELECT RESULTADO FROM SPDD_ARGUMENTO_LISTA_SIMPLE WHERE ID_ARGUMENTO = fmetap1.ID_LS_UNIDAD_MEDIDA)||' '||
+	fmetap1.COMPLEMENTO
+END) AS META_PRODUCTO,
+(CASE WHEN findi2.NOMBRE IS NULL THEN '' ELSE fidindi1.ID_META_PROD_IND||' - '||findi2.NOMBRE END) AS INDICADOR
+FROM SPDD.SPDD_PDL fpdd
+INNER JOIN SPDD.SPDD_PDL_NIVEL fnivel ON fpdd.ID_PLAN_LOCAL = fnivel.ID_PLAN_LOCAL
+INNER JOIN SPDD.SPDD_PDL_NIVEL_ATRIBUTO fatri1 ON fnivel.ID_PDL_NIVEL = fatri1.ID_PDL_NIVEL
+LEFT JOIN SPDD.SPDD_PDL_NIVEL_ATRIBUTO fatri2 ON fatri1.ID_ATRIBUTO = fatri2.ID_ATRIBUTO_PADRE 
+LEFT JOIN SPDD.SPDD_PDL_NIVEL fnivel2 ON fatri2.ID_PDL_NIVEL = fnivel2.ID_PDL_NIVEL 
+LEFT JOIN SPDD.SPDD_PDL_NIVEL_ATRIBUTO fatri3 ON fatri2.ID_ATRIBUTO = fatri3.ID_ATRIBUTO_PADRE 
+LEFT JOIN SPDD.SPDD_PDL_NIVEL fnivel3 ON fatri3.ID_PDL_NIVEL = fnivel3.ID_PDL_NIVEL 
+LEFT JOIN SPDD.SPDD_PDL_NIVEL_ATRIBUTO fatri4 ON fatri3.ID_ATRIBUTO = fatri4.ID_ATRIBUTO_PADRE 
+LEFT JOIN SPDD.SPDD_PDL_NIVEL fnivel4 ON fatri4.ID_PDL_NIVEL = fnivel4.ID_PDL_NIVEL 
+LEFT JOIN SPDD.SPDD_PDL_NIVEL_ATRIBUTO fatri5 ON fatri4.ID_ATRIBUTO = fatri5.ID_ATRIBUTO_PADRE 
+LEFT JOIN SPDD.SPDD_PDL_NIVEL fnivel5 ON fatri5.ID_PDL_NIVEL = fnivel5.ID_PDL_NIVEL 
+LEFT JOIN SPDD.SPDD_PDL_NIVEL_ATRIBUTO fatri6 ON fatri5.ID_ATRIBUTO = fatri6.ID_ATRIBUTO_PADRE 
+LEFT JOIN SPDD.SPDD_PDL_NIVEL fnivel6 ON fatri6.ID_PDL_NIVEL = fnivel6.ID_PDL_NIVEL 
+LEFT JOIN SPDD.SPDD_PDL_NIVEL_ATRIBUTO fatri7 ON fatri6.ID_ATRIBUTO = fatri7.ID_ATRIBUTO_PADRE 
+LEFT JOIN SPDD.SPDD_PDL_NIVEL fnivel7 ON fatri7.ID_PDL_NIVEL = fnivel7.ID_PDL_NIVEL 
+LEFT JOIN SPDD.SPDD_PDD_MR_PDL fmrpdl ON fmrpdl.ID_PROY_ESTRATEGICO_LOCAL = (CASE
+	WHEN fatri7.PROYECTO_ESTRATEGICO=1
+	THEN fatri7.ID_ATRIBUTO
+	WHEN fatri6.PROYECTO_ESTRATEGICO=1
+	THEN fatri6.ID_ATRIBUTO
+	WHEN fatri5.PROYECTO_ESTRATEGICO=1
+	THEN fatri5.ID_ATRIBUTO
+	WHEN fatri4.PROYECTO_ESTRATEGICO=1
+	THEN fatri4.ID_ATRIBUTO
+	WHEN fatri3.PROYECTO_ESTRATEGICO=1
+	THEN fatri3.ID_ATRIBUTO
+	ELSE fatri2.ID_ATRIBUTO
+END)
+INNER JOIN SPDD.SPDD_PDD_META_RESULTADO fmetar1 ON fmrpdl.ID_META_RESULTADO = fmetar1.ID_META_RESULTADO 
+INNER JOIN SPDD.SPDD_PDD_INDICADOR findi1 ON fmetar1.ID_INDICADOR = findi1.ID_INDICADOR
+INNER JOIN SPDD.SPDD_PDD_META_PRODUCTO fmetap1 ON fmetar1.ID_META_RESULTADO = fmetap1.ID_META_RESULTADO 
+INNER JOIN SPDD.SPDD_PDD_MP_INDICADOR fidindi1 ON fmetap1.ID_META_PRODUCTO = fidindi1.ID_META_PRODUCTO 
+INNER JOIN SPDD.SPDD_PDD_INDICADOR findi2 ON fidindi1.ID_INDICADOR = findi2.ID_INDICADOR 
+WHERE fnivel.COD_NIVEL = 1 AND NVL(fmetap1.ES_PDL, 1) != 0  
+AND fpdd.ID_PLAN_LOCAL = $P{PDL}
+ORDER BY META_PRODUCTO, INDICADOR]]>
+	</queryString>
+	<field name="NOMBRE_PLAN" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="NOMBRE_PLAN"/>
+		<property name="com.jaspersoft.studio.field.label" value="NOMBRE_PLAN"/>
+	</field>
+	<field name="META_PRODUCTO" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="META_PRODUCTO"/>
+		<property name="com.jaspersoft.studio.field.label" value="META_PRODUCTO"/>
+	</field>
+	<field name="INDICADOR" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="INDICADOR"/>
+		<property name="com.jaspersoft.studio.field.label" value="INDICADOR"/>
+	</field>
+	<title>
+		<band height="30">
+			<staticText>
+				<reportElement stretchType="ElementGroupHeight" x="0" y="0" width="100" height="30" uuid="2d35f66f-de66-4292-960d-4d1fcf84783b">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="0af94a95-6ac5-453b-9bd6-d31e8c64f3d1"/>
+				</reportElement>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="SansSerif" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Nombre PDL]]></text>
+			</staticText>
+			<staticText>
+				<reportElement stretchType="ElementGroupHeight" x="100" y="0" width="100" height="30" uuid="f1fc21d9-d39f-4f88-a9ed-5d7d7599d13f">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="f539790e-2198-4585-8945-8ec7b85e31d9"/>
+				</reportElement>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="SansSerif" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Meta de producto]]></text>
+			</staticText>
+			<staticText>
+				<reportElement stretchType="ElementGroupHeight" x="200" y="0" width="100" height="30" uuid="71061770-ece6-42a2-a1fe-b6bf39cfc43c">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="681391f6-08f7-4b35-8419-c97e462a1b18"/>
+				</reportElement>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="SansSerif" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Indicador]]></text>
+			</staticText>
+		</band>
+	</title>
+	<detail>
+		<band height="30" splitType="Stretch">
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="0" y="0" width="100" height="30" uuid="2c2dc72b-881e-447d-a9a3-c970f6b6871d">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="0af94a95-6ac5-453b-9bd6-d31e8c64f3d1"/>
+				</reportElement>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="SansSerif"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{NOMBRE_PLAN}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="100" y="0" width="100" height="30" uuid="062d3074-a203-4828-9a43-bf57d826a8b5">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="f539790e-2198-4585-8945-8ec7b85e31d9"/>
+				</reportElement>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="SansSerif"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{META_PRODUCTO}==null)?"-":$F{META_PRODUCTO}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="200" y="0" width="100" height="30" uuid="390737c2-46c7-45e2-9229-0e4390d75aaf">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="681391f6-08f7-4b35-8419-c97e462a1b18"/>
+				</reportElement>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="SansSerif"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{INDICADOR}==null)?"-":$F{INDICADOR}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

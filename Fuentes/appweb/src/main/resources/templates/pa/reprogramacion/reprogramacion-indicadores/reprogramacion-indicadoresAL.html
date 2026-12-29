@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<meta charset="UTF-8">
+
+<head th:include="/header :: headFragment">
+<meta name="viewport"
+	content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<title id="pageTitle">Reprogramación indicadores</title>
+</head>
+<link rel="stylesheet" type="text/css" th:href="@{/css/afs/listas.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/ip/modal.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/ip/tabs-pb.css}">
+<link rel="stylesheet" type="text/css"
+	th:href="@{/css/ip/componentes.css}">
+<link rel="stylesheet" type="text/css"
+	th:href="@{/css/pa/programacion.css}">
+<link rel="stylesheet" type="text/css"
+	th:href="@{/css/filtros/yadcf-consultar-ic.css}">
+<link th:href="@{/css/modal/select2.css}" rel="stylesheet">
+<link rel="stylesheet" type="text/css" th:href="@{/css/pa/arbol-pa.css}">
+<script
+	src="js/ext/select2.min.js"></script>
+
+<body>
+	<header th:replace="/home:: header"></header>
+	<nav aria-label="breadcrumb">
+		<ul class="breadcrumb" id="migas">
+			<li class="breadcrumb-item"><em class="fa fa-home">&nbsp;&nbsp;|&nbsp;&nbsp;</em>Plan
+				de acción</li>
+			<li class="breadcrumb-item " aria-current="page" id="idCapitulo"></li>
+			<li class="breadcrumb-item active" aria-current="page" id="act">indicadores</li>
+		</ul>
+	</nav>
+	<br>
+	<div class="form-container3">
+		<br>
+		<div class="row">
+			<div class="col-sm-2">
+				<div class="texto-archivo-plano mt-2">
+					<label>Plan de desarrollo:*</label>
+				</div>
+			</div>
+			<div class="col-sm-3">
+				<select id="selectPdl" style="width: 100% !important"
+					class="form-control filtroIndicadorAL">
+					<option value="">Seleccione una opción</option>
+					<option th:each="pdl : ${pdl}" th:value="${pdl.idPlanLocal}"
+						th:text="${pdl.consecutivo}+'-'+${pdl.nombrePlan}">
+				</select>
+			</div>
+			<div class="col-sm-1">
+				<div class="texto-archivo-plano mt-2">
+					<label>Año:*</label>
+				</div>
+			</div>
+			<div class="col-sm-2">
+				<select id="select_Anio" style="width: 100% !important"
+					class="form-control filtroIndicadorAL derechaPresupuesto">
+					<option value="">Seleccione una opción</option>
+				</select>
+			</div>
+			<div class="col-sm-1">
+				<div class="texto-archivo-plano mt-2">
+					<label>Alcaldia:*</label>
+				</div>
+			</div>
+			<div class="col-sm-3">
+				<select id="select_entidad" style="width: 100% !important"
+					class="form-control filtroIndicadorAL">
+					<option value="">Seleccione una opción</option>
+					<option th:each="entidad : ${entidades}"
+						th:value="${entidad.codigoEntidad}"
+						th:text="${entidad.codigoEntidad}+'-'+${entidad.nombreEntidad}">
+				</select>
+			</div>
+		</div>
+		<br>
+		<div class="col-12 col-md-12">
+			<div class="row">
+				<div class="col-md-2">
+					<div class="arbol-pa" style="height: 100% !important;">
+						<div id="menuBase">
+							<ul class="nav">
+							</ul>
+						</div>
+						<form id="btnSiguienteHijo" th:object="${pdd}" method="post">
+						</form>
+					</div>
+				</div>
+				<div class="col-md-10">
+					<div class="row">
+						<div class="col-sm-12">
+							<div class="eje-pilar componentes">
+								<div class="row texto-archivo-plano mt-2 input-2 ml-2 mt-2">
+									<label>Indicadores</label>
+								</div>
+								<div class="table-responsive">
+									<table class="table-striped dtabla-hover-aux-tablas-dtabla"
+										id="idTablaIndicadoresAL" style="width: 175%">
+										<thead>
+											<tr>
+												<th class="color-head text-nowrap">Código<br></th>
+												<th class="color-head text-nowrap">Indicador<br></th>
+												<th class="color-head text-nowrap">Tipo de agregación<br></th>
+												<th class="color-head text-nowrap">Magnitud<br></th>
+												<th class="color-head text-nowrap">Tipo de anualización<br></th>
+												<th class="color-head text-nowrap">Estado<br></th>
+											</tr>
+										</thead>
+										<tbody id="idTablaIndicadoresALBody">
+										</tbody>
+									</table>
+								</div>
+								<div class="row mt-3">
+									<div class="col-sm-2">
+										<div class="texto-archivo-plano mt-2 input-2">
+											<label>Línea Base: </label>
+										</div>
+										<input class="form-control disenioInput" type="text"
+											id="lBase" name="lBase" disabled>
+									</div>
+									<div class="col-sm-4">
+										<div class="texto-archivo-plano mt-2 input-2">
+											<label>Descripción: </label>
+										</div>
+										<input class="form-control disenioInput" type="text"
+											id="Descripcion" name="descripcion" disabled>
+									</div>
+									<div class="col-sm-3">
+										<div class="texto-archivo-plano mt-2 input-2">
+											<label>Magnitud línea base: </label>
+										</div>
+										<input class="form-control disenioInput derechaPresupuesto"
+											type="text" id="magnitudlineaBase" name="magnitudlineaBase"
+											disabled>
+									</div>
+									<div class="col-sm-3">
+										<div class="texto-archivo-plano mt-2 input-2">
+											<label>Fecha: *</label>
+										</div>
+										<input type="text" class="form-control disenioCalendarPa"
+											id="datemax" name="datemax" onkeydown="return false" disabled><br>
+									</div>
+								</div>
+								<!--                                 <div class="col-6"> -->
+								<table
+									class="table-striped dtabla-hover-aux-tablas-dtabla float-left"
+									id="dtablaEntidades" style="width: 100%">
+									<caption>
+										<div class="hr-2"></div>
+									</caption>
+									<thead>
+										<tr>
+											<th style="width: 50%" class="color-head text-nowrap">Vigencia<br>
+											</th>
+											<th style="width: 50%" class="color-head text-nowrap">Magnitud<br>
+											</th>
+										</tr>
+									</thead>
+									<tbody id="idtBodyEntidades" class="derechaPresupuesto">
+									</tbody>
+									<tfoot>
+										<tr class="total" id="footTablaTotalesTd">
+											<td colspan="1">
+												<div class="total_2">Total</div>
+											</td>
+											<td id="totalMagnitud"><span id="totalMagnitud"></span></td>
+										</tr>
+									</tfoot>
+								</table>
+								<!--                                 </div> -->
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+		<br>
+	<br>
+	<footer th:replace="/home:: footer"></footer>
+</body>
+<script th:inline="javascript">
+
+    /*<![CDATA[*/
+    let pdl = /*[[${pdl}]]*/;
+
+	let GLOBAL_TIPO_ANUALIZACION;
+
+	let esAdmin = /*[[${esAdmin}]]*/;
+
+    let tipoDeAgregacion = /*[[${tipoDeAgregacion}]]*/;
+    let estadosIndicadorPA = /*[[${estadosIndicadorPA}]]*/;
+    let tipoDeAnualizacion = /*[[${tipoDeAnualizacion}]]*/;
+	let capitulo = /*[[${capitulo}]]*/;
+	let TIPOLOGIACONSTANTEGLOBAL = /*[[${tipologiaConstante}]]*/;
+	let TIPOLOGIASUMAREPROGRMACION = /*[[${tipologiaSuma}]]*/;
+
+	let TIPOLOGIACRECIENTE = /*[[${tipologiaCreciente}]]*/;
+	let TIPOLOGIADECRECIENTE = /*[[${tipologiaDecreciente}]]*/;
+	let TIPOLOGIACONSTANTE = /*[[${tipologiaConstante}]]*/;
+
+	let idPlanAperturaAnterior = 0;
+	let tipoPlanificacion;
+
+	let moduloPA = /*[[${moduloPA}]]*/;
+
+    /*]]>*/
+
+    $(document).ready(function () {
+        $('.filtroIndicadorAL').select2({
+            language: {
+                noResults: function () {
+                    return "No hay resultado";
+                },
+                searching: function () {
+                    return "Buscando..";
+                }
+            }
+        });
+
+        if (capitulo == 1){
+    		document.getElementById("idCapitulo").innerHTML = "Reprogramación";
+			tipoPlanificacion = "PA_AFS_PLANIFICACION_REPROGRAMACION";
+    	}else{
+    		document.getElementById("idCapitulo").innerHTML = "Actualización";
+			tipoPlanificacion = "PA_AFS_PLANIFICACION_ACTUALIZACION";
+    	}
+		setearEnlaceManualUsuario();
+        $("#selectPdl").on('change', function () {
+            let idPdd = $(this).val();
+            $('#select_Anio').val("").trigger('change');
+            if (idPdd != "") {
+                llenarSelectVigencia();
+            } else {
+                $('#select_Anio').empty();
+                $('#select_Anio').append(new Option("Seleccione una opción", ""));
+                tablaIndicadoresAL(-1, -1, -1);
+                $('#menuBase').empty();
+                document.getElementById("lBase").value = "";
+                document.getElementById("Descripcion").value = "";
+                document.getElementById("magnitudlineaBase").value = "";
+                document.getElementById("datemax").value = "";
+            }
+        });
+
+        $("#select_Anio").on('change', function () {
+            let vigencia = $(this).val();
+            if ($('#select_entidad').val() != "" && $('#select_Anio').val() != "") {
+                copiarIndicadoresAPaIndicadores();
+            }else if($('#select_Anio').val() == ""){
+                tablaIndicadoresAL(-1, -1, -1);
+                $('#menuBase').empty();
+                document.getElementById("lBase").value = "";
+                document.getElementById("Descripcion").value = "";
+                document.getElementById("magnitudlineaBase").value = "";
+                document.getElementById("datemax").value = "";
+            }
+        });
+
+        $("#select_entidad").on('change', function () {
+            let entidad = $(this).val();
+            if ($('#select_entidad').val() != "" && $('#select_Anio').val() != "") {
+                copiarIndicadoresAPaIndicadores();
+            }else if($('#select_entidad').val() == ""){
+                tablaIndicadoresAL(-1, -1, -1);
+                $('#menuBase').empty();
+                document.getElementById("lBase").value = "";
+                document.getElementById("Descripcion").value = "";
+                document.getElementById("magnitudlineaBase").value = "";
+                document.getElementById("datemax").value = "";
+            }
+        });
+        agregarFiltrosATablaEntidades();
+        tablaIndicadoresAL(-1, -1, -1);
+    });
+
+    function llenarSelectVigencia() {
+        $('#select_Anio').empty();
+        $('#select_Anio').append(new Option("Seleccione una opción", ""));
+        for (let i = pdl.yearInicio; i <= pdl.yearFinal; i++) {
+            $('#select_Anio').append(new Option(i, i));
+        }
+    }
+
+    function copiarIndicadoresAPaIndicadores() {
+
+        let pdd = $('#selectPdl').val();
+        let vigencia = $('#select_Anio').val();
+        let entidad = $('#select_entidad').val();
+
+        let promesaTabla = $.ajax({
+            type: "POST",
+            url: "/Segplan/copiar_todos_pdd_mp_indicador_entidad_to_pa_indicador_reprogramacion",
+            data: { idPlanDesarrollo: pdd, vigencia: vigencia, codigoEntidad: entidad, tipoPlanAccion: tipoPlanificacion },
+            beforeSend: function () {
+                Swal.fire({
+                    title: 'Cargando...',
+                    allowOutsideClick: () => !Swal.isLoading(),
+                    onBeforeOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+            },
+            success: function (response) {
+
+            }
+        });
+        $.when(promesaTabla).done(function (response) {
+            Swal.close();
+			idPlanAperturaAnterior = response.idPlanAperturaAnterior;
+			if(idPlanAperturaAnterior == null){
+				idPlanAperturaAnterior = 0;
+			}
+            tablaIndicadoresAL(pdd, vigencia, entidad);
+        })
+    }
+
+    function tablaIndicadoresAL(idPlanLocal, vigencia, codigoEntidad) {
+
+        var listaTipoAgregacion = [];
+        var option;
+        var resultado;
+        for (let index = 0; index < tipoDeAgregacion.length; index++) {
+            var myOptions = {
+                label: tipoDeAgregacion[index].resultado,
+                value: tipoDeAgregacion[index].idArgumento
+            }
+            listaTipoAgregacion.push(myOptions);
+        }
+
+        var listaEstadosIndicadorPA = [];
+        var myOptions;
+        for (let index = 0; index < estadosIndicadorPA.length; index++) {
+            myOptions = {
+                label: estadosIndicadorPA[index].resultado,
+                value: estadosIndicadorPA[index].idArgumento
+            }
+            listaEstadosIndicadorPA.push(myOptions);
+        }
+
+        var listaTipoDeAnualizacion = [];
+        var myOptions;
+        for (let index = 0; index < tipoDeAnualizacion.length; index++) {
+            myOptions = {
+                label: tipoDeAnualizacion[index].resultado,
+                value: tipoDeAnualizacion[index].idArgumento
+            }
+            listaTipoDeAnualizacion.push(myOptions);
+        }
+
+        'use strict';
+        let tablePlanificacionPlanDeAccion = $('#idTablaIndicadoresAL').DataTable({
+            "destroy": true,
+            "colReorder": true,
+            "processing": true,
+            "serverSide": true,
+            "lengthChange": true,
+            "searching": true,
+            "ordering": true,
+            "info": true,
+            "autoWidth": true,
+            "lengthMenu": [[5, 10, 25, 50, -1], [ 5, 10, 25, 50, "Todos" ] ],
+            "pageLength": 5,
+
+            "language": {
+                "processing": 'Cargando...',
+                "info": '<div class="formato">_END_ de _TOTAL_ registros</div>',
+                "infoEmpty": '<div class="formato">0 de 0.</div>',
+                "infoFiltered": "(filtrados de un total de _MAX_ registros)",
+                "zeroRecords": "No se han encontrado coincidencias.",
+                "responsive": true,
+                "paginate": {
+                    "first": '<img src="css/img/icono-flecha-doble-izquierda.png" class="flecha-paginador">',
+                    "last": '<img src="css/img/icono-flecha-doble-derecha.png" class="flecha-paginador">',
+                    "next": '<img src="css/img/icono-flecha-derecha.png" class="flecha-paginador">',
+                    "previous": '<img src="css/img/icono-flecha-izquierda.png" class="flecha-paginador">'
+                },
+                "lengthMenu": "_MENU_",
+            },
+            "pagingType": "full_numbers",
+            "dom": "<'row'<'col-sm-5 col-md-7'>>" +
+                "<'row'<'col-sm-8 col-md-7'tr>>" +
+                "<'row'<'col-sm-8 col-md-6'><'col-sm-2 col-md-1'l><'col-sm-1 col-md-2'i><'col-sm-1 col-md-3'p>>",
+            "order": [0,'desc'],   
+            "ajax": {
+                "url": "/Segplan/consultar_todos_pa_indicador_filtrados_por_campos_reprogramacion/" + idPlanLocal + "/" + vigencia + "/" + codigoEntidad,
+                "type": "POST",
+            },
+            "columns": [
+                { data: "idMetaProdInd", className: "derechaPresupuesto" },
+                { data: "nombreIndicador" },
+                { data: "stringLsTipoAgregacionMpIndicador" },
+                { data: "magnitud", className: "derechaPresupuesto" },
+                { data: "resultadoLsTipoAnualiza" },
+                { data: "resultadoLsEstadoPa" },
+            ],
+        });
+
+        yadcf.init(tablePlanificacionPlanDeAccion, [{
+            column_number: 0,
+            filter_type: "text",
+            filter_reset_button_text: false,
+            filter_delay: 500
+        }, {
+            column_number: 1,
+            filter_type: "text",
+            filter_reset_button_text: false,
+            filter_delay: 500
+        }, {
+            data: listaTipoAgregacion,
+            column_number: 2,
+            select_type: 'select',
+            filter_reset_button_text: false,
+            select_type_options: {
+                width: '150px',
+                minimumResultsForSearch: -1 // remove search box
+            }
+        }, {
+            column_number: 3,
+            filter_type: "text",
+            filter_reset_button_text: false,
+            filter_delay: 500
+        }, {
+            data: listaTipoDeAnualizacion,
+            column_number: 4,
+            select_type: 'select',
+            filter_reset_button_text: false,
+            select_type_options: {
+                width: '150px',
+                minimumResultsForSearch: -1 // remove search box
+            }
+        }, {
+            data: listaEstadosIndicadorPA,
+            column_number: 5,
+            select_type: 'select',
+            filter_reset_button_text: false,
+            select_type_options: {
+                width: '150px',
+                minimumResultsForSearch: -1 // remove search box
+            }
+        }
+        ]);
+
+        $('div.dataTables_length select').addClass("formato-2");
+
+        // // permite accion de seleccion
+        seleccionarMetaProducto("#idTablaIndicadoresAL tbody", tablePlanificacionPlanDeAccion);
+        // permite accion de editar una planificacion
+        // editarPlanificacion("#tablaPlanificacionPA tbody", tablePlanificacionPlanDeAccion);
+        //permite la seleccion del check o del candado para pasar a los cus siguientes
+        // datosPlanificacioncheck("#tablaPlanificacionPA tbody", tablePlanificacionPlanDeAccion);
+
+        //  $('#dtablaMetaProducto tbody').on('mouseover','tr',function(){
+        //  	    $(this).find('.icon').find('.edit').find('.edita').attr("src","css/img/editar-rollover.png");
+        //  	    $(this).find('.icon').find('.delete').find('.elimina').attr("src","css/img/eliminar-rollover.png");
+        //  });
+        //  $('#dtablaMetaProducto tbody').on('mouseleave','tr',function(){
+        //  	    $(this).find('.icon').find('.edit').find('.edita').attr("src","css/img/icono-1-azul.png") ;
+        //  	    $(this).find('.icon').find('.delete').find('.elimina').attr("src","css/img/icono-eliminar.png");
+        //  });
+    }
+
+    function seleccionarMetaProducto(tbody, table) {
+        $(tbody).off("click").on("click", 'tr', function () {
+            var data = table.row(this).data();
+            $.when(data).done(function (datos) {
+                console.log(data)
+				GLOBAL_TIPO_ANUALIZACION = data.idLsTipoAnualiza;
+                obtenerPaIndicadorPorId(data.idPaIndicador);
+                listarAnualizacionPorIdPaIndicador(data.idPaIndicador);
+                if (data.yearLB != null)
+                    document.getElementById("datemax").value = data.yearLB;
+                else 
+                    document.getElementById("datemax").value = "dd/mm/aaaa";
+                arbolUno(data.idMetaProducto);
+            });
+            $(tbody).children().removeClass('seleccionada-fila-aux-taba-dtabla');
+            $(this).addClass('seleccionada-fila-aux-taba-dtabla');
+        });
+    }
+
+    function obtenerPaIndicadorPorId(idPaIndicador) {
+        let promesaTabla = $.ajax({
+            type: "GET",
+            url: "/Segplan/obtener_pa_indicador_por_id_pa_indicador/".concat(idPaIndicador),
+            success: function (response) {
+            }
+        });
+        $.when(promesaTabla).done(function (response) {
+            console.log(response)
+            mostrarDatosLB(response);
+        })
+    }
+
+    function mostrarDatosLB(datosLB) {
+		if(datosLB.idLsTipoAnualiza!=TIPOLOGIACONSTANTEGLOBAL &&
+				datosLB.idLsTipoAnualiza != TIPOLOGIASUMAREPROGRMACION){
+			if (datosLB.lineaBaseIndicador != null && datosLB.lineaBaseIndicador == 1) {
+				document.getElementById("lBase").value = "Si";
+			} else if (datosLB.lineaBaseIndicador != null && datosLB.lineaBaseIndicador == 0) {
+				document.getElementById("lBase").value = "No";
+			}
+			if (datosLB.descripcionLineaBaseIndicador != null) {
+				document.getElementById("Descripcion").value = datosLB.descripcionLineaBaseIndicador;
+			} else {
+				document.getElementById("Descripcion").value = "";
+			}
+			if (datosLB.magnitudLbIndicador != undefined)
+				document.getElementById("magnitudlineaBase").value = formatBigDecimalBigJsV3(datosLB.magnitudLbIndicador.toString());
+			else
+				document.getElementById("magnitudlineaBase").value = "";
+			console.log('Entra en if suma')
+			if (datosLB.yearLB != null)
+				document.getElementById("datemax").value = datosLB.yearLB;
+			else if(datosLB.fechaLB != null){
+				let fecha = datosLB.fechaLB.split("/");
+				let fecha2 =  fecha[0]+"/"+fecha[1]+"/"+fecha[2];
+				document.getElementById("datemax").value = fecha2;
+			}else
+				document.getElementById("datemax").value = "dd/mm/aaaa";
+		}else{
+			document.getElementById("lBase").value = "";
+			document.getElementById("datemax").value = "";
+			document.getElementById("Descripcion").value = "";
+			document.getElementById("magnitudlineaBase").value = "";
+		}
+
+		if(document.getElementById("lBase").value == '' || document.getElementById("lBase").value == 'No'){
+			document.getElementById("datemax").value = "";
+			document.getElementById("Descripcion").value = "";
+			document.getElementById("magnitudlineaBase").value = "";
+		}
+    }
+
+    function arbolUno(idMetaProducto) {
+        let promesaTabla = $.ajax({
+            type: "GET",
+            url: "/Segplan/obtener_meta_producto_por_id_pa_indicador/".concat(idMetaProducto),
+            beforeSend: function () {
+                Swal.fire({
+                    title: 'Cargando...',
+                    allowOutsideClick: () => !Swal.isLoading(),
+                    onBeforeOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+            },
+            success: function (response) {
+            }
+        });
+        $.when(promesaTabla).done(function (response) {
+            let promesaTabla2 = $.ajax({
+                type: "GET",
+                url: "/Segplan/obtener_meta_resultado_pdl_por_id_pa_indicador/".concat(response.idPddMrPdl),
+                success: function (response2) {
+                }
+            });
+            $.when(promesaTabla2).done(function (response2) {
+                let promesaTabla3 = $.ajax({
+                    type: "GET",
+                    url: "/Segplan/obtener_estructura_pdl_por_id_pa_indicador/".concat(response2.idProyEstrategicoLocal),
+                    success: function (response2) {
+                    }
+                });
+                $.when(promesaTabla3).done(function (response3) {
+                    Swal.close();
+                    pintado(response, response2, response3);
+                });
+            });
+        });
+    }
+
+    function pintado(response, response2, response3) {
+        $('#menuBase').empty();
+        if (response3.lstObjectsDTO != null) {
+            let contenido = "";
+            contenido += '<ul id="menuBase1" class="padre' + response3.lstObjectsDTO[0].idAtributo + '"><li class="alinearEjes">';
+            contenido += '<span class="tituloPa nivel1Titulo despliega claseLilaArbol" id="titulo-' + response3.lstObjectsDTO[0].idAtributo + '"><img src="css/img/arbol-morado.png" id="' + response3.lstObjectsDTO[0].idAtributo + '" class="flechas-despliegue">&nbsp;&nbsp;' + response3.lstObjectsDTO[0].stringIdPdlNivel + '</span><br>';
+            contenido += '<span class="titulo2">&nbsp;&nbsp;' + response3.lstObjectsDTO[0].numero + ' - ' + response3.lstObjectsDTO[0].denominacion + '</span>';
+            contenido += '</ul></li></ul>';
+            $('#menuBase').append(contenido);
+        }
+        for (let i = 1; i < response3.lstObjectsDTO.length; i++) {
+            var contenido = "";
+            contenido += '<ul id="menuBas" class="padre' + response3.lstObjectsDTO[i].idAtributo + ' alinearHijos"><li>';
+            contenido += '<span class="tituloPa titulo-nivel text-nowrap despliega claseLilaArbol" id="titulo-' + response3.lstObjectsDTO[i].idAtributo + '"><img src="css/img/arbol-morado.png" id="' + response3.lstObjectsDTO[i].idAtributo + '" class="flechas-despliegue" >&nbsp;&nbsp;' + response3.lstObjectsDTO[i].stringIdPdlNivel + '</span><br>';
+            contenido += '<span class="titulo2">&nbsp;&nbsp;' + response3.lstObjectsDTO[i].numero + ' - ' + response3.lstObjectsDTO[i].denominacion + '</span>';
+            contenido += '</li></ul>';
+            $('.' + 'padre' + response3.lstObjectsDTO[i].idAtributoPadre).append(contenido);
+        }
+        if (response2 != null) {
+            var contenido = "";
+			let codigoMetaResultado = "";
+			if(response2.consecutivoPDL != null){
+				codigoMetaResultado = response2.consecutivoPDL;
+			}else{
+				codigoMetaResultado = response2.idMetaResultado;
+			}
+            let concatena = response2.nombreVerbo + ', ' + response2.magnitud + ', ' + response2.nombreUnidadMedida + ', ' + response2.complemento;
+            contenido += '<ul id="menuBas" class="meta' + response2.idMetaResultado + ' alinearMetas"><li class="">';
+            contenido += '<span class="tituloPa text-nowrap despliega claseLilaArbol" id="meta-' + response2.idMetaResultado + '"><img src="css/img/arbol-morado.png" id="' + response2.idMetaResultado + '" class="flechas-despliegue">&nbsp;&nbsp; Meta de resultado</span><br>';
+            contenido += '<span class="titulo2">&nbsp;&nbsp;' + codigoMetaResultado + ' - ' + concatena + '</span>';
+            contenido += '</li></ul>';
+            $('.' + 'padre' + response2.idProyEstrategicoLocal).append(contenido);
+        }
+        if (response != null) {
+            var contenido = "";
+            let concatena = response.nombreVerbo + ', ' + response.magnitud + ', ' + response.nombreUnidadMedida + ', ' + response.complemento;
+            contenido += '<ul id="menuBas" class="producto' + response.idMetaProducto + ' alinearProductos"><li>';
+            contenido += '<span class="tituloPa text-nowrap despliega claseLilaArbol" id="producto-' + response.idMetaProducto + '"><img src="css/img/arbol-morado.png" id="' + response.idMetaProducto + '" class="flechas-despliegue" >&nbsp;&nbsp; Meta producto</span><br>';
+            contenido += '<span class="titulo2">&nbsp;&nbsp;' + response.idMetaProducto + ' - ' + concatena + '</span>';
+            contenido += '</li></ul>';
+            $('.' + 'meta' + response.idMetaResultado).append(contenido);
+        }
+    }
+
+    function listarAnualizacionPorIdPaIndicador(idPaIndicador) {
+        let pdd = $('#selectPdl').val();
+        let vigencia = $('#select_Anio').val();
+        let promesaTabla = $.ajax({
+			type: "GET",
+			url: "/Segplan/obtener_todos_pa_indicador_anualiza_por_id_pa_indicador/"+idPaIndicador+"/"+idPlanAperturaAnterior+"/"+(moduloPA == "PA_AFS_PLANIFICACION_REPROGRAMACION"),
+            success: function (response) {
+            }
+        });
+        $.when(promesaTabla).done(function (response) {
+            console.log("tabla 2", response)
+            renderizarDatosAnualiza(response.lstObjectsDTO)
+        })
+    }
+
+    function renderizarDatosAnualiza(datos) {
+
+        console.log("datos segunda tabla")
+        console.log(datos)
+
+        $("#dtablaEntidades").DataTable().clear().destroy();
+        let contenido;
+        let total = 0;
+        datos.forEach(indicadorAnualiza => {
+            contenido += '<tr>';
+            contenido += '<td class="azul">' + indicadorAnualiza.vigencia + '</td>';
+            if(indicadorAnualiza.magnitud != null){
+                contenido += '<td class="azul derechaPresupuesto">' + formatBigDecimalBigJsV3(indicadorAnualiza.magnitud.toString()) + '</td>';
+                total += indicadorAnualiza.magnitud;
+            }else
+                contenido += '<td class="azul derechaPresupuesto">0,00</td>';
+            contenido += '</tr>';
+        });
+        $('#idtBodyEntidades').append(contenido)
+        document.getElementById("totalMagnitud").innerHTML = formatBigDecimalBigJsV3(total.toFixed(2).toString());
+        agregarFiltrosATablaEntidades();
+		if(GLOBAL_TIPO_ANUALIZACION == TIPOLOGIACRECIENTE || GLOBAL_TIPO_ANUALIZACION == TIPOLOGIADECRECIENTE || GLOBAL_TIPO_ANUALIZACION == TIPOLOGIACONSTANTE) {
+			$("#footTablaTotalesTd").hide();
+		} else if (GLOBAL_TIPO_ANUALIZACION == TIPOLOGIASUMAREPROGRMACION) {
+			$("#footTablaTotalesTd").show();
+		}
+    }
+
+    function agregarFiltrosATablaEntidades() {
+        $('#dtablaEntidades thead th').each(function () {
+            var title_1 = $(this).text();
+            $(this).html('<div class="form-group" id="centrado2">' + '<label for="th" class="blanco">' + title_1 + '</label>' + '<div class="centrado">' + '<input class="form-control filter" id="nombre1" type="text"   placeholder="&#xf0b0; Filtrar ' + title_1 + '" />' + '</div>' + '</div>');
+        });
+
+        let tablaEntidades = $("#dtablaEntidades").DataTable({
+            "orderCellsTop": true,
+            "order": [0, 'asc'],
+            "processing": true,
+            "ordering": true,
+            "destroy": true,
+            "language": {
+                "info": '<div class="formato">_END_ de _TOTAL_ registros</div>',
+                "infoEmpty": '<div class="formato">0 de 0.</div>',
+                "infoFiltered": "(filtrados de un total de _MAX_ registros)",
+                "zeroRecords": "No se han encontrado coincidencias.",
+                "responsive": true,
+                "paginate": {
+                    "first": '<img src="css/img/icono-flecha-doble-izquierda.png" class="flecha-paginador">',
+                    "last": '<img src="css/img/icono-flecha-doble-derecha.png" class="flecha-paginador">',
+                    "next": '<img src="css/img/icono-flecha-derecha.png" class="flecha-paginador">',
+                    "previous": '<img src="css/img/icono-flecha-izquierda.png" class="flecha-paginador">'
+                },
+                "lengthMenu": "_MENU_",
+            },
+
+            "lengthMenu": [[5, 10, 25, 50, -1],
+            [ 5, 10, 25, 50, "Todos" ] ],
+            "pageLength": 5,
+            "pagingType": "full_numbers",
+            "dom": "<'row'<'col-sm-5 col-md-7'>>" +
+                "<'row'<'col-sm-8 col-md-7'tr>>" +
+                "<'row'<'col-sm-7 col-md-1'><'col-sm-2 col-md-2'l><'col-sm-1 col-md-3'i><'col-sm-1 col-md-4'p>>",
+
+        });
+        $('div.dataTables_length select').addClass("formato-2");
+
+        tablaEntidades.columns().every(function () {
+            var that = this;
+
+            $('input', this.header()).on('keyup change clear', function () {
+                if (that.search() !== this.value) {
+                    that
+                        .search(this.value)
+                        .draw();
+                }
+            });
+        });
+
+        $('.filter').on('click', function (e) {
+            e.stopPropagation();
+        });
+    }
+
+</script>
+<script type="text/javascript"
+	th:src="@{/js/src/metodos-validacion-moneda.js}"></script>
+<script type="text/javascript"
+	th:src="@{/js/nhspdd/formato-porcentaje.js}"></script>
+<script type="text/javascript"
+	th:src="@{/js/src/jquery.dataTables.yadcf.js}"></script>
+<script type="text/javascript"
+	th:src="@{/js/nhspdd/formato-magnitud.js}"></script>
+
+</html>

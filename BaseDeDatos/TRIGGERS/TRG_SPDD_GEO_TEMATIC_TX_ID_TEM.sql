@@ -1,0 +1,18 @@
+--------------------------------------------------------
+--  DDL for Trigger TRG_SPDD_GEO_TEMATIC_TX_ID_TEM
+--------------------------------------------------------
+
+  CREATE OR REPLACE NONEDITIONABLE TRIGGER "SPDD"."TRG_SPDD_GEO_TEMATIC_TX_ID_TEM" 
+	BEFORE INSERT 
+	ON SPDD."SPDD_GEO_TEMATIC_TX" 
+	FOR EACH ROW 
+	BEGIN 
+		SELECT SPDD."SEQ_SPDD_GEO_TEMATIC_TX_ID_TEM".NEXTVAL 
+		INTO :NEW."ID_TEMATICA" 
+		FROM DUAL; 
+	END;
+
+
+
+
+ALTER TRIGGER "SPDD"."TRG_SPDD_GEO_TEMATIC_TX_ID_TEM" ENABLE

@@ -1,0 +1,26 @@
+--------------------------------------------------------
+--  DDL for Function FN_REPORTES_VALOR_ID_PROD
+--------------------------------------------------------
+
+  CREATE OR REPLACE NONEDITIONABLE FUNCTION "SPDD"."FN_REPORTES_VALOR_ID_PROD" 
+   ( 
+   P_CODIGO SPDD_BP_PROYECTO_INVERSION.CODIGO%TYPE)
+   RETURN NUMERIC
+IS
+V_ID_PRODUCTO NUMERIC(10,0):=0;
+BEGIN
+SELECT
+    SPDD_BP_PROY_INV_PRODUCTO.ID_PRODUCTO INTO V_ID_PRODUCTO
+FROM 
+    SPDD_BP_PROY_INV_PRODUCTO
+    INNER JOIN SPDD_BP_PROY_INV_META_PLAN
+    ON spdd_bp_proy_inv_producto.id_proy_meta_plan = SPDD_BP_PROY_INV_META_PLAN.id_proy_meta_plan
+    INNER JOIN SPDD_BP_PROY_INV_ESPECIF
+    ON spdd_bp_proy_inv_especif.id_proy_obj_especif = spdd_bp_proy_inv_meta_plan.id_proy_obj_especif
+    INNER JOIN SPDD_BP_PROYECTO_INVERSION PRO
+    ON PRO.ID_PROY_INVERSION = spdd_bp_proy_inv_especif.id_proy_inversion
+WHERE 
+    PRO.VERSION = (SELECT MAX(VERSION) FROM SPDD_BP_PROYECTO_INVERSION WHERE CODIGO = PRO.CODIGO) AND PRO.CODIGO = P_CODIGO;
+RETURN V_ID_PRODUCTO;
+END;
+  GRANT EXECUTE ON "SPDD"."FN_REPORTES_VALOR_ID_PROD" TO "SPDD_ADMIN"

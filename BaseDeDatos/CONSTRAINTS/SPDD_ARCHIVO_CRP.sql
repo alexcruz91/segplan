@@ -1,0 +1,6 @@
+--------------------------------------------------------
+--  Constraints for Table SPDD_ARCHIVO_CRP
+--------------------------------------------------------
+
+  ALTER TABLE "SPDD"."SPDD_ARCHIVO_CRP" ADD CONSTRAINT "PK_SPDD_ARCHIVO_CRP" PRIMARY KEY ("ID_CRP") USING INDEX PCTFREE 10 INITRANS 2 MAXTRANS 255 COMPUTE STATISTICS  TABLESPACE "USERS"  ENABLE
+  ALTER TABLE "SPDD"."SPDD_ARCHIVO_CRP" MODIFY ("ID_CRP" NOT NULL ENABLE)

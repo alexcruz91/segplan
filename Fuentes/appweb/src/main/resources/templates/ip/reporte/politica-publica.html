@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:include="/header :: headFragment">
+<meta charset="UTF-8">
+<title id="pageTitle">Estructura Plan de Desarrollo</title>
+</head>
+<link rel="stylesheet" type="text/css" th:href="@{/css/afs/listas.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/modal/modal.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/ip/estructura-pdd.css}">
+<link th:href="@{/css/modal/select2.css}" rel="stylesheet">
+<script src="js/ext/select2.min.js"></script>
+
+<body>
+	<header th:replace="/home:: header"></header>
+	<nav aria-label="breadcrumb">
+		<ul class="breadcrumb" id="migas">
+			<li class="breadcrumb-item"><em class="fa fa-home">&nbsp;&nbsp;|&nbsp;&nbsp;</em><a>Instrumentos de Planeación</a></li>
+			<li class="breadcrumb-item" aria-current="page">Reportes</li>
+			<li class="breadcrumb-item active" aria-current="page" id="act">Estructura PDD - Política pública</li>
+		</ul>
+	</nav>
+	<div class="form-container3">
+		<div class="abs-center" style="font-size:25px">
+            <span>Estructura PDD - Política pública</span><br>
+            <div class="hr-1"></div>
+        </div>
+		<br> <br>
+			<div class="row mt-3">
+				<div class="col-sm-4">
+					<div class="texto-archivo-plano mt-2 input-2">
+						<label>PDD: <b style="color: grey">*</b></label>
+					</div>
+					<select id="select_pdd" style="width: 100% !important;" class="form-control js-example-basic-single">
+					</select>
+				</div>
+			</div>
+		<br>
+		<div class="row containerButonReporteIP">
+			<div class="col-sm-12 ">
+				<button class="btnReporteIP mt-1" onclick="generarReporte(0)">PDF</button>
+				<button class="btnReporteIP mt-1" onclick="generarReporte(1)">Excel</button>
+				<button class="btnReporteIP mt-1" onclick="generarReporte(2)">Archivo Plano</button>
+			</div>
+		</div>
+
+		<br>
+		<br>
+<script th:inline="javascript">
+	let idPdds = 0;
+
+	$(document).ready(function() {
+        $('.js-example-basic-single').select2({
+            language : {
+                noResults : function() {return "No hay resultado";},
+                searching : function() {return "Buscando..";}
+            }
+        });
+	    cargarPdd();
+	    $('#select_pdd').next().find('.select2-selection').removeClass('requerido');
+		$("#select_pdd").on('change', function () {
+			$('#select_pdd').next().find('.select2-selection').removeClass('requerido');
+			idPdds = $(this).val();
+		});
+    });
+
+    function cargarPdd(){
+        $.ajax({
+            type: "GET",
+         	url: "/Segplan/obtener-todos-pdd-pddactivo-reportes-ip",
+			beforeSend: msgCargando(),
+            success: function (response) {
+				Swal.close();                
+                llenarSelectPdd(response)
+            }
+        });
+	}
+
+	function llenarSelectPdd(response){
+        let opt = '<option value="0">Seleccione una opción</option>';
+        for (let i = 0; i < response.lstObjectsDTO.length; i++) {
+            if (i==0) { 
+                idPdds = response.lstObjectsDTO[i].valor; 
+            }
+            opt +='<option value="' + response.lstObjectsDTO[i].valor + '" >' + response.lstObjectsDTO[i].nombre + '</option>';
+        }
+        $("#select_pdd").html(opt);
+        $("#select_pdd option[value="+ idPdds +"]").attr("selected",true);
+	}
+
+	function generarReporteXX(tipoRepo) {
+		if(idPdds != 0){
+            var tipoBlob = "application/pdf";
+            if (tipoRepo == 1) {
+                tipoBlob = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,";
+            }
+            if (tipoRepo == 2) {
+                tipoBlob = "text/csv;charset=utf-8,";
+            }
+            $.ajax({
+                type: "GET",
+                url: "/Segplan/insertar-entidades-temp",
+                beforeSend: msgCargando(),
+                success: function (resCreateTabla) {
+                    Swal.close();
+                    if (resCreateTabla.lstObjectsDTO[0].valor == 1) {
+                        $.ajax({
+                            type: "GET",			
+                            url: "/Segplan/obtener_reporte-politica-publica/" + idPdds + "/" + resCreateTabla.lstObjectsDTO[0].nombre + "/" + tipoRepo,
+                            responseType: 'Content-Type',
+                            beforeSend: msgCargando(),
+                            success: function (response) {
+                                Swal.close();
+                                if (response.codigoRespuesta == 200) {
+                                    var arrrayBuffer = base64ToArrayBuffer(response.reporteEnBytes); //data is the base64 encoded string
+                                    function base64ToArrayBuffer(base64) {
+                                        var binaryString = window.atob(base64);
+                                        var binaryLen = binaryString.length;
+                                        var bytes = new Uint8Array(binaryLen);
+                                        for (var i = 0; i < binaryLen; i++) {
+                                            var ascii = binaryString.charCodeAt(i);
+                                            bytes[i] = ascii;
+                                        }
+                                        return bytes;
+                                    }
+                                    var blob = new Blob([arrrayBuffer], {type: tipoBlob});
+                                    $.ajax({
+                                        type: "GET",
+                                        url: "/Segplan/eliminar-entidades-temp/"+resCreateTabla.lstObjectsDTO[0].nombre,
+                                        beforeSend: msgCargando(),
+                                        success: function (resDropTabla) {
+                                            Swal.close();
+                                            if (resDropTabla.lstObjectsDTO[0].valor == 1) {
+                                                var link = document.createElement('a');
+                                                link.href = window.URL.createObjectURL(blob);
+                                                if (tipoRepo == 2) {
+                                                    link.download = response.nombrePlantilla+".csv";
+                                                } else {
+                                                    link.download = response.nombrePlantilla;
+                                                }
+                                                link.click();
+                                            } else {
+                                                Swal.fire({
+                                                    title: "¡Información!",
+                                                    text: "No se encuentra información para los criterios de búsqueda ingresados",
+                                                    confirmButtonText: 'Aceptar',
+                                                    allowOutsideClick: () => false
+                                                });
+                                            }
+                                        }
+                                    });
+                                } else {
+                                    Swal.fire({
+                                        title: "¡Información!",
+                                        text: "No se encuentra información para los criterios de búsqueda ingresados",
+                                        confirmButtonText: 'Aceptar',
+                                        allowOutsideClick: () => false
+                                    });
+                                }
+                            }
+                        }); 
+                    } else {
+                        Swal.fire({
+                            title: "¡Información!",
+                            text: "No se ha podido generar el reporte, por favor intentar nuevamente, si el problema persiste informar al area de sistemas.",
+                            confirmButtonText: 'Aceptar',
+                            allowOutsideClick: () => false
+                        });
+                    }
+                }
+            });
+        }else{
+            validarSeleccionPdd();
+        }
+	}
+
+	function generarReporte(tipoRepo) {
+		if(idPdds != 0){
+            var tipoBlob = "application/pdf";
+            if (tipoRepo == 1) {
+                tipoBlob = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,";
+            }
+            if (tipoRepo == 2) {
+                tipoBlob = "text/csv;charset=utf-8,";
+            } 
+            $.ajax({
+                type: "GET",			
+                url: "/Segplan/obtener_reporte-politica-publica/" + idPdds + "/XXX/" + tipoRepo,
+                responseType: 'Content-Type',
+                beforeSend: msgCargando(),
+                success: function (response) {
+                    Swal.close();
+                    if (response.codigoRespuesta == 200) {
+                        var arrrayBuffer = base64ToArrayBuffer(response.reporteEnBytes); //data is the base64 encoded string
+                        function base64ToArrayBuffer(base64) {
+                            var binaryString = window.atob(base64);
+                            var binaryLen = binaryString.length;
+                            var bytes = new Uint8Array(binaryLen);
+                            for (var i = 0; i < binaryLen; i++) {
+                                var ascii = binaryString.charCodeAt(i);
+                                bytes[i] = ascii;
+                            }
+                            return bytes;
+                        }
+                        var blob = new Blob([arrrayBuffer], {type: tipoBlob});
+                        var link = document.createElement('a');
+                        link.href = window.URL.createObjectURL(blob);
+                        if (tipoRepo == 2) {
+                            link.download = response.nombrePlantilla+".csv";
+                        } else {
+                            link.download = response.nombrePlantilla;
+                        }
+                        link.click();
+                    } else {
+                        Swal.fire({
+                            title: "¡Información!",
+                            text: "No se encuentra información para los criterios de búsqueda ingresados",
+                            confirmButtonText: 'Aceptar',
+                            allowOutsideClick: () => false
+                        });
+                    }
+                }
+            });
+        }else{
+            validarSeleccionPdd();
+        }
+	}
+
+	function validarSeleccionPdd() {
+        $('#select_pdd').next().find('.select2-selection').addClass('requerido');
+        Swal.fire({
+            title: "¡Información!",
+            text: "Existen campos obligatorios que no se han registrado",
+            confirmButtonText: 'Aceptar',
+            allowOutsideClick: () => false
+        }); 
+    }
+
+    function msgCargando(){
+        Swal.fire({
+            title: 'Cargando...',
+            position: 'top',
+            allowOutsideClick: () => !Swal.isLoading(),
+            onBeforeOpen: () => { Swal.showLoading(); }
+        });
+    }
+
+</script>
+	</div>
+	<br/>
+	<footer th:replace="/home:: footer"></footer>
+</body>
+</html>

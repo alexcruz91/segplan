@@ -1,0 +1,5 @@
+--------------------------------------------------------
+--  DDL for Index I1940ID_GEO_LIMI_A
+--------------------------------------------------------
+
+  CREATE INDEX "SPDD"."I1940ID_GEO_LIMI_A" ON "SPDD"."A86" ("ID_GEO_LIMIT") PCTFREE 10 INITRANS 4 MAXTRANS 255 COMPUTE STATISTICS NOLOGGING  STORAGE( INITIAL 65536 NEXT 1048576 MAXEXTENTS 2147483645) TABLESPACE "USERS"

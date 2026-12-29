@@ -1,0 +1,1359 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.16.0.final using JasperReports Library version 6.16.0-48579d909b7943b64690c65c71e07e0b80981928  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="CT_InformeDetallado" pageWidth="1210" pageHeight="1200" whenNoDataType="NoPages" columnWidth="1170" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" isSummaryNewPage="true" uuid="b9213412-10b3-43dc-8f20-45b06c82250e">
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="BD_ORACLE"/>
+	<property name="ireport.jasperserver.url" value="http://10.8.14.46:8080/jasperserver/"/>
+	<property name="ireport.jasperserver.user" value="admin_reportes"/>
+	<property name="ireport.jasperserver.reportUnit" value="/reports/Reportes_POAI/Reportes_PA_Cronograma_Tareas/CT_NumericoPeriodicidad_HIS"/>
+	<property name="ireport.jasperserver.report.resource" value="/reports/Reportes_POAI/Reportes_PA_Cronograma_Tareas/CT_NumericoPeriodicidad_HIS_files/main_jrxml"/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w1" value="172"/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w2" value="822"/>
+	<property name="com.jaspersoft.studio.property.dataset.dialog.DatasetDialog.sash.w1" value="578"/>
+	<property name="com.jaspersoft.studio.property.dataset.dialog.DatasetDialog.sash.w2" value="411"/>
+	<property name="com.jaspersoft.studio.unit." value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.pageHeight" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.pageWidth" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.topMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.bottomMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.leftMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.rightMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.columnWidth" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.columnSpacing" value="pixel"/>
+	<property name="net.sf.jasperreports.export.xls.ignore.graphics" value="false"/>
+	<property name="net.sf.jasperreports.export.xls.ignore.paginated" value="false"/>
+	<property name="net.sf.jasperreports.export.csv.write.bom" value="true"/>
+	<property name="net.sf.jasperreports.export.xls.remove.empty.space.between.rows" value="true"/>
+	<property name="net.sf.jasperreports.export.xls.one.page.per.sheet" value="false"/>
+	<property name="net.sf.jasperreports.print.create.bookmarks" value="false"/>
+	<subDataset name="Dataset1" uuid="07835579-60fa-40ff-b478-0d68659d3d95">
+		<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+		<property name="com.jaspersoft.studio.data.defaultdataadapter" value="BD_ORACLE"/>
+		<queryString language="SQL">
+			<![CDATA[SELECT DISTINCT programa.VIGENCIA AS anio_pdd,
+	programa.MES,
+	programa.VALOR AS programado,
+	seguimiento_tarea.EJECUTADO 
+FROM  
+	(
+		SELECT DISTINCT fnivel.ID_PLAN_DESARROLLO, fnivel.DESCRIPCION AS NIVEL1, fnivel.COD_NIVEL AS COD_NIVEL,
+		fatri1.NUMERO||' - '||fatri1.DENOMINACION AS SUB_NIVEL1  , 
+		fatri1.NUMERO AS COD_SUBNIVEL_1,
+		(CASE WHEN fnivel2.DESCRIPCION IS NULL THEN '' ELSE fnivel2.DESCRIPCION END) AS NIVEL2, 
+		(CASE WHEN fatri2.DENOMINACION IS NULL THEN '' ELSE fatri2.NUMERO||' - '||fatri2.DENOMINACION END) AS SUB_NIVEL2, 
+		fatri2.NUMERO AS COD_SUBNIVEL2,
+		fatri2.ID_ATRIBUTO AS ID_SUBNIVEL2,
+		(CASE WHEN fnivel3.DESCRIPCION IS NULL THEN '' ELSE fnivel3.DESCRIPCION END) AS NIVEL3, 
+		(CASE WHEN fatri3.DENOMINACION IS NULL THEN '' ELSE fatri3.NUMERO||' - '||fatri3.DENOMINACION END) AS SUB_NIVEL3,
+		fatri3.NUMERO AS COD_SUBNIVEL3
+		FROM SPDD_PDD_NIVEL fnivel
+		INNER JOIN SPDD_PDD_NIVEL_ATRIBUTO fatri1 ON fnivel.ID_PDD_NIVEL = fatri1.ID_PDD_NIVEL
+		LEFT JOIN SPDD_PDD_NIVEL_ATRIBUTO fatri2 ON fatri1.ID_ATRIBUTO = fatri2.ID_ATRIBUTO_PADRE 
+		LEFT JOIN SPDD_PDD_NIVEL fnivel2 ON fatri2.ID_PDD_NIVEL = fnivel2.ID_PDD_NIVEL 
+		LEFT JOIN SPDD_PDD_NIVEL_ATRIBUTO fatri3 ON fatri2.ID_ATRIBUTO = fatri3.ID_ATRIBUTO_PADRE 
+		LEFT JOIN SPDD_PDD_NIVEL fnivel3 ON fatri3.ID_PDD_NIVEL = fnivel3.ID_PDD_NIVEL
+		LEFT JOIN SPDD_PDD_NIVEL_ATRIBUTO fatri4 ON fatri3.ID_ATRIBUTO = fatri4.ID_ATRIBUTO_PADRE
+		INNER JOIN SPDD_BP_PROY_INV_ATRIB_PDD finva ON finva.ID_ATRIBUTO = fatri2.ID_ATRIBUTO
+		) PDD_NIVELES,
+	(	
+		SELECT DISTINCT PDL.ID_PLAN_DESARROLLO, fnivel.DESCRIPCION AS NIVEL1, fnivel.COD_NIVEL AS COD_NIVEL,
+		fatri1.NUMERO||' - '||fatri1.DENOMINACION AS SUB_NIVEL1  , 
+		fatri1.NUMERO AS COD_SUBNIVEL_1,
+		(CASE WHEN fnivel2.DESCRIPCION IS NULL THEN '' ELSE fnivel2.DESCRIPCION END) AS NIVEL2, 
+		(CASE WHEN fatri2.DENOMINACION IS NULL THEN '' ELSE fatri2.NUMERO||' - '||fatri2.DENOMINACION END) AS SUB_NIVEL2, 
+		fatri2.NUMERO AS COD_SUBNIVEL2,
+		fatri2.ID_ATRIBUTO AS ID_SUBNIVEL2,
+		(CASE WHEN fnivel3.DESCRIPCION IS NULL THEN '' ELSE fnivel3.DESCRIPCION END) AS NIVEL3, 
+		(CASE WHEN fatri3.DENOMINACION IS NULL THEN '' ELSE fatri3.NUMERO||' - '||fatri3.DENOMINACION END) AS SUB_NIVEL3,
+		fatri3.NUMERO AS COD_SUBNIVEL3
+		FROM SPDD_PDL_NIVEL fnivel
+		INNER JOIN SPDD_PDL PDL ON PDL.ID_PLAN_LOCAL = fnivel.ID_PLAN_LOCAL
+		INNER JOIN SPDD_PDD PDD ON PDD.ID_PLAN_DESARROLLO = PDL.ID_PLAN_DESARROLLO 
+		INNER JOIN SPDD_PDL_NIVEL_ATRIBUTO fatri1 ON fnivel.ID_PDL_NIVEL = fatri1.ID_PDL_NIVEL
+		LEFT JOIN SPDD_PDL_NIVEL_ATRIBUTO fatri2 ON fatri1.ID_ATRIBUTO = fatri2.ID_ATRIBUTO_PADRE 
+		LEFT JOIN SPDD_PDL_NIVEL fnivel2 ON fatri2.ID_PDL_NIVEL = fnivel2.ID_PDL_NIVEL 
+		LEFT JOIN SPDD_PDL_NIVEL_ATRIBUTO fatri3 ON fatri2.ID_ATRIBUTO = fatri3.ID_ATRIBUTO_PADRE 
+		LEFT JOIN SPDD_PDL_NIVEL fnivel3 ON fatri3.ID_PDL_NIVEL = fnivel3.ID_PDL_NIVEL 
+		LEFT JOIN SPDD_PDL_NIVEL_ATRIBUTO fatri4 ON fatri3.ID_ATRIBUTO = fatri4.ID_ATRIBUTO_PADRE
+		INNER JOIN SPDD_BP_PROY_INV_ATRIB_PDL finva ON finva.ID_ATRIBUTO = fatri2.ID_ATRIBUTO
+		) PDL_NIVELES,
+	SPDD_PDD pdd
+	INNER JOIN SPDD_BP_PROYECTO_INVERSION proyecto
+		ON proyecto.ID_PLAN_DESARROLLO = pdd.ID_PLAN_DESARROLLO
+	LEFT JOIN SPDD_BP_PROY_INV_ATRIB_PDL sbpiapl  
+		ON proyecto.ID_PROY_INVERSION = sbpiapl.ID_PROY_INVERSION 
+	LEFT JOIN SPDD_BP_PROY_INV_ATRIB_PDD sbpiapd  
+		ON proyecto.ID_PROY_INVERSION = sbpiapd.ID_PROY_INVERSION
+	INNER JOIN SPDD_REPORTE_ENTIDAD reporte_entidad
+		ON reporte_entidad.CODIGO_DISTRITAL = proyecto.CODIGO_ENTIDAD 
+	INNER JOIN SPDD_PA_CRONOGRAMA_HIS cronograma
+		ON cronograma.ID_PROY_INVERSION = proyecto.ID_PROY_INVERSION
+	INNER JOIN SPDD_PA_CRONOGRAMA_TAREA_HIS tarea
+		ON tarea.ID_PA_CRONOGRAMA = cronograma.ID_PA_CRONOGRAMA 
+		AND tarea.VERSION_CRONO = cronograma.VERSION
+	INNER JOIN SPDD_PA_CRONOGRAMA_PROGAMA_HIS programa
+		ON programa.ID_TAREA = tarea.ID_TAREA 
+		AND programa.VERSION = tarea.VERSION
+	LEFT JOIN SPDD_PA_CRONOGRA_TAREA_ACT_HIS tarea_actividad
+		ON  tarea.ID_TAREA = tarea_actividad.ID_TAREA 
+		AND tarea.VERSION = tarea_actividad.VERSION_TAREA 
+	LEFT JOIN SPDD_PA_TAREA_SEG_HIS seguimiento_tarea
+		ON tarea.ID_TAREA = seguimiento_tarea.ID_TAREA 
+		AND tarea.ID_VALIDACION = seguimiento_tarea.VERSION
+		AND programa.VIGENCIA = seguimiento_tarea.VIGENCIA 
+		AND programa.MES = seguimiento_tarea.MES 
+	INNER JOIN SPDD_BP_PROY_INV_ACTIVIDAD nombre_actividad
+		ON nombre_actividad.ID_ACTIVIDAD = tarea_actividad.ID_ACTIVIDAD 
+	INNER JOIN SPDD_ARGUMENTO_LISTA_SIMPLE magnitud_actividad
+		ON nombre_actividad.ID_LS_UNIDAD_MEDIDA = magnitud_actividad.ID_ARGUMENTO
+	WHERE PDL_NIVELES.ID_PLAN_DESARROLLO = pdd.ID_PLAN_DESARROLLO
+	AND pdd.ID_PLAN_DESARROLLO = PDD_NIVELES.ID_PLAN_DESARROLLO
+	AND (PDD_NIVELES.ID_SUBNIVEL2 = sbpiapd.ID_ATRIBUTO OR (sbpiapl.ID_ATRIBUTO = PDL_NIVELES.ID_SUBNIVEL2 AND PDD_NIVELES.COD_SUBNIVEL2 = PDL_NIVELES.COD_SUBNIVEL2))
+	ORDER BY programa.VIGENCIA, programa.MES]]>
+		</queryString>
+		<field name="MES" class="java.math.BigDecimal">
+			<property name="com.jaspersoft.studio.field.name" value="MES"/>
+			<property name="com.jaspersoft.studio.field.label" value="MES"/>
+		</field>
+	</subDataset>
+	<parameter name="PDD" class="java.lang.String"/>
+	<parameter name="ANIO" class="java.lang.String"/>
+	<parameter name="VERSION" class="java.lang.String"/>
+	<parameter name="VALIDACION" class="java.lang.String"/>
+	<parameter name="NIVEL1" class="java.lang.String"/>
+	<parameter name="NIVEL2" class="java.lang.String"/>
+	<parameter name="NIVEL3" class="java.lang.String"/>
+	<parameter name="ID_PROYECTO" class="java.lang.String"/>
+	<parameter name="IsOnServer" class="java.lang.Boolean"/>
+	<parameter name="PLANIFICACION" class="java.lang.String"/>
+	<parameter name="P_LOGO_ALCALDIA" class="java.lang.String"/>
+	<parameter name="output" class="java.lang.String"/>
+	<parameter name="SUB_TEMPLATE4" class="net.sf.jasperreports.engine.JasperReport"/>
+	<parameter name="SUB_TEMPLATE5" class="net.sf.jasperreports.engine.JasperReport"/>
+	<parameter name="SUB_TEMPLATE6" class="net.sf.jasperreports.engine.JasperReport"/>
+	<parameter name="SUB_TEMPLATE7" class="net.sf.jasperreports.engine.JasperReport"/>
+	<parameter name="SUB_TEMPLATE8" class="net.sf.jasperreports.engine.JasperReport"/>
+	<parameter name="SUB_TEMPLATE9" class="net.sf.jasperreports.engine.JasperReport"/>
+	<parameter name="SUB_TEMPLATE10" class="net.sf.jasperreports.engine.JasperReport"/>
+	<parameter name="SUB_TEMPLATE11" class="net.sf.jasperreports.engine.JasperReport"/>
+	<parameter name="SUB_TEMPLATE12" class="net.sf.jasperreports.engine.JasperReport"/>
+	<parameter name="SUB_TEMPLATE13" class="net.sf.jasperreports.engine.JasperReport"/>
+	<parameter name="SUB_TEMPLATE14" class="net.sf.jasperreports.engine.JasperReport"/>
+	<parameter name="SUB_TEMPLATE3" class="net.sf.jasperreports.engine.JasperReport"/>
+	<parameter name="SUB_TEMPLATE2" class="net.sf.jasperreports.engine.JasperReport"/>
+	<parameter name="SUB_TEMPLATE15" class="net.sf.jasperreports.engine.JasperReport"/>
+	<parameter name="LOGO_CHECK_TRUE" class="java.lang.String"/>
+	<parameter name="LOGO_CHECK_FALSE" class="java.lang.String"/>
+	<queryString language="SQL">
+		<![CDATA[SELECT DISTINCT (SELECT ARGUMENTO FROM SPDD_PARAMETRO_GENERAl WHERE NOMBRE = 'NOMBRE_SISTEMA') AS NOMBRE_SISTEMA,
+	pdd.ID_PLAN_DESARROLLO , cronograma.VIGENCIA AS ANIO, 
+	pdd.ID_PLAN_DESARROLLO||' - '||pdd.NOMBRE_PLAN AS PDD,
+	PDD_NIVELES.COD_SUBNIVEL_1, PDD_NIVELES.NIVEL1, PDD_NIVELES.SUB_NIVEL1,
+	PDD_NIVELES.COD_SUBNIVEL2, PDD_NIVELES.NIVEL2, PDD_NIVELES.SUB_NIVEL2,	
+	PDD_NIVELES.COD_SUBNIVEL3, PDD_NIVELES.NIVEL3, PDD_NIVELES.SUB_NIVEL3,
+	proyecto.CODIGO, proyecto.CODIGO ||' - '||proyecto.NOMBRE AS proyecto,
+	proyecto.CODIGO_ENTIDAD, proyecto.ID_PROY_INVERSION , proyecto.CODIGO_ENTIDAD||' - '||reporte_entidad.NOMBRE AS entidad,
+	TO_CHAR((SELECT FECHA_REPORTE FROM SPDD_PA_AFS_PLANIFICACION WHERE ID_PLANIFICACION = $P{PLANIFICACION}),'DD/MM/YYYY') AS FECHA_REPORTE,
+(SELECT RESULTADO FROM SPDD_PA_AFS_PLANIFICACION INNER JOIN SPDD_ARGUMENTO_LISTA_SIMPLE ON ID_LS_PROCESO = ID_ARGUMENTO WHERE ID_PLANIFICACION = $P{PLANIFICACION}) AS Version,
+(SELECT ARGUMENTO FROM SPDD_PARAMETRO_GENERAl WHERE NOMBRE = 'ENTIDAD_REPORTES') AS ENTIDAD_REPORTES,
+    (SELECT ARGUMENTO FROM SPDD_PARAMETRO_GENERAl WHERE NOMBRE = 'SUBSECRETARIA_REPORTES') AS SUBSECRETARIA_REPORTES,
+	tarea.ID_TAREA,
+	tarea.CODIGO,
+	(CASE WHEN tarea_padre.ID_TAREA_PADRE IS NOT NULL THEN tarea_padre_padre.CODIGO||'.'||tarea_padre.CODIGO ||'.'||tarea.CODIGO 
+		WHEN tarea.ID_TAREA_PADRE IS NOT NULL AND tarea_padre.ID_TAREA_PADRE IS NULL THEN tarea_padre.CODIGO ||'.'||tarea.CODIGO
+		WHEN tarea.ID_TAREA_PADRE IS NULL THEN tarea.CODIGO||''
+		ELSE NULL END) ||'. '||tarea.DESCRIPCION AS tarea, 
+	tarea.HITO
+	FROM  
+	(
+		SELECT DISTINCT fnivel.ID_PLAN_DESARROLLO, fnivel.DESCRIPCION AS NIVEL1, fnivel.COD_NIVEL AS COD_NIVEL,
+		fatri1.NUMERO||' - '||fatri1.DENOMINACION AS SUB_NIVEL1  , 
+		fatri1.NUMERO AS COD_SUBNIVEL_1,
+		(CASE WHEN fnivel2.DESCRIPCION IS NULL THEN '' ELSE fnivel2.DESCRIPCION END) AS NIVEL2, 
+		(CASE WHEN fatri2.DENOMINACION IS NULL THEN '' ELSE fatri2.NUMERO||' - '||fatri2.DENOMINACION END) AS SUB_NIVEL2, 
+		fatri2.NUMERO AS COD_SUBNIVEL2,
+		fatri2.ID_ATRIBUTO AS ID_SUBNIVEL2,
+		(CASE WHEN fnivel3.DESCRIPCION IS NULL THEN '' ELSE fnivel3.DESCRIPCION END) AS NIVEL3, 
+		(CASE WHEN fatri3.DENOMINACION IS NULL THEN '' ELSE fatri3.NUMERO||' - '||fatri3.DENOMINACION END) AS SUB_NIVEL3,
+		fatri3.NUMERO AS COD_SUBNIVEL3
+		FROM SPDD_PDD_NIVEL fnivel
+		INNER JOIN SPDD_PDD_NIVEL_ATRIBUTO fatri1 ON fnivel.ID_PDD_NIVEL = fatri1.ID_PDD_NIVEL
+		INNER JOIN SPDD_PDD_NIVEL_ATRIBUTO fatri2 ON fatri1.ID_ATRIBUTO = fatri2.ID_ATRIBUTO_PADRE 
+		INNER JOIN SPDD_PDD_NIVEL fnivel2 ON fatri2.ID_PDD_NIVEL = fnivel2.ID_PDD_NIVEL 
+		LEFT JOIN SPDD_PDD_NIVEL_ATRIBUTO fatri3 ON fatri2.ID_ATRIBUTO = fatri3.ID_ATRIBUTO_PADRE 
+		LEFT JOIN SPDD_PDD_NIVEL fnivel3 ON fatri3.ID_PDD_NIVEL = fnivel3.ID_PDD_NIVEL
+		LEFT JOIN SPDD_PDD_NIVEL_ATRIBUTO fatri4 ON fatri3.ID_ATRIBUTO = fatri4.ID_ATRIBUTO_PADRE
+		) PDD_NIVELES LEFT JOIN 
+	(	
+		SELECT DISTINCT PDL.ID_PLAN_DESARROLLO, fnivel.DESCRIPCION AS NIVEL1, fnivel.COD_NIVEL AS COD_NIVEL,
+		fatri1.NUMERO||' - '||fatri1.DENOMINACION AS SUB_NIVEL1  , 
+		fatri1.NUMERO AS COD_SUBNIVEL_1,
+		(CASE WHEN fnivel2.DESCRIPCION IS NULL THEN '' ELSE fnivel2.DESCRIPCION END) AS NIVEL2, 
+		(CASE WHEN fatri2.DENOMINACION IS NULL THEN '' ELSE fatri2.NUMERO||' - '||fatri2.DENOMINACION END) AS SUB_NIVEL2, 
+		fatri2.NUMERO AS COD_SUBNIVEL2,
+		fatri2.ID_ATRIBUTO AS ID_SUBNIVEL2,
+		(CASE WHEN fnivel3.DESCRIPCION IS NULL THEN '' ELSE fnivel3.DESCRIPCION END) AS NIVEL3, 
+		(CASE WHEN fatri3.DENOMINACION IS NULL THEN '' ELSE fatri3.NUMERO||' - '||fatri3.DENOMINACION END) AS SUB_NIVEL3,
+		fatri3.NUMERO AS COD_SUBNIVEL3
+		FROM SPDD_PDL_NIVEL fnivel
+		INNER JOIN SPDD_PDL PDL ON PDL.ID_PLAN_LOCAL = fnivel.ID_PLAN_LOCAL
+		INNER JOIN SPDD_PDD PDD ON PDD.ID_PLAN_DESARROLLO = PDL.ID_PLAN_DESARROLLO 
+		INNER JOIN SPDD_PDL_NIVEL_ATRIBUTO fatri1 ON fnivel.ID_PDL_NIVEL = fatri1.ID_PDL_NIVEL
+		INNER JOIN SPDD_PDL_NIVEL_ATRIBUTO fatri2 ON fatri1.ID_ATRIBUTO = fatri2.ID_ATRIBUTO_PADRE 
+		INNER JOIN SPDD_PDL_NIVEL fnivel2 ON fatri2.ID_PDL_NIVEL = fnivel2.ID_PDL_NIVEL 
+		LEFT JOIN SPDD_PDL_NIVEL_ATRIBUTO fatri3 ON fatri2.ID_ATRIBUTO = fatri3.ID_ATRIBUTO_PADRE 
+		LEFT JOIN SPDD_PDL_NIVEL fnivel3 ON fatri3.ID_PDL_NIVEL = fnivel3.ID_PDL_NIVEL 
+		LEFT JOIN SPDD_PDL_NIVEL_ATRIBUTO fatri4 ON fatri3.ID_ATRIBUTO = fatri4.ID_ATRIBUTO_PADRE
+		) PDL_NIVELES ON PDD_NIVELES.ID_PLAN_DESARROLLO = PDL_NIVELES.ID_PLAN_DESARROLLO
+	INNER JOIN SPDD_PDD pdd ON PDD_NIVELES.ID_PLAN_DESARROLLO = pdd.ID_PLAN_DESARROLLO 
+	INNER JOIN SPDD_BP_PROYECTO_INVERSION proyecto
+		ON proyecto.ID_PLAN_DESARROLLO = pdd.ID_PLAN_DESARROLLO
+	LEFT JOIN SPDD_BP_PROY_INV_ATRIB_PDL sbpiapl  
+		ON proyecto.ID_PROY_INVERSION = sbpiapl.ID_PROY_INVERSION 
+	LEFT JOIN SPDD_BP_PROY_INV_ATRIB_PDD sbpiapd  
+		ON proyecto.ID_PROY_INVERSION = sbpiapd.ID_PROY_INVERSION
+	INNER JOIN SPDD_REPORTE_ENTIDAD reporte_entidad
+		ON reporte_entidad.CODIGO_DISTRITAL = proyecto.CODIGO_ENTIDAD
+	INNER JOIN SPDD_ENTIDAD entidad
+		ON reporte_entidad.CODIGO_DISTRITAL = entidad.CODIGO_ENTIDAD 
+	INNER JOIN SPDD_PA_CRONOGRAMA_HIS cronograma
+		ON cronograma.ID_PROY_INVERSION = proyecto.ID_PROY_INVERSION
+	INNER JOIN SPDD_PA_CRONOGRAMA_TAREA_HIS tarea
+		ON tarea.ID_PA_CRONOGRAMA = cronograma.ID_PA_CRONOGRAMA 
+		AND tarea.VERSION_CRONO = cronograma.VERSION
+	LEFT JOIN SPDD_PA_CRONOGRAMA_TAREA_HIS tarea_padre
+		ON tarea.ID_TAREA_PADRE = tarea_padre.ID_TAREA 
+	LEFT JOIN SPDD_PA_CRONOGRAMA_TAREA_HIS tarea_padre_padre
+		ON tarea_padre.ID_TAREA_PADRE = tarea_padre_padre.ID_TAREA
+	LEFT JOIN SPDD_PA_CRONOGRAMA_PROGAMA_HIS programa
+		ON programa.ID_TAREA = tarea.ID_TAREA 
+		AND programa.VERSION = tarea.VERSION
+	LEFT JOIN SPDD_PA_CRONOGRA_TAREA_ACT_HIS tarea_actividad
+		ON  tarea.ID_TAREA = tarea_actividad.ID_TAREA 
+		AND tarea.VERSION = tarea_actividad.VERSION_TAREA 
+	LEFT JOIN SPDD_PA_TAREA_SEG_HIS seguimiento_tarea
+		ON tarea.ID_TAREA = seguimiento_tarea.ID_TAREA 
+		AND tarea.ID_VALIDACION = seguimiento_tarea.VERSION
+		AND programa.VIGENCIA = seguimiento_tarea.VIGENCIA 
+		AND programa.MES = seguimiento_tarea.MES 
+	LEFT JOIN SPDD_BP_PROY_INV_ACTIVIDAD nombre_actividad
+		ON nombre_actividad.ID_ACTIVIDAD = tarea_actividad.ID_ACTIVIDAD 
+	LEFT JOIN SPDD_ARGUMENTO_LISTA_SIMPLE magnitud_actividad
+		ON nombre_actividad.ID_LS_UNIDAD_MEDIDA = magnitud_actividad.ID_ARGUMENTO
+	WHERE (PDD_NIVELES.ID_SUBNIVEL2 = sbpiapd.ID_ATRIBUTO OR (sbpiapl.ID_ATRIBUTO = PDL_NIVELES.ID_SUBNIVEL2 AND PDD_NIVELES.COD_SUBNIVEL2 = PDL_NIVELES.COD_SUBNIVEL2))
+	AND tarea.PONDERACION IS NOT NULL
+	AND pdd.ID_PLAN_DESARROLLO = $P{PDD}
+	AND (tarea.VERSION IN ($P!{VERSION}) OR tarea.ID_VALIDACION IN ($P!{VALIDACION}))
+	AND ($P{ID_PROYECTO} IS NULL OR proyecto.ID_PROY_INVERSION IN ($P!{ID_PROYECTO}) OR $P!{ID_PROYECTO} = 0)
+	AND (PDD_NIVELES.COD_SUBNIVEL_1 = $P{NIVEL1} OR $P{NIVEL1}=0)
+	AND (PDD_NIVELES.COD_SUBNIVEL2 = $P{NIVEL2} OR $P{NIVEL2}=0)
+	AND (PDD_NIVELES.COD_SUBNIVEL3 = $P{NIVEL3} OR $P{NIVEL3}=0)
+	ORDER BY  proyecto.CODIGO_ENTIDAD, PDD_NIVELES.COD_SUBNIVEL_1, PDD_NIVELES.COD_SUBNIVEL2, PDD_NIVELES.COD_SUBNIVEL3, proyecto.CODIGO, tarea.CODIGO]]>
+	</queryString>
+	<field name="NOMBRE_SISTEMA" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="NOMBRE_SISTEMA"/>
+		<property name="com.jaspersoft.studio.field.label" value="NOMBRE_SISTEMA"/>
+	</field>
+	<field name="ID_PLAN_DESARROLLO" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="ID_PLAN_DESARROLLO"/>
+		<property name="com.jaspersoft.studio.field.label" value="ID_PLAN_DESARROLLO"/>
+	</field>
+	<field name="ANIO" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="ANIO"/>
+		<property name="com.jaspersoft.studio.field.label" value="ANIO"/>
+	</field>
+	<field name="PDD" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="PDD"/>
+		<property name="com.jaspersoft.studio.field.label" value="PDD"/>
+	</field>
+	<field name="COD_SUBNIVEL_1" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="COD_SUBNIVEL_1"/>
+		<property name="com.jaspersoft.studio.field.label" value="COD_SUBNIVEL_1"/>
+	</field>
+	<field name="NIVEL1" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="NIVEL1"/>
+		<property name="com.jaspersoft.studio.field.label" value="NIVEL1"/>
+	</field>
+	<field name="SUB_NIVEL1" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="SUB_NIVEL1"/>
+		<property name="com.jaspersoft.studio.field.label" value="SUB_NIVEL1"/>
+	</field>
+	<field name="COD_SUBNIVEL2" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="COD_SUBNIVEL2"/>
+		<property name="com.jaspersoft.studio.field.label" value="COD_SUBNIVEL2"/>
+	</field>
+	<field name="NIVEL2" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="NIVEL2"/>
+		<property name="com.jaspersoft.studio.field.label" value="NIVEL2"/>
+	</field>
+	<field name="SUB_NIVEL2" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="SUB_NIVEL2"/>
+		<property name="com.jaspersoft.studio.field.label" value="SUB_NIVEL2"/>
+	</field>
+	<field name="COD_SUBNIVEL3" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="COD_SUBNIVEL3"/>
+		<property name="com.jaspersoft.studio.field.label" value="COD_SUBNIVEL3"/>
+	</field>
+	<field name="NIVEL3" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="NIVEL3"/>
+		<property name="com.jaspersoft.studio.field.label" value="NIVEL3"/>
+	</field>
+	<field name="SUB_NIVEL3" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="SUB_NIVEL3"/>
+		<property name="com.jaspersoft.studio.field.label" value="SUB_NIVEL3"/>
+	</field>
+	<field name="CODIGO" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="CODIGO"/>
+		<property name="com.jaspersoft.studio.field.label" value="CODIGO"/>
+	</field>
+	<field name="PROYECTO" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="PROYECTO"/>
+		<property name="com.jaspersoft.studio.field.label" value="PROYECTO"/>
+	</field>
+	<field name="CODIGO_ENTIDAD" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="CODIGO_ENTIDAD"/>
+		<property name="com.jaspersoft.studio.field.label" value="CODIGO_ENTIDAD"/>
+	</field>
+	<field name="ID_PROY_INVERSION" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="ID_PROY_INVERSION"/>
+		<property name="com.jaspersoft.studio.field.label" value="ID_PROY_INVERSION"/>
+	</field>
+	<field name="ENTIDAD" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="ENTIDAD"/>
+		<property name="com.jaspersoft.studio.field.label" value="ENTIDAD"/>
+	</field>
+	<field name="FECHA_REPORTE" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="FECHA_REPORTE"/>
+		<property name="com.jaspersoft.studio.field.label" value="FECHA_REPORTE"/>
+	</field>
+	<field name="VERSION" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="VERSION"/>
+		<property name="com.jaspersoft.studio.field.label" value="VERSION"/>
+	</field>
+	<field name="ENTIDAD_REPORTES" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="ENTIDAD_REPORTES"/>
+		<property name="com.jaspersoft.studio.field.label" value="ENTIDAD_REPORTES"/>
+	</field>
+	<field name="SUBSECRETARIA_REPORTES" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="SUBSECRETARIA_REPORTES"/>
+		<property name="com.jaspersoft.studio.field.label" value="SUBSECRETARIA_REPORTES"/>
+	</field>
+	<field name="ID_TAREA" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="ID_TAREA"/>
+		<property name="com.jaspersoft.studio.field.label" value="ID_TAREA"/>
+	</field>
+	<field name="TAREA" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="TAREA"/>
+		<property name="com.jaspersoft.studio.field.label" value="TAREA"/>
+	</field>
+	<field name="HITO" class="java.lang.Boolean">
+		<property name="com.jaspersoft.studio.field.name" value="HITO"/>
+		<property name="com.jaspersoft.studio.field.label" value="HITO"/>
+	</field>
+	<group name="Entidad" isStartNewPage="true" isReprintHeaderOnEachPage="true">
+		<groupExpression><![CDATA[$F{CODIGO_ENTIDAD}]]></groupExpression>
+		<groupHeader>
+			<band height="30">
+				<printWhenExpression><![CDATA[$P{output}.equals("PDF") || ($P{output}.equals("EXCEL") && $V{PAGE_NUMBER}==1)||($P{output}.equals("csv") && $V{PAGE_NUMBER}==1)]]></printWhenExpression>
+				<textField>
+					<reportElement x="305" y="0" width="560" height="20" uuid="31811666-f4e5-4abf-a4e6-e51c8e906d21"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{ENTIDAD}==null?" ":$F{ENTIDAD}]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupHeader>
+	</group>
+	<group name="Nivel1" isStartNewPage="true">
+		<groupExpression><![CDATA[$F{SUB_NIVEL1}]]></groupExpression>
+		<groupHeader>
+			<band height="39">
+				<textField>
+					<reportElement x="0" y="0" width="890" height="20" uuid="a3f5b37d-2633-4333-8a49-78d87fa9dffc">
+						<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
+					</reportElement>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font isBold="true"/>
+						<paragraph leftIndent="3"/>
+					</textElement>
+					<textFieldExpression><![CDATA[($F{NIVEL1}==null?" ":$F{NIVEL1})+($F{NIVEL2}==null?" ":(" / "+$F{NIVEL2}))+" / Proyecto / Tarea / Actividad"]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight">
+					<reportElement stretchType="ContainerHeight" mode="Opaque" x="0" y="20" width="890" height="19" backcolor="#EDEDED" uuid="e97f8824-23b2-40e1-a128-d338ac96620c">
+						<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
+					</reportElement>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font isBold="true"/>
+						<paragraph leftIndent="3"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{SUB_NIVEL1}==null?" ":$F{SUB_NIVEL1}]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupHeader>
+	</group>
+	<group name="Programa" isStartNewPage="true">
+		<groupExpression><![CDATA[$F{SUB_NIVEL2}]]></groupExpression>
+		<groupHeader>
+			<band height="20">
+				<textField textAdjust="StretchHeight">
+					<reportElement stretchType="ContainerHeight" mode="Opaque" x="0" y="0" width="890" height="20" backcolor="#E2EFDA" uuid="437323d7-4cb0-477f-9861-d92417e1a2c9">
+						<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
+					</reportElement>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font isBold="true"/>
+						<paragraph leftIndent="3"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{SUB_NIVEL2}==null?" ":$F{SUB_NIVEL2}]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupHeader>
+	</group>
+	<group name="Proyecto" isStartNewPage="true">
+		<groupExpression><![CDATA[$F{PROYECTO}]]></groupExpression>
+		<groupHeader>
+			<band height="20">
+				<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+					<reportElement stretchType="ContainerHeight" mode="Opaque" x="0" y="0" width="890" height="20" backcolor="#FCE4D6" uuid="30aad357-6d34-4292-bc4a-eb261bafe27a">
+						<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
+					</reportElement>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font isBold="true"/>
+						<paragraph leftIndent="3"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{PROYECTO}==null?" ":$F{PROYECTO}]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupHeader>
+	</group>
+	<group name="Tarea">
+		<groupExpression><![CDATA[$F{TAREA}]]></groupExpression>
+		<groupHeader>
+			<band height="20">
+				<staticText>
+					<reportElement mode="Opaque" x="0" y="0" width="260" height="20" backcolor="#BDD7EE" uuid="9855aa40-f224-4096-8fff-4d800cb37824"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Items (Tareas)]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Opaque" x="260" y="0" width="630" height="20" backcolor="#BDD7EE" uuid="d412e107-bc92-47ab-babf-a02102a98258"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Actividades del Proyecto Asociadas a la Tarea]]></text>
+				</staticText>
+			</band>
+			<band height="32">
+				<textField textAdjust="StretchHeight">
+					<reportElement stretchType="ElementGroupHeight" isPrintRepeatedValues="false" x="1" y="0" width="258" height="32" uuid="eb910a8e-3da4-4e5f-88dd-99894d6c9cea">
+						<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+						<property name="com.jaspersoft.studio.unit.x" value="px"/>
+					</reportElement>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<paragraph leftIndent="3"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{TAREA}==null?" ":$F{TAREA}]]></textFieldExpression>
+				</textField>
+				<line>
+					<reportElement stretchType="ElementGroupHeight" x="0" y="0" width="1" height="32" uuid="50d75e5b-6d20-4d9b-a09f-52e6d2c8cbd8"/>
+					<graphicElement>
+						<pen lineWidth="1.0"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement stretchType="ElementGroupHeight" x="890" y="0" width="1" height="32" uuid="94272de6-ac06-478e-82eb-f333e40ce4c9"/>
+					<graphicElement>
+						<pen lineWidth="1.0"/>
+					</graphicElement>
+				</line>
+				<subreport>
+					<reportElement x="261" y="0" width="628" height="32" uuid="23e789b8-b69e-47cb-b95d-264fb4d4d7de">
+						<property name="com.jaspersoft.studio.unit.x" value="px"/>
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					</reportElement>
+					<subreportParameter name="PDD">
+						<subreportParameterExpression><![CDATA[$F{ID_PLAN_DESARROLLO}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="ANIO">
+						<subreportParameterExpression><![CDATA[$F{ANIO}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="ID_ENTIDAD">
+						<subreportParameterExpression><![CDATA[$F{CODIGO_ENTIDAD}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="ID_TAREA">
+						<subreportParameterExpression><![CDATA[$F{ID_TAREA}]]></subreportParameterExpression>
+					</subreportParameter>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression><![CDATA[$P{SUB_TEMPLATE2}]]></subreportExpression>
+				</subreport>
+				<line>
+					<reportElement stretchType="ElementGroupHeight" x="260" y="0" width="1" height="32" uuid="4ee630e6-d751-479e-a466-914ed3c9b952"/>
+					<graphicElement>
+						<pen lineWidth="1.0"/>
+					</graphicElement>
+				</line>
+			</band>
+		</groupHeader>
+		<groupFooter>
+			<band height="105">
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<subreport>
+					<reportElement x="190" y="20" width="140" height="75" uuid="8d816780-92ae-47d1-bfff-01e96e5d17c4"/>
+					<subreportParameter name="ID_TAREA">
+						<subreportParameterExpression><![CDATA[$F{ID_TAREA}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="MES">
+						<subreportParameterExpression><![CDATA[1]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="Ejecutado">
+						<subreportParameterExpression><![CDATA[0]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="Porcentaje">
+						<subreportParameterExpression><![CDATA[0]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="TotalProgramado">
+						<subreportParameterExpression><![CDATA[1]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="VERSION">
+						<subreportParameterExpression><![CDATA[$P{VERSION}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="VALIDACION">
+						<subreportParameterExpression><![CDATA[$P{VALIDACION}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="output">
+						<subreportParameterExpression><![CDATA[$P{output}]]></subreportParameterExpression>
+					</subreportParameter>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression><![CDATA[$P{SUB_TEMPLATE3}]]></subreportExpression>
+				</subreport>
+				<subreport>
+					<reportElement x="260" y="20" width="140" height="75" uuid="2f14e752-45d2-4e52-b69e-e1898af5bb4c"/>
+					<subreportParameter name="ID_TAREA">
+						<subreportParameterExpression><![CDATA[$F{ID_TAREA}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="MES">
+						<subreportParameterExpression><![CDATA[2]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="Ejecutado">
+						<subreportParameterExpression><![CDATA[0]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="Porcentaje">
+						<subreportParameterExpression><![CDATA[0]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="TotalProgramado">
+						<subreportParameterExpression><![CDATA[1]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="VERSION">
+						<subreportParameterExpression><![CDATA[$P{VERSION}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="VALIDACION">
+						<subreportParameterExpression><![CDATA[$P{VALIDACION}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="output">
+						<subreportParameterExpression><![CDATA[$P{output}]]></subreportParameterExpression>
+					</subreportParameter>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression><![CDATA[$P{SUB_TEMPLATE4}]]></subreportExpression>
+				</subreport>
+				<subreport>
+					<reportElement x="330" y="20" width="140" height="75" uuid="fc879902-3774-4344-8131-d106bd3dd5d2"/>
+					<subreportParameter name="ID_TAREA">
+						<subreportParameterExpression><![CDATA[$F{ID_TAREA}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="MES">
+						<subreportParameterExpression><![CDATA[3]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="Ejecutado">
+						<subreportParameterExpression><![CDATA[0]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="Porcentaje">
+						<subreportParameterExpression><![CDATA[0]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="TotalProgramado">
+						<subreportParameterExpression><![CDATA[1]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="VERSION">
+						<subreportParameterExpression><![CDATA[$P{VERSION}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="VALIDACION">
+						<subreportParameterExpression><![CDATA[$P{VALIDACION}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="output">
+						<subreportParameterExpression><![CDATA[$P{output}]]></subreportParameterExpression>
+					</subreportParameter>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression><![CDATA[$P{SUB_TEMPLATE5}]]></subreportExpression>
+				</subreport>
+				<subreport>
+					<reportElement x="400" y="20" width="140" height="75" uuid="ef12c44d-a8ad-46af-ae86-cf822f58d5e7"/>
+					<subreportParameter name="ID_TAREA">
+						<subreportParameterExpression><![CDATA[$F{ID_TAREA}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="MES">
+						<subreportParameterExpression><![CDATA[4]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="Ejecutado">
+						<subreportParameterExpression><![CDATA[0]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="Porcentaje">
+						<subreportParameterExpression><![CDATA[0]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="TotalProgramado">
+						<subreportParameterExpression><![CDATA[1]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="VERSION">
+						<subreportParameterExpression><![CDATA[$P{VERSION}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="VALIDACION">
+						<subreportParameterExpression><![CDATA[$P{VALIDACION}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="output">
+						<subreportParameterExpression><![CDATA[$P{output}]]></subreportParameterExpression>
+					</subreportParameter>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression><![CDATA[$P{SUB_TEMPLATE6}]]></subreportExpression>
+				</subreport>
+				<staticText>
+					<reportElement mode="Opaque" x="190" y="0" width="70" height="20" backcolor="#BDD7EE" uuid="a3f1d2aa-753d-4ca9-958f-11cc8bf0c8f9">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Año]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Opaque" x="260" y="0" width="70" height="20" backcolor="#BDD7EE" uuid="f4bdda77-7b60-45ba-8d61-bbdc62e77eda"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Enero]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Opaque" x="0" y="0" width="190" height="20" backcolor="#BDD7EE" uuid="97011501-11b5-465f-b01a-123af494b149">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Tarea marcada como Hito]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Opaque" x="1030" y="0" width="70" height="20" backcolor="#BDD7EE" uuid="c80ccf40-9a8e-4816-8e59-4dea7a88a2ee"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Diciembre]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Opaque" x="960" y="0" width="70" height="20" backcolor="#BDD7EE" uuid="47247bb1-0e57-47b6-8e2e-053660b8439d">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					</reportElement>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Noviembre]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Opaque" x="470" y="0" width="70" height="20" backcolor="#BDD7EE" uuid="d99e7381-d624-4b8c-8f56-f5dca32b0d1e"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Abril]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Opaque" x="750" y="0" width="70" height="20" backcolor="#BDD7EE" uuid="6ac2aade-a9f0-45e6-aa00-3c9124b0f518"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Agosto]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Opaque" x="890" y="0" width="70" height="20" backcolor="#BDD7EE" uuid="8c52218a-ee98-4144-9a23-106a69e6b21a"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Octubre]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Opaque" x="330" y="0" width="70" height="20" backcolor="#BDD7EE" uuid="8929b5cd-8915-40ed-8270-eb44c3632a27"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Febrero]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Opaque" x="540" y="0" width="70" height="20" backcolor="#BDD7EE" uuid="3b3bd73e-3532-41bb-9114-3d6e513c49cb"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Mayo]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Opaque" x="610" y="0" width="70" height="20" backcolor="#BDD7EE" uuid="59704537-29fc-42f3-a70d-0be99ffdb9b3"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Junio]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Opaque" x="680" y="0" width="70" height="20" backcolor="#BDD7EE" uuid="49081c37-0cb1-44c1-a968-4618b77f9a8e"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Julio]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Opaque" x="400" y="0" width="70" height="20" backcolor="#BDD7EE" uuid="96bcf086-2404-40ed-82a3-be56f0517833"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Marzo]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Opaque" x="820" y="0" width="70" height="20" backcolor="#BDD7EE" uuid="0fd7387c-a1da-4444-bda0-a0cec66f1bae"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Septiembre]]></text>
+				</staticText>
+				<line>
+					<reportElement x="0" y="20" width="1" height="75" uuid="e68a8a69-bb1e-485a-933b-eb176a1964a0"/>
+					<graphicElement>
+						<pen lineWidth="1.0"/>
+					</graphicElement>
+				</line>
+				<staticText>
+					<reportElement mode="Opaque" x="1100" y="0" width="70" height="20" backcolor="#D0CECE" uuid="cfe52865-3e34-44de-9f20-35b19f0c79c4"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Totales]]></text>
+				</staticText>
+				<subreport>
+					<reportElement x="470" y="20" width="140" height="75" uuid="07b440e9-02f5-4dc9-a323-d6941eb56f0e"/>
+					<subreportParameter name="ID_TAREA">
+						<subreportParameterExpression><![CDATA[$F{ID_TAREA}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="MES">
+						<subreportParameterExpression><![CDATA[5]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="Ejecutado">
+						<subreportParameterExpression><![CDATA[0]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="Porcentaje">
+						<subreportParameterExpression><![CDATA[0]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="TotalProgramado">
+						<subreportParameterExpression><![CDATA[1]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="VERSION">
+						<subreportParameterExpression><![CDATA[$P{VERSION}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="VALIDACION">
+						<subreportParameterExpression><![CDATA[$P{VALIDACION}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="output">
+						<subreportParameterExpression><![CDATA[$P{output}]]></subreportParameterExpression>
+					</subreportParameter>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression><![CDATA[$P{SUB_TEMPLATE7}]]></subreportExpression>
+				</subreport>
+				<subreport>
+					<reportElement x="540" y="20" width="140" height="75" uuid="f9a67f10-6230-4b5b-a01f-032ce06e4292"/>
+					<subreportParameter name="ID_TAREA">
+						<subreportParameterExpression><![CDATA[$F{ID_TAREA}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="MES">
+						<subreportParameterExpression><![CDATA[6]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="Ejecutado">
+						<subreportParameterExpression><![CDATA[0]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="Porcentaje">
+						<subreportParameterExpression><![CDATA[0]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="TotalProgramado">
+						<subreportParameterExpression><![CDATA[1]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="VERSION">
+						<subreportParameterExpression><![CDATA[$P{VERSION}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="VALIDACION">
+						<subreportParameterExpression><![CDATA[$P{VALIDACION}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="output">
+						<subreportParameterExpression><![CDATA[$P{output}]]></subreportParameterExpression>
+					</subreportParameter>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression><![CDATA[$P{SUB_TEMPLATE8}]]></subreportExpression>
+				</subreport>
+				<subreport>
+					<reportElement x="610" y="20" width="140" height="75" uuid="821cc0f6-c2f4-48c5-a076-a266cb811ed1"/>
+					<subreportParameter name="ID_TAREA">
+						<subreportParameterExpression><![CDATA[$F{ID_TAREA}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="MES">
+						<subreportParameterExpression><![CDATA[7]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="Ejecutado">
+						<subreportParameterExpression><![CDATA[0]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="Porcentaje">
+						<subreportParameterExpression><![CDATA[0]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="TotalProgramado">
+						<subreportParameterExpression><![CDATA[1]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="VERSION">
+						<subreportParameterExpression><![CDATA[$P{VERSION}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="VALIDACION">
+						<subreportParameterExpression><![CDATA[$P{VALIDACION}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="output">
+						<subreportParameterExpression><![CDATA[$P{output}]]></subreportParameterExpression>
+					</subreportParameter>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression><![CDATA[$P{SUB_TEMPLATE9}]]></subreportExpression>
+				</subreport>
+				<subreport>
+					<reportElement x="680" y="20" width="140" height="75" uuid="90b72fb7-4de8-4b82-a435-8694e14d8fa7"/>
+					<subreportParameter name="ID_TAREA">
+						<subreportParameterExpression><![CDATA[$F{ID_TAREA}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="MES">
+						<subreportParameterExpression><![CDATA[8]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="Ejecutado">
+						<subreportParameterExpression><![CDATA[0]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="Porcentaje">
+						<subreportParameterExpression><![CDATA[0]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="TotalProgramado">
+						<subreportParameterExpression><![CDATA[1]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="VERSION">
+						<subreportParameterExpression><![CDATA[$P{VERSION}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="VALIDACION">
+						<subreportParameterExpression><![CDATA[$P{VALIDACION}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="output">
+						<subreportParameterExpression><![CDATA[$P{output}]]></subreportParameterExpression>
+					</subreportParameter>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression><![CDATA[$P{SUB_TEMPLATE10}]]></subreportExpression>
+				</subreport>
+				<subreport>
+					<reportElement x="750" y="20" width="140" height="75" uuid="bf496c20-2900-4f43-a911-c7462ce5d79b"/>
+					<subreportParameter name="ID_TAREA">
+						<subreportParameterExpression><![CDATA[$F{ID_TAREA}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="MES">
+						<subreportParameterExpression><![CDATA[9]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="Ejecutado">
+						<subreportParameterExpression><![CDATA[0]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="Porcentaje">
+						<subreportParameterExpression><![CDATA[0]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="TotalProgramado">
+						<subreportParameterExpression><![CDATA[1]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="VERSION">
+						<subreportParameterExpression><![CDATA[$P{VERSION}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="VALIDACION">
+						<subreportParameterExpression><![CDATA[$P{VALIDACION}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="output">
+						<subreportParameterExpression><![CDATA[$P{output}]]></subreportParameterExpression>
+					</subreportParameter>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression><![CDATA[$P{SUB_TEMPLATE11}]]></subreportExpression>
+				</subreport>
+				<subreport>
+					<reportElement x="820" y="20" width="140" height="75" uuid="6c798dba-1d71-46f8-9d45-1f1dec0736bd"/>
+					<subreportParameter name="ID_TAREA">
+						<subreportParameterExpression><![CDATA[$F{ID_TAREA}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="MES">
+						<subreportParameterExpression><![CDATA[10]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="Ejecutado">
+						<subreportParameterExpression><![CDATA[0]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="Porcentaje">
+						<subreportParameterExpression><![CDATA[0]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="TotalProgramado">
+						<subreportParameterExpression><![CDATA[1]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="VERSION">
+						<subreportParameterExpression><![CDATA[$P{VERSION}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="VALIDACION">
+						<subreportParameterExpression><![CDATA[$P{VALIDACION}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="output">
+						<subreportParameterExpression><![CDATA[$P{output}]]></subreportParameterExpression>
+					</subreportParameter>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression><![CDATA[$P{SUB_TEMPLATE12}]]></subreportExpression>
+				</subreport>
+				<subreport>
+					<reportElement x="890" y="20" width="140" height="75" uuid="d1dcf760-07a4-4b95-95e9-ee3b92fd6b9d"/>
+					<subreportParameter name="ID_TAREA">
+						<subreportParameterExpression><![CDATA[$F{ID_TAREA}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="MES">
+						<subreportParameterExpression><![CDATA[11]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="Ejecutado">
+						<subreportParameterExpression><![CDATA[0]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="Porcentaje">
+						<subreportParameterExpression><![CDATA[0]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="TotalProgramado">
+						<subreportParameterExpression><![CDATA[1]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="VERSION">
+						<subreportParameterExpression><![CDATA[$P{VERSION}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="VALIDACION">
+						<subreportParameterExpression><![CDATA[$P{VALIDACION}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="output">
+						<subreportParameterExpression><![CDATA[$P{output}]]></subreportParameterExpression>
+					</subreportParameter>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression><![CDATA[$P{SUB_TEMPLATE13}]]></subreportExpression>
+				</subreport>
+				<subreport>
+					<reportElement x="960" y="20" width="139" height="75" uuid="ad88d07f-95c7-4b45-9253-18b1bc3a3ce0"/>
+					<subreportParameter name="ID_TAREA">
+						<subreportParameterExpression><![CDATA[$F{ID_TAREA}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="MES">
+						<subreportParameterExpression><![CDATA[12]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="Ejecutado">
+						<subreportParameterExpression><![CDATA[0]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="Porcentaje">
+						<subreportParameterExpression><![CDATA[0]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="TotalProgramado">
+						<subreportParameterExpression><![CDATA[1]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="VERSION">
+						<subreportParameterExpression><![CDATA[$P{VERSION}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="VALIDACION">
+						<subreportParameterExpression><![CDATA[$P{VALIDACION}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="output">
+						<subreportParameterExpression><![CDATA[$P{output}]]></subreportParameterExpression>
+					</subreportParameter>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression><![CDATA[$P{SUB_TEMPLATE14}]]></subreportExpression>
+				</subreport>
+				<subreport>
+					<reportElement x="1030" y="20" width="139" height="75" uuid="0f32bad6-1566-41b0-b318-88d450ca8d9a"/>
+					<subreportParameter name="ID_TAREA">
+						<subreportParameterExpression><![CDATA[$F{ID_TAREA}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="MES">
+						<subreportParameterExpression><![CDATA[12]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="Ejecutado">
+						<subreportParameterExpression><![CDATA[0]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="Porcentaje">
+						<subreportParameterExpression><![CDATA[0]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="TotalProgramado">
+						<subreportParameterExpression><![CDATA[1]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="VERSION">
+						<subreportParameterExpression><![CDATA[$P{VERSION}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="VALIDACION">
+						<subreportParameterExpression><![CDATA[$P{VALIDACION}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="output">
+						<subreportParameterExpression><![CDATA[$P{output}]]></subreportParameterExpression>
+					</subreportParameter>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression><![CDATA[$P{SUB_TEMPLATE15}]]></subreportExpression>
+				</subreport>
+				<line>
+					<reportElement x="0" y="95" width="190" height="1" uuid="6ede550f-52bd-414f-bf39-2eb5fe897bdf"/>
+				</line>
+				<staticText>
+					<reportElement x="0" y="35" width="190" height="15" uuid="39f2df5d-556a-43b8-b29e-747b0dddf306">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<text><![CDATA[]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="0" y="50" width="190" height="15" uuid="ae95cf21-770a-4e08-bd34-aa7d58fa3321">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<text><![CDATA[]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="0" y="20" width="190" height="15" uuid="0187f350-3058-404c-8456-f7950490b0c6">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<text><![CDATA[]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="0" y="80" width="190" height="15" uuid="25e3dc1d-8923-434c-a793-a698a641cf1c">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<text><![CDATA[]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="0" y="65" width="190" height="15" uuid="7554b9d2-cbde-44ec-89a6-8306df712653">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<text><![CDATA[]]></text>
+				</staticText>
+				<image>
+					<reportElement x="87" y="50" width="15" height="15" uuid="74a12f07-acfc-4c87-b25e-a0eb40c93019">
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						<property name="com.jaspersoft.studio.unit.y" value="px"/>
+					</reportElement>
+					<imageExpression><![CDATA[$F{HITO}?$P{LOGO_CHECK_TRUE}:$P{LOGO_CHECK_FALSE}]]></imageExpression>
+				</image>
+			</band>
+		</groupFooter>
+	</group>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band height="90" splitType="Stretch">
+			<printWhenExpression><![CDATA[$P{output}.equals("EXCEL")||$P{output}.equals("csv")]]></printWhenExpression>
+			<textField>
+				<reportElement x="305" y="30" width="560" height="20" uuid="c2638a26-3429-4277-82ca-311c0d77968a"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Plan de Desarrollo: "+($F{PDD}==null?" ":$F{PDD})]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="305" y="50" width="560" height="20" uuid="8949e248-eb1e-4109-bd55-74ab9d72511d"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Reporte Cronograma de Tareas numérico - periodicidad]]></text>
+			</staticText>
+			<image>
+				<reportElement x="0" y="0" width="160" height="70" uuid="ff0ef01d-718c-4e6b-bd86-0b4c4a6e22b6"/>
+				<imageExpression><![CDATA[$P{P_LOGO_ALCALDIA}]]></imageExpression>
+			</image>
+			<textField>
+				<reportElement x="305" y="70" width="560" height="20" uuid="8927048b-c98b-4090-b8f7-2424ce3049e2"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Fecha de Corte: "+(($F{FECHA_REPORTE}==null)? " ":$F{FECHA_REPORTE})]]></textFieldExpression>
+			</textField>
+		</band>
+	</title>
+	<pageHeader>
+		<band height="90">
+			<printWhenExpression><![CDATA[$P{output}.equals("PDF")]]></printWhenExpression>
+			<textField>
+				<reportElement x="305" y="30" width="560" height="20" uuid="c5bb7089-e60b-441e-95b0-c9dfd01301be"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Plan de Desarrollo: "+($F{PDD}==null?" ":$F{PDD})]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="305" y="50" width="560" height="20" uuid="a5ff8052-1d0b-41bc-bee5-6e79a42e5ab6"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Reporte Cronograma de Tareas numérico - periodicidad]]></text>
+			</staticText>
+			<image>
+				<reportElement x="0" y="0" width="160" height="70" uuid="74e145c9-be7a-47a8-a7f9-c5d3f2c86bec"/>
+				<imageExpression><![CDATA[$P{P_LOGO_ALCALDIA}]]></imageExpression>
+			</image>
+			<textField>
+				<reportElement x="305" y="70" width="560" height="20" uuid="f69cbf14-00f6-4e99-b0c4-3008b1752fa0"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Fecha de Corte: "+(($F{FECHA_REPORTE}==null)? " ":$F{FECHA_REPORTE})]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageHeader>
+	<pageFooter>
+		<band height="81" splitType="Stretch">
+			<staticText>
+				<reportElement x="470" y="31" width="109" height="15" uuid="7d2a1813-1a9a-4587-8cce-5360f69277fd">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="7"/>
+				</textElement>
+				<text><![CDATA[Fecha de impresión: ]]></text>
+			</staticText>
+			<textField evaluationTime="Report">
+				<reportElement x="1141" y="31" width="28" height="15" uuid="5c2b3439-8ed4-48b8-b768-62e505313fcc">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[" de " + $V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="1087" y="31" width="54" height="15" uuid="e690f637-7678-44ad-b9e0-7dece20c59cf">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Página " + $V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement x="-1" y="21" width="1170" height="1" uuid="8d87939a-85dc-40b0-80d6-07917fc834ad">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+			</line>
+			<staticText>
+				<reportElement x="470" y="46" width="109" height="14" uuid="bdd91734-b42f-416f-8ebc-cd208b50ab5e"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="7"/>
+				</textElement>
+				<text><![CDATA[Código del reporte:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="470" y="60" width="109" height="15" uuid="753b93f3-8e4e-4a3e-9296-7987ae2e115a">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="7"/>
+				</textElement>
+				<text><![CDATA[Fecha de la versión del diseño:]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="1" y="46" width="370" height="14" uuid="95bb016e-410d-483d-861c-8ab64aa15ea5"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{NOMBRE_SISTEMA}==null?" ":$F{NOMBRE_SISTEMA}]]></textFieldExpression>
+			</textField>
+			<textField pattern="M/d/yy h:mm a">
+				<reportElement x="579" y="31" width="311" height="15" uuid="5bd9fb03-a6ce-4244-b931-590785b73c19">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[org.apache.commons.lang.StringUtils.capitalize((new java.text.SimpleDateFormat("EEEEE dd MMM yyyy kk:mm",new Locale("es", "ES"))).format(new java.util.Date()))]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="579" y="60" width="75" height="15" uuid="8317029a-b08d-454c-9b15-69d70e75d4d3">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="7"/>
+				</textElement>
+				<text><![CDATA[11/04/2021 V 1.1]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="579" y="46" width="150" height="14" uuid="f3a82fea-4640-4d22-ba6a-9fb99b783207">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="7"/>
+				</textElement>
+				<text><![CDATA[PA_RepoCT_03_ Periodicidad]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="1" y="30" width="370" height="14" uuid="9afa8950-dcb2-401b-94b5-4cbf09551f59"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{ENTIDAD_REPORTES}+"/ "+$F{SUBSECRETARIA_REPORTES}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="1" y="0" width="370" height="14" uuid="b060ec6c-0790-418b-9a8b-9f381db7642a"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Versión: "+(($F{VERSION}==null)? " Última versión oficial ":$F{VERSION})]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageFooter>
+</jasperReport>

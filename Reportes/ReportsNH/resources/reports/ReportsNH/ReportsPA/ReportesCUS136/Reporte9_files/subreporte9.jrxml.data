@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.17.0.final using JasperReports Library version 6.4.3  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="subreporte9" pageWidth="790" pageHeight="842" columnWidth="720" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="ae50b4c3-0770-4c06-be95-cc4da2e580a9">
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="New Data Adapter "/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w1" value="248"/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w2" value="745"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="com.jaspersoft.studio.unit." value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.pageHeight" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.pageWidth" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.topMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.bottomMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.leftMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.rightMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.columnWidth" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.columnSpacing" value="pixel"/>
+	<property name="ireport.jasperserver.url" value="http://10.5.49.3:8081/jasperserver/"/>
+	<property name="ireport.jasperserver.user" value="jasperadmin"/>
+	<property name="ireport.jasperserver.report.resource" value="/reports/ReportsNH/ReportsPA/ReportesCUS136/Reporte9_files/subreporte9.jrxml"/>
+	<property name="ireport.jasperserver.reportUnit" value="/reports/ReportsNH/ReportsPA/ReportesCUS136/Reporte9"/>
+	<parameter name="ID_PROY_INVERSION" class="java.math.BigDecimal"/>
+	<parameter name="VIGENCIA" class="java.lang.Long"/>
+	<queryString>
+		<![CDATA[SELECT DISTINCT
+ sbpia.id_actividad,
+ sbpia.consecutivo
+ || '.'
+ ||	sbpia.proceso
+ || ' '
+ ||	sbpia.magnitud
+ || ' '
+ || als.RESULTADO
+ || ' '
+ || sbpia.descripcion  actividad,
+ SUM(NVL(spcas.COMPROMISOS,0)) compromisos,
+ SUM(NVL(spcas.GIROS,0)) giros,
+ actjoin.compromisos sumacompromisos,
+ actjoin.giros sumagiros
+ FROM SPDD_PA_CRP_ACTIVIDAD_SEG spcas
+ INNER JOIN SPDD_PA_CRP spc ON spc.ID_CRP = spcas.ID_CRP
+ INNER JOIN SPDD_BP_PROYECTO_INVERSION sbpi ON sbpi.CODIGO = spc.CODPROYECTO AND sbpi.CODIGO_ENTIDAD = spc.CODIGO_ENTIDAD
+ INNER JOIN SPDD_PA_ACTIVIDAD_ASOCIADA spaa ON spaa.ID_PA_ACTIVIDAD = spcas.ID_PA_ACTIVIDAD
+ INNER JOIN SPDD_BP_PROY_INV_ACTIVIDAD sbpia ON sbpia.ID_ACTIVIDAD = spaa.ID_ACTIVIDAD
+ INNER JOIN (
+    SELECT SUM(NVL(SEGMAG.COMPROMISO,0)) compromisos, SUM(NVL(SEGMAG.GIRO,0)) giros,SPAA.ID_ACTIVIDAD, SEGMAG.YEAR_FINANCIACION
+    FROM SPDD_PA_ACT_UBI_SEG_MAG SEGMAG
+    INNER JOIN SPDD_PA_ACT_UBICACION PAUB ON SEGMAG.ID_PA_UBICACION = PAUB.ID_PA_UBICACION
+    INNER JOIN SPDD_PA_ACTIVIDAD_ASOCIADA SPAA on PAUB.ID_PA_ACTIVIDAD = SPAA.ID_PA_ACTIVIDAD
+    group by
+    SPAA.ID_ACTIVIDAD, SEGMAG.YEAR_FINANCIACION
+ ) actjoin ON sbpia.ID_ACTIVIDAD = actjoin.ID_ACTIVIDAD AND actjoin.YEAR_FINANCIACION = $P{VIGENCIA}
+ INNER JOIN SPDD_ARGUMENTO_LISTA_SIMPLE als
+ ON sbpia.ID_LS_UNIDAD_MEDIDA = als.ID_ARGUMENTO
+ WHERE spc.VIGENCIA = $P{VIGENCIA} AND sbpi.ID_PROY_INVERSION =$P{ID_PROY_INVERSION} 
+  AND spaa.ID_LS_ESTADO = (SELECT W.VALOR FROM SPDD_REGLA_NEGOCIO_LS W WHERE W.LLAVE = 'PA_ESTADO_ACTIVIDAD_EJECUCION')
+ GROUP BY
+ sbpia.id_actividad,
+ sbpia.consecutivo
+ || '.'
+ ||	sbpia.proceso
+ || ' '
+ ||	sbpia.magnitud
+  || ' '
+ || als.RESULTADO
+ || ' '
+ || sbpia.descripcion,
+ actjoin.compromisos,
+ actjoin.giros
+ HAVING
+ 	CASE WHEN SUM(NVL(spcas.COMPROMISOS,0)) IS NULL THEN 0 ELSE SUM(NVL(spcas.COMPROMISOS,0)) END <> actjoin.compromisos
+ 	OR CASE WHEN SUM(NVL(spcas.GIROS,0)) IS NULL THEN 0 ELSE SUM(NVL(spcas.GIROS,0)) END <> actjoin.giros
+ ORDER BY actividad]]>
+	</queryString>
+	<field name="ID_ACTIVIDAD" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="ID_ACTIVIDAD"/>
+		<property name="com.jaspersoft.studio.field.label" value="ID_ACTIVIDAD"/>
+	</field>
+	<field name="ACTIVIDAD" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="ACTIVIDAD"/>
+		<property name="com.jaspersoft.studio.field.label" value="ACTIVIDAD"/>
+	</field>
+	<field name="COMPROMISOS" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="COMPROMISOS"/>
+		<property name="com.jaspersoft.studio.field.label" value="COMPROMISOS"/>
+	</field>
+	<field name="GIROS" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="GIROS"/>
+		<property name="com.jaspersoft.studio.field.label" value="GIROS"/>
+	</field>
+	<field name="SUMACOMPROMISOS" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="SUMACOMPROMISOS"/>
+		<property name="com.jaspersoft.studio.field.label" value="SUMACOMPROMISOS"/>
+	</field>
+	<field name="SUMAGIROS" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="SUMAGIROS"/>
+		<property name="com.jaspersoft.studio.field.label" value="SUMAGIROS"/>
+	</field>
+	<variable name="DIFERENCIA_COMPROMISOS" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$F{COMPROMISOS}.subtract( $F{SUMACOMPROMISOS} )]]></variableExpression>
+	</variable>
+	<variable name="DIFERENCIA_GIROS" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$F{GIROS}.subtract( $F{SUMAGIROS} )]]></variableExpression>
+	</variable>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<detail>
+		<band height="20" splitType="Stretch">
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="RelativeToTallestObject" mode="Transparent" x="150" y="0" width="90" height="20" isPrintWhenDetailOverflows="true" forecolor="#000000" backcolor="#DEEBF7" uuid="c3b931d4-9f08-471b-ab43-8013f0805e99"/>
+				<box leftPadding="5">
+					<pen lineWidth="0.5" lineColor="#4494CD"/>
+					<topPen lineWidth="0.5" lineColor="#4494CD"/>
+					<leftPen lineWidth="0.5" lineColor="#4494CD"/>
+					<bottomPen lineWidth="0.5" lineColor="#4494CD"/>
+					<rightPen lineWidth="0.5" lineColor="#4494CD"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="6" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{COMPROMISOS}==null?0:new java.text.DecimalFormat("$ #,##0.00").format($F{COMPROMISOS}.doubleValue())]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="RelativeToTallestObject" mode="Transparent" x="240" y="0" width="110" height="20" isPrintWhenDetailOverflows="true" forecolor="#000000" backcolor="#DEEBF7" uuid="16d16aa7-2cb4-4596-b73f-08dc1fab9817"/>
+				<box leftPadding="5">
+					<pen lineWidth="0.5" lineColor="#4494CD"/>
+					<topPen lineWidth="0.5" lineColor="#4494CD"/>
+					<leftPen lineWidth="0.5" lineColor="#4494CD"/>
+					<bottomPen lineWidth="0.5" lineColor="#4494CD"/>
+					<rightPen lineWidth="0.5" lineColor="#4494CD"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="6" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{GIROS}==null?0:new java.text.DecimalFormat("$ #,##0.00").format($F{GIROS}.doubleValue())]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="RelativeToTallestObject" mode="Transparent" x="350" y="0" width="109" height="20" isPrintWhenDetailOverflows="true" forecolor="#000000" backcolor="#DEEBF7" uuid="b8739308-70fb-4274-8578-e4c9cd98e01c"/>
+				<box leftPadding="5">
+					<pen lineWidth="0.5" lineColor="#4494CD"/>
+					<topPen lineWidth="0.5" lineColor="#4494CD"/>
+					<leftPen lineWidth="0.5" lineColor="#4494CD"/>
+					<bottomPen lineWidth="0.5" lineColor="#4494CD"/>
+					<rightPen lineWidth="0.5" lineColor="#4494CD"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="6" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SUMACOMPROMISOS}==null?0:new java.text.DecimalFormat("$ #,##0.00").format($F{SUMACOMPROMISOS}.doubleValue())]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="RelativeToTallestObject" mode="Transparent" x="459" y="0" width="111" height="20" isPrintWhenDetailOverflows="true" forecolor="#000000" backcolor="#DEEBF7" uuid="413a893f-48d4-4107-8da0-5e2701168152"/>
+				<box leftPadding="5">
+					<pen lineWidth="0.5" lineColor="#4494CD"/>
+					<topPen lineWidth="0.5" lineColor="#4494CD"/>
+					<leftPen lineWidth="0.5" lineColor="#4494CD"/>
+					<bottomPen lineWidth="0.5" lineColor="#4494CD"/>
+					<rightPen lineWidth="0.5" lineColor="#4494CD"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="6" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SUMAGIROS}==null?0:new java.text.DecimalFormat("$ #,##0.00").format($F{SUMAGIROS}.doubleValue())]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="RelativeToTallestObject" mode="Transparent" x="570" y="0" width="110" height="20" isPrintWhenDetailOverflows="true" forecolor="#FF0400" backcolor="#DEEBF7" uuid="6860385d-a7c2-45ad-a6af-8bf7e34ba704"/>
+				<box leftPadding="5">
+					<pen lineWidth="0.5" lineColor="#4494CD"/>
+					<topPen lineWidth="0.5" lineColor="#4494CD"/>
+					<leftPen lineWidth="0.5" lineColor="#4494CD"/>
+					<bottomPen lineWidth="0.5" lineColor="#4494CD"/>
+					<rightPen lineWidth="0.5" lineColor="#4494CD"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="6" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{DIFERENCIA_COMPROMISOS}==null?0:new java.text.DecimalFormat("$ #,##0.00").format($V{DIFERENCIA_COMPROMISOS})]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="RelativeToTallestObject" mode="Transparent" x="680" y="0" width="110" height="20" isPrintWhenDetailOverflows="true" forecolor="#FF0400" backcolor="#DEEBF7" uuid="041a62ba-97b0-485e-89e6-9201220e07aa"/>
+				<box leftPadding="5">
+					<pen lineWidth="0.5" lineColor="#4494CD"/>
+					<topPen lineWidth="0.5" lineColor="#4494CD"/>
+					<leftPen lineWidth="0.5" lineColor="#4494CD"/>
+					<bottomPen lineWidth="0.5" lineColor="#4494CD"/>
+					<rightPen lineWidth="0.5" lineColor="#4494CD"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="6" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{DIFERENCIA_GIROS}==null?0:new java.text.DecimalFormat("$ #,##0.00").format($V{DIFERENCIA_GIROS})]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement stretchType="RelativeToTallestObject" mode="Transparent" x="0" y="0" width="150" height="20" isPrintWhenDetailOverflows="true" forecolor="#000000" backcolor="#DEEBF7" uuid="91ef3f28-6f73-48c1-9ede-3a05747f54a3">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<box leftPadding="5">
+					<pen lineWidth="0.5" lineColor="#4494CD"/>
+					<topPen lineWidth="0.5" lineColor="#4494CD"/>
+					<leftPen lineWidth="0.5" lineColor="#4494CD"/>
+					<bottomPen lineWidth="0.5" lineColor="#4494CD"/>
+					<rightPen lineWidth="0.5" lineColor="#4494CD"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="8" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{ACTIVIDAD}==null?"":$F{ACTIVIDAD}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

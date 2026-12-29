@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<title></title>
+<meta charset="UTF-8">
+<meta name="viewport"
+	content="width=device-width, initial-scale=1, shrink-to-fit=no">
+</head>
+<!--modal-->
+<div class="modal fade" id="modalCopiarUbicacion" tabindex="-1"
+	role="dialog" aria-labelledby="exampleModalCenterTitle"
+	aria-hidden="true">
+	<div class="modal-dialog modal-lg" role="document">
+		<div class="modal-content">
+			<div class="modal-header bg2">
+				<div class="row">
+					<div class="col-5 col-sm-5 col-md-5 col-lg-5">
+						<img id="logo-segPlan" th:src="@{/css/img/icono-seg.png}"
+							alt="icono seg">
+					</div>
+					<div class="col-7 col-sm-7 col-md-7 col-lg-7"
+						style="margin-top: 10px;">
+
+						<span class="tituloPresupuesto" style="margin-left: 10px;">
+							Copiar ubicación</span>
+
+					</div>
+				</div>
+				<button type="button" class="close" data-dismiss="modal"
+					aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+			</div>
+			<div class="modal-body">
+				<div class="form-container2">
+					<form id="formCopiarActividades">
+						<input type="hidden" name="idPaActividad" id="idPaActividadCopia">
+						<input type="hidden" name="ubicacionesConcatenadas" id="ubicacionesConcatenadasCopia">
+						<input type="hidden" name="idProyInv" id="idProyecto">
+						<input type="hidden" name="tipoPlanAccion" id="idTipoPlanActivCopia">
+					</form>
+					<div class="form-row">
+
+						<div class="form-group col-md-12">
+							<div class="texto ">
+								<label>Entidad origen:</label>
+							</div>
+							<input type="text" class="form-control entidadCopia" id="idTxtPlan"
+								readonly="readonly">
+						</div>
+
+
+						<div class="form-group col-md-12">
+							<div class="texto">
+								<label>Proyecto origen:*</label>
+							</div>
+							<div>
+								<select style="width: 100% !important"
+									class="form-control js-example-basic-single requeridoCopiar" 
+									id="selectProyectoCopia">
+									<option value="">Seleccione una opción</option>
+								</select>
+							</div>
+						</div>
+
+						<div class="form-group col-md-12">
+							<div class="texto">
+								<label>Actividad origen:*</label>
+							</div>
+							<div>
+								<select style="width: 100% !important"
+									class="form-control js-example-basic-single requeridoCopiar" id="selectPaActividadCopia">
+									<option value="">Seleccione una opción</option>
+								</select>
+							</div>
+						</div>
+
+
+						<div class="table-responsive">
+							<table id="dtablaUbicaciones" class="table table-striped" style="width: 175%">
+								<caption>
+									<div class="hr-2"></div>
+								</caption>
+								<thead>
+									<tr style="border-radius: 0;" class="color" id="trTableHeader">
+										<th  scope="col" style="width: 20%"
+											class="color-head text-nowrap">Nombre<br></th>
+										<th  scope="col"
+											style="width: 20%; border-bottom: 1px solid #00529C;"
+											class="color-head text-nowrap">Dirección<br>
+										</th>
+										<th  scope="col" style="width: 20%"
+											class="color-head text-nowrap">Denominación<br></th>
+											
+											<th  scope="col" style="width: 20%"
+											class="color-head text-nowrap">UPZ/UPR<br></th>
+										<th  scope="col"
+										
+										
+											style="width: 20%" class="text-nowrap" ><div class="subir text-nowrap" style="margin-bottom: 35px;">Acción</div><input data-toggle="tooltip" data-placement="top" title="Seleccionar todas las ubicaciones" type="checkbox" id="checkTodasUbicacionesCopiar" class="seleccionarTodos" onclick="seleccionarTodos()"></th>
+									</tr>
+								</thead>
+								<tbody>
+
+								</tbody>
+								
+
+							</table>
+						</div>
+					
+					
+				</div>
+				<div class="float-right mt-3">
+					<a href="#" onclick="redirigirTabInicial()" data-dismiss="modal" id="cancelar">Cancelar</a> <span>&nbsp;&nbsp;</span>
+
+					<button type="button" class="myFormButton agregar copiarUbicaciones" name="save"
+						id="boton-modal" >
+						<img src="css/img/icono-guardar.png" class="guardar"
+							alt="Icono guardar">&nbsp;&nbsp;Guardar
+					</button>
+				</div>
+			</div>
+		</div>
+	</div>
+	<script th:inline="javascript">
+		$(document).ready(function () {
+			
+			$('.copiarUbicaciones').click(function (e) {
+				$('#idTipoPlanActivCopia').val('PA_AFS_PLANIFICACION_PROGRAMACION');
+				let campos = $('.requeridoCopiar');
+				let bandera = false;
+				for (let i = 0; i < campos.length; i++) {
+					if($(campos[i]).val()==""){
+						bandera = true;
+						$(campos[i]).next().find(".select2-selection").addClass("requerido");
+					}else{
+						$(campos[i]).next().find(".select2-selection").removeClass("requerido");
+					}
+					
+				}
+				if(ubicacionesCopia.size == 0){
+					bandera = true;
+				}
+				if (!bandera) {
+					$('#dtablaUbicaciones').css('border', '0px solid red');
+					let concatena = "";
+					let separador = "";
+					for (const iterator of ubicacionesCopia) {
+						concatena = concatena + separador + iterator;
+						separador = ";";
+					}
+					$('#ubicacionesConcatenadasCopia').val(concatena);
+					redirigirTabInicial();
+					$('#formCopiarActividades').submit();
+				} else {
+					$('#dtablaUbicaciones').css('border', '1px solid red');
+					Swal.fire({
+				                 title: "¡Advertencia!",
+				                 text: "Existen campos obligatorios que no se han registrado",
+				 
+				                 confirmButtonText: 'Aceptar',
+				                 allowOutsideClick: () => false
+			                })
+                    return false;
+				}
+				
+			});
+			$('#formCopiarActividades').submit(function (e) { 
+				e.preventDefault();
+				let data = $(this).serialize();
+
+                         let busqueda = $.ajax({
+                            type: "POST",
+                            url: "/Segplan/copiarUbicaciones",
+                            data: data,
+                            beforeSend: function () {
+                                Swal.fire({
+                                title: 'Cargando...',
+                                position: 'top',
+                                allowOutsideClick: () => !Swal.isLoading(),
+                                onBeforeOpen: () => {
+                                Swal.showLoading();
+                                    }
+                                });
+                            },
+                            success: function (response) {
+
+                            }
+                        });
+                        $.when(busqueda).done(function (datos){
+                            Swal.close();
+							Swal.fire({
+				                 title: "¡Información!",
+				                 text: datos.msgRespuesta,
+				 
+				                 confirmButtonText: 'Aceptar',
+				                 allowOutsideClick: () => false
+			                }).then((result) => {
+			  				if (result.value) {
+			  					if(datos.codigoRespuesta== 600){
+			  						window.location.href = "/Segplan/home"
+								} else if(datos.codigoRespuesta == 200){
+									$('#modalCopiarUbicacion').modal('hide');
+								}
+				
+			 				 }
+							})
+                   
+						})
+			});
+			$('#selectProyectoCopia').change(function (e) { 
+				let idProyecto = $(this).val();
+				$('#idProyecto').val(idProyecto);
+				ubicacionesCopia.clear();
+				$('.seleccionarTodos').prop('checked',false);
+				$("#dtablaUbicaciones").DataTable().destroy();
+				$("#dtablaUbicaciones tbody").empty();
+				construirDataTable();
+			if (idProyecto!="") {
+				
+			
+			let promesaProyecto = $.ajax({
+			type: "GET",
+			url: "/Segplan/consultarPaActividadAsociada/".concat(idProyecto) + "/" + idPlanAperturaAnterior,
+			beforeSend: function () {
+				Swal.fire({
+					title: 'Cargando...',
+					position: 'top',
+					allowOutsideClick: () => !Swal.isLoading(),
+					onBeforeOpen: () => {
+						Swal.showLoading();
+					}
+				});
+			},
+			success: function (response) {
+
+			}
+
+		});
+			$.when(promesaProyecto).done(function (datos) {
+				Swal.close();
+				ubicacionesFiltro = [];
+				$('#selectPaActividadCopia').empty();
+				$('#selectPaActividadCopia').append(new Option("Seleccione una opción",""));
+				let idPaActividad = $('#idPaActividadCopia').val();
+				console.log(idPaActividad);
+				datos.lstObjectsDTO.forEach(element => {
+					if(idPaActividad!=element.idPaActividad){
+						let concatena = element.consecutivo+" "+element.proceso+" "+element.magnitud+" "+element.stringLsUnidadMedida+" "+element.descripcion;
+						$('#selectPaActividadCopia').append(new Option(concatena,element.idPaActividad));
+					}
+					
+				});
+			  })	
+			}else{
+				$("#dtablaUbicaciones").DataTable().destroy();
+				$("#dtablaUbicaciones tbody").empty();
+				$('#selectPaActividadCopia').empty();
+				$('#selectPaActividadCopia').append(new Option("Seleccione una opción",""));
+				construirDataTable();
+				ubicacionesFiltro = [];
+			}
+		});
+		$('#dtablaUbicaciones').DataTable().on("draw", function(){
+			
+			for (let valor of ubicacionesAux) {
+				$('#checkUbicacion'+valor).prop('checked',true);
+			}
+			for (let valor of ubicacionesCopia) {
+				$('#checkUbicacion'+valor).prop('checked',true);
+			}
+  		})
+		$('#selectPaActividadCopia').change(function (e) { 
+			ubicacionesCopia.clear();
+			$('.seleccionarTodos').prop('checked',false);
+			let idPaActividad = $(this).val();
+			if(idPaActividad != ""){
+				let promesaProyecto = $.ajax({
+				type: "GET",
+				url: "/Segplan/consultarUbicacionesPorActividadAsociada/".concat(idPaActividad) + "/" + idPlanAperturaAnterior,
+				beforeSend: function () {
+				Swal.fire({
+					title: 'Cargando...',
+					position: 'top',
+					allowOutsideClick: () => !Swal.isLoading(),
+					onBeforeOpen: () => {
+						Swal.showLoading();
+					}
+				});
+			},
+			success: function (response) {
+
+			}
+		})
+			$.when(promesaProyecto).done(function (datos) { 
+				Swal.close();
+				ubicacionesFiltro = datos.lstObjectsDTO;
+				console.log("imprimio esto:",ubicacionesFiltro);
+				 $("#dtablaUbicaciones").DataTable().destroy();
+				 $("#dtablaUbicaciones tbody").empty();
+				datos.lstObjectsDTO.forEach(element => {
+				$('#dtablaUbicaciones').append(
+					`<tr>
+					<td>${element.nombre==null?'':element.nombre}</td>
+					<td>${element.direccion==null?'':element.direccion}</td>
+					<td>${element.denominacion==null?'':element.denominacion}</td>
+					<td>${element.upzUpr==null?'':element.upzUpr}</td>
+					<td><div class='centrarItems contenedor-botones-acciones'><input onclick="concatenarUbicacion(${element.idPaUbicacion})" id="checkUbicacion${element.idPaUbicacion}" type="checkbox"></div></td>
+					</tr>`
+				)
+				
+				});
+				construirDataTable();
+			 })
+			}else{
+				ubicacionesFiltro = [];
+				$("#dtablaUbicaciones").DataTable().destroy();
+				$("#dtablaUbicaciones tbody").empty();
+				construirDataTable();
+			}
+		});
+		})
+		function seleccionarTodos() {
+			var checkboxTodos = document.getElementById("checkTodasUbicacionesCopiar").checked;
+			ubicacionesCopia.clear();
+			console.log(ubicacionesFiltro);
+			ubicacionesFiltro.forEach(element => {
+				if(checkboxTodos){
+					ubicacionesCopia.add(element.idPaUbicacion);
+					$('#checkUbicacion'+element.idPaUbicacion).prop('checked',true);
+				}else{
+					ubicacionesCopia.clear();
+					$('#checkUbicacion'+element.idPaUbicacion).prop('checked',false);
+				}
+			});
+		}
+		function concatenarUbicacion(idPaUbicacion){
+			if ($('#checkUbicacion'+idPaUbicacion).is(':checked')) {
+				ubicacionesCopia.add(idPaUbicacion);
+			} else {
+				ubicacionesCopia.delete(idPaUbicacion);
+			}
+			if(ubicacionesCopia.size<ubicacionesFiltro.length){
+				$('.seleccionarTodos').prop('checked',false);
+			}
+		}
+		function construirDataTable() {
+			$('#dtablaUbicaciones  thead th').each( function () {
+            var title = $(this).text();
+            if (title !== "Acción") {
+            $(this).html( '<div class="form-group" id="centrado2">' + '<label for="th" class="blanco">' + title + '</label>' + '<div class="centrado">' + '<input class="form-control filter" id="nombre1" type="text"  placeholder="&#xf0b0; Filtrar ' + title + '" />' + '</div>' + '</div>' );
+            }
+        } );
+    	
+    	 var tablePot = $('#dtablaUbicaciones').DataTable({
+    	    	"orderCellsTop": true,
+    	    	"order": [ 0, 'desc' ],
+    	    	"columnDefs": [
+    	    	    { "orderable": false, "targets":3}
+    	    	  ],
+    	    	"processing" : true,
+    	    	"ordering": true,
+				"destroy":true,
+    	        "language": {
+    	        	"processing" : 'Cargando...',
+    	            "info": '<div class="formato">_END_ de _TOTAL_ registros</div>',
+    	            "infoEmpty": '<div class="formato">0 de 0.</div>',
+    	            "infoFiltered": '<div class="formato">(filtrados de un total de _MAX_ registros)</div>',
+    	            "zeroRecords": "No se han encontrado coincidencias.",
+    	            "responsive": true,
+    	            "paginate": {
+    	                "first": '<img src="css/img/icono-flecha-doble-izquierda.png" class="flecha-paginador">',
+    	                "last":  '<img src="css/img/icono-flecha-doble-derecha.png" class="flecha-paginador">',
+    	                "next": '<img src="css/img/icono-flecha-derecha.png" class="flecha-paginador">',
+    	                "previous":'<img src="css/img/icono-flecha-izquierda.png" class="flecha-paginador">'
+    	            },
+    	            "lengthMenu": "_MENU_",
+    	        },
+
+    	        "lengthMenu" : [ [ 5, 10, 25, 50, -1 ],
+    	    		[ 5, 10, 25, 50, "Todos" ] ],
+    	        "pageLength": 5,
+    	        "pagingType": "full_numbers",
+    	        "dom": "<'row'<'col-sm-5 col-md-7'>>" +
+    	                "<'row'<'col-sm-8 col-md-7'tr>>" +
+    	                "<'row'<'col-sm-8 col-md-6'><'col-sm-2 col-md-1'l><'col-sm-1 col-md-2'i><'col-sm-1 col-md-3'p>>",
+
+    	    });
+    	    $('div.dataTables_length select').addClass("formato-2");
+    	    $.fn.DataTable.ext.pager.numbers_length = 5;
+    	
+    	    tablePot.columns().every(function () {
+    	        var that = this;
+				console.log(this)
+    	        $('input[type="text"]', this.header()).on('keyup change clear', function () {
+    	            if (that.search() !== this.value) {
+    	                that
+    	                        .search(this.value)
+    	                        .draw();
+    	            }
+    	        });
+    	    });
+    	    $('.filter').on('click', function (e) {
+    			e.stopPropagation();
+    		});
+		}
+	</script>
+</div>

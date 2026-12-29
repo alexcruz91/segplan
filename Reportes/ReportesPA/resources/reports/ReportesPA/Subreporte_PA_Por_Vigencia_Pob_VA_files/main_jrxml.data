@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.20.5.final using JasperReports Library version 6.4.3  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Subreporte_PA_Por_Vigencia" pageWidth="840" pageHeight="595" orientation="Landscape" columnWidth="840" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="1c5e8a22-eed0-47bf-9ff2-9ed300d8e0bd">
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="SEGPLAN_DESARROLLO_SDP"/>
+	<property name="ireport.jasperserver.url" value="http://10.5.49.3:8081/jasperserver/"/>
+	<property name="ireport.jasperserver.user" value="jasperadmin"/>
+	<property name="ireport.jasperserver.report.resource" value="/reports/ReportesPA/Subreporte_PA_Por_Vigencia_Pob_files/main_jrxml"/>
+	<property name="ireport.jasperserver.reportUnit" value="/reports/ReportesPA/Subreporte_PA_Por_Vigencia_Pob_VA"/>
+	<property name="net.sf.jasperreports.export.xls.ignore.graphics" value="false"/>
+	<property name="net.sf.jasperreports.export.xls.ignore.paginated" value="false"/>
+	<property name="net.sf.jasperreports.export.csv.write.bom" value="true"/>
+	<property name="net.sf.jasperreports.export.xls.remove.empty.space.between.rows" value="true"/>
+	<property name="net.sf.jasperreports.export.xls.one.page.per.sheet" value="false"/>
+	<property name="net.sf.jasperreports.print.create.bookmarks" value="false"/>
+	<property name="net.sf.jasperreports.export.xls.detect.cell.type" value="true"/>
+	<property name="net.sf.jasperreports.export.jxl.cell.complex.format" value="true"/>
+	<property name="com.jaspersoft.studio.unit." value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.pageHeight" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.pageWidth" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.topMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.bottomMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.leftMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.rightMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.columnWidth" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.columnSpacing" value="pixel"/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w1" value="253"/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w2" value="738"/>
+	<parameter name="ID_PA_UBICACION" class="java.math.BigDecimal"/>
+	<parameter name="PDD" class="java.lang.String"/>
+	<parameter name="TIPO_DOC" class="java.lang.String"/>
+	<parameter name="YEAR" class="java.lang.Integer"/>
+	<queryString language="SQL">
+		<![CDATA[SELECT DISTINCT
+(SELECT RESULTADO FROM SPDD_ARGUMENTO_LISTA_SIMPLE lsim
+ INNER JOIN SPDD_PA_ACT_UBI_ETARIO_ANUAL ubetan ON  lsim.ID_ARGUMENTO = ubetan.ID_LS_TIPOLOGIA
+ INNER JOIN SPDD_PA_ACT_UBI_ETARIO pacubh on ubetan.ID_UBI_ETARIO = pacubh.ID_UBI_ETARIO
+ WHERE pacubh.ID_PA_UBICACION = fubica.ID_PA_UBICACION AND rownum=1) AS TIPOLOGIA,
+(SELECT rgneg.LLAVE FROM SPDD_REGLA_NEGOCIO_LS rgneg
+ INNER JOIN SPDD_PA_ACT_UBI_ETARIO_ANUAL ubetan ON  rgneg.VALOR = ubetan.ID_LS_TIPOLOGIA
+ INNER JOIN SPDD_PA_ACT_UBI_ETARIO pacubh on ubetan.ID_UBI_ETARIO = pacubh.ID_UBI_ETARIO
+ WHERE pacubh.ID_PA_UBICACION = fubica.ID_PA_UBICACION AND rownum=1) AS REGLA_LS_TIPOLOGIA,
+fubica.ID_PA_UBICACION||' - '||fubica.DENOMINACION AS DENOMINACION,
+fubica.NOMBRE||' - '||fubica.DIRECCION AS DIRECCION,
+
+-- ***************** Year 1 ***************** --
+$P{YEAR}+0 AS Y1,
+TRUNC(FN_POBLACION_PROGRAMADA_REPORTES_PA_UBI_VA(fubica.ID_PA_UBICACION, $P{YEAR}, fproypob.ID_POBLACION),2) AS POBL_PROG_Y1,
+TRUNC(FN_POBLACION_ATENDIDA_REPORTES_PA_UBI_VA(fubica.ID_PA_UBICACION, $P{YEAR}, fproypob.ID_POBLACION),2) AS POBL_ATEN_Y1
+FROM
+SPDD_PDD fpdd 
+INNER JOIN SPDD_BP_PROYECTO_INVERSION fproy ON fproy.ID_PLAN_DESARROLLO = fpdd.ID_PLAN_DESARROLLO
+INNER JOIN SPDD_BP_PROY_INV_POBLACION fproypob ON fproypob.ID_PROY_INVERSION = fproy.ID_PROY_INVERSION
+INNER JOIN SPDD_PA_ACT_UBI_ETARIO fubetni ON fubetni.ID_POBLACION = fproypob.ID_POBLACION
+INNER JOIN SPDD_PA_ACT_UBICACION fubica ON fubica.ID_PA_UBICACION = fubetni.ID_PA_UBICACION
+INNER JOIN SPDD_PA_ACTIVIDAD_ASOCIADA factasoc ON fubica.ID_PA_ACTIVIDAD = factasoc.ID_PA_ACTIVIDAD
+INNER JOIN SPDD_ARGUMENTO_LISTA_SIMPLE estadoact ON estadoact.ID_ARGUMENTO = factasoc.ID_LS_ESTADO 
+INNER JOIN SPDD_BP_PROY_INV_ACTIVIDAD finvact ON finvact.ID_ACTIVIDAD = factasoc.ID_ACTIVIDAD
+INNER JOIN SPDD_BP_PROY_INV_PRODUCTO finvprod ON finvprod.ID_PRODUCTO = finvact.ID_PRODUCTO
+INNER JOIN SPDD_BP_PROY_INV_META_PLAN finvmetap ON finvmetap.ID_PROY_META_PLAN = finvprod.ID_PROY_META_PLAN
+INNER JOIN SPDD_PDD_META_PRODUCTO fmetap ON fmetap.ID_META_PRODUCTO = finvmetap.ID_META_PRODUCTO
+WHERE fpdd.ID_PLAN_DESARROLLO = $P{PDD} AND fubica.ID_PA_UBICACION = $P{ID_PA_UBICACION}]]>
+	</queryString>
+	<field name="TIPOLOGIA" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="TIPOLOGIA"/>
+		<property name="com.jaspersoft.studio.field.label" value="TIPOLOGIA"/>
+	</field>
+	<field name="REGLA_LS_TIPOLOGIA" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="REGLA_LS_TIPOLOGIA"/>
+		<property name="com.jaspersoft.studio.field.label" value="REGLA_LS_TIPOLOGIA"/>
+	</field>
+	<field name="DENOMINACION" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="DENOMINACION"/>
+		<property name="com.jaspersoft.studio.field.label" value="DENOMINACION"/>
+	</field>
+	<field name="DIRECCION" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="DIRECCION"/>
+		<property name="com.jaspersoft.studio.field.label" value="DIRECCION"/>
+	</field>
+	<field name="Y1" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="Y1"/>
+		<property name="com.jaspersoft.studio.field.label" value="Y1"/>
+	</field>
+	<field name="POBL_PROG_Y1" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="POBL_PROG_Y1"/>
+		<property name="com.jaspersoft.studio.field.label" value="POBL_PROG_Y1"/>
+	</field>
+	<field name="POBL_ATEN_Y1" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="POBL_ATEN_Y1"/>
+		<property name="com.jaspersoft.studio.field.label" value="POBL_ATEN_Y1"/>
+	</field>
+	<variable name="POB_PROG_ETAR_Y1" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$F{POBL_PROG_Y1}]]></variableExpression>
+	</variable>
+	<variable name="POB_ATEN_ETAR_Y1" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$F{POBL_ATEN_Y1}]]></variableExpression>
+	</variable>
+	<group name="G_UBICACION">
+		<groupExpression><![CDATA[$F{DENOMINACION}]]></groupExpression>
+		<groupHeader>
+			<band height="15">
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<textField isStretchWithOverflow="true">
+					<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="200" y="0" width="140" height="15" backcolor="#FFFFFF" uuid="207b4134-fcfe-4c4e-8d03-3fe5e4449653">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<box leftPadding="2">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="SansSerif" size="10"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{DENOMINACION}
++"\n"
++$F{DIRECCION}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="0" y="0" width="200" height="15" backcolor="#FFFFFF" uuid="3549f0c7-2c55-40b7-8b71-95b20420746d">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<box leftPadding="2">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="SansSerif" size="10" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Denominación - Ubicación]]></text>
+				</staticText>
+				<textField isStretchWithOverflow="true">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="340" y="0" width="210" height="15" backcolor="#FFFFFF" uuid="d6fbe80b-f0b2-4c0a-bd5d-2e80a498c99f">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<box topPadding="0" leftPadding="0" bottomPadding="0" rightPadding="2">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="10"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{POBL_PROG_Y1}==null?"  ":
+($P{TIPO_DOC}.equals("0"))?new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($F{POBL_PROG_Y1}):$F{POBL_PROG_Y1}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="550" y="0" width="210" height="15" backcolor="#FFFFFF" uuid="f20ca94e-3bd1-42f0-84fe-c9b95cb4582f">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<box topPadding="0" leftPadding="0" bottomPadding="0" rightPadding="2">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="10"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{POBL_ATEN_Y1}==null?"  ":
+($P{TIPO_DOC}.equals("0"))?new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($F{POBL_ATEN_Y1}):$F{POBL_ATEN_Y1}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="#0.0#%;(#0.0#) %" isBlankWhenNull="true">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="760" y="0" width="80" height="15" backcolor="#FFFFFF" uuid="c61db7c5-48d2-4d61-bf22-f98619a999d8">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						<property name="net.sf.jasperreports.export.xls.pattern" value="#,##0.00\%"/>
+					</reportElement>
+					<box rightPadding="2">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="10"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{POBL_PROG_Y1}== null || $F{POBL_ATEN_Y1}==null || $F{POBL_PROG_Y1}.doubleValue()==0?" "
+:($P{TIPO_DOC}.equals("0"))?
+new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($F{POBL_ATEN_Y1}.divide($F{POBL_PROG_Y1}, new MathContext(10)).multiply(new BigDecimal(100)))+"%"
+:$F{POBL_ATEN_Y1}.divide($F{POBL_PROG_Y1}, new MathContext(10)).multiply(new BigDecimal(100))]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupHeader>
+	</group>
+</jasperReport>

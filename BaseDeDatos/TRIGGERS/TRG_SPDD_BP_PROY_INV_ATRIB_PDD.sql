@@ -1,0 +1,18 @@
+--------------------------------------------------------
+--  DDL for Trigger TRG_SPDD_BP_PROY_INV_ATRIB_PDD
+--------------------------------------------------------
+
+  CREATE OR REPLACE NONEDITIONABLE TRIGGER "SPDD"."TRG_SPDD_BP_PROY_INV_ATRIB_PDD" 
+	BEFORE INSERT 
+	ON SPDD."SPDD_BP_PROY_INV_ATRIB_PDD" 
+	FOR EACH ROW 
+	BEGIN 
+		SELECT SPDD."SEQ_SPDD_BP_PROY_INV_ATRIB_PDD".NEXTVAL 
+		INTO :NEW."ID_INV_PDD" 
+		FROM DUAL; 
+	END;
+
+
+
+
+ALTER TRIGGER "SPDD"."TRG_SPDD_BP_PROY_INV_ATRIB_PDD" ENABLE

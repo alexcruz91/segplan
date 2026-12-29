@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.17.0.final using JasperReports Library version 6.17.0-6d93193241dd8cc42629e188b94f9e0bc5722efd  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="subreporte3" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="f45cde0a-1e0b-4e96-ae12-164306257067">
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="New Data Adapter "/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w1" value="277"/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w2" value="716"/>
+	<parameter name="CODIGO_DISTRITAL" class="java.lang.String"/>
+	<parameter name="ID_PLAN_DE_DESARROLLO" class="java.lang.Long"/>
+	<parameter name="ID_PROY_INVERSION" class="java.lang.Long"/>
+	<parameter name="VIGENCIA" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[SELECT DISTINCT 
+repo.denominacion,sum(repo.recursos) AS VALOR_PROYECTO, 
+FN_CUOTA_POAI(repo.CODIGO_ENTIDAD,repo.ID_PLAN_DESARROLLO,repo.VIGENCIA) AS CUOTA_POAI,
+FN_VALOR_DISTRIBUIDO_POAI(repo.VIGENCIA,repo.CODIGO_ENTIDAD, repo.ID_PLAN_DESARROLLO) AS VALOR_DISTRIBUIDO
+FROM(
+SELECT DISTINCT bppi.ID_PROY_INVERSION , paauda.ID_DESAGREGA,
+  bppi.codigo
+                || ' '
+                || bppi.nombre denominacion, paad.RECURSOS,bppi.CODIGO_ENTIDAD,sppia.ID_PLAN_DESARROLLO,paad.VIGENCIA
+FROM SPDD_BP_PROYECTO_INVERSION bppi 
+INNER JOIN SPDD_PA_PROY_INV_ASOCIADO sppia ON sppia.ID_PROY_INVERSION = bppi.ID_PROY_INVERSION 
+INNER JOIN spdd_bp_proy_inv_especif bpie ON ( bpie.id_proy_inversion = bppi.id_proy_inversion )
+INNER JOIN spdd_bp_proy_inv_meta_plan bppimp ON ( bppimp.id_proy_obj_especif = bpie.id_proy_obj_especif )
+INNER JOIN spdd_bp_proy_inv_producto bpip ON ( bpip.id_proy_meta_plan = bppimp.id_proy_meta_plan )
+INNER JOIN spdd_bp_proy_inv_actividad bpia ON ( bpia.id_producto = bpip.id_producto )
+INNER JOIN spdd_pa_actividad_asociada paaa ON ( paaa.id_actividad = bpia.id_actividad )
+INNER JOIN spdd_pa_act_ubicacion paau ON ( paau.id_pa_actividad = paaa.id_pa_actividad )
+INNER JOIN spdd_pa_act_ubi_desagrega_anua paauda ON ( paauda.id_pa_ubicacion = paau.id_pa_ubicacion )
+INNER JOIN spdd_pa_act_ubi_desagregacion paad ON ( paad.id_desagrega = paauda.id_desagrega )
+WHERE bppi.CODIGO_ENTIDAD =  $P{CODIGO_DISTRITAL}  AND sppia.ID_PLAN_DESARROLLO =  $P{ID_PLAN_DE_DESARROLLO}  AND paad.VIGENCIA =  $P{VIGENCIA}
+)repo
+GROUP BY repo.denominacion, 
+FN_CUOTA_POAI(repo.CODIGO_ENTIDAD,repo.ID_PLAN_DESARROLLO,repo.VIGENCIA),FN_VALOR_DISTRIBUIDO_POAI(repo.VIGENCIA,repo.CODIGO_ENTIDAD,repo.ID_PLAN_DESARROLLO)]]>
+	</queryString>
+	<field name="DENOMINACION" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="DENOMINACION"/>
+		<property name="com.jaspersoft.studio.field.label" value="DENOMINACION"/>
+	</field>
+	<field name="VALOR_PROYECTO" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="VALOR_PROYECTO"/>
+		<property name="com.jaspersoft.studio.field.label" value="VALOR_PROYECTO"/>
+	</field>
+	<field name="CUOTA_POAI" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="CUOTA_POAI"/>
+		<property name="com.jaspersoft.studio.field.label" value="CUOTA_POAI"/>
+	</field>
+	<field name="VALOR_DISTRIBUIDO" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="VALOR_DISTRIBUIDO"/>
+		<property name="com.jaspersoft.studio.field.label" value="VALOR_DISTRIBUIDO"/>
+	</field>
+	<variable name="DIFERENCIA" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$F{CUOTA_POAI}.subtract($F{VALOR_DISTRIBUIDO})]]></variableExpression>
+	</variable>
+	<variable name="TOTAL_DISTRIBUIDO" class="java.math.BigDecimal" calculation="Sum">
+		<variableExpression><![CDATA[$F{VALOR_PROYECTO}]]></variableExpression>
+	</variable>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<columnHeader>
+		<band height="20" splitType="Stretch">
+			<staticText>
+				<reportElement mode="Transparent" x="0" y="0" width="420" height="20" forecolor="#000000" backcolor="#DEEBF7" uuid="ee98439a-2fb2-4602-9106-fd8c95919ff3"/>
+				<box leftPadding="5">
+					<pen lineWidth="0.5" lineColor="#4494CD"/>
+					<topPen lineWidth="0.5" lineColor="#4494CD"/>
+					<leftPen lineWidth="0.5" lineColor="#4494CD"/>
+					<bottomPen lineWidth="0.5" lineColor="#4494CD"/>
+					<rightPen lineWidth="0.5" lineColor="#4494CD"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8" isBold="false"/>
+				</textElement>
+				<text><![CDATA[Proyecto de Inversión]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Transparent" x="420" y="0" width="145" height="20" forecolor="#000000" backcolor="#DEEBF7" uuid="68a75b1d-5d43-4b12-a938-8f957616782e"/>
+				<box leftPadding="5">
+					<pen lineWidth="0.5" lineColor="#4494CD"/>
+					<topPen lineWidth="0.5" lineColor="#4494CD"/>
+					<leftPen lineWidth="0.5" lineColor="#4494CD"/>
+					<bottomPen lineWidth="0.5" lineColor="#4494CD"/>
+					<rightPen lineWidth="0.5" lineColor="#4494CD"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8" isBold="false"/>
+				</textElement>
+				<text><![CDATA[Recurso Distribuido]]></text>
+			</staticText>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="20" splitType="Stretch">
+			<textField textAdjust="StretchHeight" pattern="" isBlankWhenNull="true">
+				<reportElement mode="Opaque" x="0" y="0" width="420" height="20" forecolor="#000000" backcolor="#DEEBF7" uuid="a1daa877-1838-48db-a4e1-d1ee2ee21078"/>
+				<box>
+					<pen lineColor="#4494CD"/>
+					<topPen lineWidth="0.5" lineColor="#4494CD"/>
+					<leftPen lineWidth="0.5" lineColor="#4494CD"/>
+					<bottomPen lineWidth="0.5" lineColor="#4494CD"/>
+					<rightPen lineWidth="0.5" lineColor="#4494CD"/>
+				</box>
+				<textElement textAlignment="Justified" verticalAlignment="Middle" rotation="None" markup="none">
+					<font fontName="SansSerif" size="8" isBold="false" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfEncoding="Cp1252" isPdfEmbedded="false"/>
+					<paragraph lineSpacing="Single" leftIndent="5" rightIndent="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{DENOMINACION}]]></textFieldExpression>
+			</textField>
+			<textField textAdjust="StretchHeight" pattern="¤#,##0.00;¤-#,##0.00" isBlankWhenNull="true">
+				<reportElement mode="Opaque" x="420" y="0" width="145" height="20" forecolor="#000000" backcolor="#DEEBF7" uuid="ef8f751c-90d9-440c-a906-29a23b097593"/>
+				<box>
+					<pen lineColor="#4494CD"/>
+					<topPen lineWidth="0.5" lineColor="#4494CD"/>
+					<leftPen lineWidth="0.5" lineColor="#4494CD"/>
+					<bottomPen lineWidth="0.5" lineColor="#4494CD"/>
+					<rightPen lineWidth="0.5" lineColor="#4494CD"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle" rotation="None" markup="none">
+					<font fontName="SansSerif" size="8" isBold="false" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfEncoding="Cp1252" isPdfEmbedded="false"/>
+					<paragraph lineSpacing="Single" leftIndent="5" rightIndent="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{VALOR_PROYECTO} == null ?"":"$ "+new DecimalFormat("#,##0.00").format($F{VALOR_PROYECTO})]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<columnFooter>
+		<band height="70">
+			<staticText>
+				<reportElement mode="Transparent" x="250" y="10" width="160" height="20" forecolor="#000000" backcolor="#DEEBF7" uuid="6e639a37-5ee5-4552-9a94-a3ad1b36c97e"/>
+				<box leftPadding="5">
+					<pen lineWidth="0.5" lineColor="#4494CD"/>
+					<topPen lineWidth="0.5" lineColor="#4494CD"/>
+					<leftPen lineWidth="0.5" lineColor="#4494CD"/>
+					<bottomPen lineWidth="0.5" lineColor="#4494CD"/>
+					<rightPen lineWidth="0.5" lineColor="#4494CD"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8" isBold="false"/>
+				</textElement>
+				<text><![CDATA[Total Distribuido]]></text>
+			</staticText>
+			<textField pattern="¤#,##0.00;¤-#,##0.00">
+				<reportElement x="410" y="10" width="155" height="20" uuid="009f7f99-ee09-4c1d-ae7d-525a5a8bf0bd"/>
+				<box>
+					<pen lineWidth="0.5" lineStyle="Solid" lineColor="#4494CD"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA["$ "+new DecimalFormat("#,##0.00").format($F{VALOR_DISTRIBUIDO})+" "]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement mode="Transparent" x="250" y="30" width="160" height="20" forecolor="#000000" backcolor="#DEEBF7" uuid="4eeb5659-6109-4ac2-bb2e-f050c5c4fe6e"/>
+				<box leftPadding="5">
+					<pen lineWidth="0.5" lineColor="#4494CD"/>
+					<topPen lineWidth="0.5" lineColor="#4494CD"/>
+					<leftPen lineWidth="0.5" lineColor="#4494CD"/>
+					<bottomPen lineWidth="0.5" lineColor="#4494CD"/>
+					<rightPen lineWidth="0.5" lineColor="#4494CD"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8" isBold="false"/>
+				</textElement>
+				<text><![CDATA[Total Cuota Global]]></text>
+			</staticText>
+			<textField pattern="¤#,##0.00;¤-#,##0.00">
+				<reportElement x="410" y="30" width="155" height="20" uuid="5e51fe40-367e-44ae-880b-b26bccd1609d"/>
+				<box>
+					<pen lineWidth="0.5" lineStyle="Solid" lineColor="#4494CD"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA["$ "+new DecimalFormat("#,##0.00").format($F{CUOTA_POAI})+" "]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement mode="Transparent" x="250" y="50" width="160" height="20" forecolor="#000000" backcolor="#DEEBF7" uuid="ed0c57e5-238a-4842-9307-93c689863a0a"/>
+				<box leftPadding="5">
+					<pen lineWidth="0.5" lineColor="#4494CD"/>
+					<topPen lineWidth="0.5" lineColor="#4494CD"/>
+					<leftPen lineWidth="0.5" lineColor="#4494CD"/>
+					<bottomPen lineWidth="0.5" lineColor="#4494CD"/>
+					<rightPen lineWidth="0.5" lineColor="#4494CD"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8" isBold="false"/>
+				</textElement>
+				<text><![CDATA[Diferencia]]></text>
+			</staticText>
+			<textField pattern="¤#,##0.00;¤-#,##0.00">
+				<reportElement x="410" y="50" width="155" height="20" forecolor="#FF0703" uuid="938fbc35-3ac1-4131-b0ce-a320b39cca73"/>
+				<box>
+					<pen lineWidth="0.5" lineStyle="Solid" lineColor="#4494CD"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA["$ "+new DecimalFormat("#,##0.00").format($V{DIFERENCIA})+" "]]></textFieldExpression>
+			</textField>
+		</band>
+	</columnFooter>
+</jasperReport>

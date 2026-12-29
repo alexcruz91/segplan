@@ -1,0 +1,1010 @@
+ <meta charset="UTF-8">
+<div class="form-group">
+    <div class="texto nivel-metas">
+        <label>Nivel 5 - Meta de Producto</label>
+    </div>
+    <div class="table-responsive" id="">
+        <table class="table-striped dtabla-hover-aux-tablas-dtabla" id="idTablaMetaProductos" style="width: 175%">
+            <thead>
+                <tr>
+					<th class="color-head">Meta producto<br></th>
+					<th></th>
+					<th></th>
+					<th></th>
+					<th></th>
+                </tr>
+            </thead>
+            <tbody>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="form-group">
+    <div class="texto nivel-entidades">
+        <label>Nivel 7 - Entidades</label>
+    </div>
+    <button id="btnAgregarEntidades" class="boton-agregar mb-3" type="button" onclick="mostrarAgregar()">
+        <img src="css/img/icono-agregar.png" class="agregar" alt="Icono agregar"> Agregar
+    </button>
+    <div class="table-responsive" id="">
+        <table class="table-striped dtabla-hover-aux-tablas-dtabla" id="tableEntidadesPPI" style="width: 175%">
+            <thead>
+                <tr id="idEncabezadoEntidadesMetaProducto">
+                    <th class="color-head">Entidad<br></th>
+                </tr>
+            </thead>
+            <tbody id="idCuerpoEntidadesMetaProducto">
+            </tbody>
+            <tfoot>
+                <tr id="idPieTablaEntidades" class="footTablaTotalesTd">
+                    <td>
+                        <div class="total_2 pt-1 pb-1 pl-2 pr-2">TOTAL</div>
+                    </td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+<div class="d-flex justify-content-end">
+    <button id="btnBloquearPPI" class="boton-agregar" type="button" style="width: 100px;" onclick="eventoBloquearPPI()">BLOQUEAR PPI</button>
+</div>
+<form method="POST" id="formularioAuxElinacionAnualizacionesMP">
+	<input id="formularioAuxElinacionAnualizacionesMP_id" type="hidden" name="idMpEntidad">
+	<input id="formularioAuxElinacionAnualizacionesMP_concatenados_codigoEntidad" type="hidden" name="codigoEntidad">
+	<input id="formularioAuxElinacionAnualizacionesMP_concatenados" type="hidden" name="concatenadosCodigosEntidadYNombreEntidad">
+</form>
+<script th:inline="javascript">
+var cantColumns=0;
+var mpSelectVal="";
+var mpSelectText="";
+var entidadSeleccionada;
+var rolAdmin;
+var rolUsuario;
+var vigencia;
+let bloqueaPPI = false;
+let cantidadInputsAnualizar;
+let idLsEstadoFi;
+$(document).ready(function () {
+	cargarMetaProductos();
+
+	/*<![CDATA[*/
+	 rolAdmin =/*[[${rolAdmin}]]*/;
+    rolUsuario=/*[[${rolUsuario}]]*/;
+    pddDTO=/*[[${pddDTO}]]*/;
+    idLsEstadoFi=/*[[${idLsEstadoFi}]]*/;
+	/*]]>*/
+    vigencia= pddDTO.vigencia.split("-");
+    cantColumns=(vigencia[1]-vigencia[0])+1;
+	cargarEntidades(-1);
+});
+
+function mostrarAgregar(){
+	let validadorModal = true;
+    
+	if($("#idEstadoPlanPPI").val() == idLsEstadoFi){
+		validadorModal = false;
+		Swal.fire({
+			title: 'Información',
+			text: 'El Plan de Desarrollo se encuentra finalizado',
+		})
+	}
+	if(mpSelectVal==""){
+		Swal.fire({
+			title: 'Información',
+			text: 'Seleccione una Meta de Producto',
+		})
+	}else if(rolUsuario.codigoRol!=rolAdmin){
+		Swal.fire({
+			title: 'Información',
+			text: 'No se puede modificar la información del PPI',
+		})
+	} else{
+		if(validadorModal==true){
+			iniciarModal();
+		}
+	}
+	
+}
+
+function iniciarModal(){
+	limpiarCamposModal();
+	$('#inputModalMetaProducto').val(mpSelectText);
+	$("#select_entidad_modal_anualizar_entidad").attr('disabled', false);
+	$('#modalAnualizarEntidadEstructuraPdd').modal("show");
+}
+
+function onClickGuardarModal(){
+	var variables = $(".input_required");
+	var contador = variables.length;
+	var selectList = document.getElementById("select_entidad_modal_anualizar_entidad");
+	var validacion = true;
+	var selectItem = selectList.options[selectList.selectedIndex].value;
+	
+	if (selectItem == -1) {
+		validacion = false;
+		 $('#select_entidad_modal_anualizar_entidad').next().find('.select2-selection').addClass('requerido');
+	}else{
+		$('#select_entidad_modal_anualizar_entidad').next().find('.select2-selection').removeClass('requerido');
+	}
+	
+	for (var i = 0; i < variables.length; i++) {
+		if ($(variables[i]).val() === '' || $(variables[i]).val() === undefined) {
+			$(variables[i]).addClass("requerido");
+			validacion = false;
+		} else {
+			$(variables[i]).removeClass("requerido");
+		}
+	}
+	if($("#totalAnualizacionModal").val()=="$0,00" && validacion===true){
+		Swal.fire({
+			title: "¡Información!",
+			text: "El total de recursos programados debe ser mayor a cero",
+			confirmButtonText: 'Aceptar',
+			allowOutsideClick: () => false
+		}).then(() => {})
+	
+	}else if (!validacion) {
+		Swal.fire({
+		title: '¡Información!',
+		text: "Existen campos obligatorios que no se han registrado",
+		confirmButtonText: 'Aceptar',
+		allowOutsideClick: () => false
+		});
+	} 
+		else{
+		 $("#formAgregarAnualización").submit();
+		 $("#idMpEntidad").val(null)
+	}
+}
+
+$(document).on('submit', '#formAgregarAnualización', function (e) {
+	e.preventDefault();
+	var selectList = document.getElementById("select_entidad_modal_anualizar_entidad");
+	$('#idPlanDesarrollo').val($('#idCodigoPddPPI').val());
+	$('#codigoEntidad').val(selectList.options[selectList.selectedIndex].value);
+	$("#nombreEntidadAuxAuditoria").val(mapaEntidades.get($("#codigoEntidad").val()));
+	var data =$(this).serialize();
+	ajaxRegistrarAnualizacion(data);
+	
+});
+function ajaxEliminarAnualizacion(idMPEntidad, codigoEntidad){
+	$("#formularioAuxElinacionAnualizacionesMP_id").val(idMPEntidad);
+	$("#formularioAuxElinacionAnualizacionesMP_concatenados_codigoEntidad").val(codigoEntidad);
+	$.ajax({
+		type: "POST",
+		url: '/Segplan/eliminar-anualizaciones-ppi',
+		data: $("#formularioAuxElinacionAnualizacionesMP").serialize(),
+		beforeSend: function () {
+			Swal.fire({
+				title: 'Cargando...',
+				allowOutsideClick: () => !Swal.isLoading(),
+				onBeforeOpen: () => {
+					Swal.showLoading();
+				}
+			});
+		},
+		success: function (response) {
+			switch (response.codigoRespuesta) {	
+				case 200:
+					Swal.close();
+					Swal.fire({
+						title: '¡Información!',
+						text: response.msgRespuesta,
+						allowOutsideClick: () => false
+					}).then(() => {	
+					
+		            	Swal.fire({
+							title: '¡Información!',
+							text: 'Es necesario revisar la anualización de la magnitud de la meta',
+							allowOutsideClick: () => false
+						}).then(() => {
+							$('#tableEntidadesPPI').DataTable().clear().destroy();
+			            	$('#idMetaProducto').val(entidadSeleccionada[1]);
+			            	$('#magnitud').val(entidadSeleccionada[4])	
+			            	cargarEntidades(entidadSeleccionada[1]);
+						})
+					})
+					break;
+				
+				default:
+					Swal.close();
+					Swal.fire({
+						title: "¡Información!",
+						text: response.msgRespuesta,
+						confirmButtonText: 'Aceptar',
+						allowOutsideClick: () => false
+					}).then(() => {												  
+					
+					})
+					break;
+			}
+		}, error: function () {
+			Swal.close();
+			Swal.fire({
+				title: 'Oops...',
+				text: 'Algo salio mal',
+				
+			})
+		},
+		complete: function (data) {
+
+		},
+	});
+}
+
+function ajaxRegistrarAnualizacion(data){
+	
+	$.ajax({
+		type: "POST",
+		url: '/Segplan/anualizar-entidades-ppi',
+		data: data,
+		beforeSend: function () {
+			Swal.fire({
+				title: 'Cargando...',
+				allowOutsideClick: () => !Swal.isLoading(),
+				onBeforeOpen: () => {
+					Swal.showLoading();
+				}
+			});
+		},
+		success: function (response) {
+			switch (response.codigoRespuesta) {	
+				case 200:
+					Swal.close();
+					Swal.fire({
+						title: 'Operación exitosa!',
+						text: response.msgRespuesta,
+						allowOutsideClick: () => false
+					}).then(() => {	
+						$('#tableEntidadesPPI').DataTable().clear().destroy();
+		            	$('#idMetaProducto').val(entidadSeleccionada[1]);
+		            	$('#magnitud').val(entidadSeleccionada[4])
+		            	$("#modalAnualizarEntidadEstructuraPdd .close").click()
+		            	cargarEntidades(entidadSeleccionada[1]);	 
+					})
+					break;
+				
+				default:
+					Swal.close();
+					Swal.fire({
+						title: "¡Información!",
+						text: response.msgRespuesta,
+						confirmButtonText: 'Aceptar',
+						allowOutsideClick: () => false
+					}).then(() => {												  
+					
+					})
+					break;
+			}
+		}, error: function () {
+			Swal.close();
+			Swal.fire({
+				title: 'Oops...',
+				text: 'Algo salio mal',
+				
+			})
+		},
+		complete: function (data) {
+
+		},
+	});
+}
+
+async function eventoBloquearPPI(){
+	let metaProducto;
+
+	if($("#idEstadoPlanPPI").val() == idLsEstadoFi){
+		Swal.fire({
+			title: 'Información',
+			text: 'El Plan de Desarrollo se encuentra finalizado',
+		})
+		document.getElementById("btnBloquearPPI").disabled=true;
+	}else{		
+		bloquearPPI(idPddPpi)
+	}
+
+
+	
+	
+}
+
+function ajaxBloquearPPI(idPddPpi){
+	$.ajax({
+		type: "POST",
+		url: "/Segplan/bloquear-meta-producto-ppi/".concat(idPddPpi),
+		beforeSend: function () {
+			Swal.fire({
+				title: 'Cargando...',
+				allowOutsideClick: () => !Swal.isLoading(),
+				onBeforeOpen: () => {
+					Swal.showLoading();
+				}
+			});
+		},
+		success: function (response) {
+			Swal.close();
+			Swal.fire({
+				title: 'Operación exitosa!',
+				text: 'El plan plurianual de inversiones ha sido bloqueado exitosamente',
+				allowOutsideClick: () => false
+			}).then(() => {	
+				$('#tableEntidadesPPI').DataTable().clear().destroy();
+				$('#idTablaMetaProductos').DataTable().clear().destroy();
+				cargarEntidades(-1);
+				idTablaMetaProductos
+				cargarMetaProductos();
+				
+			})
+			
+		}, error: function () {
+			Swal.close();
+			Swal.fire({
+				title: 'Oops...',
+				text: 'Algo salio mal',
+				
+			})
+		},
+		complete: function (data) {
+		},
+	});
+}
+
+function cargarMetaProductos(){
+	
+	console.log("si entro")
+	$.ajax({
+		type: "GET",
+		url: "/Segplan/consultar-metas-de-producto-por-id-pdd/".concat($('#idCodigoPddPPI').val()),
+		success: function (response) {
+			for(let i = 0; i < response.lstObjectsDTO.length; i++){
+				console.log("bloquear " + response.lstObjectsDTO[i].bloqueaPpi);
+				if(response.lstObjectsDTO[i].bloqueaPpi == 1){
+				
+					document.getElementById('btnBloquearPPI').disabled = true;
+					break;
+				}
+			}
+			dibujarTablaMetaProductos(response)
+		}
+	});
+
+ }
+ 
+ function dibujarTablaMetaProductos(response) {
+	let contenido = '';
+
+        if (response.lstObjectsDTO.length > 0 && response.lstObjectsDTO != undefined) {
+            for (let i = 0; i < response.lstObjectsDTO.length; i++) {
+            	
+                contenido = '';
+                let concatena = response.lstObjectsDTO[i].idMetaProducto + '-' + response.lstObjectsDTO[i].nombreVerbo+", "+ response.lstObjectsDTO[i].magnitud+", "+response.lstObjectsDTO[i].nombreUnidadMedida+", "+response.lstObjectsDTO[i].complemento;
+                contenido += '<tr>';
+				contenido += '<td>' + concatena+'</td>';
+				contenido += '<td>' + response.lstObjectsDTO[i].idMetaProducto +'</td>';
+				contenido += '<td>' + response.lstObjectsDTO[i].esFormulacion +'</td>';
+				contenido += '<td>' + response.lstObjectsDTO[i].bloqueaPpi + '</td>';
+				contenido += '<td>' + response.lstObjectsDTO[i].magnitud + '</td>';
+				contenido += '</tr>';
+				$('#idTablaMetaProductos').append(contenido);
+			}
+        }
+        inicializarDataTableMetasDeProductoPPI('idTablaMetaProductos');
+ }
+ 
+ function inicializarDataTableMetasDeProductoPPI(idTabla) {
+
+	$('#' + idTabla + ' thead th').each(function () {
+		var title_1 = $(this).text();
+
+		$(this).html('<div class="form-group" id="centrado2">' + '<label for="th" class="blanco">' + title_1 + '</label>' + '<div class="centrado">' + '<input class="form-control filter" id="nombre1" type="text"   placeholder="&#xf0b0; Filtrar ' + title_1 + '" />' + '</div>' + '</div>');
+		
+	});
+	var tablaLinea = $('#' + idTabla).DataTable({
+		"orderCellsTop": true,
+		"order": [0, 'desc'],
+		"processing": true,
+		"destroy": true,
+		"ordering": true,
+		"columnDefs": [
+			{
+				"targets": [1, 2, 3, 4],
+				"visible": false,
+				"searchable": false
+			},
+		],
+		"language": {
+			"info": '<div class="formato">_END_ de _TOTAL_ registros</div>',
+			"infoEmpty": '<div class="formato">0 de 0.</div>',
+			"infoFiltered": "(filtrados de un total de _MAX_ registros)",
+			"zeroRecords": "No se han encontrado coincidencias.",
+			"responsive": true,
+			"paginate": {
+				"first": '<img src="css/img/icono-flecha-doble-izquierda.png" class="flecha-paginador">',
+				"last": '<img src="css/img/icono-flecha-doble-derecha.png" class="flecha-paginador">',
+				"next": '<img src="css/img/icono-flecha-derecha.png" class="flecha-paginador">',
+				"previous": '<img src="css/img/icono-flecha-izquierda.png" class="flecha-paginador">'
+			},
+			"lengthMenu": "_MENU_",
+		},
+
+		"lengthMenu": [ [ 5, 10, 25, 50, -1 ],
+		[5, 10, 25, 50, "Todos"]],
+		"pageLength": 5,
+		"pagingType": "full_numbers",
+		"dom": "<'row'<'col-sm-5 col-md-7'>>" +
+			"<'row'<'col-sm-8 col-md-7'tr>>" +
+			"<'row'<'col-sm-8 col-md-6'><'col-sm-2 col-md-1'l><'col-sm-1 col-md-2'i><'col-sm-1 col-md-3'p>>",
+
+	});
+	$('div.dataTables_length select').addClass("formato-2");
+	$.fn.DataTable.ext.pager.numbers_length = 5;
+	tablaLinea.columns().every(function () {
+		var that = this;
+
+		$('input', this.header()).on('keyup change clear', function () {
+			if (that.search() !== this.value) {
+				that
+					.search(this.value)
+					.draw();
+			}
+		});
+	});
+	$('.filter').on('click', function (e) {
+		e.stopPropagation();
+	});
+  
+	verTabla("#idTablaMetaProductos tbody", tablaLinea);
+}
+//Da la acción a cada fila de la tabla de meta producto y llama a cargar entidades responsables de la meta producto
+function verTabla(tbody, table) {
+    $(tbody).on("click", 'tr', function () {
+        var data = table.row(this).data();
+        $.when(data).done(function (datos) {
+        	if(data!= undefined){
+
+        		// if(data.esFormulacion===1  || data.bloqueaPpi===1){
+        			
+        	
+        			
+				if(data[2]==="1" || data[2]=="2" || data[3]==1 ){
+				
+					bloqueaPPI = true;
+        			$("#btnAgregarEntidades").attr("disabled", true);
+        		}else{
+					bloqueaPPI = false;
+        			$("#btnAgregarEntidades").attr("disabled", false);
+				}
+				
+				
+				
+				
+				// if(bloqueaPPI == true){
+				// 	document.getElementById("btnBloquearPPI").disabled = true;
+				// } else {
+				// 	document.getElementById("btnBloquearPPI").disabled = false;
+				// }
+        		entidadSeleccionada=data;
+        		$('#tableEntidadesPPI').DataTable().clear().destroy();
+            	mpSelectVal=data[1];
+            	mpSelectText=data[0];
+            	$('#idMetaProducto').val(data[1]);
+            	$('#magnitud').val(data[4])
+            	cargarEntidades(data[1]);
+        	}
+        });
+        $(tbody).children().removeClass('seleccionada-fila-aux-taba-dtabla');
+        $(this).addClass('seleccionada-fila-aux-taba-dtabla');
+    })
+}
+
+function limpiarCamposModal(){
+	$('#select_entidad_modal_anualizar_entidad').val(-1).trigger('change');
+	$('#select_entidad_modal_anualizar_entidad').next().find('.select2-selection').removeClass('requerido');
+	for(var i=0;i<cantColumns;i++){
+		$('#inputAnualizacion'+(i+1)).val("");
+		$('#inputAnualizacion'+(i+1)).removeClass("requerido");
+		$('#totalAnualizacionModal').val("");
+		$('#totalAnualizacionModal').removeClass("requerido");
+	}
+}
+
+function cargarEntidades(idMetaProducto){
+
+    $.ajax({
+		type: "GET",
+		url: "/Segplan/consultar-entidades-por-meta-producto/" + idMetaProducto,
+		beforeSend: function () {
+			Swal.fire({
+				title: 'Cargando...',
+				allowOutsideClick: () => !Swal.isLoading(),
+				onBeforeOpen: () => {
+					Swal.showLoading();
+				}
+			});
+		},
+		success: function (response) {
+			Swal.close();
+			var listaEntidades= listaEntidades ;
+			cargarEncabezados(listaEntidades);
+			cargarCuerpoTabla(response);
+			crearInputsModal(listaEntidades);		
+		}, error: function () {
+			Swal.close();
+			Swal.fire({
+				title: 'Oops...',
+				text: 'Algo salio mal',	
+			})
+		},
+		complete: function (data) {
+		},
+	});
+}
+
+function crearInputsModal(listaEntidades){
+	var div="";
+	var anio= vigencia[0];
+	cantidadInputsAnualizar = cantColumns;
+	for(var i=0;i < cantColumns;i++){
+		div+=`<div class="form-group">
+           	<div class="row">
+            <div class="col-6">
+                <input type="text" class="form-control input_plurianualidad" id="inputVigencia`+(i+1)+`" disabled value="`+anio+`">
+            </div>
+            <div class="col-6">
+                <input type="text" class="form-control input_required input_plurianualidad campo_formato_moneda_recursos recursos_totalizar_input" maxlength="27" style="text-align: right" id="inputAnualizacion`+(i+1)+`">
+            </div>
+        </div>
+	   </div>`; 
+	   anio++;   
+	}
+	div+=`<div class="form-group">
+       	<div class="row">
+        <div class="col-6">
+        	<div class="texto-archivo-plano row pull-right" style="margin-right: 15px;">
+				<label >Total: </label>
+			</div>
+        </div>
+        <div class="col-6">
+            <input type="text" class="form-control input_required input_plurianualidad campo_formato_moneda_recursos" disabled maxlength="27" style="text-align: right" id="totalAnualizacionModal">
+        </div>
+    </div>
+   </div>`;
+	$('#regionInputsModal').html(div);
+	agregarEventosInputsFormatoMonedaBigJs("campo_formato_moneda_recursos");	
+	$('.recursos_totalizar_input').on("change", function () {
+		var inputs = $(".recursos_totalizar_input");
+		var total = new Big("0");
+		var validar= false;
+		for (var i = 0; i < inputs.length; i++) {	
+			if (inputs[i].value != "") {
+				var validacion=validarCampoMonedaBigJs($("#inputAnualizacion"+(i+1)).val()) ;
+				if(validacion[0]){
+					$("#valorMpEntAnualiza"+(i+1)).val(validacion[1]);
+					total = total.add(new Big(validacion[1]) );
+				}else{
+					$("#inputAnualizacion"+(i+1)).val("0");
+					total = total.add(new Big("0"));
+					$("#valorMpEntAnualiza"+(i+1)).val("0");
+					validar=true;
+				}
+			}
+		}
+		if(validar){
+			Swal.fire({
+				title: "¡Advertencia!",
+				text: "La longitud del campo supera lo establecido en base de datos (longitud entera = 20, longitud decimal = 2), intente nuevamente",
+				type: "warning",
+				confirmButtonText: 'Aceptar',
+				allowOutsideClick: () => false
+			}).then(() => {});
+		}
+		$("#totalAnualizacionModal").val(formatBigDecimalBigJs(total.toString()));
+		});	
+}
+
+function limpiarEntidades(){
+	var ths='<th class="color-head" style="width:30%">Entidad<br></th>';
+	var tds=`<td>
+        <div class="total_2 pt-1 pb-1 pl-2 pr-2">TOTAL</div>
+        </td>`;
+	$("#idEncabezadoEntidadesMetaProducto").html(ths);
+	$("#idPieTablaEntidades").html(tds);
+}
+
+function cargarEncabezados(listaEntidades){
+	var ths='<th class="color-head" style="width:30%">Entidad<br></th>';
+	var tds=`<td>
+        <div class="total_2 pt-1 pb-1 pl-2 pr-2">TOTAL</div>
+        </td>`;
+	
+   var anio= parseInt(""+vigencia[0]);    
+   for(var i=0; i<cantColumns; i++){
+	   ths+=`<th class="color-head text-nowrap">`+anio+`<br></th>`;
+		tds+='<td class="footTotal"></td>';
+		$('#vigenciaMpEntAnualiza'+(i+1)).val(anio);
+		anio++;
+	}
+	ths+='<th class="color-head">Total<br></th><th id="idThAccion" class="color-head" style="width:10%; white-space: nowrap;">Acción<br></th>';
+	tds+=`<td class"footTotal"></td><td></td>`;
+	
+	$("#idEncabezadoEntidadesMetaProducto").html(ths);
+	$("#idPieTablaEntidades").html(tds);
+}
+
+function cargarCuerpoTabla(response){
+	var row;
+	var totales= new Array(cantColumns);
+
+	let contenido = '';
+	let totalHorizontal = new Big("0");
+	let iterador;
+	let stoper = anioFin - anioInicio;
+	let cambiarTamanio = "false";
+
+	let acciones;
+	for(let i = 0; i < response.lstObjectsDTO.length; i++){
+		totalHorizontal = new Big("0");
+		iterador = 0;
+		contenido = '';
+		contenido += '<tr>';
+		contenido += '<td>' + response.lstObjectsDTO[i].codigoEntidad + ' - ' + response.lstObjectsDTO[i].nombreEntidad + '</td>';
+
+		// console.log(response.lstObjectsDTO[i].valorMpEntAnualiza1.toString().length + "  " + response.lstObjectsDTO[i].valorMpEntAnualiza2.toString().length
+		// + " " + response.lstObjectsDTO[i].valorMpEntAnualiza3.toString().length + " " + response.lstObjectsDTO[i].valorMpEntAnualiza4.toString().length )
+
+		if(response.lstObjectsDTO[i].valorMpEntAnualiza1 != null){
+			if(response.lstObjectsDTO[i].valorMpEntAnualiza1.toString().length  > 9){
+				cambiarTamanio = "true";
+			}
+		}
+
+		if(response.lstObjectsDTO[i].valorMpEntAnualiza2 != null){
+			if(response.lstObjectsDTO[i].valorMpEntAnualiza2.toString().length  > 9){
+				cambiarTamanio = "true";
+			}
+		}
+
+		if(response.lstObjectsDTO[i].valorMpEntAnualiza3 != null){
+			if(response.lstObjectsDTO[i].valorMpEntAnualiza3.toString().length  > 9){
+				cambiarTamanio = "true";
+			}
+		}
+
+		if(response.lstObjectsDTO[i].valorMpEntAnualiza4 != null){
+			if(response.lstObjectsDTO[i].valorMpEntAnualiza4.toString().length   > 9){
+				cambiarTamanio = "true";
+			}
+		}
+
+		if(response.lstObjectsDTO[i].valorMpEntAnualiza5 != null){
+			if(response.lstObjectsDTO[i].valorMpEntAnualiza5.toString().length   > 9){
+				cambiarTamanio = "true";
+			}
+		}
+
+		if(entidadSeleccionada.esFormulacion===1 || entidadSeleccionada.bloqueaPpi===1){
+			var disabled="disabled";
+		}
+		if(response.lstObjectsDTO[i].valorMpEntAnualiza1 != null && iterador <= stoper){
+			totalHorizontal = totalHorizontal.add(response.lstObjectsDTO[i].valorMpEntAnualiza1.toString());
+			contenido += '<td class = "derechaPresupuesto text-nowrap">' + formatBigDecimalBigJs(response.lstObjectsDTO[i].valorMpEntAnualiza1.toString()) + '</td>';
+		} else if(response.lstObjectsDTO[i].valorMpEntAnualiza1 == null && iterador <= stoper) {
+			contenido += '<td class = "derechaPresupuesto text-nowrap">' + formatBigDecimalBigJs("0") + '</td>';
+		}
+		iterador++;
+		if(response.lstObjectsDTO[i].valorMpEntAnualiza2 != null && iterador <= stoper){
+			totalHorizontal = totalHorizontal.add(response.lstObjectsDTO[i].valorMpEntAnualiza2.toString());
+			contenido += '<td class = "derechaPresupuesto text-nowrap">' + formatBigDecimalBigJs(response.lstObjectsDTO[i].valorMpEntAnualiza2.toString()) + '</td>';
+		} else if(response.lstObjectsDTO[i].valorMpEntAnualiza2 == null && iterador <= stoper){
+			contenido += '<td class = "derechaPresupuesto text-nowrap">' + formatBigDecimalBigJs("0") + '</td>';
+		}
+		iterador++;
+		if(response.lstObjectsDTO[i].valorMpEntAnualiza3 != null && iterador <= stoper){
+			totalHorizontal = totalHorizontal.add(response.lstObjectsDTO[i].valorMpEntAnualiza3.toString());
+			contenido += '<td class = "derechaPresupuesto text-nowrap">' + formatBigDecimalBigJs(response.lstObjectsDTO[i].valorMpEntAnualiza3.toString()) + '</td>';
+		} else if(response.lstObjectsDTO[i].valorMpEntAnualiza3 == null && iterador <= stoper){
+			contenido += '<td class = "derechaPresupuesto text-nowrap">' + formatBigDecimalBigJs("0") + '</td>';
+		}
+
+		iterador++;
+		if(response.lstObjectsDTO[i].valorMpEntAnualiza4 != null && iterador <= stoper){
+			totalHorizontal = totalHorizontal.add(response.lstObjectsDTO[i].valorMpEntAnualiza4.toString());
+			contenido += '<td class = "derechaPresupuesto text-nowrap">' + formatBigDecimalBigJs(response.lstObjectsDTO[i].valorMpEntAnualiza4.toString()) + '</td>';
+		} else if(response.lstObjectsDTO[i].valorMpEntAnualiza4 == null && iterador <= stoper){
+			contenido += '<td class = "derechaPresupuesto text-nowrap">' + formatBigDecimalBigJs("0")  + '</td>';
+		}
+		iterador++;
+		if(response.lstObjectsDTO[i].valorMpEntAnualiza5 != null && iterador <= stoper){
+			totalHorizontal = totalHorizontal.add(response.lstObjectsDTO[i].valorMpEntAnualiza5.toString());
+			contenido += '<td class = "derechaPresupuesto text-nowrap">' + formatBigDecimalBigJs(response.lstObjectsDTO[i].valorMpEntAnualiza5.toString()) + '</td>';
+		} else if(response.lstObjectsDTO[i].valorMpEntAnualiza5 == null && iterador <= stoper){
+			contenido += '<td class = "derechaPresupuesto text-nowrap">' + formatBigDecimalBigJs("0")  + '</td>';
+		}
+
+		contenido += '<td class = "derechaPresupuesto text-nowrap">' + formatBigDecimalBigJs(totalHorizontal.toString())  + '</td>';
+		contenido += acciones
+		
+		if(response.lstObjectsDTO[i].esFormulacion != 1 && response.lstObjectsDTO[i].esFormulacion != 2 && $("#idEstadoPlanPPI").val() != idLsEstadoFi  && bloqueaPPI != true ){
+			contenido += '<td class="text-center text-nowrap"><button href="" type="button" id="ButtonEditar" onclick = "editarMpEntidad(' + response.lstObjectsDTO[i].idMpEntidad + ',\'' + response.lstObjectsDTO[i].codigoEntidad + '\','+response.lstObjectsDTO[i].valorMpEntAnualiza1+','+response.lstObjectsDTO[i].valorMpEntAnualiza2+','+response.lstObjectsDTO[i].valorMpEntAnualiza3+','+response.lstObjectsDTO[i].valorMpEntAnualiza4+','+response.lstObjectsDTO[i].valorMpEntAnualiza5+')" class="edit prueba"><img src="css/img/icono-1-azul.png" class="editar edita"></button><button href="" type="button" id="ButtonEliminar" onclick = "eliminarPddMpEntidad(' + response.lstObjectsDTO[i].idMpEntidad + ',\'' + response.lstObjectsDTO[i].codigoEntidad +'\')" class="edit delete"><img src="css/img/icono-eliminar.png" class="eliminar elimina" style="width:24px"></button>';
+ 		} else {
+			contenido += '<td class="text-center text-nowrap"><button href="" type="button" id="ButtonEditar" disabled onclick = "editarMpEntidad(' + response.lstObjectsDTO[i].idMpEntidad + ',\'' + response.lstObjectsDTO[i].codigoEntidad + '\','+response.lstObjectsDTO[i].valorMpEntAnualiza1+','+response.lstObjectsDTO[i].valorMpEntAnualiza2+','+response.lstObjectsDTO[i].valorMpEntAnualiza3+','+response.lstObjectsDTO[i].valorMpEntAnualiza4+','+response.lstObjectsDTO[i].valorMpEntAnualiza5+')" class="edit prueba"><img src="css/img/icono-1-azul.png" style="opacity:0.5" class="editar edita"></button><button href="" type="button" id="ButtonEliminar" disabled onclick = "eliminarPddMpEntidad(' + response.lstObjectsDTO[i].idMpEntidad + ',\'' + response.lstObjectsDTO[i].codigoEntidad + '\')" class="edit delete"><img src="css/img/icono-eliminar.png" class="eliminar elimina" style="width:24px;opacity:0.5"></button>';
+		}
+		$("#idCuerpoEntidadesMetaProducto").append(contenido);
+	}
+	if(cambiarTamanio == "true"){
+		$("#tableEntidadesPPI").attr("style", "width: 250%");
+                
+	}
+	
+
+	inicializarDatatableEntidades();
+}
+
+function inicializarDatatableEntidades(){
+	$('#tableEntidadesPPI thead th').each(function () {
+        var title_1 = $(this).text();
+        
+        $(this).css("white-space:","nowrap");
+        if (title_1 != "Acción" ){
+            $(this).html('<div class="form-group" id="centrado2">' + '<label for="th" class="blanco text-nowrap">' + title_1 + '</label>' + '<div class="centrado">' + '<input class="form-control filter" id="nombre1" type="text"   placeholder="&#xf0b0; Filtrar ' + title_1 + '" />' + '</div>' + '</div>');
+       } 
+        });
+	var tablaActividad = $('#tableEntidadesPPI').DataTable({
+	"orderCellsTop": true,
+	"order": [ 0, 'desc' ],
+	// No muestra mensaje mientras cargan las entidades
+	"processing" : false,
+	"ordering": true,
+	"destroy" : true,
+    "language": {
+        "info": '<div class="formato">_END_ de _TOTAL_ registros</div>',
+        "infoEmpty": '<div class="formato">0 de 0.</div>',
+        "infoFiltered": "(filtrados de un total de _MAX_ registros)",
+        "zeroRecords": "No se han encontrado coincidencias.",
+        "responsive": true,
+        "paginate": {
+            "first": '<img src="css/img/icono-flecha-doble-izquierda.png" class="flecha-paginador">',
+            "last":  '<img src="css/img/icono-flecha-doble-derecha.png" class="flecha-paginador">',
+            "next": '<img src="css/img/icono-flecha-derecha.png" class="flecha-paginador">',
+            "previous":'<img src="css/img/icono-flecha-izquierda.png" class="flecha-paginador">'
+        },
+        "lengthMenu": "_MENU_",
+		       
+    }, 
+    drawCallback: function (settings) {
+    	let api = this.api();
+		let data = api.rows({ page: 'current' }).data();
+		let suma = [new Big("0"), new Big("0"), new Big("0"), new Big("0"), new Big("0"), new Big("0")];
+		let aux = 0;
+		
+		for (let i = 0; i < data.length; i++) {
+			const element = data[i];
+			
+			// AJUSTE REALIZADO POR: RCOSTA;     FECHA: 20210608
+			let sw = 0;
+			for(let j = 1; j < element.length; j++){
+				if (validarCampoMonedaBigJs(element[j])[0]){
+					let valor = validarCampoMonedaBigJs(element[j])[1];
+					suma[sw] = suma[sw].add(valor)
+				}
+				sw++;
+			}
+			
+			/***********************************************
+		
+			if (validarCampoMonedaBigJs(element[1])[0]){
+				let valor =  validarCampoMonedaBigJs(element[1])[1];
+				suma[0] = suma[0].add(valor)
+			}
+
+            if (validarCampoMonedaBigJs(element[2])[0]){
+            	let valor =  validarCampoMonedaBigJs(element[2])[1];
+				suma[1] = suma[1].add(valor)
+			}
+            if (validarCampoMonedaBigJs(element[3])[0]){
+            	let valor =  validarCampoMonedaBigJs(element[3])[1];
+				suma[2] = suma[2].add(valor)
+            }
+            if (validarCampoMonedaBigJs(element[4])[0]){
+            	let valor =  validarCampoMonedaBigJs(element[4])[1];
+				suma[3] = suma[3].add(valor)
+            }
+			
+		    if (validarCampoMonedaBigJs(element[5])[0]){
+		        let valor =  validarCampoMonedaBigJs(element[5])[1];
+			    suma[4] = suma[4].add(valor);
+			}
+	
+		    if (validarCampoMonedaBigJs(element[6])[0]){
+		        let valor =  validarCampoMonedaBigJs(element[6])[1];
+			    suma[5] = suma[5].add(valor);
+			}*/
+			
+		}
+		for(var i= 0;i<=cantColumns;i++){
+			$(api.column(i+1).footer()).html(formatBigDecimalBigJs(suma[i].toFixed()));
+		}
+		
+	
+		
+    },
+
+    "lengthMenu": [ [5, 10, 20, 50,-1], [5, 10, 20, 50,"Todos"] ],
+    "pageLength": 5,
+    "pagingType": "full_numbers",
+    "dom": "<'row'<'col-sm-5 col-md-7'>>" +
+            "<'row'<'col-sm-8 col-md-7'tr>>" +
+            "<'row'<'col-sm-8 col-md-6'><'col-sm-2 col-md-1'l><'col-sm-1 col-md-2'i><'col-sm-1 col-md-3'p>>",
+            
+});
+  $('div.dataTables_length select').addClass("formato-2");
+  tablaActividad.columns().every(function () {
+        var that = this;
+
+        $('input', this.header()).on('keyup change clear', function () {
+            if (that.search() !== this.value) {
+                that.search(this.value).draw();
+            }
+        });
+    });
+  $('.filter').on('click', function(e) {
+		e.stopPropagation();
+	});
+  
+  $('#tableEntidadesPPI tbody').on('mouseover','tr',function(){
+	    $(this).find('.edit').find('.edita').attr("src","css/img/editar-rollover.png");
+	    $(this).find('.delete').find('.elimina').attr("src","css/img/eliminar-rollover.png");
+  });
+  $('#tableEntidadesPPI tbody').on('mouseleave','tr',function(){
+	    $(this).find('.edit').find('.edita').attr("src","css/img/icono-1-azul.png") ;
+	    $(this).find('.delete').find('.elimina').attr("src","css/img/icono-eliminar.png");
+  });
+  $("#idThAccion").removeClass("sorting");
+  
+}
+function eliminarPddMpEntidad(idMpEntidad, codigoEntidad){
+	if(rolUsuario.codigoRol!=rolAdmin){
+		Swal.fire({
+			title: 'Información',
+			text: 'No se puede modificar la información del PPI',
+		})
+	}else{
+		Swal.fire({
+				title: '¡Advertencia!',
+				text: "¿Está seguro que desea eliminar este registro?",
+				showCancelButton: true,
+				confirmButtonColor: '#3085d6',
+				cancelButtonColor: '#d33',
+				confirmButtonText: 'Aceptar',
+				cancelButtonText: 'Cancelar'
+			}).then((result) => {
+				if (result.value) {
+					ajaxEliminarAnualizacion(idMpEntidad, codigoEntidad); 
+				}
+		});	
+	}			
+		
+}
+
+function editarMpEntidad(idMpEntidad, codigoEntidad, valorMpEntAnualiza1, valorMpEntAnualiza2, valorMpEntAnualiza3, valorMpEntAnualiza4, valorMpEntAnualiza5){
+	if(valorMpEntAnualiza1 == null){
+		valorMpEntAnualiza1 = 0;
+	}
+	if(valorMpEntAnualiza2 == null){
+		valorMpEntAnualiza2 = 0;
+	}
+	if(valorMpEntAnualiza3 == null){
+		valorMpEntAnualiza3 = 0;
+	}
+	if(valorMpEntAnualiza4 == null){
+		valorMpEntAnualiza4 = 0;
+	}
+	if(valorMpEntAnualiza5 == null){
+		valorMpEntAnualiza5 = 0;
+	}
+
+
+	limpiarCamposModal();
+	if(rolUsuario.codigoRol!=rolAdmin){
+		Swal.fire({
+			title: 'Información',
+			text: 'No se puede modificar la información del PPI',
+		})
+	} else{
+		$('#idMpEntidad').val(idMpEntidad);
+		$('#inputModalMetaProducto').val(mpSelectText);
+		$("#select_entidad_modal_anualizar_entidad").attr('disabled', true);
+		$('#select_entidad_modal_anualizar_entidad').val(codigoEntidad).trigger('change');
+
+		for(let i = 0; i < cantColumns; i++){
+			
+			if(i == 0){
+				$('#inputAnualizacion'+(i+1)).val(formatBigDecimalBigJs(valorMpEntAnualiza1.toString()));
+			}
+			if(i == 1){
+				$('#inputAnualizacion'+(i+1)).val(formatBigDecimalBigJs(valorMpEntAnualiza2.toString()));
+			}
+			if(i == 2){
+				$('#inputAnualizacion'+(i+1)).val(formatBigDecimalBigJs(valorMpEntAnualiza3.toString()));
+			}
+			if(i == 3){
+				$('#inputAnualizacion'+(i+1)).val(formatBigDecimalBigJs(valorMpEntAnualiza4.toString()));
+			}
+			if(i == 4){
+				$('#inputAnualizacion'+(i+1)).val(formatBigDecimalBigJs(valorMpEntAnualiza5.toString()));
+			}
+		}
+		// for (var j=0;j<cantColumns; j++){
+		// 	if(['valorMpEntAnualiza'+(j+1)] != null){
+		// 		console.log(['valorMpEntAnualiza'+(j+1)])
+		// 		$('#inputAnualizacion'+(j+1)).val(['valorMpEntAnualiza'+(j+1)]);
+		// 	}
+		// 	// $('#inputAnualizacion'+(j+1)).val((item)['valorMpEntAnualiza'+(j+1)]);
+		// }
+		$('#inputAnualizacion'+(1)).trigger('change');
+		$('#modalAnualizarEntidadEstructuraPdd').modal("show");
+	}
+}
+function seleccionarRadioEntidades(opcion){
+
+	$('#idRadioProyecto').css("color", "#00529C");
+	$('#idRadioEntidades').css("color", "#A079E6");
+	
+	$.ajax({
+		type: "GET",
+		url: "/Segplan/validar-meta-producto-sin-presupuesto-por-idPdd/".concat(idPddPpi),
+		beforeSend: function () {
+			Swal.fire({
+				title: 'Cargando...',
+				position: 'top',
+				allowOutsideClick: () => !Swal.isLoading(),
+				onBeforeOpen: () => {
+					Swal.showLoading();
+				}
+			});
+		},
+		success: function (response) {
+			Swal.close();
+			if(response.msgRespuesta != "" && response.msgRespuesta != undefined && response.msgRespuesta != null){
+				let contenido = '<span style="font-weight: bold;">'+tituloNivelSwal+' sin recursos programados :</span><div style="text-align: left">'+response.msgRespuesta+'</div>';
+
+				Swal.fire({
+					title: "¡Información!",
+					html: contenido,
+					confirmButtonText: 'Aceptar',
+					allowOutsideClick: () => false
+				})
+			} 
+				
+			
+		}
+	});
+}
+function bloquearPPI(idPddPpi){	
+
+	Swal.fire({
+		title: 'Bloquear PPI',
+		html: '<div class="texto-estado"><spam>No podrá realizar mas cambios sobre el PPI.</spam><br>' +
+			'<spam>Esta acción no se puede deshacer.</spam><br><br>' +
+			'<spam>¿Está seguro que desea bloquear el PPI?</spam> <br> <br><div class="hr"></div><div>',
+		icon: 'warning',
+		showCancelButton: true,
+		showCloseButton: true,
+		cancelButtonColor: "#AAAAAA",
+		confirmButtonText: 'Sí, bloquear',
+		cancelButtonText: 'No, continuar',
+		allowOutsideClick: false,
+	}).then((result) => {
+		if (result.value) {
+			ajaxBloquearPPI(idPddPpi);
+		} else{
+			
+		}
+	});
+
+	
+	// ajaxBloquearPPI(jsonText);
+		
+}
+</script>

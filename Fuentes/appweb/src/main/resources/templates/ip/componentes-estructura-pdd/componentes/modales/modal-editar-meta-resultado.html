@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="utf-8">
+<meta name="viewport"
+	content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+<title>Insert title here</title>
+</head>
+<body>
+	<div class="modal fade" id="editarMeta" tabindex="-1" role="dialog"
+		aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+		<div class="modal-dialog modal-dialog-centered" role="document">
+			<div class="modal-content">
+				<div class="modal-header bg2">
+					<div class="row">
+						<div class="col-sm-5">
+							<img id="logo-segPlan" src="/Segplan/css/img/icono-seg.png">
+						</div>
+						<div class="col-sm-7">
+							<span class="tituloMetaResultado">Editar meta de resultado</span>
+						</div>
+					</div>
+
+					<button type="button" class="close" data-dismiss="modal"
+						aria-label="Close">
+						<span aria-hidden="true">&times;</span>
+					</button>
+				</div>
+				<div class="modal-body">
+					<div class="form-container2">
+						<form id="formEditarMetaResultado" th:object="${meta}"
+							method="post">
+							<input type="hidden" id="idSumPondMetaEdit" name="sumPond">
+							<input type="hidden" id="fechaCrea" name="fechaCreacion">
+							<input type="hidden" id="esFormulEdit" name="esFormulacion">
+							<input type="hidden" id="idProbAux" name="idProbInd">
+							<div class="row mt-2">
+								<div class="col-sm-12 mt-2">
+									<div class="texto">
+										<label id="proyectoLabelMetaEdit">Proyecto
+											estratégico/componentes:</label>
+									</div>
+								</div>
+							</div>
+							<div class="row mt-2">
+								<div class="col-sm-12">
+									<textarea style="height: auto; resize: none" readonly="readonly" class="form-control"
+											  id="nameProyectoEstrategico"></textarea>
+									 <input type="hidden"
+										id="idEstrategicoProy" name="idProyEstrategico">
+								</div>
+							</div>
+							<div class="row mt-2">
+								<div class="col-sm-12 mt-2">
+									<div class="texto">
+										<label>Código meta de resultado:</label>
+									</div>
+								</div>
+							</div>
+							<div class="row mt-2">
+								<div class="col-sm-12">
+									<input type="text" readonly="readonly" class="form-control"
+										style="text-align: right;" id="codigoMetaRes"
+										name="idMetaResultado">
+								</div>
+							</div>
+							<div class="row mt-2">
+								<div class="col-sm-12 mt-2">
+									<div class="texto">
+										<label>Indicador de problemática:</label>
+									</div>
+								</div>
+							</div>
+							<div class="row mt-2">
+								<div class="col-sm-12 selectNombreIndNoFor">
+									<select style="width: 100% !important" id="idProblematicaInd"
+										class="form-control select-metas auxResetFormEditMR">
+										<option value="">Seleccione una opción</option>
+										<option th:each="lista : ${indicadorProblematicaMeta}"
+											th:value="${lista.idIndicador}" th:text="${lista.idIndicador+' - '+lista.nombre}" />
+									</select> 
+								</div>
+								<input type="hidden" id="idProblematicaIndAux"
+										name="idIndicador">
+								<div class="col-sm-12 selectNombreIndSiFor">
+									<input type="text" class="form-control requiredMetasEdit  auxResetFormEditMR inputGenericoIp"
+										id="idNombreIndicadorFormulacion" readonly="readonly">
+								</div>
+
+							</div>
+							<div class="row mt-2 ">
+								<div class="col-sm-12 mt-2">
+									<div class="texto">
+										<label>Línea base indicador: </label>
+									</div>
+								</div>
+							</div>
+							<div class="row mt-2">
+								<div class="col-sm-12">
+									<input type="text" readonly="readonly" class="form-control"
+										   data-type="currencyMagnitud"
+										id="lineaBase" style="text-align: right;">
+								</div>
+							</div>
+							<div class="row mt-2">
+								<div class="col-sm-12 mt-2">
+									<div class="texto">
+										<label>Verbo:*</label>
+									</div>
+								</div>
+							</div>
+							<div class="row mt-2">
+								<div class="col-sm-12">
+									<select style="width: 100% !important" id="idVerboEdit"
+										class="form-control select-metas requiredMetasEdit auxResetFormEditMR">
+										<option value="">Seleccione una opción</option>
+										<option th:each="lista : ${verbo}"
+											th:value="${lista.idArgumento}" th:text="${lista.resultado}" />
+									</select> <input type="hidden" id="idVerboEditAux" name="idLsVerbo">
+								</div>
+							</div>
+							<div class="row mt-2">
+								<div class="col-sm-12 mt-2">
+									<div class="texto">
+										<label>Magnitud:* </label>
+									</div>
+								</div>
+							</div>
+							<div class="row mt-2">
+								<div class="col-sm-12">
+									<input type="text"
+										class="form-control requiredMetasEdit auxResetFormEditMR"
+										   data-type="currencyMagnitud"
+										   onkeyup="validarMagnitud('idMagnitud')"
+										id="magnitudEdit" style="text-align: right;">
+								</div>
+								<input type="hidden" id="magnitudCopiaEdit" name="magnitud">
+							</div>
+							<div class="row mt-2">
+								<div class="col-sm-12 mt-2">
+									<div class="texto">
+										<label>Unidad de medida:* </label>
+									</div>
+								</div>
+							</div>
+							<div class="row mt-2">
+								<div class="col-sm-12">
+
+									<select style="width: 100% !important" id="idUnidadMedidaEdit"
+										class="form-control select-metas requiredMetasEdit auxResetFormEditMR">
+										<option value="">Seleccione una opción</option>
+										<option th:each="lista : ${unidadMedida}"
+											th:value="${lista.idArgumento}" th:text="${lista.resultado}" />
+									</select> <input type="hidden" id="idUnidadMedidaEditAux"
+										name="idLsUnidadMedida">
+								</div>
+							</div>
+							<div class="row mt-2">
+								<div class="col-sm-12 mt-2">
+									<div class="texto">
+										<label>Complemento:*</label>
+									</div>
+								</div>
+							</div>
+							<div class="row mt-2">
+								<div class="col-sm-12">
+									<input type="text"
+										class="form-control requiredMetasEdit auxResetFormEditMR"
+										id="complementoEdit" name="complemento" maxlength="250"
+										placeholder="Longitud 250">
+								</div>
+							</div>
+							<div class="row mt-2">
+								<div class="col-sm-12 mt-2">
+									<div class="texto">
+										<label>Tipo de anualización:* </label>
+									</div>
+								</div>
+							</div>
+							<div class="row mt-2">
+								<div class="col-sm-12">
+									<select style="width: 100% !important" id="anualizacionEdit"
+										class="form-control select-metas requiredMetasEdit auxResetFormEditMR">
+										<option value="">Seleccione una opción</option>
+										<option th:each="lista : ${anualizacion}"
+											th:value="${lista.idArgumento}" th:text="${lista.resultado}" />
+									</select> <input type="hidden" id="anualizacionEditAux"
+										name="idLsTipoAnualizacion">
+								</div>
+							</div>
+							<div class="row mt-2">
+								<div class="col-sm-12 mt-2">
+									<div class="texto">
+										<label>Ponderación:</label>
+									</div>
+								</div>
+							</div>
+							<div class="row mt-2">
+								<div class="col-sm-12">
+									<input type="text" class="form-control" id="ponderacionEdit"
+										maxlength="7" data-type="currency2" placeholder="Longitud 3"
+										style="text-align: right;"
+										onkeyup="validarPonde('ponderacionEdit')">
+
+								</div>
+								<input type="hidden" id="auxPondeMetasEditar" name="ponderacion">
+							</div>
+							<div class="row mt-2">
+								<div class="col-sm-12 mt-2">
+									<div class="texto">
+										<label>Estado:*</label>
+									</div>
+								</div>
+							</div>
+							<div class="row mt-2">
+								<div class="col-sm-12">
+									<select
+										class="form-control requiredMetasEdit auxResetFormEditMR inputGenericoIp"
+										id="estadoMetaEdit">
+										<option value="">Seleccione una opción</option>
+										<option th:each="lista : ${estadoIndicador}"
+											th:value="${lista.idArgumento}" th:text="${lista.resultado}" />
+									</select> <input type="hidden" id="estadoMetaEditAux" name="idLsEstado">
+								</div>
+							</div>
+							<div class="row mt-2">
+								<div class="col-sm-12 mt-2">
+									<div class="texto">
+										<label>¿MR PDD?</label>
+									</div>
+								</div>
+							</div>
+							<div class="row mt-2">
+								<div class="col-sm-12">
+									<select class="form-control inputGenericoIp" id="esPddMetaRes">
+										<option value="1">Si</option>
+										<option value="0">No</option>
+									</select> <input type="hidden" id="esPddMetaResAux" name="esPdd">
+								</div>
+							</div>
+							<br>
+							<div class="col-md-12">
+								<div class="hr"></div>
+							</div>
+							<br>
+							<div class="float-right">
+								<a href="#" data-dismiss="modal" id="cancelar">Cancelar</a><span>&nbsp;&nbsp;</span>
+								<button class="botonEditarMeta" name="btnAgregarNivel1"
+									type="button" id="boton-modal">
+									<img src="css/img/icono-guardar.png" class="guardar"
+										alt="Icono guardar">&nbsp;&nbsp;Guardar
+								</button>
+							</div>
+						</form>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</body>
+<script type="text/javascript">
+let validacionDeLaPonderacionEditar = 0;
+$(document).ready(function() {
+	
+	$('#idProblematicaInd').on('change', function () {
+		let valor = this.value;
+		$('#idProblematicaIndAux').val(valor);
+	});
+	
+	$('#idVerboEdit').on('change', function () {
+		let valor = this.value;
+		$('#idVerboEditAux').val(valor);
+	});
+	
+	$('#idUnidadMedidaEdit').on('change', function () {
+		let valor = this.value;
+		$('#idUnidadMedidaEditAux').val(valor);
+	});
+	
+	$('#anualizacionEdit').on('change', function () {
+		let valor = this.value;
+		$('#anualizacionEditAux').val(valor);
+	});
+	
+	$('#estadoMetaEdit').on('change', function () {
+		let valor = this.value;
+		$('#estadoMetaEditAux').val(valor);
+	});
+	
+	$('#esPddMetaRes').on('change', function () {
+		let valor = this.value;
+		$('#esPddMetaResAux').val(valor);
+	});
+	
+	
+	
+	$('#ponderacionEdit').on('change', function () {
+		let valor = this.value;
+		var ponde = valor.replace('%',"");
+		var aux = ponde.substr(0, ponde.indexOf(','));
+		
+		if (valor.includes(',')){
+		if (aux.length >3){
+    		 Swal.fire({
+			        title:"¡Advertencia!",
+				    text: "La longitud del campo supera lo establecido en base de datos (longitud entera = 3, longitud decimal = 2), intente nuevamente",
+			        icon: "warning",
+			        confirmButtonText: 'Aceptar',
+			        allowOutsideClick: () => false
+		   }) 
+		   this.value = "";
+    	}
+		}else {
+    		if (ponde.length >3){
+   			 Swal.fire({
+			        title:"¡Advertencia!",
+				    text: "La longitud del campo supera lo establecido en base de datos (longitud entera = 3, longitud decimal = 2), intente nuevamente",
+			        icon: "warning",
+			        confirmButtonText: 'Aceptar',
+			        allowOutsideClick: () => false
+		   }) 
+		   this.value = "";
+   		}
+   	}
+		
+	});
+	
+	
+	 $('.botonEditarMeta').click(function () {  
+		 var indicadorProblematica = document.getElementById("idProblematicaInd").value;
+		 var verbo = document.getElementById("idVerboEdit").value;
+		 var magnitud = document.getElementById("magnitudEdit").value;
+		 var unidadMedida = document.getElementById("idUnidadMedidaEdit").value;
+		 var complemento = document.getElementById("complementoEdit").value;
+		 var tipoAnu = document.getElementById("anualizacionEdit").value;
+		 var estado = document.getElementById("estadoMetaEdit").value;
+		 let ponde = document.getElementById("ponderacionEdit").value;
+		 let auxPondeValidacionMetaResultadoEditar = document.getElementById("auxPondeMetasEditar").value
+		 let auxiliarPonde = ponde.replace('%',"").replace(/\,/g, ".");
+	 	 document.getElementById("auxPondeMetasEditar").value = auxiliarPonde;
+	 	 let magnit = $('#magnitudEdit').val().replaceAll(".","").replaceAll(",",".");
+		 $('#magnitudCopiaEdit').val(magnit);
+	 	 
+	     let variables = $('.requiredMetasEdit');
+	     
+	     
+	     let pondeAntes = Number(ponderacionAntesMeta);
+	 	 let pondeDespues = Number(auxiliarPonde);
+	 	 let resta = pondeAntes-pondeDespues;
+	 	 let restaPonderacionesEditar = Math.abs(resta); 
+	 	
+	 	 let totalPonderacionRealCien = 0;
+	 	 
+	 	 if (totalPondePrimerosNiveles < 100){
+	 		totalPonderacionRealCien = totalPondePrimerosNiveles + (restaPonderacionesEditar);
+	 	 }else {
+	 		totalPonderacionRealCien = totalPondePrimerosNiveles - (restaPonderacionesEditar);
+	 	 }
+	     
+	     
+		   var contador = variables.length;
+		   for (var i = 0; i < variables.length; i++) {
+	   	 		if($(variables[i]).val()=='' || $(variables[i]).val()==undefined){
+	   	 			$(variables[i]).addClass('requerido');
+	   	 	    	$(variables[i]).next().find('.select2-selection').addClass('requerido');
+	   	 			contador = contador-1;
+	   	 		}else{
+	   	 			$(variables[i]).removeClass('requerido');
+	   	 		    $(variables[i]).next().find('.select2-selection').removeClass('requerido');
+	   	 		}
+	   	 	}
+		 
+		 if (contador!=variables.length){
+			 Swal.fire({
+			        title:"¡Advertencia!",
+				    text: "Existen campos obligatorios que no se han registrado",
+			        icon: "warning",
+			        confirmButtonText: 'Aceptar',
+			        allowOutsideClick: () => false
+		   })
+		   
+		    return false;
+		 }
+
+	
+		 if ( parseInt($('#auxPondeMetasEditar').val()) > 999){
+			Swal.fire({
+	        		title:"¡Advertencia!",
+	        		text: "La longitud del campo supera lo establecido en base de datos (longitud entera = 3, longitud decimal = 2), intente nuevamente",
+	        		confirmButtonText: 'Aceptar',
+	        		allowOutsideClick: () => false
+	        		 })
+	           return false;
+
+		 }
+
+	
+		validacionDeLaPonderacionEditar = (totalPondePrimerosNiveles - auxPondeValidacionMetaResultadoEditar) + parseInt($('#auxPondeMetasEditar').val());		 	 
+		 if ( totalPonderacionRealCien != 100){
+
+					Swal.fire({
+						  title: '¡Advertencia!',
+						  text: "Existen errores de balanceo en el nivel actual. Le sugerimos revisar nuevamente la ponderación y realizar los ajustes pertinentes. ¿Desea continuar y guardar?",
+						  icon: 'warning',
+						  showCancelButton: true,
+						  confirmButtonColor: '#3085d6',
+						  cancelButtonColor: '#d33',
+						  confirmButtonText: 'Si, Guardar',
+						  cancelButtonText: 'No, Cancelar'
+						}).then((result) => {
+						  if (result.value) {
+						   $("#formEditarMetaResultado").submit();
+							
+						  }
+					})
+			 }else {
+				 $("#formEditarMetaResultado").submit();
+			 } 
+	 });
+	
+});
+
+</script>
+</html>

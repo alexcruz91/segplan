@@ -1,0 +1,3 @@
+ALTER TABLE SPDD.VC_FECHA_CIERRE ADD ESTADO NUMBER(1,0) DEFAULT 0 NOT NULL ;
+COMMENT ON COLUMN SPDD.VC_FECHA_CIERRE.ESTADO IS 'Indica si ya se ejecutó geoproceso, 1: Ya se ejecutó, 0: Falta ejecutar';
+/

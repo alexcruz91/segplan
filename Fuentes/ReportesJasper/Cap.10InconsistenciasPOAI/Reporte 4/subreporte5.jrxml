@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.17.0.final using JasperReports Library version 6.17.0-6d93193241dd8cc42629e188b94f9e0bc5722efd  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="subreporte5" pageWidth="565" pageHeight="842" columnWidth="565" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="2ae084d7-f79b-4827-a2ea-e7feb7ba7697">
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="New Data Adapter "/>
+	<property name="com.jaspersoft.studio.unit." value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.pageHeight" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.pageWidth" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.topMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.bottomMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.leftMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.rightMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.columnWidth" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.columnSpacing" value="pixel"/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w1" value="247"/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w2" value="746"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<parameter name="CODIGO_DISTRITAL" class="java.lang.String"/>
+	<parameter name="ID_PLAN_DE_DESARROLLO" class="java.lang.Long"/>
+	<parameter name="ID_PROY_INVERSION" class="java.lang.Long"/>
+	<parameter name="VIGENCIA" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[SELECT DISTINCT
+       bppi.codigo
+        || ' '
+        || bppi.nombre denominacion,
+        poai.id_poai_proyecto,
+        SUM(paad.recursos) valor
+    FROM
+        spdd_bp_proyecto_inversion bppi
+        INNER JOIN spdd_bp_proy_inv_especif bpie ON ( bpie.id_proy_inversion = bppi.id_proy_inversion )
+        INNER JOIN spdd_pa_poai_proyecto poai ON ( poai.id_proy_inversion = bpie.id_proy_inversion )
+        INNER JOIN spdd_bp_proy_inv_meta_plan bppimp ON ( bppimp.id_proy_obj_especif = bpie.id_proy_obj_especif )
+        INNER JOIN spdd_bp_proy_inv_producto bpip ON ( bpip.id_proy_meta_plan = bppimp.id_proy_meta_plan )
+        INNER JOIN spdd_bp_proy_inv_actividad bpia ON ( bpia.id_producto = bpip.id_producto )
+        INNER JOIN spdd_pa_actividad_asociada paaa ON ( paaa.id_actividad = bpia.id_actividad )
+        INNER JOIN spdd_pa_act_ubicacion paau ON ( paau.id_pa_actividad = paaa.id_pa_actividad )
+        INNER JOIN spdd_pa_act_ubi_desagrega_anua paauda ON ( paauda.id_pa_ubicacion = paau.id_pa_ubicacion )
+        INNER JOIN spdd_pa_act_ubi_desagregacion paad ON ( paad.id_desagrega = paauda.id_desagrega )
+         INNER JOIN spdd_reporte_entidad sre ON (sre.codigo_distrital = bppi.codigo_entidad)
+    WHERE   bppi.CODIGO_ENTIDAD = $P{CODIGO_DISTRITAL} 
+    			AND  bppi.ID_PLAN_DESARROLLO = $P{ID_PLAN_DE_DESARROLLO}  and (poai.vigencia = $P{VIGENCIA})
+                AND CASE WHEN $P{ID_PROY_INVERSION} IS NULL THEN 1 WHEN $P{ID_PROY_INVERSION} IS NOT NULL AND bppi.id_proy_inversion = $P{ID_PROY_INVERSION} THEN 1 ELSE 0 END = 1
+    GROUP BY
+       bppi.codigo,
+        bppi.nombre,
+        poai.id_poai_proyecto
+    HAVING
+        mod(SUM(paad.recursos), 1000) <> 0]]>
+	</queryString>
+	<field name="DENOMINACION" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="DENOMINACION"/>
+		<property name="com.jaspersoft.studio.field.label" value="DENOMINACION"/>
+	</field>
+	<field name="ID_POAI_PROYECTO" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="ID_POAI_PROYECTO"/>
+		<property name="com.jaspersoft.studio.field.label" value="ID_POAI_PROYECTO"/>
+	</field>
+	<field name="VALOR" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="VALOR"/>
+		<property name="com.jaspersoft.studio.field.label" value="VALOR"/>
+	</field>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<columnHeader>
+		<band height="20" splitType="Stretch">
+			<staticText>
+				<reportElement mode="Transparent" x="0" y="0" width="420" height="20" forecolor="#000000" backcolor="#DEEBF7" uuid="c50cd9f0-e695-4c1a-b15e-0349ee2d0d47"/>
+				<box leftPadding="5">
+					<pen lineWidth="0.5" lineColor="#4494CD"/>
+					<topPen lineWidth="0.5" lineColor="#4494CD"/>
+					<leftPen lineWidth="0.5" lineColor="#4494CD"/>
+					<bottomPen lineWidth="0.5" lineColor="#4494CD"/>
+					<rightPen lineWidth="0.5" lineColor="#4494CD"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8" isBold="false"/>
+				</textElement>
+				<text><![CDATA[Proyecto de inversión]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Transparent" x="420" y="0" width="145" height="20" forecolor="#000000" backcolor="#DEEBF7" uuid="1432beec-00ed-4281-9586-2e6b6d2ff1c1"/>
+				<box leftPadding="5">
+					<pen lineWidth="0.5" lineColor="#4494CD"/>
+					<topPen lineWidth="0.5" lineColor="#4494CD"/>
+					<leftPen lineWidth="0.5" lineColor="#4494CD"/>
+					<bottomPen lineWidth="0.5" lineColor="#4494CD"/>
+					<rightPen lineWidth="0.5" lineColor="#4494CD"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8" isBold="false"/>
+				</textElement>
+				<text><![CDATA[Valor]]></text>
+			</staticText>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="20" splitType="Stretch">
+			<textField textAdjust="StretchHeight" pattern="" isBlankWhenNull="true">
+				<reportElement mode="Opaque" x="0" y="0" width="420" height="20" forecolor="#000000" backcolor="#DEEBF7" uuid="d2a94937-8205-4408-946a-810954982949"/>
+				<box>
+					<pen lineColor="#4494CD"/>
+					<topPen lineWidth="0.5" lineColor="#4494CD"/>
+					<leftPen lineWidth="0.5" lineColor="#4494CD"/>
+					<bottomPen lineWidth="0.5" lineColor="#4494CD"/>
+					<rightPen lineWidth="0.5" lineColor="#4494CD"/>
+				</box>
+				<textElement textAlignment="Justified" verticalAlignment="Middle" rotation="None" markup="none">
+					<font fontName="SansSerif" size="8" isBold="false" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfEncoding="Cp1252" isPdfEmbedded="false"/>
+					<paragraph lineSpacing="Single" leftIndent="5" rightIndent="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{DENOMINACION}]]></textFieldExpression>
+			</textField>
+			<textField textAdjust="StretchHeight" pattern="#,##0.00#;#,##0.00#-" isBlankWhenNull="true">
+				<reportElement mode="Opaque" x="420" y="0" width="145" height="20" forecolor="#000000" backcolor="#DEEBF7" uuid="cbbe439c-3d5a-4fa5-a7b5-9b5a8578d145"/>
+				<box>
+					<pen lineColor="#4494CD"/>
+					<topPen lineWidth="0.5" lineColor="#4494CD"/>
+					<leftPen lineWidth="0.5" lineColor="#4494CD"/>
+					<bottomPen lineWidth="0.5" lineColor="#4494CD"/>
+					<rightPen lineWidth="0.5" lineColor="#4494CD"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle" rotation="None" markup="none">
+					<font fontName="SansSerif" size="8" isBold="false" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfEncoding="Cp1252" isPdfEmbedded="false"/>
+					<paragraph lineSpacing="Single" leftIndent="5" rightIndent="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{VALOR} == null ? "" : "$ "+new DecimalFormat("#,##0.00").format($F{VALOR})]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

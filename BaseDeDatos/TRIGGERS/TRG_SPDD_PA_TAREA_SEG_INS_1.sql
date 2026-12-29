@@ -1,0 +1,15 @@
+--------------------------------------------------------
+--  DDL for Trigger TRG_SPDD_PA_TAREA_SEG_INS
+--------------------------------------------------------
+
+  CREATE OR REPLACE NONEDITIONABLE TRIGGER "SPDD"."TRG_SPDD_PA_TAREA_SEG_INS" 
+BEFORE INSERT ON SPDD.SPDD_PA_TAREA_SEG FOR EACH ROW
+BEGIN
+    SELECT NVL(MAX(ID_SEG_TAREA), 0) + 1
+    INTO :NEW.ID_SEG_TAREA
+    FROM SPDD.SPDD_PA_TAREA_SEG;
+END;
+
+
+
+ALTER TRIGGER "SPDD"."TRG_SPDD_PA_TAREA_SEG_INS" ENABLE

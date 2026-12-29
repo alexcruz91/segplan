@@ -1,0 +1,144 @@
+--------------------------------------------------------
+--  DDL for Function FN_REPORTE_UBICACION22
+--------------------------------------------------------
+
+  CREATE OR REPLACE EDITIONABLE FUNCTION "SPDD"."FN_REPORTE_UBICACION22" 
+(
+P_ID_PLAN_DESARROLLO SPDD_PDD.ID_PLAN_DESARROLLO%type,
+P_VIGENCIA spdd_pa_inconsistencia.vigencia%type,
+P_CODIGO_ENTIDAD SPDD_BP_PROYECTO_INVERSION.CODIGO_ENTIDAD%type, 
+P_ID_PROY_INVERSION spdd_pa_inconsistencia.id_proy_inversion%type,
+P_MOMENTO spdd_pa_inconsistencia.momento%TYPE
+)
+RETURN INT
+AS
+/*
+Modulo: Inconsistencias
+Creado por: Andres Morales - SoftManagement S.A
+Fecha Creacion: 28/09/2021
+Fecha Modificacion : 1. 16/02/2026
+2. 20/03/2026
+3. 
+Autor Modificacion : 1. Leonardo Cruz
+2. Néstor Rodríguez
+3. 
+Objeto Modificacion: 1. RQ-304-2025: Aplicar inconsistencia solo a actividades en estado EJECUCIÓN.
+2. Inclusión parámetro P_MOMENTO
+3. 
+Funcion: Consulta y registra las inconsistencias reporte 22
+Nombre: Objeto geografico duplicado en la misma actividad del proyecto de inversión
+*/
+V_RETORNO INT:=1;
+BEGIN
+INSERT INTO spdd_pa_inconsistencia (
+SELECT DISTINCT
+ 0 AS ID_INCONSISTENCIA,
+'Ubicación de la inversión' AS MODULO,
+'Anualización' AS SUBMODULO,
+1 AS TIPO,
+0 AS BLOQUEANTE,
+22 AS CONSECUTIVO,
+'Objeto geografico duplicado en la misma actividad del proyecto de inversión' AS DESCRIPCION,
+ (SELECT VALOR FROM SPDD.SPDD_REGLA_NEGOCIO_LS WHERE LLAVE = 'PA_INCONSISTENCIA_ACTIVA') AS ESTADO,
+'' AS JUSTIFICACION,
+SPDD_INFORMACION_PRESUPUESTAL.YEAR,--FLUJO.VIGENCIA,
+PROY.ID_PROY_INVERSION ID_PROY_INVESION,
+P_MOMENTO AS MOMENTO, NULL AS ID_PDD, NULL AS CODIGO_ENTIDAD FROM 
+spdd_pa_actividad_asociada actasc
+INNER join spdd_bp_proy_inv_actividad on spdd_bp_proy_inv_actividad.id_actividad = actasc.id_actividad
+INNER join spdd_bp_proy_inv_producto prod on prod.id_producto = spdd_bp_proy_inv_actividad.id_producto
+INNER join spdd_bp_proy_inv_meta_plan meta on meta.id_proy_meta_plan = prod.id_proy_meta_plan
+INNER join spdd_bp_proy_inv_especif obj on obj.id_proy_obj_especif = meta.id_proy_obj_especif
+INNER join spdd_bp_proyecto_inversion proy on proy.id_proy_inversion = obj.id_proy_inversion
+INNER JOIN SPDD_INFORMACION_PRESUPUESTAL ON SPDD_INFORMACION_PRESUPUESTAL.CODIGO_PROYECTO = PROY.CODIGO
+AND SPDD_INFORMACION_PRESUPUESTAL.ID_PLAN_DESARROLLO = PROY.ID_PLAN_DESARROLLO 
+AND SPDD_INFORMACION_PRESUPUESTAL.CODIGO_DISTRITAL = PROY.CODIGO_ENTIDAD 
+ -- Subconsulta para obtener la version máxima
+INNER JOIN (
+SELECT 
+CODIGO, 
+CODIGO_ENTIDAD, 
+ID_PLAN_DESARROLLO,
+MAX(VERSION) AS MAX_VERSION
+FROM 
+SPDD_BP_PROYECTO_INVERSION 
+WHERE 
+ACTUALIZADO = 0
+GROUP BY 
+CODIGO, CODIGO_ENTIDAD, ID_PLAN_DESARROLLO
+) max_pro ON proy.CODIGO = max_pro.CODIGO 
+ AND proy.CODIGO_ENTIDAD = max_pro.CODIGO_ENTIDAD
+ AND proy.ID_PLAN_DESARROLLO = max_pro.ID_PLAN_DESARROLLO
+ AND proy.VERSION = max_pro.MAX_VERSION
+WHERE
+PROY.ACTUALIZADO = 0
+
+/* RQ-304-2025: Aplicar inconsistencia solo a actividades en estado EJECUCIÓN */
+AND actasc.ID_LS_ESTADO = 
+(SELECT M.VALOR 
+FROM SPDD_REGLA_NEGOCIO_LS M 
+WHERE M.LLAVE = 'PA_ESTADO_ACTIVIDAD_EJECUCION')
+/* Fin RQ-304-2025 */
+
+AND NOT EXISTS
+(
+SELECT 
+1
+FROM 
+spdd_pa_inconsistencia INCO
+WHERE 
+PROY.ID_PROY_INVERSION = INCO.ID_PROY_INVERSION AND
+INCO.CONSECUTIVO = 22 AND INCO.MODULO = 'Ubicación de la inversión' AND INCO.VIGENCIA = SPDD_INFORMACION_PRESUPUESTAL.YEAR
+AND EXISTS (
+SELECT 
+1 
+FROM 
+SPDD.SPDD_REGLA_NEGOCIO_LS REGLA
+WHERE 
+INCO.ID_LS_ESTADO_INC = REGLA.VALOR AND
+(LLAVE = 'PA_INCONSISTENCIA_CERRADA' OR LLAVE = 'PA_INCONSISTENCIA_SOLICITUD'))
+)
+AND proy.id_plan_desarrollo = P_ID_PLAN_DESARROLLO
+AND SPDD_INFORMACION_PRESUPUESTAL.YEAR = P_VIGENCIA
+AND PROY.CODIGO_ENTIDAD = P_CODIGO_ENTIDAD
+AND (proy.ID_PROY_INVERSION = P_ID_PROY_INVERSION OR P_ID_PROY_INVERSION = 0)
+AND EXISTS (
+SELECT 1 FROM
+SPDD_PA_ACTIVIDAD_ASOCIADA PAU 
+WHERE PAU.ID_PA_ACTIVIDAD = ACTASC.ID_PA_ACTIVIDAD 
+AND EXISTS (
+SELECT 
+A.ID_PA_ACTIVIDAD,
+U.LOCALIDAD,
+U.UPZ,
+U.UPR,
+U.BARRIO,
+U.VEREDA,
+U.DEP_MUNI,
+U.DIRECCION,
+COUNT(*) AS NUMERO_REGISTROS
+FROM SPDD_PA_ACT_UBICACION A
+INNER JOIN V_DATOS_UBICACION U ON A.ID_PA_UBICACION = U.ID_PA_UBICACION 
+WHERE PAU.ID_PA_ACTIVIDAD = A.ID_PA_ACTIVIDAD
+GROUP BY 
+A.ID_PA_ACTIVIDAD,
+U.LOCALIDAD,
+U.UPZ,
+U.UPR,
+U.BARRIO,
+U.VEREDA,
+U.DEP_MUNI,
+U.DIRECCION
+HAVING 
+COUNT(*) > 1
+)
+)
+);
+RETURN V_RETORNO;
+EXCEPTION
+WHEN OTHERS THEN 
+V_RETORNO := 0;
+RETURN V_RETORNO;
+END FN_REPORTE_UBICACION22;
+  GRANT EXECUTE ON "SPDD"."FN_REPORTE_UBICACION22" TO "SPDD_ADMIN"
+  GRANT EXECUTE ON "SPDD"."FN_REPORTE_UBICACION22" TO "SPDD_CONSULTA"

@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:include="/header :: headFragment">
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+	<title id="pageTitle">Formulación</title>
+
+</head>
+<link rel="stylesheet" type="text/css" th:href="@{/css/afs/listas.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/ip/modal.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/ip/tabs-pb.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/ip/arbol-pg.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/ip/componentes.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/ip/estructura-pdd.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/ip/programa-gobierno-arbol.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/filtros/yadcf-consultar-ic.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/modal/select2.css}">
+<script src="js/ext/select2.min.js"></script>
+<script type="text/javascript" th:src="@{/js/src/big.min.js}"></script>
+<script type="text/javascript" th:src="@{/js/src/metodos-validacion-moneda.js}"></script>
+<style>
+	.clase-para-overflow-x {
+		overflow-x: scroll;
+		overflow-y: hidden;
+	}
+</style>
+
+<body>
+
+	<header th:replace="/home:: header"></header>
+
+	<nav aria-label="breadcrumb">
+		<ul class="breadcrumb" id="migas">
+			<li class="breadcrumb-item"><em class="fa fa-home">&nbsp;&nbsp;|&nbsp;&nbsp;</em><a>Instrumentos
+					de planeación</a></li>
+			<li class="breadcrumb-item " aria-current="page">Formulación
+				plan de desarrollo</li>
+			<li class="breadcrumb-item active" aria-current="page"><a
+					th:href="@{/ver-programas-formulacion-estructura}">Formulación de la estructura del plan de desarrollo</a></li>
+			<li class="breadcrumb-item active" aria-current="page" id="act">Consultar programación meta resultado</li>
+		</ul>
+	</nav>
+	<div class="estructura-pdd">
+
+		<div class="abs-center estructura-pdd__title">
+			<span>Formulación de la estructura del plan de desarrollo</span>
+		</div>
+		<form id="peticionNivelesPot" method="post" th:action="@{/obtener-niveles-pot}" th:object="${potDTO}"
+			target="_blank">
+			<input type="hidden" id="idPot2" name="idPot"> <input type="hidden" id="codigoPot2" name="codigoPot"> <input
+				type="hidden" id="actoAdministrativo2" name="actoAdministrativo">
+
+			<input type="hidden" id="nombreAdoptado2" name="nombreAdoptado">
+			<input type="hidden" id="fecha2" name="fecha">
+			<input type="hidden" id="estadoPotAux" name="estado">
+			<input type="hidden" id="idRama" name="idRama">
+			<input type="hidden" id="ruta" name="ruta">
+
+		</form>
+		<div class="hr-1"></div>
+
+		<!-- MAIN -->
+		<div class="col-12 pt-4">
+
+			<!-- ARBOL -->
+			<div class="row">
+				<div class="col-12 col-sm-12 col-md-2 col-lg-2 col-xl-2">
+					<div class="estructura-pdd__arbol" style="height: 100%; !important">
+						<form id="peticionArbol" name="peticionArbol" method="post" th:object="${compromiso}"
+							th:action="@{consultar-especifico}">
+							<div id="menuBase">
+								<ul class="nav">
+								</ul>
+							</div>
+							<input type="hidden" id="idCompromiso" name="idCompromiso">
+						</form>
+					</div>
+				</div>
+				<!-- TABS -->
+				<div class="col-md-10">
+					<div class="row">
+						<div class="col-md-3">
+							<label class="texto-ip estructura-pdd__title-programa">Programa
+								de gobierno |</label>
+						</div>
+						<div class="col-md-9">
+							<input type="text" class="form-control" disabled id="programaGobierno"
+								th:value="${pddDTO.programaGobierno}" />
+						</div>
+					</div>
+
+					<div class="col-12 d-flex flex-row-reverse">
+						<span class="badge spamInfo mt-2 versionPG" th:text="'Estado: ' + ${pddDTO.estadoPlan}"></span>
+						<span class="badge spamInfo mt-2 ml-2 mr-2 estadoPG"
+							th:text="'Versión: ' + ${pddDTO.stringVersion}"> </span>
+					</div>
+					<div class="col-12 d-flex flex-row-reverse">
+						<button type="button" class="boton-filtro align-self-end m-0 mt-3"
+							th:attr="onclick=|filtrarCompromiso()|">
+							<i class="fa fa-filter"></i>&nbsp;&nbsp;Filtrar
+						</button>
+					</div>
+
+					<!-- SELECT AUX PANTALLAS ESTRECHAS-->
+
+					<div class="tabs">
+						<div class="tab-button-outer">
+							<ul class="d-flex" id="tab-button" style="width: 100%; overflow-x: scroll;">
+
+								<li id="tab001" class="text-nowrap w-auto"><a href="#tab01">Estructura de plan de
+										desarrollo</a></li>
+								<li id="tab002" class="text-nowrap w-auto" onclick="prueba()"><a
+										href="#tab02">Programación meta de producto</a></li>
+								<li id="tab003" class="text-nowrap w-auto"><a href="#tab03">Programación de ejecución
+										del POT</a></li>
+								<li id="tab004" class="text-nowrap w-auto"><a href="#tab04">Estructura PDD y PPI -
+										Sector/Entidad</a></li>
+
+							</ul>
+						</div>
+						<div class="tab-select-outer">
+							<select id="tab-select">
+								<option value="#tab01">Estructura de plan de desarrollo</option>
+								<option value="#tab02">Programación meta de producto</option>
+								<option value="#tab03">Programación de ejecución del
+									POT</option>
+								<option value="#tab04">Estructura PDD y PPI -
+									Sector/Entidad</option>
+							</select>
+						</div>
+
+						<div id="tab01" class="tab-contents nh">
+							<div th:replace="ip/proyecto-formulacion-estructura-pdd/tabs/estructura-pdd.html"></div>
+						</div>
+						<div id="tab02" class="tab-contents">
+							<div
+								th:replace="ip/proyecto-formulacion-estructura-pdd/tabs/programacion-meta-producto.html">
+							</div>
+						</div>
+						<div id="tab03" class="tab-contents">
+							<div
+								th:replace="ip/proyecto-formulacion-estructura-pdd/tabs/programacion-ejecucion-pot.html">
+							</div>
+						</div>
+						<div id="tab04" class="tab-contents">
+							<div
+								th:replace="ip/proyecto-formulacion-estructura-pdd/tabs/estructura-pdd-sector-entidad.html">
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="col-md-8"></div>
+
+	</div>
+	<br> <br>
+	<footer th:replace="/home:: footer"></footer>
+	<div th:include="ip/proyecto-formulacion-estructura-pdd/modales/modal-filtro.html"></div>
+	<div th:include="ip/proyecto-formulacion-estructura-pdd/modales/modal-asociar-entidad.html"></div>
+	<div
+		th:include="ip/proyecto-formulacion-estructura-pdd/modales/modal-agregar-editar-anualizacion-entidad-meta-producto.html">
+	</div>
+	<div
+		th:include="ip/proyecto-formulacion-estructura-pdd/modales/modal-asociar-editar-asociacion-estructura-pdd.html">
+	</div>
+	<div th:include="ip/proyecto-formulacion-estructura-pdd/modales/modal-asociar-programa-ejecucion-pot.html"></div>
+	<div th:include="afs/autenticacion/modal-cambiar-contrasena.html"></div>
+</body>
+<script th:inline="javascript">
+	var estadoPlan;
+	var idProblematica2 = "";
+	let idLsEstadoFo;
+
+	let planSeleccionado = /*[[${planSeleccionado}]]*/;
+	let esCoordinadorFormulacion = /*[[${esCoordinadorFormulacion}]]*/;
+	//Navegacion botones "Seguir" que estan al final del tab
+	$("#boton_seguir_tab_programacion_meta_producto_tabs_estructura").click(function (e) {
+		if (estadoPlan != idLsEstadoFo) {
+			Swal.fire({
+				title: '¡Información!',
+				text: 'El programa de gobierno se encuentra Inactivo',
+				confirmButtonText: 'Aceptar',
+				allowOutsideClick: () => false
+			});
+
+		} else if (idProblematica2 !== "") {
+			var data = $(this).serialize();
+			var promesa = $.ajax({
+				type: 'GET',
+				url: '/Segplan/' + 'validarTab2/' + idProblematica2,
+				data: data,
+				beforeSend: function () {
+					Swal.fire({
+						title: 'Cargando...',
+						position: 'top',
+						allowOutsideClick: () => !Swal.isLoading(),
+						onBeforeOpen: () => {
+							Swal.showLoading();
+						}
+					});
+				},
+			});
+			$.when(promesa).done(function (datos) {
+				Swal.close();
+				if (datos.codigoRespuesta == 400) {
+					Swal.fire({
+						title: "¡Información!",
+						html: datos.msgRespuesta,
+						confirmButtonText: 'Aceptar',
+						allowOutsideClick: () => false
+					})
+				} else {
+					$('#tab002').removeClass('is-active');
+					$('#tab003').addClass('is-active');
+					$('#tab02').hide();
+					$('#tab03').show();
+				}
+			})
+		} else {
+			Swal.fire({
+				title: "¡Información!",
+				text: "Debe seleccionar una problemática",
+				confirmButtonText: 'Aceptar',
+				allowOutsideClick: () => false
+			})
+		}
+
+	});
+
+	$("#boton_seguir_tab_programacion_ejecucion_pot_tabs_estructura").click(function (e) {
+		if (estadoPlan != idLsEstadoFo) {
+			Swal.fire({
+				title: '¡Información!',
+				text: 'El programa de gobierno se encuentra Inactivo',
+				confirmButtonText: 'Aceptar',
+				allowOutsideClick: () => false
+			});
+
+		} else if (idProblematica2 !== "") {
+
+			var data = $(this).serialize();
+			var promesa = $.ajax({
+				type: 'GET',
+				url: '/Segplan/' + 'validarTab3/' + idProblematica2,
+				data: data,
+				beforeSend: function () {
+					Swal.fire({
+						title: 'Cargando...',
+						position: 'top',
+						allowOutsideClick: () => !Swal.isLoading(),
+						onBeforeOpen: () => {
+							Swal.showLoading();
+						}
+					});
+				},
+			});
+			$.when(promesa).done(function (datos) {
+				Swal.close();
+				if (datos.codigoRespuesta == 400) {
+					Swal.fire({
+						title: "¡Información!",
+						html: datos.msgRespuesta,
+						confirmButtonText: 'Aceptar',
+						allowOutsideClick: () => false
+					})
+				} else {
+					$('#tab003').removeClass('is-active');
+					$('#tab004').addClass('is-active');
+					$('#tab03').hide();
+					$('#tab04').show();
+				}
+			})
+		} else {
+			Swal.fire({
+				title: "¡Información!",
+				text: "Debe seleccionar una problemática",
+				confirmButtonText: 'Aceptar',
+				allowOutsideClick: () => false
+			})
+		}
+
+	});
+
+	//Navegacion de los tabs con el select en pantallas estrechas
+	$('#select_box_estructura_pdd_tabs_aux').change(function () {
+		var select = $(this).find(':selected').val();
+		$('#tablist_tabs_estructura_pdd #' + select).tab('show')
+
+	}).change();
+
+	//inicializacion select2
+	$("#select_meta_de_resultado_formulacion_estructura_pdd_tab_pmp").select2({
+		language: {
+			noResults: function () {
+				return "No hay resultado";
+			},
+			searching: function () {
+				return "Buscando..";
+			}
+		}
+	});
+	$("#select_meta_de_resultado_formulacion_estructura_pdd_tab_epd").select2({
+		language: {
+			noResults: function () {
+				return "No hay resultado";
+			},
+			searching: function () {
+				return "Buscando..";
+			}
+		}
+	});
+	$("#select_meta_de_resultado_formulacion_estructura_pdd_tab_pep").select2({
+		language: {
+			noResults: function () {
+				return "No hay resultado";
+			},
+			searching: function () {
+				return "Buscando..";
+			}
+		}
+	});
+	$("#select_sector_formulacion_estructura_pdd_tab_estructura_pdd_ppl").select2({
+		language: {
+			noResults: function () {
+				return "No hay resultado";
+			},
+			searching: function () {
+				return "Buscando..";
+			}
+		}
+	});
+	$("#select_entidad_formulacion_estructura_pdd_tab_estructura_pdd_ppl").select2({
+		language: {
+			noResults: function () {
+				return "No hay resultado";
+			},
+			searching: function () {
+				return "Buscando..";
+			}
+		}
+	});
+
+
+	$(function () {
+		var $tabButtonItem = $('#tab-button li'), $tabSelect = $('#tab-select'), $tabContents = $('.tab-contents'), activeClass = 'is-active';
+		$tabButtonItem.first().addClass(activeClass);
+		$tabContents.not(':first').hide();
+		$tabButtonItem.find('a').on('click', function (e) {
+			var target = $(this).attr('href');
+
+			$tabButtonItem.removeClass(activeClass);
+			$(this).parent().addClass(activeClass);
+			$tabSelect.val(target);
+			$tabContents.hide();
+			$(target).show();
+			e.preventDefault();
+		});
+
+		$tabSelect.on('change', function () {
+			var target = $(this).val(), targetSelectNum = $(this).prop(
+				'selectedIndex');
+
+			$tabButtonItem.removeClass(activeClass);
+			$tabButtonItem.eq(targetSelectNum).addClass(activeClass);
+			$tabContents.hide();
+			$(target).show();
+		});
+	});
+	var problematicaFiltroid = "";
+	$(document).ready(
+		function () {
+			/*<![CDATA[*/
+			var compromisos = /*[[${compromisoDTO}]]*/;
+			var tematicas = /*[[${tematicaCompromiso}]]*/;
+			estadoPlan = /*[[${pddDTO.argumentoEstadoPlan}]]*/;
+			idLsEstadoFo = /*[[${idLsPDDFo}]]*/;
+
+			/*]]>*/
+
+
+			var idCompro = "";
+			var selecttematica = document.getElementById('idTematicasFiltro');
+			for (var i = 0; i < tematicas.length; i++) {
+
+				let opcion = document.createElement('option')
+
+				opcion.value = tematicas[i].idArgumento;
+				opcion.text = tematicas[i].resultado;
+				selecttematica.add(opcion);
+
+			}
+			var idCompro = "";
+			for (var i = 0; i < tematicas.length; i++) {
+
+				var contenido = '';
+
+				contenido += '<ul id="menuBase1" class= "tematicas tematicaArbol' + tematicas[i].idArgumento + '"><li class="alinearTematica">';
+				contenido += '<span class="titulo" id="tematica' + tematicas[i].idArgumento + '"><img src="css/img/arbol-azul.png" id="icon">&nbsp;Temática: ' + tematicas[i].resultado + '</span>';
+				contenido += '<ul style="display:none;">';
+
+
+				for (var j = 0; j < compromisos.length; j++) {
+
+					if (compromisos[j].idTematica == tematicas[i].idArgumento) {
+
+
+						idCompro = compromisos[j].idCompromiso;
+						contenido += '<li class="alinearCompromisos compromisosLi compromisoArbol' + compromisos[j].idCompromiso + '">'
+						contenido += '<span class="titulo-compromiso  desplegado" id="' + compromisos[j].idCompromiso + '"><img src="css/img/arbol-azul.png" id="icon">&nbsp;Compromiso</span><br>';
+						contenido += '<span class="texto-plano">' + compromisos[j].nombreCompromisoEstrategico + '</span>';
+						contenido += '<ul class="cerrado" style="display:block;" id="compromiso' + compromisos[j].idCompromiso + '"></ul></li>'
+
+					}
+				}
+				contenido += '</ul></li></ul>';
+				$('#menuBase').append(contenido);
+
+			}
+
+			$('.filtroButton').click(function () {
+
+				let idTematicaFiltro = $('#idTematicasFiltro').val();
+				let idCompromisoFiltro = $('#idCompromisoFiltro').val();
+				let problematicaFiltro = $('#problematicaFiltro').val();
+
+				let bandera = true;
+				var problematicas = /*[[${problematicas}]]*/;
+				if (idTematicaFiltro === "" || idTematicaFiltro == 0) {
+					$('#idTematicasFiltro').next().find('.select2-selection').addClass('requerido');
+					bandera = false;
+				} else {
+					$('#idTematicasFiltro').next().find('.select2-selection').removeClass('requerido');
+				}
+
+
+				if (bandera) {
+					if (idTematicaFiltro != "" && idCompromisoFiltro == "" && problematicaFiltro == "") {
+						var despliego = $("#tematica" + idTematicaFiltro).parent();
+
+						despliego = $(despliego).find('ul');
+						depliego = $(despliego).first();
+
+						var todos = $('.tematicas');
+
+						for (var i = 0; i < todos.length; i++) {
+							if ($(todos[i]).hasClass('tematicaArbol' + idTematicaFiltro) == false) {
+								$(todos[i]).find('.titulo').css('color', '#00529C');
+								$(todos[i]).find('.titulo').find('img').attr("src", 'css/img/arbol-azul.png');
+								$(todos[i]).find('ul').hide();
+							} else {
+
+								$("#tematica" + idTematicaFiltro).css('color', '#A079E6');
+
+								$("#tematica" + idTematicaFiltro).find('img').attr("src", 'css/img/arbol-morado.png')
+
+								despliego.slideDown();
+							}
+
+						}
+						var compromisos = $('.compromisosLi');
+
+						for (var i = 0; i < compromisos.length; i++) {
+							if ($(compromisos[i]).hasClass('compromisoArbol' + idCompromisoFiltro) == false) {
+								$(compromisos[i]).find('.titulo-compromiso').css('color', '#00529C');
+								$(compromisos[i]).find('.titulo-compromiso').css('color', '#00529C').find('img').attr("src", 'css/img/arbol-azul.png')
+								$('.cerrado').hide();
+							} else {
+
+							}
+						}
+						$('#modalFiltroProblematicaFormulacionEstructuraPdd').modal('hide');
+						return true;
+					}
+					if (idTematicaFiltro != "" && idCompromisoFiltro != "" && problematicaFiltro == "") {
+						var despliego = $("#tematica" + idTematicaFiltro).parent();
+
+						despliego = $(despliego).find('ul');
+						depliego = $(despliego).first();
+
+						var todos = $('.tematicas');
+
+						for (var i = 0; i < todos.length; i++) {
+							if ($(todos[i]).hasClass('tematicaArbol' + idTematicaFiltro) == false) {
+								$(todos[i]).find('.titulo').css('color', '#00529C');
+								$(todos[i]).find('.titulo').find('img').attr("src", 'css/img/arbol-azul.png');
+								$(todos[i]).find('ul').hide();
+							} else {
+								$("#tematica" + idTematicaFiltro).css('color', '#A079E6');
+
+								$("#tematica" + idTematicaFiltro).find('img').attr("src", 'css/img/arbol-morado.png')
+
+								despliego.slideDown();
+							}
+
+						}
+						var compromisos = $('.compromisosLi');
+
+						for (var i = 0; i < compromisos.length; i++) {
+							if ($(compromisos[i]).hasClass('compromisoArbol' + idCompromisoFiltro) == false) {
+								$(compromisos[i]).find('.titulo-compromiso').css('color', '#00529C');
+								$(compromisos[i]).find('.titulo-compromiso').css('color', '#00529C').find('img').attr("src", 'css/img/arbol-azul.png')
+								$('.cerrado').hide();
+							} else {
+								$('#' + idCompromisoFiltro).css('color', '#A079E6');
+								$('#' + idCompromisoFiltro).find('img').attr("src", 'css/img/arbol-morado.png')
+
+								var idCompromiso = $(this).attr('id');
+
+								$('#idCompromiso2').val(idCompromisoFiltro);
+								$('#idCompromiso3').val(idCompromisoFiltro);
+								$('#idCompromisoRec').val(idCompromisoFiltro);
+								problematicaFiltroid = "-1";
+								obtenerProblematicasPorCompromiso(idCompromisoFiltro);
+
+								$('#' + idCompromisoFiltro).removeClass('desplegado');
+							}
+						}
+
+
+						$('#modalFiltroProblematicaFormulacionEstructuraPdd').modal('hide');
+						return true;
+					}
+					if (idTematicaFiltro != "" && idCompromisoFiltro != "" && problematicaFiltro != "") {
+
+						var despliego = $("#tematica" + idTematicaFiltro).parent();
+
+						despliego = $(despliego).find('ul');
+						depliego = $(despliego).first();
+
+						var todos = $('.tematicas');
+
+						for (var i = 0; i < todos.length; i++) {
+							if ($(todos[i]).hasClass('tematicaArbol' + idTematicaFiltro) == false) {
+								$(todos[i]).find('.titulo').css('color', '#00529C');
+								$(todos[i]).find('.titulo').find('img').attr("src", 'css/img/arbol-azul.png');
+								$(todos[i]).find('ul').hide();
+							} else {
+								$("#tematica" + idTematicaFiltro).css('color', '#A079E6');
+
+								$("#tematica" + idTematicaFiltro).find('img').attr("src", 'css/img/arbol-morado.png')
+
+								despliego.slideDown();
+							}
+
+						}
+						var compromisos = $('.compromisosLi');
+
+						for (var i = 0; i < compromisos.length; i++) {
+							if ($(compromisos[i]).hasClass('compromisoArbol' + idCompromisoFiltro) == false) {
+								$(compromisos[i]).find('.titulo-compromiso').css('color', '#00529C');
+								$(compromisos[i]).find('.titulo-compromiso').css('color', '#00529C').find('img').attr("src", 'css/img/arbol-azul.png')
+								$('.cerrado').hide();
+							} else {
+								$('#' + idCompromisoFiltro).css('color', '#A079E6');
+								$('#' + idCompromisoFiltro).find('img').attr("src", 'css/img/arbol-morado.png')
+
+								var idCompromiso = $(this).attr('id');
+
+								$('#idCompromiso2').val(idCompromisoFiltro);
+								$('#idCompromiso3').val(idCompromisoFiltro);
+								$('#idCompromisoRec').val(idCompromisoFiltro);
+								problematicaFiltroid = problematicaFiltro;
+								obtenerProblematicasPorCompromiso(idCompromisoFiltro);
+
+								$('#' + idCompromisoFiltro).removeClass('desplegado');
+							}
+						}
+
+
+
+						$('#modalFiltroProblematicaFormulacionEstructuraPdd').modal('hide');
+						return true;
+					}
+
+				} else {
+
+					Swal.fire({
+						title: '¡Error!',
+						text: "Debe ingresar como mínimo un filtro para generar la búsqueda",
+						confirmButtonText: 'Aceptar',
+						allowOutsideClick: () => false
+					})
+
+				}
+			})
+
+			//Funcionalidad de desplegar el arbol
+			$('.titulo').click(function (e) {
+
+				var padre = $(this).parent();
+
+				var consola = $(padre).find('ul');
+				consola = $(consola).first();
+
+				if ($(consola).is(':visible')) {
+					$(consola).slideUp();
+					$(this).css('color', '#00529C');
+
+					$(this).find('img').attr("src", 'css/img/arbol-azul.png')
+					$(this).find('i').addClass('fa-plus-square');
+
+				} else {
+					$(this).css('color', '#A079E6');
+					$(this).find('img').attr("src", 'css/img/arbol-morado.png')
+
+
+
+					$(consola).slideDown();
+				}
+
+			});
+			$('.titulo-compromiso').click(function () {
+				var padre = $(this).parent();
+
+				var consola = $(padre).find('ul');
+
+
+				if ($(this).hasClass('desplegado') == false) {
+					$(consola).slideUp();
+					$(this).css('color', '#00529C');
+
+					$(this).find('img').attr("src", 'css/img/arbol-azul.png')
+					$(this).find('i').addClass('fa-plus-square');
+					$(this).addClass('desplegado');
+				} else {
+					$(this).css('color', '#A079E6');
+					$(this).find('img').attr("src", 'css/img/arbol-morado.png')
+
+					var idCompromiso = $(this).attr('id');
+
+					$('#idCompromiso2').val(idCompromiso);
+					$('#idCompromiso3').val(idCompromiso);
+					$('#idCompromisoRec').val(idCompromiso);
+					obtenerProblematicasPorCompromiso(idCompromiso);
+
+					$(this).removeClass('desplegado');
+					$(consola).slideDown();
+
+				}
+			})
+			// Funcionalidad del arbol
+
+			$('#crearProblematica').click(function () {
+				$('#modalAgregarProblematica').modal('show');
+			})
+		});
+
+	function obtenerProblematica(idProblematica) {
+		obtenerMpEntidadAnu(-1);
+		consultarEntidadesMp(-1);
+		if (problematicaFiltroid == -1) {
+
+		} else {
+			idProblematica2 = idProblematica;
+			$("#lineaBaseIndicadorMetaResultado").val("");
+			$("#idLineaBaseIndicadorMetaResultadoPep").val("");
+			$("#lineaBaseIndicadorMetaResultadoTabEpd").val("");
+			$('#idTablaPotsProgramacion').DataTable().clear().destroy();
+
+			var componentesMpEntidad = $('#idTablaEntidadMP').find('#footTableComponentes').find('td');
+
+			for (var i = 1; i < componentesMpEntidad.length; i++) {
+				$(componentesMpEntidad[i]).text("");
+			}
+			var componentesMpEntidadAnualiza = $('#idTablaMpEntidaAnualizar').find('#footTableComponentes').find('td');
+			for (var i = 1; i < componentesMpEntidadAnualiza.length; i++) {
+				$(componentesMpEntidadAnualiza[1]).text("0,00");
+				if (i != 1) {
+					$(componentesMpEntidadAnualiza[i]).text("");
+				}
+
+			}
+			var componentesMpEntidadPot = $('#idTablaPotsProgramacion').find('#footTableComponentesProgPot').find('td');
+			for (var i = 1; i < componentesMpEntidadPot.length; i++) {
+				$(componentesMpEntidadPot[i]).text("");
+			}
+
+			listarMetasDeProductoPorIdMetaResultadoEstructura(-1);
+
+			$('#idTablaMetaProducto').DataTable().clear().destroy();
+			inicializarDataTableMetaProducto('#idTablaMetaProducto');
+			$('#idTablaMetaProductoPep').DataTable().clear().destroy();
+			inicializarDataTableMetaProductoPep('#idTablaMetaProductoPep');
+
+
+			$('#select_meta_de_resultado_formulacion_estructura_pdd_tab_pmp').empty();
+
+			listarMetaResultadosPorProblematida(idProblematica, "", "#lineaBaseIndicadorMetaResultado", "#idTablaMetaProducto");
+			$('#select_meta_de_resultado_formulacion_estructura_pdd_tab_pep').empty();
+			document.getElementById("idLineaBaseIndicadorMetaResultadoPep").value = "";
+			document.getElementById("btnAsociarPOTPestana4").disabled = true;
+			cargarMetaResultados(idProblematica);
+
+			$('#idTablaEntidadMP').DataTable().clear().destroy();
+			$('#idTablaMpEntidaAnualizar').DataTable().clear().destroy();
+			$("#select_meta_de_resultado_formulacion_estructura_pdd_tab_epd").empty();
+			document.getElementById("lineaBaseIndicadorMetaResultadoTabEpd").value = "";
+			document.getElementById("btnAsociarEstructuraPddModal").disabled = true;
+			document.getElementById("btnAsociarEditarEstructuraPddModal").disabled = true;
+			listarMetaResultadosPorProblematica2(idProblematica);
+			document.getElementById("lineaBaseIndicadorMetaResultado").value = "";
+			document.getElementById("idBtnAgregarPMP").disabled = true;
+
+			document.getElementById("idBtnAnualizarEntidadMetaProducto").disabled = true;
+			document.getElementById("buttonEditarMP").disabled = true;
+
+			$('#idTablaEntidadMPPep').DataTable().clear().destroy();
+			$('#tablaMetaProductoTabEpd').DataTable().clear().destroy();
+			$('#tablaAsociacionEstructuraPddAMetaResultado').DataTable().clear().destroy();
+
+		}
+
+	}
+
+	function obtenerProblematicasPorCompromiso(id) {
+
+		data = $(this).serialize();
+		var promesa = $.ajax({
+			type: 'GET',
+			url: '/Segplan/' + 'consultar-problematicas/' + id,
+			data: data,
+			beforeSend: function () {
+				Swal.fire({
+					title: 'Cargando...',
+					position: 'top',
+					allowOutsideClick: () => !Swal.isLoading(),
+					onBeforeOpen: () => {
+						Swal.showLoading();
+					}
+				});
+			},
+			success: function (data) {
+			},
+			complete: function (data) {
+			}
+		})
+		$.when(promesa).done(function (data) {
+			Swal.close();
+			for (var i = 0; i < data.lstObjectsDTO.length; i++) {
+				$('#problematicas' + data.lstObjectsDTO[i].idProblematica).remove();
+				var contenido = '<li class="alinearProblematicas" id="problematicas' + data.lstObjectsDTO[i].idProblematica + '">'
+				contenido += '<span class="titulo">Problematica</span><br>';
+				contenido += '<input id="problematicaRadio' + data.lstObjectsDTO[i].idProblematica + '" type="radio" class="problematicas alinearRadio" onclick="obtenerProblematica(' + data.lstObjectsDTO[i].idProblematica + ')" name="problematica" value="' + data.lstObjectsDTO[i].idProblematica + '">';
+				contenido += '<span class="texto-plano">&nbsp;&nbsp;&nbsp;' + data.lstObjectsDTO[i].problematica + '</span></li>';
+
+				$('#compromiso' + data.lstObjectsDTO[i].idCompromiso).append(contenido);
+			}
+			if (problematicaFiltroid != "") {
+
+				$('#problematicaRadio' + problematicaFiltroid).prop('checked', true);
+				obtenerProblematica(problematicaFiltroid);
+				problematicaFiltroid = "";
+				$('#compromiso' + id).slideDown();
+			}
+
+		})
+
+	}
+
+	function filtrarCompromiso() {
+
+		$('#idTematicasFiltro').val("").trigger('change');
+		$('#idCompromisoFiltro').val("").trigger('change');;
+		$('#problematicaFiltro').val("").trigger('change');;
+		$('#idTematicasFiltro').next().find('.select2-selection').removeClass('requerido');
+
+		$('#modalFiltroProblematicaFormulacionEstructuraPdd').modal('show');
+	}
+	function validarMagnitud(id) {
+
+		var valor = document.getElementById(id).value;
+		let aux = "";
+		if (valor.includes(',')) {
+			aux = valor.substr(0, valor.indexOf(','))
+			if (aux.length > 20) {
+				Swal.fire({
+					title: "¡Advertencia!",
+					text: "La longitud del campo supera lo establecido en base de datos (longitud entera = 20, longitud decimal = 2), intente nuevamente",
+					icon: "warning",
+					confirmButtonText: 'Aceptar',
+					allowOutsideClick: () => false
+				})
+				document.getElementById(id).value = "";
+			}
+		} else {
+			if (valor.length > 20) {
+				Swal.fire({
+					title: "¡Advertencia!",
+					text: "La longitud del campo supera lo establecido en base de datos (longitud entera = 20, longitud decimal = 2), intente nuevamente",
+					icon: "warning",
+					confirmButtonText: 'Aceptar',
+					allowOutsideClick: () => false
+				})
+				document.getElementById(id).value = "";
+			}
+		}
+	}
+
+</script>
+<script type="text/javascript" th:src="@{/js/src/jquery.dataTables.yadcf.js}"></script>
+<script type="text/javascript" th:src="@{/js/nhspdd/formato-magnitud.js}"></script>
+<script type="text/javascript" th:src="@{/js/src/metodos-validacion-moneda.js}"></script>
+
+</html>

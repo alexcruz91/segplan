@@ -1,0 +1,5 @@
+--------------------------------------------------------
+--  DDL for Index SPATIAL_COL_DEFINITION_FK_IDX
+--------------------------------------------------------
+
+  CREATE INDEX "SPDD"."SPATIAL_COL_DEFINITION_FK_IDX" ON "SPDD"."DMRS_SPATIAL_COLUMN_DEFINITION" ("TABLE_OVID") PCTFREE 10 INITRANS 2 MAXTRANS 255 COMPUTE STATISTICS NOLOGGING  TABLESPACE "USERS"

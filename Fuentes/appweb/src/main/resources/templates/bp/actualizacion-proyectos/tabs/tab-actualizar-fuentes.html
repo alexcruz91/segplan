@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="utf-8">
+<meta name="viewport"
+	content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+<style type="text/css">
+#footTablaTotalesTd>td {
+	background-color: transparent;
+	color: #fff;
+	text-align: right;
+	font-family: Apex new bold;
+}
+</style>
+
+</head>
+<style>
+#footTableFuentesFinanciacion>td {
+	background-color: transparent;
+}
+</style>
+<body>
+	<div class="abs-center mt-2 " style="font-size: 16px">
+		<span><b>Fuentes de Financiación</b></span><br>
+		<div class="hr-1"></div>
+	</div>
+
+	<div align="left" class="mb-3">
+
+		<button id="btnAgregarFuente" 
+			class="boton-agregar mt-3" type="button" onclick="crear()">
+			<img src="css/img/icono-agregar.png" class="agregar"
+				alt="Icono agregar"> Agregar
+		</button>
+
+	</div>
+
+
+	<div class="table-responsive">
+		<table class="table-striped dtabla-hover-aux-tablas-dtabla" id="dataFinancia" style="width: 250%">
+			<caption>
+				<div class="hr-2"></div>
+			</caption>
+			<thead>
+				<tr id="headFuentesFinancia">
+					<th style="width: 15%;" class="color-head">Fuentes de
+						Financiación<br>
+					</th>
+					<th style="width: 15%;" class="color-head">Año 0<br></th>
+					<th style="width: 15%;" class="color-head">Año 1<br></th>
+					<th style="width: 15%;" class="color-head">Año 2<br></th>
+					<th style="width: 15%;" class="color-head">Año 3<br></th>
+					<th style="width: 15%;" class="color-head">Año 4<br></th>
+					<th style="width: 10%;" class="color-head">Acción<br></th>
+				</tr>
+			</thead>
+			<tbody id="bodyFuentesFinancia">
+			</tbody>
+			<tfoot>
+				<tr class="total" id="footTablaTotalesTd"
+					style="background-color: #51338880 !important;">
+					<td><div class="total_2">TOTALES</div></td>
+					<td id="totalAnio1" class="text-right"></td>
+					<td id="totalAnio2" class="text-right"></td>
+					<td id="totalAnio3" class="text-right"></td>
+					<td id="totalAnio4" class="text-right"></td>
+					<td id="totalAnio5" class="text-right"></td>
+					<td></td>
+				</tr>
+			</tfoot>
+		</table>
+	</div>
+	<br> <br>
+		   <div class="float-right">
+			<a href="/Segplan/consultar-proyecto-entidad/1" id="cancelar" class="cancelar">Cancelar</a><span>&nbsp;&nbsp;</span>
+			<button class="btnGuararFuentes" type="button" id="boton-modal" >
+				<img src="css/img/icono-guardar.png" class="guardar"
+					alt="Icono guardar">&nbsp;&nbsp;Guardar
+			</button>
+		  </div>
+		  <div class="float-right">
+			<a th:href="@{/consultar-proyecto-entidad/1}"><button type="button"
+					class="boton-regresar">
+					<img src="css/img/volver-over.png" class="volver" alt="Iconos volver">&nbsp;&nbsp;
+					Volver
+				</button></a>
+		</div>
+		  <br><br>
+	<div
+		th:include="bp/inscripcion-proyectos/modales/modal-agregar-fuentes.html"></div>
+	<script th:inline="javascript">
+
+	let total_de_Fuentes = 0;
+	$(document).ready(function () {
+		
+		let arrIdsAnios=[];
+	    let banderaAbrirFuentes=false;
+		
+	    
+
+
+	    $('#tap-fuentes-financia').click(function (e) { 
+
+	
+
+	      if(!banderaAbrirFuentes){
+	        banderaAbrirFuentes=true;
+	         
+			  /*<![CDATA[*/
+
+			  let pddVigente = /*[[${pddVigente}]]*/;
+
+			  /*]]>*/
+			
+
+			  let tabla = $('#dataFinancia');
+			  let  multipleseleccion;
+			  function obtenerDatos() {
+
+			    let anios = (pddVigente.yearFinal - pddVigente.yearInicio) + 1;
+
+			    data = $(this).serialize();
+			
+
+			    $.ajax({
+			      type: 'GET',
+			      url: '/Segplan/' + `obtenerFuentesFinanciacion/${idProyectoDeInversion}`,
+			      data: data,
+			      beforeSend: function () {
+		                Swal.fire({
+		                  title: 'Cargando...',
+		                  allowOutsideClick: () => !Swal.isLoading(),
+		                  onBeforeOpen: () => {
+		                    Swal.showLoading();
+		                  }
+		                });
+		              },
+			      success: function (data) {
+
+					Swal.close();
+			        renderizarDatos(data.lstObjectsDTO);
+					total_de_Fuentes= data.lstObjectsDTO.length;
+				
+			        agregarFiltros();
+
+			      },
+			      error: function () {
+					Swal.close();
+
+			      }, complete: function () {
+			    	  Swal.close();
+
+	              }
+			    });
+			  }
+			  function renderizarDatos(datos) {
+				  datos.forEach(fuente => {
+					console.log("DATAAA")
+					formatBigDecimalBigJs(fuente.montoAnio1)
+					console.log(fuente)
+
+			    	
+			      $('#bodyFuentesFinancia').append(
+			        `<tr id="${fuente.idFuente}">
+			              <td class="azul">${fuente.stringLsFuente}</td>
+			              <td class="azul text-right">${formatBigDecimalBigJs(fuente.montoAnio1)}</td>
+			              <td class="azul text-right">${formatBigDecimalBigJs(fuente.montoAnio2)}</td>
+			              <td class="azul text-right">${formatBigDecimalBigJs(fuente.montoAnio3)}</td>
+			              <td class="azul text-right">${formatBigDecimalBigJs(fuente.montoAnio4)}</td>
+			              <td class="azul text-right">${formatBigDecimalBigJs(fuente.montoAnio5)}</td>
+			              <td>
+			                <div class="centrarItems">
+			                <button    type="button" id="ButtonEliminarFuente-${fuente.idFuente}"  class="btnAction deletepp btnEliminarFuentesBloquear">
+			                  <img src="css/img/icono-eliminar.png" class="eliminar-pp" >
+			              </button>
+			                <button   type="button" onclick="editarFuneteFinancia(${fuente.idFuente},'${fuente.montoAnio1}','${fuente.montoAnio2}','${fuente.montoAnio3}','${fuente.montoAnio4}','${fuente.montoAnio5}', '${fuente.stringLsFuente}', ${fuente.idLsFuente})" id="ButtonEditarFuente${fuente.idFuente}"  class="btnAction edit  edit-bp-fuente btnEditarFuentesBloquear" >
+			                      <img src="css/img/icono-1-azul.png" class="editar" >
+			                  </button>
+			                  </div>
+			                 
+			           </td>
+			              </tr>`);
+
+
+			      $(`#ButtonEliminarFuente-${fuente.idFuente}`).click(function () {
+
+			        Swal.fire({
+
+			          text: "Está seguro de eliminar la fuente de financiación seleccionada?",
+			          showCancelButton: true,
+			          confirmButtonColor: '#3085d6',
+			          cancelButtonColor: '#d33',
+			          confirmButtonText: 'Eliminar',
+			          cancelButtonText: 'Cancelar',
+			        }).then((result) => {
+			          if (result.value) {
+
+			            $.ajax({
+			              type: 'GET',
+			              url: '/Segplan/' + `eliminarBpProyInvFinancia/${fuente.idFuente}`,
+			              data: data,
+			              beforeSend: function () {
+			                Swal.fire({
+			                  title: 'Cargando...',
+			                  allowOutsideClick: () => !Swal.isLoading(),
+			                  onBeforeOpen: () => {
+			                    Swal.showLoading();
+			                  }
+			                });
+			              },
+			              success: function (data) {
+			                Swal.close();
+			                Swal.fire({
+			                  title: "¡Información!",
+			                  text: data.msgRespuesta,
+			                  confirmButtonText: 'Aceptar',
+			                  allowOutsideClick: () => false
+			                })
+
+			                $('#' + fuente.idFuente).remove();
+			                tabla.clear();
+			                tabla.destroy();
+			                tabla = $('#dataFinancia');
+			                obtenerDatos();
+
+			              }, error: function () {
+			                Swal.close();
+			                
+			              }
+			            })
+			          }
+			        })
+
+
+			      })
+
+			    });
+			  }
+
+			  function agregarFiltros() {
+
+			    tabla.find('thead th').each(function () {
+			      var title = $(this).text();
+			      if (title !== "Acción") {
+			        $(this).html(
+			          '<div class="form-group" id="centrado2">' +
+			          '<label for="th" class="blanco">' +
+			          title +
+			          "</label>" +
+			          '<div class="centrado">' +
+			          '<input class="form-control filter" id="nombre1" type="text"  placeholder="&#xf0b0; Filtrar ' +
+			          title +
+			          '" />' +
+			          "</div>" +
+			          "</div>"
+			        );
+			      }
+			    });;
+
+			    tabla = tabla.DataTable({
+				"order": [],
+			     columnDefs: [
+			    	    { "orderable": false, "targets":6}
+			    	  ],
+			      language: {
+			        info: '<div class="formato">_END_ de _TOTAL_ registros</div>',
+			        infoEmpty: '<div class="formato">0 de 0.</div>',
+			        infoFiltered: "(filtrados de un total de _MAX_ registros)",
+			        zeroRecords: "No se han encontrado coincidencias.",
+			        responsive: true,
+			        paginate: {
+			          first:
+			            '<img src="css/img/icono-flecha-doble-izquierda.png" class="flecha-paginador">',
+			          last:
+			            '<img src="css/img/icono-flecha-doble-derecha.png" class="flecha-paginador">',
+			          next:
+			            '<img src="css/img/icono-flecha-derecha.png" class="flecha-paginador">',
+			          previous:
+			            '<img src="css/img/icono-flecha-izquierda.png" class="flecha-paginador">',
+			        },
+			        lengthMenu: "_MENU_",
+			      },
+			      lengthMenu: [ [ 5, 10, 25, 50, -1 ], [ 5, 10, 25, 50, "Mostrar Todo" ] ],
+			      pageLength: 5,
+			      pagingType: "full_numbers",
+			      dom:
+			        "<'row'<'col-sm-5 col-md-7'>>" +
+			        "<'row'<'col-sm-8 col-md-7'tr>>" +
+			        "<'row'<'col-sm-8 col-md-7'><'col-sm-2 col-md-1'l><'col-sm-1 col-md-1'i><'col-sm-1 col-md-3'p>>",
+			      initComplete: function () {
+			    	  if (tipoDeAccion === "consul") {
+					      $('.btnEliminarFuentesBloquear').attr('disabled', true);
+					      $('.btnEditarFuentesBloquear').attr('disabled', true);
+					}
+			      
+			       // $('#btnAgregarFuente').removeAttr('disabled');
+			      },
+				  drawCallback: function (settings) {
+								let api = this.api();
+								let data = api.rows({ page: 'current' }).data();
+								let suma1 = new Big("0");
+								let suma2 = new Big("0");
+								let suma3 = new Big("0");
+								let suma4 = new Big("0");
+								let suma5 = new Big("0");
+								for (let i = 0; i < data.length; i++) {
+									const element = data[i];
+
+									let auxSuma1 = validarCampoMonedaBigJs(element[1])[1];
+									let auxSuma2 = validarCampoMonedaBigJs(element[2])[1];
+									let auxSuma3 = validarCampoMonedaBigJs(element[3])[1];
+									let auxSuma4 = validarCampoMonedaBigJs(element[4])[1];
+									let auxSuma5 = validarCampoMonedaBigJs(element[5])[1];
+
+									suma1 = suma1.add(auxSuma1); 
+									suma2 = suma2.add(auxSuma2); 
+									suma3 = suma3.add(auxSuma3); 
+									suma4 = suma4.add(auxSuma4); 
+									suma5 = suma5.add(auxSuma5); 
+								}
+
+								$("#totalAnio1").html(formatBigDecimalBigJs(suma1.valueOf()));
+								$("#totalAnio2").html(formatBigDecimalBigJs(suma2.valueOf()));
+								$("#totalAnio3").html(formatBigDecimalBigJs(suma3.valueOf()));
+								$("#totalAnio4").html(formatBigDecimalBigJs(suma4.valueOf()));
+								$("#totalAnio5").html(formatBigDecimalBigJs(suma5.valueOf()));
+							},
+			    }
+			    )
+			    $('.filter').on('click', function (e) {
+			      e.stopPropagation();
+			    });
+			    $('div.dataTables_length select').addClass("formato-2");
+
+			    tabla.columns().every(function () {
+			      var that = this;
+
+			      $("input", this.header()).on("keyup change clear", function () {
+			        if (that.search() !== this.value) {
+			          that.search(this.value).draw();
+			        }
+			      });
+			    });
+
+			  }
+			  
+			  // para cambiar iconos de color 
+			  $('#dataFinancia tbody').on('mouseover','tr',function(){
+        			 $(this).find('.editar').attr("src","css/img/editar-rollover.png");
+        			 $(this).find('.eliminar-pp').attr("src","css/img/eliminar-rollover.png");
+					 
+         		});
+        	 $('#dataFinancia tbody').on('mouseleave','tr',function(){
+         			$(this).find('.editar').attr("src","css/img/icono-1-azul.png") ;
+					$(this).find('.eliminar-pp').attr("src","css/img/icono-eliminar.png");
+          		});
+
+			  function modal() {
+
+				$.fn.modal.Constructor.prototype._enforceFocus = function() {};
+				$('.selectAggFuentes').select2({
+					//minimumResultsForSearch: Infinity
+					//dropdownParent : $('#editarEquipamientoModal'),
+					language : {
+
+						noResults : function() {
+
+							return "No hay resultado";
+						},
+						searching : function() {
+
+							return "Buscando..";
+						}
+					}
+
+				});
+				
+				
+				
+			    /*<![CDATA[*/
+
+			    let pddVigente = /*[[${pddVigente}]]*/;
+			    let listFuentes = /*[[${listfuenteFinanciacion}]]*/
+
+			      /*]]>*/
+					
+			    let anioInicio = pddVigente.yearInicio;
+				let contAño = 0;
+			    let anios = (pddVigente.yearFinal - pddVigente.yearInicio) + 1;
+
+
+			    //--------------------Fin Multiples selecciones--------------------------------------------
+			    //------------------Agregar Campos dependiendo de los años---------------------------------
+			    for (let i = 0; i < anios; i++) {
+
+			      $('#ImputsMontosAños').append(
+			        `<div class="row mt-2">
+			        <div class="col-sm-3 mt-2">
+			            <div class="texto-archivo-plano ">
+			                <label for="tematica" >Año ${contAño} <b style="color: red">*</b></label>
+			                <input type="hidden"  value="${anioInicio}" name="vigencia${i + 1}">
+			            </div>
+			        </div>
+			        <div class="col-sm-6  ">
+			            <input type="text" maxlength="30" class="form-control text-right requiredFuentesAgregarIn requiredFuentesAgregar number formatoPlataFuentesFinancia" id="montoAnio${i + 1}" >
+			            <input type="hidden" name="montoAnio${i + 1}" id="SmontoAnio${i + 1}">
+			        </div>
+			    </div>`
+			      );
+				  contAño++;
+			      anioInicio++;
+
+				  arrIdsAnios.push(`#SmontoAnio${i + 1}`);
+
+			    }
+				
+				agregarEventosInputsFormatoMonedaBigJs('formatoPlataFuentesFinancia');
+				
+
+			    //------------Fin agregar Campos dependiendo de los años------------------------------------
+
+			    $('.agregarFuente').click(function () {
+
+			    	let select1 = $('#idLsFuente').val();
+			    	
+			    	if(select1==="" || select1==0){
+						$('#idLsFuente').next().find('.select2-selection').addClass('requerido');
+					}else{
+						$('#idLsFuente').next().find('.select2-selection').removeClass('requerido');
+					}
+			    	
+
+					let variables2 =$('.requiredFuentesAgregar');
+					let contador2 = variables2.length;
+					for (var j = 0; j < variables2.length; j++) {
+						if($(variables2[j]).val()=='' || $(variables2[j]).val()==undefined){
+			   	 			$(variables2[j]).addClass('requerido');
+			   	 			contador2 = contador-1;
+			   	 		}else{
+			   	 			$(variables2[j]).removeClass('requerido');
+			   	 		}
+
+					}
+
+					if(contador2!=variables2.length){
+						e.preventDefault();
+						  Swal.fire({
+						        title: '¡Error!',
+						        text: "Existen campos obligatorios que no se han registrado",
+						        confirmButtonText: 'Aceptar',
+						        allowOutsideClick: () => false
+						    })
+
+							return false;
+					 }
+
+
+
+			    	var variables3 = $('.requiredFuentesAgregarIn');
+					
+					var contador = variables3.length;
+					let validacionFormatoM=true;
+					for (var i = 0; i < variables3.length; i++) {
+						let aux=validarCampoMonedaBigJs($(variables3[i]).val())
+						if(!aux[0]){
+							validacionFormatoM=false;
+							$(variables3[i]).addClass('requerido');
+
+						}else{
+
+							$(arrIdsAnios[i]).val(aux[1]);
+							$(variables3[i]).removeClass('requerido');
+						}
+							
+							
+					}
+					if(!validacionFormatoM){
+
+						Swal.fire({
+						        title: '¡Error!',
+						        text: "La longitud del campo supera lo establecido en base de datos (longitud entera = 20, longitud decimal = 2), intente nuevamente",
+						        confirmButtonText: 'Aceptar',
+						        allowOutsideClick: () => false
+						    })
+
+							return false;
+					}
+					
+
+
+
+			    });
+
+			    //-------------Accion de Guardar ------------------------------
+			    $(document).on('submit', '#formAgregarFuenteFinanciacion', function (e) {
+			      e.preventDefault();
+
+			      let data = $(this).serialize();
+			      let mensajeRespuesta = "";
+				  let codigoRespuestaAux=1;
+
+			      let promesaRegistrarFinancia= $.ajax({
+			        type: "POST",
+			        url: '/Segplan/' + `registrarBpProyInvFinancia`,
+			        data: data,
+			        beforeSend: function () {
+			          Swal.fire({
+			            title: 'Cargando...',
+			            allowOutsideClick: () => !Swal.isLoading(),
+			            onBeforeOpen: () => {
+			              Swal.showLoading();
+			            }
+			          });
+			        },
+			        success: function (data) {
+			          Swal.close();
+					  if(data.codigoRespuesta==200){
+						codigoRespuestaAux=200;
+						Swal.fire({
+								title: data.msgRespuesta,
+								showConfirmButton: false,
+								timer: 1500
+								});
+							
+			                tabla.clear();
+			                tabla.destroy();
+			                tabla = $('#dataFinancia');
+
+							
+							obtenerDatos();
+			                limpiarCampos();
+							$('#agregarFuentesModal').modal('hide');
+
+					  }else{
+			          Swal.fire({
+			            title: "¡Información!",
+			            text: data.msgRespuesta,
+			            confirmButtonText: 'Aceptar',
+			            allowOutsideClick: () => false
+			          })
+					}	 
+
+			        }, error: function () {
+			          Swal.close();
+			         
+			        }
+			      });
+
+			    });
+
+
+			  }
+			  function limpiarCampos(){
+
+			   	$('#concatenafuentes').val("");
+			    $('#montoAnio1').val("");
+			    $('#montoAnio2').val("");
+			    $('#montoAnio3').val("");
+			    $('#montoAnio4').val("");
+			    $('#montoAnio5').val("");
+
+			  }
+			  
+			  
+			  
+			  
+			  obtenerDatos();
+			  modal();
+
+
+	      }
+		
+	      
+	    });
+	    
+	   
+
+			})
+			/*Metodo que permite concatenar los id de las ls seleccionadas */
+			function verFuentesFinanciacion(value) {
+
+			  if (value.length == 0) {
+			    concatenar = "";
+			    document.getElementById("concatenafuentes").value = concatenar;
+			  }
+			  concatenar = "";
+			  for (var i = 0; i < value.length; i++) {
+			    auxi = value[i];
+			    concatenar += auxi;
+			    document.getElementById("concatenafuentes").value = concatenar;
+			  }
+
+			 
+
+			}
+			function editarFuneteFinancia(idFuente, montoAnio1, montoAnio2, montoAnio3, montoAnio4, montoAnio5, stringLsFuente, idLsFuente){
+			console.log("ASD")
+			  console.log(montoAnio1)
+			$('#idLsFuente').next().find('.select2-selection').removeClass('requerido');
+			$('.requiredFuentesAgregar').removeClass('requerido');
+				// colocar el id del proyecto en el form del agregar
+			$('#idProyInversionFuentes').val(idProyectoDeInversion);
+			  $('#seleccionFuentes').hide();
+			  $('#seleccionFuentes-edit').show();
+			  $('#idFuente').val(idFuente);
+			  $('#inputfuenteEdit').val(stringLsFuente);
+			  $('#montoAnio1').val(formatBigDecimalBigJs(new Big(montoAnio1).valueOf()));
+			  $('#montoAnio2').val(formatBigDecimalBigJs(new Big(montoAnio2).valueOf()));
+			  $('#montoAnio3').val(formatBigDecimalBigJs(new Big(montoAnio3).valueOf()));
+			  $('#montoAnio4').val(formatBigDecimalBigJs(new Big(montoAnio4).valueOf()));
+			  $('#montoAnio5').val(formatBigDecimalBigJs(new Big(montoAnio5).valueOf()));
+	    	$('#idLsFuente').val(idLsFuente);
+			$('.seleccionadorFuentes').val(idLsFuente).trigger('change');
+			  $('#agregarFuentesModal').modal('show');
+			 
+			  
+			}
+			function crear (){
+				
+				$('#idLsFuente').next().find('.select2-selection').removeClass('requerido');
+				$('.requiredFuentesAgregar').removeClass('requerido');
+				// colocar el id del proyecto en el form del agregar
+				$('#idProyInversionFuentes').val(idProyectoDeInversion);
+			    $('#seleccionFuentes-edit').hide();
+			    $('#seleccionFuentes').show();
+			    $('#idFuente').val(null);
+			    $('#inputfuenteEdit').val(null)
+			    $('#montoAnio1').val(null);
+			    $('#montoAnio2').val(null);
+			    $('#montoAnio3').val(null);
+			    $('#montoAnio4').val(null);
+			    $('#montoAnio5').val(null);
+	       		$('#idLsFuente').val(null);
+			    $('#agregarFuentesModal').modal('show');
+				$('.seleccionadorFuentes').val(null).trigger('change');
+			  
+			}
+			// Accion de seleccionar Guardar
+			$('.btnGuararFuentes').click(function () { 
+
+				if(total_de_Fuentes > 0){
+					
+					Swal.fire({
+								title: 'Correcto',
+								showConfirmButton: false,
+								timer: 1500
+								});
+
+					$.ajax({
+						type: "GET",
+						url: "/confirmacion_tab_fuentes/"+idProyectoDeInversion,
+						success: function (response) {
+							
+						}
+					});
+
+				}else {
+
+					Swal.fire({
+			                  title: "¡Información!",
+			                  text: 'Se debe ingresar al menos una fuente de financiación',
+			                  confirmButtonText: 'Aceptar',
+			                  allowOutsideClick: () => false
+			                });
+
+				}
+
+				
+	
+			});
+	</script>
+</body>
+</html>

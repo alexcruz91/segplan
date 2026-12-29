@@ -1,0 +1,288 @@
+<div class="form-group">
+    <div class="table-responsive" id="idTablaEjePilarPPI">
+        <table class="table-striped dtabla-hover-aux-tablas-dtabla" id="idTablaEjePilar" style="width: 175%">
+            <thead>
+                <tr id=idTrDinamicoEjePilar>
+                    <th class="color-head" id="idEjePilarPluri"><br></th>
+
+                </tr>
+            </thead>
+            <tbody>
+            </tbody>
+            <tfoot>
+                <tr id="idTrDinamicoFootEjePilar" class="footTablaTotalesTd">
+                    <td>
+                        <div class="total_2 pt-1 pb-1 pl-2 pr-2">TOTAL</div>
+                    </td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+
+<div class="d-flex justify-content-end">
+    <button type="submit" id="btnSeguir" class="boton-regresar boton-seguir-aux-selector-var-plurianualidad-tab-1" onclick="obtenerElemento(2)">
+        <img src="css/img/continuar-over.png" class="volver" alt="Icono agregar">&nbsp;&nbsp; Seguir
+    </button>
+</div>
+<script>
+    let vigencias = $("#idVigenciaPddPPI").val();
+    vigencias = vigencias.split(" ").join("");
+    vigencias = vigencias.split("-")
+    let anioInicio = vigencias[0];
+    let anioFin = vigencias[1];
+    let idPddPpi = document.getElementById('idCodigoPddPPI').value;
+    let contador = 0;
+    let nivelesDeConsolidacion = "";
+    let tituloNivelSwal = "";
+
+    let banderaEjePilar = false;
+    
+    $(document).ready(function () {
+
+        inicializarTabla();
+        // cargarEjePilar(idPddPpi);
+        funcionAsinc(idPddPpi)
+        $("#idValidadorMP").val("false") 
+    });
+    function inicializarTabla(params) {
+        let ths = "";
+        let tds = "";
+        for (let i = anioInicio; i <= anioFin; i++) {
+            ths += '<th rowspan="1" colspan="1" class="color-head estilo_aux_table_millones_vigencia_inicial text-nowrap">' + i + '<br></th>';
+            tds += '<td class = "total_2 text-nowrap">' + 0 + '</td>'
+        }
+        ths += '<th class="color-head text-nowrap">Total<br></th>';
+        tds += '<td></td>'
+        $('#idTrDinamicoEjePilar').append(ths);
+        $('#idTrDinamicoFootEjePilar').append(tds);
+    }
+    async function cargarEjePilar(idPdd) {
+        let data;
+        let promesa;
+        try {
+            promesa = await $.ajax({
+                type: "GET",
+                url: "/Segplan/consultar-primer-nivel-por-pdd/" + idPdd,
+                data: "data",
+                success: function (response) {
+                },
+                complete: function (response) {
+                    dibujarTablaEjePilar(response.responseJSON)
+                }
+            });
+        } catch (error) {
+            
+        }
+    }
+    
+    function dibujarTablaEjePilar(response) {
+        
+        let contenido = '';
+        let totalHorizontal = new Big("0");
+   
+        if (response.lstObjectsDTO.length > 0) {
+            for (let i = 0; i < response.lstObjectsDTO.length; i++) {
+            	tituloNivelSwal = response.lstObjectsDTO[i].stringIdPddNivel;
+                contenido = '';
+                contenido += '<tr>';
+                contenido += '<td>' + response.lstObjectsDTO[i].numero + '-' + response.lstObjectsDTO[i].denominacion + '</td>';
+                if(response.lstObjectsDTO[i].denominacion.length > 80) {
+                    $("#idTablaEjePilar").attr("style", "width: 175%");
+                }
+                for (let j = 0; j <= anioFin - anioInicio; j++) {
+                    if (response.lstObjectsDTO[i].listPddNivelAtribPpi[j] != null) {
+                        contenido += '<td class = "derechaPresupuesto">' + formatBigDecimalBigJs(response.lstObjectsDTO[i].listPddNivelAtribPpi[j].monto.toString()) + '</td>';
+                        totalHorizontal = totalHorizontal.add(response.lstObjectsDTO[i].listPddNivelAtribPpi[j].monto.toString());
+                    } else {
+                        contenido += '<td class = "derechaPresupuesto">' + formatBigDecimalBigJs("0") + '</td>';
+                    }
+                }
+                contenido += '<td class = "derechaPresupuesto">' + formatBigDecimalBigJs(totalHorizontal.toString()) + '</td>';
+                if(totalHorizontal == "0"){
+//                     nivelesDeConsolidacion +=  response.lstObjectsDTO[i].denominacion.concat(", ");
+                  
+                    nivelesDeConsolidacion += '•&nbsp;&nbsp;'+response.lstObjectsDTO[i].denominacion+'<br>';
+                    banderaEjePilar = true;
+                }
+                totalHorizontal = new Big("0")
+                contenido += '</tr>';
+
+                $('#idTablaEjePilar').append(contenido);
+
+            }
+      
+           // nivelesDeConsolidacion = nivelesDeConsolidacion.slice(0, -2);
+            
+        }
+        inicializarDataTableEjePilar('idTablaEjePilar');
+    }
+    function inicializarDataTableEjePilar(idTabla) {
+
+        $('#' + idTabla + ' thead th').each(function () {
+            var title_1 = $(this).text();
+
+            $(this).html('<div class="form-group" id="centrado2">' + '<label for="th" class="blanco">' + title_1 + '</label>' + '<div class="centrado">' + '<input class="form-control filter" id="nombre1" type="text"   placeholder="&#xf0b0; Filtrar ' + title_1 + '" />' + '</div>' + '</div>');
+            
+        });
+        var tablaLinea = $('#' + idTabla).DataTable({
+            "orderCellsTop": true,
+            "order": [0, 'asc'],
+            "processing": true,
+            "destroy": true,
+            "ordering": true,
+            "columnDefs": [
+                { "orderable": false, "targets": 3 }
+            ],
+            "language": {
+                "info": '<div class="formato">_END_ de _TOTAL_ registros</div>',
+                "infoEmpty": '<div class="formato">0 de 0.</div>',
+                "infoFiltered": "(filtrados de un total de _MAX_ registros)",
+                "zeroRecords": "No se han encontrado coincidencias.",
+                "responsive": true,
+                "paginate": {
+                    "first": '<img src="css/img/icono-flecha-doble-izquierda.png" class="flecha-paginador">',
+                    "last": '<img src="css/img/icono-flecha-doble-derecha.png" class="flecha-paginador">',
+                    "next": '<img src="css/img/icono-flecha-derecha.png" class="flecha-paginador">',
+                    "previous": '<img src="css/img/icono-flecha-izquierda.png" class="flecha-paginador">'
+                },
+                "lengthMenu": "_MENU_",
+            },
+            "footerCallback": function (row, data, start, end,
+                display) {
+                var api = this.api(), data;
+                var intVal = function (i) {
+                    return typeof i === 'string' ? i.replace(
+                        /[$,]/g, '') * 1
+                        : typeof i === 'number' ? i : 0;
+                };
+
+
+                // Total over all pages
+                var total = api.column(1).data().reduce(
+                    function (a, b) {
+                        var be = validarCampoMonedaBigJs(b.toString())[1];
+                        return intVal(a) + intVal(be);
+                    }, 0);
+
+                // Total over this page
+
+                for (var i = 1; i <= (anioFin - anioInicio) + 2; i++) {
+                    var pageTotal = api.column(i, {
+                        page: 'current'
+                    }).data().reduce(function (a, b) {
+                        var bb = validarCampoMonedaBigJs(b.toString())[1];
+                        let x = intVal(a) + intVal(bb);
+
+                        return x;
+                    }, 0);
+                    var auxiliar = pageTotal.toString();
+
+                    var total = formatBigDecimalBigJs(auxiliar.toString())
+                    
+                    $(api.column(i).footer()).html(total).addClass("text-nowrap");
+                    
+                    
+                }
+
+            },
+
+            "lengthMenu": [ [ 5, 10, 25, 50, -1 ],
+            [5, 10, 25, 50, "Todos"]],
+            "pageLength": 5,
+            "pagingType": "full_numbers",
+            "dom": "<'row'<'col-sm-5 col-md-7'>>" +
+                "<'row'<'col-sm-8 col-md-7'tr>>" +
+                "<'row'<'col-sm-8 col-md-6'><'col-sm-2 col-md-1'l><'col-sm-1 col-md-2'i><'col-sm-1 col-md-3'p>>",
+
+        });
+        $('div.dataTables_length select').addClass("formato-2");
+        tablaLinea.columns().every(function () {
+            var that = this;
+
+            $('input', this.header()).on('keyup change clear', function () {
+                if (that.search() !== this.value) {
+                    that
+                        .search(this.value)
+                        .draw();
+                }
+            });
+        });
+        $('.filter').on('click', function (e) {
+            e.stopPropagation();
+        });        
+    }
+    function limpiarRadio4(opcion) {
+        // cargarEjePilar(idPddPpi)
+        funcionAsinc(idPddPpi, opcion)
+        if(opcion == 1){
+            $('#idRadioProyecto').css("color", "#00529C");
+            $('#idRadioEntidades').css("color", "#A079E6");
+        }
+        if(opcion == 2){
+            $('#idRadioProgramas').css("color", "#00529C");
+            $('#idRadioPE').css("color", "#00529C");
+            $('#idRadioProyecto').css("color", "#00529C");
+            $('#idRadioEntidades').css("color", "#00529C");
+        }
+
+        ubicacion = "ejePilar";
+        $("#select_entidad_tab_programas_tab_3").empty();
+        var select2 = document.getElementById("select_entidad_tab_programas_tab_3");
+        select2.innerHTML = '<option value="">Seleccione una opcion</option>'
+        listarEntidadesPPI();
+            // $('#select_entidad_tab_programas_tab_3').val("").trigger('change');
+        
+        
+    }
+    function funcionAsinc(idPddPpi, opcion) {
+        $('#idTablaEjePilar').DataTable().clear().destroy();
+        cargarEjePilar(idPddPpi, opcion).then( (data) => {
+            if(banderaEjePilar == true && opcion != 1){
+            	let contenido = '<span style="font-weight: bold;">'+tituloNivelSwal+' sin recursos programados :</span><div style="text-align:left">'+nivelesDeConsolidacion+'</div>';
+                Swal.fire({
+                title: "¡Información!",
+                html: contenido,
+                confirmButtonText: 'Aceptar',
+                allowOutsideClick: () => false
+            })
+            nivelesDeConsolidacion = "";
+            }
+        })
+    }
+
+    function obtenerElemento(seccion){
+
+        let elemento;
+        if(seccion == 2){
+            elemento = document.getElementById('nivel1');
+            accionClickMostrarTab(elemento, seccion, $("#idNivelUno").val())
+            
+        }
+        if(seccion == 3){
+            elemento = document.getElementById('nivel2')
+            ubicacionSeccion++;
+            accionClickMostrarTab(elemento, ubicacionSeccion, $("#idNivelDos").val())
+        }
+        if(seccion == 4){
+            elemento = document.getElementById('nivel3')
+            ubicacionSeccion++;
+            accionClickMostrarTab(elemento, ubicacionSeccion, $("#idNivelTress").val())
+        }
+        if(seccion == 5){
+            elemento = document.getElementById('nivel4')
+            ubicacionSeccion++;
+            accionClickMostrarTab(elemento, ubicacionSeccion, $("#idNivelCuatro").val())
+        }
+        if(seccion == 6){
+            elemento = document.getElementById('nivel5')
+            ubicacionSeccion++;
+            accionClickMostrarTab(elemento, ubicacionSeccion, $("#idNivelCinco").val())
+        }
+        if(seccion == 7){
+            elemento = document.getElementById('nivel6')
+            ubicacionSeccion++;
+            accionClickMostrarTab(elemento, ubicacionSeccion, $("#idNivelSeis").val())
+        }
+    }
+</script>

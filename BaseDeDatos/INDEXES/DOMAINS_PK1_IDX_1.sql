@@ -1,0 +1,5 @@
+--------------------------------------------------------
+--  DDL for Index DOMAINS_PK1_IDX
+--------------------------------------------------------
+
+  CREATE INDEX "SPDD"."DOMAINS_PK1_IDX" ON "SPDD"."DMRS_DOMAINS" ("OVID") PCTFREE 10 INITRANS 2 MAXTRANS 255 COMPUTE STATISTICS NOLOGGING  STORAGE( INITIAL 65536 NEXT 1048576 MAXEXTENTS 2147483645) TABLESPACE "USERS"

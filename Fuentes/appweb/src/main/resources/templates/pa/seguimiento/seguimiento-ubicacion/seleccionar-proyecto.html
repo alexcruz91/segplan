@@ -1,0 +1,3235 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<meta charset="UTF-8">
+
+<head th:include="/header :: headFragment">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title id="pageTitle">Seguimiento</title>
+</head>
+<link th:href="@{/css/modal/select2.css}" rel="stylesheet">
+<link rel="stylesheet" type="text/css"
+      th:href="@{/css/pa/programacion.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/ip/arbol-pg.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/modal/modal.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/afs/listas.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/ip/modal.css}">
+
+<link rel="stylesheet" type="text/css"
+      th:href="@{/css/filtros/yadcf-consultar-ic.css}">
+<link rel="stylesheet" type="text/css"
+      th:href="@{/css/ip/programa-gobierno-arbol.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/ip/tabs-pb.css}">
+
+<script type="text/javascript" th:src="@{/js/src/big.min.js}"></script>
+<script type="text/javascript"
+        th:src="@{/js/src/metodos-validacion-moneda.js}"></script>
+<script
+        src="js/ext/select2.min.js"></script>
+<script type="text/javascript"
+        th:src="@{/js/src/jquery.dataTables.yadcf.js}"></script>
+
+<body>
+
+<header th:replace="/home:: header"></header>
+
+<nav aria-label="breadcrumb">
+    <ul class="breadcrumb" id="migas">
+        <li class="breadcrumb-item"><em class="fa fa-home">&nbsp;&nbsp;|&nbsp;&nbsp;</em>Plan
+            de acción
+        </li>
+        <li class="breadcrumb-item " aria-current="page">Seguimiento</li>
+        <li class="breadcrumb-item active" aria-current="page" id="act">Ubicación de la inversión</li>
+    </ul>
+</nav>
+
+<div class="form-container3">
+    <br>
+    <form id="agregarPonderacion">
+        <div class="row">
+            <div class="col-sm-2 texto-programacion">
+                <span> Plan de desarrollo </span>
+            </div>
+            <div class="col-sm-2">
+                <select id="select_plan-desarrollo_programacion_ubicacion"
+                        style="width: 100% !important" class="form-control js-example-basic-single requeridoFicha">
+                    <option value="">Seleccione una opción</option>
+                    <option th:each=" pdd: ${listaPDD}" th:text="${pdd.idPlanDesarrollo}+'-'+${pdd.nombrePlan}"
+                            th:value="${pdd.idPlanDesarrollo}"></option>
+                    <option th:each=" pdl: ${listaPdl}" th:text="${pdl.consecutivo}+'-'+${pdl.nombrePlan}"
+                            th:value="${pdl.idPlanLocal}+';'+${pdl.codigoEntidad}"></option>
+                </select>
+                <input type="hidden" name="idPlanDesarrollo" id="idPlanDesarrollo">
+                <input type="hidden" id="idPlanLocal">
+            </div>
+            <div class="col-sm-1 texto-programacion">
+                <span> Año </span>
+            </div>
+            <div class="col-sm-2">
+                <select name="vigencia" id="select_anio_programacion"
+                        style="width: 100% !important"
+                        class="form-control js-example-basic-single requeridoFicha">
+                    <option value="">Seleccione una opción</option>
+                </select>
+            </div>
+            <div class="col-sm-1 texto-programacion">
+                <span> Entidad </span>
+            </div>
+            <div class="col-sm-3">
+                <select name="codigoEntidad" id="select_entidad_programacion"
+                        style="width: 100% !important"
+                        class="form-control js-example-basic-single requeridoFicha">
+                    <option value="">Seleccione una opción</option>
+
+                </select>
+            </div>
+        </div>
+        <br>
+        <div class="row">
+            <div class="col-sm-2 texto-programacion">
+                <span> Nombre proyecto </span>
+            </div>
+            <div class="col-sm-4">
+                <select name="idProyInversion"
+                        id="select_nombre_proyecto_programacion"
+                        style="width: 100% !important"
+                        class="form-control js-example-basic-single requeridoFicha">
+                    <option value="">Seleccione una opción</option>
+                </select>
+            </div>
+            <div class="col-md-1 texto-programacion">
+                <span> Versión</span>
+            </div>
+            <div class="col-sm-2">
+                <input type="text" id="versionFicha" readonly
+                       class="form-control inputs-programacion text-center"> <input
+                    type="hidden" name="codigoProyInv" id="codigoPI">
+            </div>
+
+            <div class="col-md-1 texto-programacion">
+                <span> Periodo</span>
+            </div>
+            <div class="col-sm-1">
+                <input type="text" id="versionPeriodo" readonly
+                       class="form-control inputs-programacion"> <input
+                    type="hidden" name="codigoProyInv" id="codigoPI">
+            </div>
+        </div>
+        <br>
+        <div class="row">
+            <div class="col-sm-2"></div>
+            <div class="col-sm-2 texto-programacion">
+                <span> Compromiso </span>
+            </div>
+            <div class="col-sm-2 texto-programacion ">
+                <span> Ejecución de reserva </span>
+            </div>
+            <div class="col-sm-2 texto-programacion">
+                <span> Giro</span>
+            </div>
+        </div>
+        <br>
+        <div class="row">
+            <div class="col-sm-2 texto-programacion">
+                <span> Proyecto de inversión </span>
+            </div>
+            <div class="col-sm-2">
+                <input type="text" id="apropiacionPI" readonly
+                       class="form-control disenioInput" style="text-align: right;">
+            </div>
+            <div class="col-sm-2">
+                <input type="text" id="reservasPI" readonly
+                       class="form-control inputs-programacion" style="text-align: right;">
+            </div>
+            <div class="col-sm-2">
+                <input type="text"
+                       style="text-align: right;" id="ponderacionPI" readonly
+                       class="form-control inputs-programacion"> <input
+                    type="hidden" id="auxPonde" name="ponderacion">
+            </div>
+        </div>
+
+
+        <br>
+
+    </form>
+
+    <br>
+    <div class="row">
+        <div class="arbol-pg col-sm-3">
+            <br>
+            <div class="row">
+                <form role="form" class="mt-2 ml-4" id="formBusqueda">
+                    <div class="form-group">
+
+                        <input type="hidden" name="idProyInversion" id="busquedaProy">
+                        <input type="text" name="descripcion"
+                               class="form-control inputs-programacion busqueda1"
+                               id="iconified" placeholder="&#xF002;"/>
+
+                    </div>
+                </form>
+                <div class="mt-3">
+                    <button id="abrirFiltro"
+                            style="border: none; opacity: 0.7;" onclick="abrirModalFiltro();">
+                        <i class="fa fa-filter ml-3"></i>
+                    </button>
+                    <button id="limpiarFiltro"
+                            style="border: none; opacity: 0.7;" onclick="limpiarFiltro();">
+                        <i class="fa fa-ban ml-3"></i>
+                    </button>
+
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-2 texto-programacion ml-5">
+                    <span> Actividades </span>
+                </div>
+            </div>
+            <div id="menuBase"></div>
+            <span class="texto-programacion" id="etiquetaFiltro" style="font-size: 13px"></span>
+        </div>
+        <div class="col-sm-9">
+            <div class="tabs" id="idPanelPrincipal">
+                <div class="tab-button-outer">
+                    <ul id="tab-button" style="width: 100%;">
+                        <li id="tabDatos" style="width: 80px;"
+                            class="actividadTab w-auto text-nowrap"><a href="#tab01">
+                            Datos generales </a></li>
+                        <li style="width: 40%;" id="tabMagni"
+                            class="tabUbicacion w-auto text-nowrap"><a href="#tab02">
+                            Seguimiento magnitudes y recursos </a></li>
+                        <li style="width: 40%;" id="tabPoblacion"
+                            class="tabUbicacion w-auto text-nowrap"><a href="#tab03">
+                            Seguimiento población </a></li>
+                    </ul>
+                </div>
+                <div class="tab-select-outer">
+                    <select id="tab-select">
+                        <option value="#tab01">Datos generales</option>
+                        <option value="#tab02">Seguimiento magnitudes y recursos</option>
+                        <option value="#tab03">Seguimiento población</option>
+
+                    </select>
+                </div>
+                <div id="tab01" class="tab-contents">
+                    <div
+                            th:include="pa/seguimiento/seguimiento-ubicacion/tabs/datos-generales.html">
+                    </div>
+                </div>
+                <div id="tab02" class="tab-contents">
+                    <div id="tab02-1"
+                         th:include="pa/seguimiento/seguimiento-ubicacion/tabs/tab-magnitudes.html">
+                    </div>
+                    <div id="tab02-2"
+                         th:include="pa/seguimiento/seguimiento-ubicacion/tabs/tab-magnitudes-alcaldia.html">
+                    </div>
+                </div>
+                <div id="tab03" class="tab-contents">
+                    <div
+                            th:include="pa/seguimiento/seguimiento-ubicacion/tabs/tab-poblacion.html">
+                    </div>
+                    <!--						<div-->
+                    <!--							th:include="pa/seguimiento/seguimiento-ubicacion/tabs/tab-asociar-crp.html">-->
+                    <!--						</div>-->
+                </div>
+
+            </div>
+            <div class="tabs" id="idAsociarCRP">
+                <div
+                        th:include="pa/seguimiento/seguimiento-ubicacion/tabs/tab-asociar-crp.html">
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+<footer th:replace="/home:: footer"></footer>
+<div th:include="afs/autenticacion/modal-cambiar-contrasena.html"></div>
+<div th:include="pa/seguimiento/seguimiento-ubicacion/modales/modal-fitro-actividad-ubicacion-seguimiento.html"></div>
+
+<script th:inline="javascript">
+    let proyectosGlobal;
+    let GLOBAL_id_pa_ubicacion_seleccionada;
+    let GLOBAL_id_pa_actividad_seleccionada;
+    let GLOBAL_id_ls_tipo_anua_actividad_seleccionada;
+    let VIGENCIA_SELECCIONADA_GLOBAL;
+    let SEGUIMIENTO_GLOBAL;
+    let PORCENTAJE_TOTAL_EJECUTADO_VALIDAR;
+    let esAdmin = /*[[${esAdmin}]]*/;
+    let esProfesional = /*[[${esProfesional}]]*/;
+    let esAlcaldia = /*[[${esAlcaldia}]]*/;
+    let entidades = /*[[${entidades}]]*/;
+    let clasificiacionAL = /*[[${AL}]]*/;
+    let fechaReporte;
+    let fechaReporteLocal;
+    let fechaReporteDistrital;
+    let idPlanificacion;
+    let idPlanificacionModificacion;
+    let idPlanificacionLocal;
+    let idPlanificacionDistrital;
+    let fechaReportePoblacionAtendida;
+    let globalEntidad;
+    let codigoProyectoGlobal;
+    let idCrpSeleccionado;
+    let vigenciaGLOBAL;
+    let editarCRPAlcaldias;
+    let idCRPSeguimientoSel;
+    let tieneGestionCrudHabilitada;
+    let tienePermisosModificarDatos;
+    let idPlanAperturaAnterior = 0;
+    let idPlanificacionActual = -1;
+    let tipoSeguimiento = -1;
+
+    let GLOBAL_PRIMER_ANIO_VIGENCIA;
+
+    const actividades2 = new Set();
+    const ubicaciones = new Set();
+
+    const TIPO_PROGRAMACION_NORMAL = /*[[${tipoProgramacionNormal}]]*/;
+    const TIPO_PROGRAMACION_EJECUCION_RESERVAS = /*[[${tipoProgramacionEjecucionReservas}]]*/;
+    const TIPO_PROGRAMACION_ENTREGA_PRODUCTO = /*[[${tipoProgramacionEntregaProducto}]]*/;
+    const TIPO_PROGRAMACION_GESTION_PRODUCTOS = /*[[${tipoProgramacionGestionProductos}]]*/;
+    const TIPO_PROGRAMACION_GESTION_RECURSOS = /*[[${tipoProgramacionGestionRecursos}]]*/;
+    const TIPO_PROGRAMACION_VIGENCIA_POSTERIOR = /*[[${tipoProgramacionVigenciaPosterior}]]*/;
+    const ESTADO_FINALIZADO_POR_CUMPLIMIENTO = /*[[${estadoFinalizadoPorCumplimiento}]]*/;
+    const TIPOLOGIA_ANUALIZACION_SUMA = /*[[${tipoAnualizacionSuma}]]*/;
+    const TIPO_SEGUIMIENTO_DOS_PLANES = /*[[${tipoSeguimientoDosPlanes}]]*/;
+
+    let listaSimpleCondicion = /*[[${listaSimpleCondicion}]]*/;
+
+    let tipoProgramacionActividadSeleccionada;
+
+    let listaPDD = /*[[${listaPDD}]]*/;
+    let listaPDL = /*[[${listaPdl}]]*/;
+
+    let tieneRecursosVigenciaActualEntidad = false;
+    let tieneRecursosVigenciaAnteriorEntidad = false;
+    let tieneMagnitudVigenciaActualEntidad = false;
+    let tieneMagnitudVigenciaAnteriorEntidad = false;
+
+    $(document).ready(function () {
+
+        $('#tabMagni').css('visibility', 'hidden');
+        $('#tabPoblacion').css('visibility', 'hidden');
+        $('#tabDatos').show();
+        $('#tab02').hide();
+        $('#tab03').hide();
+        $('#tab01').show();
+        $('#tabDatos').addClass('is-active');
+        $('#obsMagnitud').attr('disabled', true);
+
+        $('#idAsociarCRP').hide();
+        $('#idPanelPrincipal').show();
+        let pdd = /*[[${pdd}]]*/;
+        let pdl = /*[[${pdl}]]*/;
+        fechaReporte = /*[[${fechaReporte}]]*/;
+        fechaReporteLocal = /*[[${fechaReporteLocal}]]*/;
+        fechaReporteDistrital = /*[[${fechaReporteDistrital}]]*/;
+        idPlanificacion = /*[[${idPlanificacion}]]*/;
+        idPlanificacionLocal = /*[[${idPlanificacionLocal}]]*/;
+        idPlanificacionDistrital = /*[[${idPlanificacionDistrital}]]*/;
+        $("#tabPoblacion").addClass("deshabilitar-tab");
+        $("#tabMagni").addClass("deshabilitar-tab");
+
+        // if(!esAdmin && !esProfesional){
+        // 	if (pdd != null){
+        // 		$('#select_plan-desarrollo_programacion_ubicacion').empty();
+        // 		$('#select_plan-desarrollo_programacion_ubicacion').append('<option value ="">Seleccione una opción</option>');
+        // 		$('#select_plan-desarrollo_programacion_ubicacion').append('<option value ="'+pdd.idPlanDesarrollo+'">'+pdd.idPlanDesarrollo+' - '+pdd.nombrePlan+'</option>');
+        // 	}else{
+        // 		$('#select_plan-desarrollo_programacion_ubicacion').empty();
+        // 		$('#select_plan-desarrollo_programacion_ubicacion').append('<option value ="">Seleccione una opción</option>');
+        // 		$('#select_plan-desarrollo_programacion_ubicacion').append('<option value ="'+pdl.idPlanLocal+'">'+pdl.consecutivo+' - '+pdl.nombrePlan+'</option>');
+        // 	}
+        // }
+        $('#abrirFiltro').attr('disabled', true);
+        $('#limpiarFiltro').attr('disabled', true);
+        $('#iconified').attr('readonly', true);
+
+
+        $("#select_plan-desarrollo_programacion_ubicacion").on('change', function () {
+            let valor = $(this).val();
+            $('#abrirFiltro').attr('disabled', true);
+            $('#limpiarFiltro').attr('disabled', true);
+            $('#iconified').attr('readonly', true);
+            $('#select_nombre_proyecto_programacion').empty();
+            $('#select_anio_programacion').empty();
+            $('#menuBase').empty();
+
+            $('#select_nombre_proyecto_programacion').append('<option value ="">Seleccione una opción</option>');
+
+            $('#versionFicha').val("");
+            $('#versionPeriodo').val("");
+
+            $('#apropiacionPI').val("");
+            $('#reservasPI').val("");
+            $('#ponderacionPI').val("");
+
+            $('#tabMagni').css('visibility', 'hidden');
+            $('#tabPoblacion').css('visibility', 'hidden');
+            $('#tabDatos').show();
+            $('#tab1').show();
+            $('#tab2').hide();
+            $('#tab3').hide();
+
+            limpiarDatosGenerales();
+
+            $('#select_anio_programacion').append('<option value ="">Seleccione una opción</option>');
+            if (valor != "") {
+                let id = valor.split(";");
+                if (id.length > 1) { //Si es PDL
+                    esAlcaldia = true;
+                    idPlanificacion = idPlanificacionLocal;
+                    fechaReporte = fechaReporteLocal;
+                    $('#select_entidad_programacion').empty();
+                    $('#select_entidad_programacion').append(new Option("Seleccione una opción", ""));
+                    entidades.forEach(element => {
+                        if (element.codigoEntidad == id[1]) {
+                            $('#select_entidad_programacion').append(new Option(element.codigoEntidad + ' - ' + element.nombreEntidad, element.codigoEntidad));
+                        }
+                    });
+                    listaPDL.forEach(element => {
+                        if (id[0] == element.idPlanLocal) {
+                            $('#idPlanDesarrollo').val(element.idPlanDesarrollo);
+                            $('#idPlanLocal').val(element.idPlanDesarrollo);
+                            GLOBAL_PRIMER_ANIO_VIGENCIA = element.yearInicio;
+                            for (let i = element.yearInicio; i <= element.yearFinal; i++) {
+                                $("#select_anio_programacion").append('<option value="' + i + '" >' + i + '</option>');
+                            }
+                        }
+                    });
+                } else {
+                    esAlcaldia = false;
+                    idPlanificacion = idPlanificacionDistrital;
+                    fechaReporte = fechaReporteDistrital;
+                    $('#select_entidad_programacion').empty();
+                    $('#select_entidad_programacion').append(new Option("Seleccione una opción", ""));
+                    entidades.forEach(element => {
+                        if (element.idLsClasificacionEntidad != clasificiacionAL) {
+                            $('#select_entidad_programacion').append(new Option(element.codigoEntidad + ' - ' + element.nombreEntidad, element.codigoEntidad));
+                        }
+                    });
+                    listaPDD.forEach(element => {
+                        if (id[0] == element.idPlanDesarrollo) {
+                            $('#idPlanDesarrollo').val(element.idPlanDesarrollo);
+                            GLOBAL_PRIMER_ANIO_VIGENCIA = element.yearInicio;
+                            for (let i = element.yearInicio; i <= element.yearFinal; i++) {
+                                $("#select_anio_programacion").append('<option value="' + i + '" >' + i + '</option>');
+                            }
+                        }
+                    });
+                }
+
+
+                mostrarTabMagnitudesyRecursosPorUsuario();
+
+                if (esAlcaldia) {
+                    $('.datosAL').show();
+                } else {
+                    $('.datosAL').hide();
+                }
+
+            }
+        });
+
+        $("#select_anio_programacion").on('change', function () {
+            let valor = $(this).val();
+            $('#abrirFiltro').attr('disabled', true);
+            $('#limpiarFiltro').attr('disabled', true);
+            $('#iconified').attr('readonly', true);
+            $('#apropiacionPI').val("");
+            $('#reservasPI').val("");
+            $('#ponderacionPI').val("");
+            $('#versionFicha').val("");
+            $('#versionPeriodo').val("");
+
+
+            $('#select_nombre_proyecto_programacion').empty();
+            $('#select_entidad_programacion').val("").trigger('change');
+            $('#select_nombre_proyecto_programacion').append('<option value ="">Seleccione una opción</option>');
+            $('#menuBase').empty();
+            limpiarDatosGenerales();
+
+            $(".vigenciaactualspan").text(valor);
+            $("#vigenciaAgregarMag").val(valor);
+            $("#vigenciaAntAgreMag").val(valor - 1);
+            $(".vigenciaanteriorspan").text(valor - 1);
+            $("#vigenciaAgregarMagAlc").val(valor - 2);
+            $("#vigenciaAgregarMagAlc2").val(valor - 1);
+            $("#vigenciaAgregarMagAlc3").val(valor);
+
+            inhabilitarCamposPorVigencia(valor);
+            let id = $("#select_plan-desarrollo_programacion_ubicacion").val().split(";")[0];
+            if (!esAdmin && !esProfesional) {
+                if (pdd != null) {
+                    consultarSalientePdd(id, valor);
+                } else {
+                    consultarSalientePdl(id, valor);
+                }
+            } else {
+                let idPlanLocal = $('#idPlanLocal').val();
+                if (idPlanLocal !== "") {
+                    consultarSalientePdl(id, valor);
+                } else {
+                    consultarSalientePdd(id, valor);
+                }
+            }
+
+            let idPlan = $("#select_plan-desarrollo_programacion_ubicacion").val().split(";")[0];
+            let entidad = $("#select_entidad_programacion").val();
+            if (valor != "" && idPlan != "" && entidad != "") {
+                consultarProyectosInversion(idPlan, valor, entidad);
+            }
+
+        });
+
+        $('.busqueda1').keypress(function (e) {
+            if (e.which == 13) {
+                $('#formBusqueda').submit();
+            }
+        })
+        $('#formBusqueda').submit(function (e) {
+            e.preventDefault();
+            let data = $(this).serialize();
+
+            let busqueda = $.ajax({
+                type: "POST",
+                url: "/Segplan/consultarActividadesPorFiltroUbicacionInversionSeguimiento",
+                data: data,
+                beforeSend: function () {
+                    Swal.fire({
+                        title: 'Cargando...',
+                        position: 'top',
+                        allowOutsideClick: () => !Swal.isLoading(),
+                        onBeforeOpen: () => {
+                            Swal.showLoading();
+                        }
+                    });
+                },
+                success: function (response) {
+
+                }
+            });
+            $.when(busqueda).done(function (datos) {
+                Swal.close();
+                console.log("IMPRIMIR UBICACIONES", datos);
+                Swal.close();
+
+                $('#menuBase').empty();
+                let listaActividades = datos.lstObjectsDTO;
+                llenarActividades(listaActividades, datos.totalEntidadALPonderacion);
+                if (datos.lstObjectsDTO2.length > 0) {
+                    document.getElementById("etiquetaFiltro").innerHTML = "";
+                    listaUbicaciones = datos.lstObjectsDTO2;
+                    for (let i = 0; i < listaUbicaciones.length; i++) {
+                        $('.ubicacion' + listaUbicaciones[i].idPaUbicacion).remove();
+                        var contenido = '';
+                        contenido += '<ul style="display:block;" id="menuBas" class="ubicacion' + listaUbicaciones[i].idPaUbicacion + ' alinearHijos"><li>';
+                        contenido += '<span class="titulo titulo-nivel text-nowrap despliega">Ubicaciones:</span><br>';
+                        contenido += '<input type="radio" class="problematicas alinearRadio" name="ubiPaAct" onclick="cargarUbicacion(' + listaUbicaciones[i].tieneProgramacionMagnitudRecursos + ',' + listaUbicaciones[i].idPaUbicacion + ',' + listaUbicaciones[i].idLsPoblacion + ',' + listaUbicaciones[i].idLsTipoProgr + ',' + listaUbicaciones[i].aplicaTema + ',' + listaUbicaciones[i].idPaActividad + ',\'' + listaUbicaciones[i].strNivelGeografico + '\',\'' + listaUbicaciones[i].denominacion + '\',' + listaUbicaciones[i].metaPlan + ',' + listaUbicaciones[i].idLsTipoAnua + ')"><span class="texto-plano text-nowrap" >' + listaUbicaciones[i].idPaUbicacion + '-' + listaUbicaciones[i].denominacion + '</span><br>';
+
+                        contenido += '</li></ul>';
+
+                        $('.padre' + listaUbicaciones[i].idPaActividad).append(contenido);
+                        $("#actividad-" + listaUbicaciones[i].idPaActividad).css("color", "#A079E6");
+                        $("#actividad-" + listaUbicaciones[i].idPaActividad).find('img').attr("src", "css/img/arbol-morado.png");
+                        $("#actividad-" + listaUbicaciones[i].idPaActividad).removeClass('despliega');
+
+                    }
+                } else {
+                    document.getElementById("etiquetaFiltro").innerHTML = "No hay información relacionada con su búsqueda";
+                }
+            })
+        });
+
+        $("#select_entidad_programacion").on('change', function () {
+            let valor = $(this).val();
+            $('#abrirFiltro').attr('disabled', true);
+            $('#limpiarFiltro').attr('disabled', true);
+            $('#iconified').attr('readonly', true);
+            $('#apropiacionPI').val("");
+            $('#reservasPI').val("");
+            $('#ponderacionPI').val("");
+            $('#versionFicha').val("");
+            $('#versionPeriodo').val("");
+            $('#select_nombre_proyecto_programacion').empty();
+            $('#select_nombre_proyecto_programacion').append('<option value ="">Seleccione una opción</option>');
+            $('#menuBase').empty();
+            limpiarDatosGenerales();
+            let idPlan = $("#select_plan-desarrollo_programacion_ubicacion").val().split(";")[0];
+            let vigencia = $("#select_anio_programacion").val();
+            VIGENCIA_SELECCIONADA_GLOBAL = $("#select_anio_programacion").val();
+
+            globalEntidad = valor;
+            vigenciaGLOBAL = vigencia;
+            if (valor != "" && idPlan != "" && vigencia != "") {
+                consultarProyectosInversion(idPlan, vigencia, valor);
+            } else {
+                $('#abrirFiltro').attr('disabled', true);
+                $('#limpiarFiltro').attr('disabled', true);
+                $('#iconified').attr('readonly', true);
+            }
+        });
+
+        $("#select_nombre_proyecto_programacion").on('change', function () {
+            let valor = $(this).val();
+            $('#tabMagni').css('visibility', 'hidden');
+            $('#tabPoblacion').css('visibility', 'hidden');
+            $('#tabDatos').show();
+            $('#tab02').hide();
+            $('#tab03').hide();
+            $('#tab01').show();
+            $('#tabDatos').addClass('is-active');
+            if (valor != "") {
+                $('#idProyInvFiltroAct').val(valor);
+                $('#idProyInvFiltroUbi').val(valor);
+                $('#idProyInvFiltrar').val(valor);
+                $('#busquedaProy').val(valor);
+                actividades2.clear();
+                ubicaciones.clear();
+                $('#abrirFiltro').attr('disabled', false);
+                $('#limpiarFiltro').attr('disabled', false);
+                $('#iconified').attr('readonly', false);
+            } else {
+                $('#abrirFiltro').attr('disabled', true);
+                $('#limpiarFiltro').attr('disabled', true);
+                $('#iconified').attr('readonly', true);
+            }
+            for (let i = 0; i < proyectosGlobal.length; i++) {
+                if (proyectosGlobal[i].idProyInversion == valor) {
+                    $("#versionFicha").val("Versión Oficial")
+                    $("#versionPeriodo").val(fechaReporte);
+                    let apropiacionPIDecimal = proyectosGlobal[i].proyectoInversionCompromisos.toString();
+                    $("#apropiacionPI").val(formatBigDecimalBigJs(apropiacionPIDecimal))
+                    let reservasPIDecimal = proyectosGlobal[i].proyectoInversionEjecucionReservas.toString();
+                    $("#reservasPI").val(formatBigDecimalBigJs(reservasPIDecimal))
+                    let ponderacionPIDecimal = proyectosGlobal[i].proyectoInversionGiros.toString();
+                    $("#ponderacionPI").val(formatBigDecimalBigJs(ponderacionPIDecimal));
+                    codigoProyectoGlobal = proyectosGlobal[i].codigoProyecto;
+                }
+            }
+
+            if (valor != "") {
+                obtenerActividadesAsociadas(valor);
+                obtenerDatosConsolidados(valor);
+            } else {
+                limpiarFiltroNew();
+            }
+        })
+
+
+        $('.js-example-basic-single').select2({
+            language: {
+                noResults: function () {
+
+                    return "No hay resultado";
+                },
+                searching: function () {
+
+                    return "Buscando..";
+                }
+            }
+        });
+        $('.js-example-basic-single2').select2({
+            language: {
+
+
+                noResults: function () {
+
+                    return "No hay resultado";
+                },
+                searching: function () {
+
+                    return "Buscando..";
+                }
+            }
+        });
+    });
+    $(function () {
+        var $tabButtonItem = $('#tab-button li'), $tabSelect = $('#tab-select'), $tabContents = $('.tab-contents'),
+            activeClass = 'is-active';
+        $tabButtonItem.first().addClass(activeClass);
+        $tabContents.not(':first').hide();
+        $tabButtonItem.find('a').on('click', function (e) {
+            var target = $(this).attr('href');
+            $tabButtonItem.removeClass(activeClass);
+            $(this).parent().addClass(activeClass);
+            $tabSelect.val(target);
+            $tabContents.hide();
+            $(target).show();
+            e.preventDefault();
+        });
+
+        $tabSelect.on('change', function () {
+            var target = $(this).val(), targetSelectNum = $(this).prop(
+                'selectedIndex');
+
+            $tabButtonItem.removeClass(activeClass);
+            $tabButtonItem.eq(targetSelectNum).addClass(activeClass);
+            $tabContents.hide();
+            $(target).show();
+        });
+    });
+
+    function abrirModalFiltro() {
+        $("#dtablaActividadesFiltro").DataTable().destroy();
+        $("#dtablaActividadesFiltro tbody").empty();
+        cargarTableFiltro();
+        $("#dtablaUbiFiltro").DataTable().destroy();
+        $("#dtablaUbiFiltro tbody").empty();
+        cargarTableFiltroUbi();
+        $('#direccionFiltro').val("");
+        $('#descripcionFiltro').val("");
+        actividades2.clear();
+        ubicaciones.clear();
+        $('#modalFiltroActiSeg').modal('show');
+    }
+
+    function cargarTableFiltro() {
+        $('#dtablaActividadesFiltro  thead th').each(function () {
+            var title = $(this).text();
+            if (title !== "Acción") {
+                $(this).html('<div class="form-group" id="centrado2">' + '<label for="th" class="blanco">' + title + '</label>' + '<div class="centrado">' + '<input class="form-control filter" id="nombre1" type="text"  placeholder="&#xf0b0; Filtrar ' + title + '" />' + '</div>' + '</div>');
+            }
+        });
+
+        var tablePot = $('#dtablaActividadesFiltro').DataTable({
+            "orderCellsTop": true,
+			"order": [ 0, 'desc' ],
+            "columnDefs": [
+				{ "orderable": false, "targets":2}
+            ],
+			"processing" : true,
+            "ordering": true,
+			"destroy":true,
+            "language": {
+				"processing" : 'Cargando...',
+                "info": '<div class="formato">_END_ de _TOTAL_ registros</div>',
+                "infoEmpty": '<div class="formato">0 de 0.</div>',
+                "infoFiltered": '<div class="formato">(filtrados de un total de _MAX_ registros)</div>',
+                "zeroRecords": "No se han encontrado coincidencias.",
+                "responsive": true,
+                "paginate": {
+                    "first": '<img src="css/img/icono-flecha-doble-izquierda.png" class="flecha-paginador">',
+					"last":  '<img src="css/img/icono-flecha-doble-derecha.png" class="flecha-paginador">',
+                    "next": '<img src="css/img/icono-flecha-derecha.png" class="flecha-paginador">',
+					"previous":'<img src="css/img/icono-flecha-izquierda.png" class="flecha-paginador">'
+                },
+                "lengthMenu": "_MENU_",
+            },
+
+			"lengthMenu" : [ [ 5, 10, 25, 50, -1 ],
+				[ 5, 10, 25, 50, "Todos" ] ],
+            "pageLength": 5,
+            "pagingType": "full_numbers",
+            "dom": "<'row'<'col-sm-5 col-md-7'>>" +
+                "<'row'<'col-sm-8 col-md-7'tr>>" +
+                "<'row'<'col-sm-8 col-md-5'><'col-sm-2 col-md-2'l><'col-sm-1 col-md-2'i><'col-sm-1 col-md-3'p>>",
+
+        });
+        $('div.dataTables_length select').addClass("formato-2");
+        $.fn.DataTable.ext.pager.numbers_length = 5;
+
+        tablePot.columns().every(function () {
+            var that = this;
+
+            $('input', this.header()).on('keyup change clear', function () {
+                if (that.search() !== this.value) {
+                    that
+                        .search(this.value)
+                        .draw();
+                }
+            });
+        });
+        $('.filter').on('click', function (e) {
+            e.stopPropagation();
+        });
+    }
+
+    function cargarTableFiltroUbi() {
+        $('#dtablaUbiFiltro  thead th').each(function () {
+            var title = $(this).text();
+            if (title !== "Acción") {
+                $(this).html('<div class="form-group" id="centrado2">' + '<label for="th" class="blanco">' + title + '</label>' + '<div class="centrado">' + '<input class="form-control filter" id="nombre1" type="text"  placeholder="&#xf0b0; Filtrar ' + title + '" />' + '</div>' + '</div>');
+            }
+        });
+
+        var tablePot = $('#dtablaUbiFiltro').DataTable({
+            "orderCellsTop": true,
+			"order": [ 0, 'desc' ],
+            "columnDefs": [
+				{ "orderable": false, "targets":1}
+            ],
+			"processing" : true,
+            "ordering": true,
+			"destroy":true,
+            "language": {
+				"processing" : 'Cargando...',
+                "info": '<div class="formato">_END_ de _TOTAL_ registros</div>',
+                "infoEmpty": '<div class="formato">0 de 0.</div>',
+                "infoFiltered": '<div class="formato">(filtrados de un total de _MAX_ registros)</div>',
+                "zeroRecords": "No se han encontrado coincidencias.",
+                "responsive": true,
+                "paginate": {
+                    "first": '<img src="css/img/icono-flecha-doble-izquierda.png" class="flecha-paginador">',
+					"last":  '<img src="css/img/icono-flecha-doble-derecha.png" class="flecha-paginador">',
+                    "next": '<img src="css/img/icono-flecha-derecha.png" class="flecha-paginador">',
+					"previous":'<img src="css/img/icono-flecha-izquierda.png" class="flecha-paginador">'
+                },
+                "lengthMenu": "_MENU_",
+            },
+
+			"lengthMenu" : [ [ 5, 10, 25, 50, -1 ],
+				[ 5, 10, 25, 50, "Todos" ] ],
+            "pageLength": 5,
+            "pagingType": "full_numbers",
+            "dom": "<'row'<'col-sm-5 col-md-7'>>" +
+                "<'row'<'col-sm-8 col-md-7'tr>>" +
+                "<'row'<'col-sm-8 col-md-5'><'col-sm-2 col-md-2'l><'col-sm-1 col-md-2'i><'col-sm-1 col-md-3'p>>",
+
+        });
+        $('div.dataTables_length select').addClass("formato-2");
+        $.fn.DataTable.ext.pager.numbers_length = 5;
+
+        tablePot.columns().every(function () {
+            var that = this;
+
+            $('input', this.header()).on('keyup change clear', function () {
+                if (that.search() !== this.value) {
+                    that
+                        .search(this.value)
+                        .draw();
+                }
+            });
+        });
+        $('.filter').on('click', function (e) {
+            e.stopPropagation();
+        });
+    }
+
+    function limpiarFiltro() {
+        obtenerActividadesAsociadas($('#select_nombre_proyecto_programacion').val());
+    }
+
+    function limpiarFiltroNew() {
+        limpiarDatosGenerales();
+        limpiarTabUbicaciones();
+        $('#menuBase').empty();
+    }
+
+    function inhabilitarCamposPorVigencia(anioSeleccionado) {
+        if (anioSeleccionado == GLOBAL_PRIMER_ANIO_VIGENCIA) {
+            //Entidad
+            $("#vigenciaAntAgreMag").val("");
+            $('#magnitudContAnt').attr('disabled', true);
+            $('#magnitudEntAnt').attr('disabled', true);
+            $('#recursosAnt').attr('disabled', true);
+            $('#girosAnt').attr('disabled', true);
+            if (tipoProgramacionActividadSeleccionada == TIPO_PROGRAMACION_VIGENCIA_POSTERIOR || tipoProgramacionActividadSeleccionada == TIPO_PROGRAMACION_EJECUCION_RESERVAS
+                || tipoProgramacionActividadSeleccionada == TIPO_PROGRAMACION_ENTREGA_PRODUCTO) {
+                $('#magnitudContVig').attr('disabled', true);
+                $('#magnitudEntVig').attr('disabled', true);
+                $('#recursosVig').attr('disabled', true);
+                $('#girosVig').attr('disabled', true);
+            } else if (tipoProgramacionActividadSeleccionada == TIPO_PROGRAMACION_NORMAL) {
+                $('#magnitudContVig').attr('disabled', false);
+                $('#magnitudEntVig').attr('disabled', false);
+                $('#recursosVig').attr('disabled', false);
+                $('#girosVig').attr('disabled', false);
+            } else if (tipoProgramacionActividadSeleccionada == TIPO_PROGRAMACION_GESTION_RECURSOS) {
+                $('#magnitudContVig').attr('disabled', true);
+                $('#magnitudEntVig').attr('disabled', true);
+                $('#recursosVig').attr('disabled', false);
+                $('#girosVig').attr('disabled', false);
+            } else if (tipoProgramacionActividadSeleccionada == TIPO_PROGRAMACION_GESTION_PRODUCTOS) {
+                $('#magnitudContVig').attr('disabled', false);
+                $('#magnitudEntVig').attr('disabled', false);
+                $('#recursosVig').attr('disabled', true);
+                $('#girosVig').attr('disabled', true);
+            }
+            //Alcaldia
+            $("#vigenciaAgregarMagAlc").val("");
+            $("#vigenciaAgregarMagAlc2").val("");
+            $('#magnitudEntAntAlc3').attr('disabled', true);
+            $('#select_condicion_1').attr('disabled', true);
+            $('#magnitudEntAntAlc2').attr('disabled', true);
+            $('#select_condicion_2').attr('disabled', true);
+        } else if (anioSeleccionado == GLOBAL_PRIMER_ANIO_VIGENCIA + 1) {
+            //Entidad
+            if (tipoProgramacionActividadSeleccionada == TIPO_PROGRAMACION_NORMAL) {
+                $('#magnitudContAnt').attr('disabled', false);
+                $('#magnitudEntAnt').attr('disabled', false);
+                $('#recursosAnt').attr('disabled', false);
+                $('#girosAnt').attr('disabled', false);
+                $('#magnitudContVig').attr('disabled', false);
+                $('#magnitudEntVig').attr('disabled', false);
+                $('#recursosVig').attr('disabled', false);
+                $('#girosVig').attr('disabled', false);
+            } else if (tipoProgramacionActividadSeleccionada == TIPO_PROGRAMACION_VIGENCIA_POSTERIOR) {
+                $('#magnitudContAnt').attr('disabled', true);
+                $('#magnitudEntAnt').attr('disabled', true);
+                $('#recursosAnt').attr('disabled', true);
+                $('#girosAnt').attr('disabled', true);
+                $('#magnitudContVig').attr('disabled', true);
+                $('#magnitudEntVig').attr('disabled', true);
+                $('#recursosVig').attr('disabled', true);
+                $('#girosVig').attr('disabled', true);
+            } else if (tipoProgramacionActividadSeleccionada == TIPO_PROGRAMACION_EJECUCION_RESERVAS) {
+                $('#magnitudContAnt').attr('disabled', true);
+                $('#magnitudEntAnt').attr('disabled', true);
+                $('#recursosAnt').attr('disabled', false);
+                $('#girosAnt').attr('disabled', false);
+                $('#magnitudContVig').attr('disabled', true);
+                $('#magnitudEntVig').attr('disabled', true);
+                $('#recursosVig').attr('disabled', true);
+                $('#girosVig').attr('disabled', true);
+            } else if (tipoProgramacionActividadSeleccionada == TIPO_PROGRAMACION_ENTREGA_PRODUCTO) {
+                $('#magnitudContAnt').attr('disabled', false);
+                $('#magnitudEntAnt').attr('disabled', false);
+                $('#recursosAnt').attr('disabled', true);
+                $('#girosAnt').attr('disabled', true);
+                $('#magnitudContVig').attr('disabled', true);
+                $('#magnitudEntVig').attr('disabled', true);
+                $('#recursosVig').attr('disabled', true);
+                $('#girosVig').attr('disabled', true);
+            } else if (tipoProgramacionActividadSeleccionada == TIPO_PROGRAMACION_GESTION_RECURSOS) {
+                $('#magnitudContAnt').attr('disabled', true);
+                $('#magnitudEntAnt').attr('disabled', true);
+                $('#recursosAnt').attr('disabled', false);
+                $('#girosAnt').attr('disabled', false);
+                $('#magnitudContVig').attr('disabled', true);
+                $('#magnitudEntVig').attr('disabled', true);
+                $('#recursosVig').attr('disabled', false);
+                $('#girosVig').attr('disabled', false);
+            } else if (tipoProgramacionActividadSeleccionada == TIPO_PROGRAMACION_GESTION_PRODUCTOS) {
+                $('#magnitudContAnt').attr('disabled', false);
+                $('#magnitudEntAnt').attr('disabled', false);
+                $('#recursosAnt').attr('disabled', true);
+                $('#girosAnt').attr('disabled', true);
+                $('#magnitudContVig').attr('disabled', false);
+                $('#magnitudEntVig').attr('disabled', false);
+                $('#recursosVig').attr('disabled', true);
+                $('#girosVig').attr('disabled', true);
+            }
+            //Alcaldia
+            $("#vigenciaAgregarMagAlc").val("");
+            $('#magnitudEntAntAlc3').attr('disabled', true);
+            $('#select_condicion_1').attr('disabled', true);
+            $('#magnitudEntAntAlc2').attr('disabled', false);
+            $('#select_condicion_2').attr('disabled', false);
+
+            if (GLOBAL_id_ls_tipo_anua_actividad_seleccionada != TIPOLOGIA_ANUALIZACION_SUMA) {
+                $("#magnitudContAnt").attr('disabled', true);
+                $("#magnitudEntAnt").attr('disabled', true);
+            }
+        } else {
+            //Entidad
+            if (tipoProgramacionActividadSeleccionada == TIPO_PROGRAMACION_NORMAL) {
+                $('#magnitudContAnt').attr('disabled', false);
+                $('#magnitudEntAnt').attr('disabled', false);
+                $('#recursosAnt').attr('disabled', false);
+                $('#girosAnt').attr('disabled', false);
+                $('#magnitudContVig').attr('disabled', false);
+                $('#magnitudEntVig').attr('disabled', false);
+                $('#recursosVig').attr('disabled', false);
+                $('#girosVig').attr('disabled', false);
+            } else if (tipoProgramacionActividadSeleccionada == TIPO_PROGRAMACION_VIGENCIA_POSTERIOR) {
+                $('#magnitudContAnt').attr('disabled', true);
+                $('#magnitudEntAnt').attr('disabled', true);
+                $('#recursosAnt').attr('disabled', true);
+                $('#girosAnt').attr('disabled', true);
+                $('#magnitudContVig').attr('disabled', true);
+                $('#magnitudEntVig').attr('disabled', true);
+                $('#recursosVig').attr('disabled', true);
+                $('#girosVig').attr('disabled', true);
+            } else if (tipoProgramacionActividadSeleccionada == TIPO_PROGRAMACION_EJECUCION_RESERVAS) {
+                $('#magnitudContAnt').attr('disabled', true);
+                $('#magnitudEntAnt').attr('disabled', true);
+                $('#recursosAnt').attr('disabled', false);
+                $('#girosAnt').attr('disabled', false);
+                $('#magnitudContVig').attr('disabled', true);
+                $('#magnitudEntVig').attr('disabled', true);
+                $('#recursosVig').attr('disabled', true);
+                $('#girosVig').attr('disabled', true);
+            } else if (tipoProgramacionActividadSeleccionada == TIPO_PROGRAMACION_ENTREGA_PRODUCTO) {
+                $('#magnitudContAnt').attr('disabled', false);
+                $('#magnitudEntAnt').attr('disabled', false);
+                $('#recursosAnt').attr('disabled', true);
+                $('#girosAnt').attr('disabled', true);
+                $('#magnitudContVig').attr('disabled', true);
+                $('#magnitudEntVig').attr('disabled', true);
+                $('#recursosVig').attr('disabled', true);
+                $('#girosVig').attr('disabled', true);
+            } else if (tipoProgramacionActividadSeleccionada == TIPO_PROGRAMACION_GESTION_RECURSOS) {
+                $('#magnitudContAnt').attr('disabled', true);
+                $('#magnitudEntAnt').attr('disabled', true);
+                $('#recursosAnt').attr('disabled', false);
+                $('#girosAnt').attr('disabled', false);
+                $('#magnitudContVig').attr('disabled', true);
+                $('#magnitudEntVig').attr('disabled', true);
+                $('#recursosVig').attr('disabled', false);
+                $('#girosVig').attr('disabled', false);
+            } else if (tipoProgramacionActividadSeleccionada == TIPO_PROGRAMACION_GESTION_PRODUCTOS) {
+                $('#magnitudContAnt').attr('disabled', false);
+                $('#magnitudEntAnt').attr('disabled', false);
+                $('#recursosAnt').attr('disabled', true);
+                $('#girosAnt').attr('disabled', true);
+                $('#magnitudContVig').attr('disabled', false);
+                $('#magnitudEntVig').attr('disabled', false);
+                $('#recursosVig').attr('disabled', true);
+                $('#girosVig').attr('disabled', true);
+            }
+            //Alcaldia
+            $('#magnitudEntAntAlc3').attr('disabled', false);
+            $('#select_condicion_1').attr('disabled', false);
+            $('#magnitudEntAntAlc2').attr('disabled', false);
+            $('#select_condicion_2').attr('disabled', false);
+
+            $('#recursosAnt').attr('disabled', !tieneRecursosVigenciaAnteriorEntidad);
+            $('#girosAnt').attr('disabled', !tieneRecursosVigenciaAnteriorEntidad);
+            $('#magnitudContAnt').attr('disabled', !tieneMagnitudVigenciaAnteriorEntidad);
+            $('#magnitudEntAnt').attr('disabled', !tieneMagnitudVigenciaAnteriorEntidad);
+            $('#magnitudContVig').attr('disabled', !tieneMagnitudVigenciaActualEntidad);
+            $('#magnitudEntVig').attr('disabled', !tieneMagnitudVigenciaActualEntidad);
+
+            if (GLOBAL_id_ls_tipo_anua_actividad_seleccionada != TIPOLOGIA_ANUALIZACION_SUMA) {
+                $("#magnitudContAnt").attr('disabled', true);
+                $("#magnitudEntAnt").attr('disabled', true);
+            }
+        }
+    }
+
+    function consultarSalientePdd(id, vigencia) {
+        var peticion = $.ajax({
+            type: 'GET',
+            url: '/Segplan/' + 'consultarPddSaliente/' + id + '/' + vigencia,
+            beforeSend: function () {
+                Swal.fire({
+                    title: 'Cargando...',
+                    position: 'top',
+                    allowOutsideClick: () => !Swal.isLoading(),
+                    onBeforeOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+            },
+            success: function (data) {
+                Swal.close();
+            },
+            error: function () {
+                Swal.close();
+            },
+            complete: function (data) {
+
+            }
+        });
+
+        $.when(peticion).done(function (datos) {
+
+            if (datos.idPlanDesarrollo != null) {
+                $('#select_plan-desarrollo_programacion_ubicacion').append('<option value ="' + datos.idPlanDesarrollo + '">' + datos.idPlanDesarrollo + ' - ' + datos.nombrePlan + '</option>');
+            }
+        });
+    }
+
+    function consultarSalientePdl(id, vigencia) {
+        var peticion = $.ajax({
+            type: 'GET',
+            url: '/Segplan/' + 'consultarPdlSaliente/' + id + '/' + vigencia,
+            beforeSend: function () {
+                Swal.fire({
+                    title: 'Cargando...',
+                    position: 'top',
+                    allowOutsideClick: () => !Swal.isLoading(),
+                    onBeforeOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+            },
+            success: function (data) {
+                Swal.close();
+            },
+            error: function () {
+                Swal.close();
+            },
+            complete: function (data) {
+
+            }
+        });
+
+        $.when(peticion).done(function (datos) {
+
+            if (datos.idPlanLocal != null) {
+                $('#select_plan-desarrollo_programacion_ubicacion').append('<option value ="' + datos.idPlanLocal + '">' + datos.idPlanLocal + ' - ' + datos.nombrePlan + '</option>');
+            }
+        });
+    }
+
+    function consultarProyectosInversion(idPlan, vigencia, valor) {
+        var peticion = $.ajax({
+            type: 'GET',
+            url: '/Segplan/' + 'consultarProyectosInversionSeguimiento/' + idPlan + '/' + vigencia + '/' + valor + "/" + esAlcaldia,
+            beforeSend: function () {
+                Swal.fire({
+                    title: 'Cargando...',
+                    position: 'top',
+                    allowOutsideClick: () => !Swal.isLoading(),
+                    onBeforeOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+            },
+            success: function (data) {
+                Swal.close();
+            },
+            error: function () {
+                Swal.close();
+            },
+            complete: function (data) {
+
+            }
+        });
+
+        $.when(peticion).done(function (datos) {
+
+            proyectosGlobal = datos.lstObjectsDTO;
+            tienePermisosModificarDatos = datos.tienePermisosModificarDatosEntidad;
+            tieneGestionCrudHabilitada = datos.tieneGestionCrudHabilitada;
+            idPlanAperturaAnterior = datos.idPlanAperturaAnterior;
+            idPlanificacionActual = datos.planificacionActual;
+            if (datos.planificacionActual != null) {
+                idPlanificacion = datos.planificacionActual;
+            }
+            tipoSeguimiento = datos.tipoSeguimiento;
+            if (idPlanificacionActual == null) {
+                idPlanificacionActual = -1;
+            }
+            if (tipoSeguimiento == null) {
+                tipoSeguimiento = -1;
+            }
+            if (idPlanAperturaAnterior == null) {
+                idPlanAperturaAnterior = 0;
+            }
+            if (datos.fechaReportePlanificacion != null) {
+                fechaReporte = datos.fechaReportePlanificacion;
+            }
+
+            for (var i = 0; i < datos.lstObjectsDTO.length; i++) {
+
+                let ponde = "";
+                if (datos.lstObjectsDTO[i].proyectoInversionPonderacion != null) {
+                    ponde = datos.lstObjectsDTO[i].proyectoInversionPonderacion.toString();
+                    ponde = ponde.replace('.', ',');
+                    ponde = ponde + '%'
+                }
+                if (ponde == "") {
+                    $('#select_nombre_proyecto_programacion').append('<option value ="' + datos.lstObjectsDTO[i].idProyInversion + '">' + datos.lstObjectsDTO[i].codigoProyecto + ' - ' + datos.lstObjectsDTO[i].nombreProyecto + '</option>');
+                } else {
+                    $('#select_nombre_proyecto_programacion').append('<option value ="' + datos.lstObjectsDTO[i].idProyInversion + '">' + datos.lstObjectsDTO[i].codigoProyecto + ' - ' + datos.lstObjectsDTO[i].nombreProyecto + ' - ' + ponde + '</option>');
+                }
+
+            }
+
+
+        });
+    }
+
+    let proyectoInversion;
+
+    function obtenerActividadesAsociadas(idProyecto) {
+        proyectoInversion = idProyecto;
+        let vigencia = $('#select_anio_programacion').val();
+        let promesaProyecto = $.ajax({
+            type: "GET",
+            url: "/Segplan/consultarPaActividadAsociadaSeguimiento/" + idProyecto + "/" + idPlanAperturaAnterior + "/" + vigencia,
+            beforeSend: function () {
+                Swal.fire({
+                    title: 'Cargando...',
+                    position: 'top',
+                    allowOutsideClick: () => !Swal.isLoading(),
+                    onBeforeOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+            },
+            success: function (response) {
+
+            }
+        });
+        $.when(promesaProyecto).done(function (datos) {
+            Swal.close();
+
+            $('#menuBase').empty();
+            let listaActividades = datos.lstObjectsDTO;
+
+
+            $('#selectActividadCopiaAsociaciones').empty();
+            $('#selectActividadCopiaAsociaciones').append(new Option("Seleccione una opción", ""));
+
+            datos.lstObjectsDTO.forEach(element => {
+                let concatena = element.consecutivo + " " + element.proceso + " " + element.magnitud + " " + element.stringLsUnidadMedida + " " + element.descripcion;
+                $('#selectActividadCopiaAsociaciones').append(new Option(concatena, element.idPaActividad));
+            });
+            llenarActividades(listaActividades, datos.totalEntidadALPonderacion);
+
+        })
+    }
+
+    function llenarActividades(listaActividades, totalPonderacionProy) {
+
+        if (listaActividades.length == 0) {
+            document.getElementById("etiquetaFiltro").innerHTML = "";
+        }
+        for (var i = 0; i < listaActividades.length; i++) {
+
+            let concatena = listaActividades[i].proceso + " " + listaActividades[i].magnitud + " " + listaActividades[i].stringLsUnidadMedida + " " + listaActividades[i].descripcion;
+            let contenido = '';
+            contenido += '<ul id="menuBase1" class="padre' + listaActividades[i].idPaActividad + '"><li class="alinearEjes">';
+            contenido += '<div class="row"><div class="col-sm-8"><span onclick="funcionArbolNew(' + listaActividades[i].tieneProgramacionMagnitudRecursos + ',' + listaActividades[i].consecutivo + ',' + listaActividades[i].idPaActividad + ',\'' + listaActividades[i].descripcion.replace(/"/g, '&quot;').replace(/\r?\n|\r/g, ' ') + '\',\'' + listaActividades[i].stringLsTipoProgr + '\',' + listaActividades[i].idLsTipoProgr + ',\'' + listaActividades[i].magnitud + '\',\'' + listaActividades[i].stringLsPoblacion + '\',\'' + listaActividades[i].idLsEstado + '\',' + listaActividades[i].ponderacion + ',' + totalPonderacionProy + ',\'' + listaActividades[i].stringLsTipoAnua + '\',\'' + listaActividades[i].stringlinea + '\',\'' + listaActividades[i].conceptoLineaInversion + '\',\'' + listaActividades[i].sectorLineaInversion + '\',\'' + listaActividades[i].nombreIndicadorPMR + '\',\'' + listaActividades[i].stringIndicadorAL + '\',' + listaActividades[i].idLsPoblacion + ',' + listaActividades[i].idLsTipoAnua + ',' + listaActividades[i].idIndicadorMp + ', \'' + concatena.replace(/"/g, '&quot;').replace(/\r?\n|\r/g, ' ') + '\',\'' + listaActividades[i].stringLsEstado + '\')" class="titulo nivel1Titulo despliega" id="actividad-' + listaActividades[i].idPaActividad + '" class="titulo nivel1Titulo despliega" id="actividad-' + listaActividades[i].idPaActividad + ',\'' + listaActividades[i].nombreIndicadorPMR + '\'" ><img src="css/img/arbol-azul.png" id="' + listaActividades[i].idPaActividad + '" class="flechas-despliegue">&nbsp;&nbsp' + listaActividades[i].consecutivo + '&nbsp;&nbsp-&nbsp;&nbsp;' + concatena + '</span></div>';
+            contenido += '<div class="col-sm-4 " style="text-align: right;" >  <div class="dropdown-menu">';
+
+            $('#menuBase').append(contenido);
+
+        }
+    }
+
+    function funcionArbolNew(tieneProgramacionMagnitudRecursos, consecutivo, idPaActividad, descripcion, stringLsTipoProgr, idLsTipoProgr, magnitud, stringLsPoblacion
+        , idLsEstado, ponderacion, totalPonderacionProy, stringLsTipoAnua
+        , stringlinea, conceptoLineaInversion, sectorLineaInversion, nombreIndicadorPMR,
+                             stringIndicadorAL, idLsPoblacion, idLsTipoAnua, idIndicadorMp, concatena, stringLsEstado) {
+
+        $('#tabMagni').css('visibility', 'hidden');
+        $('#tabPoblacion').css('visibility', 'hidden');
+        $('#tabDatos').show();
+        $('#tab02').hide();
+        $('#tab03').hide();
+        $('#tab01').show();
+        $('#tabDatos').addClass('is-active');
+
+        tipoProgramacionActividadSeleccionada = idLsTipoProgr;
+
+        const actividadesFiltro = new Set();
+        $('#idPanelPrincipal').show();
+        $('#idAsociarCRP').hide();
+        let busqueda = $.ajax({
+            type: "GET",
+            url: "/Segplan/obtener-actividad-asociada-por-id/" + idPaActividad,
+            beforeSend: function () {
+                Swal.fire({
+                    title: 'Cargando...',
+                    position: 'top',
+                    allowOutsideClick: () => !Swal.isLoading(),
+                    onBeforeOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+            },
+            success: function (response) {
+
+            }
+        });
+        $.when(busqueda).done(function (datos) {
+            actividadSeleccionada = idPaActividad;
+
+            if (!$("#actividad-" + idPaActividad).hasClass('despliega')) {
+                $('#observacionesAc').val(datos.observaciones);
+            } else {
+                $('#observacionesAc').val("");
+            }
+        })
+
+        let consola = $('.padre' + idPaActividad).find('ul');
+        if ($("#actividad-" + idPaActividad).hasClass('despliega')) {
+            if (stringlinea != "null" && conceptoLineaInversion != "null" && sectorLineaInversion != "null") {
+                $('#lineaActividad').val(stringlinea + '-' + sectorLineaInversion + '-' + conceptoLineaInversion);
+                $('#sectorActividad').val(sectorLineaInversion);
+                $('#conceptoActividad').val(conceptoLineaInversion);
+            }
+
+            if (nombreIndicadorPMR != "null") {
+                $('#pmrActividad').val(nombreIndicadorPMR);
+            } else {
+                $('#pmrActividad').val('No aplica');
+            }
+            if (stringIndicadorAL != "null") {
+                $('#indicadorAL').val(idIndicadorMp + " - " + stringIndicadorAL);
+            }
+            $('#descripcionActividad').val(consecutivo + ' - ' + concatena);
+            $('#tipoProActividad').val(stringLsTipoProgr);
+            $('#poblacionActividad').val(stringLsPoblacion);
+            $('#anualizacionActi').val(stringLsTipoAnua);
+            idTipoAnuPoblacionGlobal = idLsTipoAnua;
+            // let magnitudAct = magnitud.toString().replace(".",",");
+            $('#magnitudActividad').val(formatSinSigno(magnitud.toString()));
+
+            let pondeActi = ponderacion.toFixed(2);
+            pondeActi = pondeActi.toString().replace(".", ",");
+            $('#pondeActi').val(pondeActi + '%');
+            $('#estadoPaActividad').val(idLsEstado);
+            $('#stringestadoPaActividad').val(stringLsEstado);
+
+            let pondeProy = totalPonderacionProy.toFixed(2);
+            pondeProy = totalPonderacionProy.toString().replace(".", ",");
+            $('#totalPonde').val(pondeProy + '%');
+            if (totalPonderacionProy != 100) {
+                $('#totalPonde').addClass('t-danger');
+
+            } else {
+                $('#totalPonde').removeClass('t-danger');
+            }
+
+            if (!actividadesFiltro.has(idPaActividad)) {
+
+                consultarUbicaciones(tieneProgramacionMagnitudRecursos, idPaActividad);
+            }
+
+            $("#actividad-" + idPaActividad).css("color", "#A079E6");
+            $("#actividad-" + idPaActividad).find('img').attr("src", "css/img/arbol-morado.png");
+            $("#actividad-" + idPaActividad).removeClass('despliega');
+
+            $("#actividad-" + idPaActividad).parent().next().find('img').attr("src", "css/img/puntos-rollover.png");
+            consola.slideDown();
+        } else {
+
+
+            limpiarTabUbicaciones();
+            limpiarDatosGenerales();
+            $("#actividad-" + idPaActividad).css("color", "#00529C");
+            $("#actividad-" + idPaActividad).find('img').attr("src", "css/img/arbol-azul.png");
+            $("#actividad-" + idPaActividad).addClass('despliega');
+            $("#actividad-" + idPaActividad).parent().next().find('img').attr("src", "css/img/puntos-over.png");
+            consola.slideUp();
+            Swal.close();
+        }
+
+    }
+
+    function limpiarTabUbicaciones() {
+        let pestanias = $('.tabUbicacion');
+        for (let i = 1; i < pestanias.length; i++) {
+            if ($(pestanias[i]).hasClass('is-active')) {
+                $(pestanias[i]).removeClass('is-active');
+
+                let href = $(pestanias[i]).find('a').attr('href');
+
+                $(href).hide();
+            }
+
+        }
+    }
+
+    function limpiarDatosGenerales() {
+        $('#lineaActividad').val("");
+        $('#sectorActividad').val("");
+        $('#conceptoActividad').val("");
+        $('#observacionesAc').val("");
+        $('#pmrActividad').val("");
+        $('#indicadorAL').val("");
+        $('#descripcionActividad').val("");
+        $('#tipoProActividad').val("");
+        $('#poblacionActividad').val("");
+        $('#anualizacionActi').val("");
+        $('#magnitudActividad').val("");
+        $('#pondeActi').val("");
+        $('#estadoPaActividad').val("");
+        $('#totalPonde').val("");
+
+    }
+
+    function consultarUbicaciones(tieneProgramacionMagnitudRecursos, idPaActividad) {
+        let vigencia = $('#select_anio_programacion').val();
+        let promesaProyecto = $.ajax({
+            type: "GET",
+            url: "/Segplan/consultarUbicacionesPorActividadAsociadaSeguimiento/" + idPaActividad + "/" + vigencia + "/" + idPlanAperturaAnterior,
+            beforeSend: function () {
+                Swal.fire({
+                    title: 'Cargando...',
+                    position: 'top',
+                    allowOutsideClick: () => !Swal.isLoading(),
+                    onBeforeOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+            },
+            success: function (response) {
+            }
+        });
+        $.when(promesaProyecto).done(function (datos) {
+            Swal.close();
+            let existeBotonCRP = false;
+            $('.padre' + idPaActividad).find('.alinearHijos').remove();
+            for (var i = 0; i < datos.lstObjectsDTO.length; i++) {
+                var contenido = '';
+                contenido += '<ul id="menuBas" class="ubicacion' + datos.lstObjectsDTO[i].idPaUbicacion + ' alinearHijos"><li>';
+                //realizar validacion para alcaldia
+                if (esAlcaldia) {
+                    if (!existeBotonCRP) {
+                        contenido += '<div class="row"><div class="col-sm-8"><button style="font-size: 8px;display: block !important;" id="buttonAsociarCRP" class="btn-guardar-programacion" type="button" onclick="mostrarSeguimientoCRP(' + idPaActividad + ');">ASOCIAR CRP</button></div></div>'
+                        existeBotonCRP = true;
+                    }
+                }
+
+
+                contenido += '<span class="titulo titulo-nivel text-nowrap despliega">Ubicaciones:</span><br>';
+                contenido += '<div class="row"><div class="col-sm-8"><input type="radio" class="problematicas alinearRadio ubicacionNo' + datos.lstObjectsDTO[i].idPaUbicacion + '" id="ubiPaAct" name="ubiPaAct" onclick="cargarUbicacion(' + datos.lstObjectsDTO[i].tieneProgramacionMagnitudRecursos + ',' + datos.lstObjectsDTO[i].idPaUbicacion + ',' + datos.lstObjectsDTO[i].idLsPoblacion + ',' + datos.lstObjectsDTO[i].idLsTipoProgr + ',' + datos.lstObjectsDTO[i].aplicaTema + ',' + datos.lstObjectsDTO[i].idPaActividad + ',' + datos.lstObjectsDTO[i].codLimit + ',\'' + datos.lstObjectsDTO[i].denominacion + '\',' + datos.lstObjectsDTO[i].metaPlan + ',' + datos.lstObjectsDTO[i].idLsTipoAnua + ')"><span class="texto-plano text-nowrap" style="white-space: initial !important;"  > ' + datos.lstObjectsDTO[i].idPaUbicacion + '-' + datos.lstObjectsDTO[i].denominacion + '</span></div>';
+                contenido += '</li></ul>';
+
+
+                $('.padre' + idPaActividad).append(contenido);
+            }
+
+
+        })
+    }
+
+    function cargarUbicacion(tieneProgramacionMagnitudRecursos, idPaUbicacion, idLsPoblacion, idLsTipoProgr, aplicaTema, idPaActividad, codLimit, denominacion, metaPlan, idLsTipoAnua) {
+        $('#idPanelPrincipal').show();
+        $('#idAsociarCRP').hide();
+        $('#btnAgregarSegGrupos').attr('disabled', true);
+        $("#tabPoblacion").removeClass("deshabilitar-tab");
+        $("#tabMagni").removeClass("deshabilitar-tab");
+
+        $("#agregaridPaUbicacionAMagnitudes").val(idPaUbicacion);
+        $("#agregaridPaUbicacionAMagnitudesAlcaldia").val(idPaUbicacion);
+        $("#fechaReporteModalAgregarMagnitud").val(fechaReporte);
+        $("#fechaReporteModalAgregarMagnitudAlc").val(fechaReporte);
+        GLOBAL_id_pa_ubicacion_seleccionada = idPaUbicacion;
+        GLOBAL_id_pa_actividad_seleccionada = idPaActividad;
+        GLOBAL_id_ls_tipo_anua_actividad_seleccionada = idLsTipoAnua;
+        $('#idTipoProgramacionActividad').val(idLsTipoProgr);
+
+        if (($('#estadoPaActividad').val()) == ESTADO_FINALIZADO_POR_CUMPLIMIENTO) {
+            $('#btnAgregarMagnitudesEntidad').attr('disabled', true);
+            $('#buttonEditarMP').attr('disabled', true);
+            $('#buttonEliminarMP').attr('disabled', true);
+            $('#btnAgregarMagAlcaldia').attr('disabled', true);
+            $('#buttonEditarMPAlcaldia').attr('disabled', true);
+            $('#buttonEliminarMPAlcaldia').attr('disabled', true);
+        } else {
+            $('#btnAgregarMagnitudesEntidad').attr('disabled', false);
+            $('#buttonEditarMP').attr('disabled', false);
+            $('#buttonEliminarMP').attr('disabled', false);
+            $('#btnAgregarMagAlcaldia').attr('disabled', false);
+            $('#buttonEditarMPAlcaldia').attr('disabled', false);
+            $('#buttonEliminarMPAlcaldia').attr('disabled', false);
+        }
+
+        if (tipoProgramacionActividadSeleccionada == TIPO_PROGRAMACION_ENTREGA_PRODUCTO) {
+            $("#magnitudContAnt").attr('disabled', false);
+            $("#magnitudContVig").attr('disabled', false);
+            $("#magnitudEntAnt").attr('disabled', false);
+            $("#magnitudEntVig").attr('disabled', false);
+            $("#recursosAnt").attr('disabled', true);
+            $("#recursosVig").attr('disabled', true);
+            $("#girosAnt").attr('disabled', true);
+            $("#girosVig").attr('disabled', true);
+
+        } else if (tipoProgramacionActividadSeleccionada == TIPO_PROGRAMACION_EJECUCION_RESERVAS) {
+
+            $("#magnitudContAnt").attr('disabled', true);
+            $("#magnitudContVig").attr('disabled', true);
+            $("#magnitudEntAnt").attr('disabled', true);
+            $("#magnitudEntVig").attr('disabled', true);
+            $("#recursosAnt").attr('disabled', false);
+            $("#recursosVig").attr('disabled', false);
+            $("#girosAnt").attr('disabled', false);
+            $("#girosVig").attr('disabled', false);
+        } else {
+            $("#magnitudContAnt").attr('disabled', false);
+            $("#magnitudContVig").attr('disabled', false);
+            $("#magnitudEntAnt").attr('disabled', false);
+            $("#magnitudEntVig").attr('disabled', false);
+            $("#recursosAnt").attr('disabled', false);
+            $("#recursosVig").attr('disabled', false);
+            $("#girosAnt").attr('disabled', false);
+            $("#girosVig").attr('disabled', false);
+        }
+
+        let vigencia = $('#select_anio_programacion').val();
+
+        if (esAlcaldia) {
+            cargarMagnitudesAlcaldia2(vigencia, idPaUbicacion);
+            sumaCompromisosingresadosNivelUbicacionDeActivDelProy(idPaUbicacion);
+//			cargarSegEntregadoActPorUbicVigActyAntAlcaldia(idPaUbicacion);
+
+//			validarSumatoriasRecursosAlcaldia(); --> Descomentar cuando se realice el modulo de reporte inconsistencias
+        } else {
+            cargarMagnitudes2(vigencia, idPaUbicacion, true);
+            llenarConsolidadoMagnitudporActividaddelProyecto(vigencia, idPaActividad);
+            llenarConsultarConsolidadoDeRecursosPorActividad(vigencia, idPaActividad);
+            llenarConsultarConsolidadoDeRecursosPorProyecto(vigencia, proyectoInversion);
+
+//			validarSumatoriasRecursosEntidad(); --> --> Descomentar cuando se realice el modulo de reporte inconsistencias
+        }
+
+        obtenerPoblacionProgramada();
+        obtenerPoblacionAtendida(0, 0)
+        obtenerGrupoAtendido(0);
+        obtenerPoblacionProgramada();
+
+        $('#btnAgregarPoblacionAtendida').attr('disabled', true);
+        $('#buttonEditarPoblacionAtendida').attr('disabled', true);
+        $('#buttonEliminarPoblacionAtendida').attr('disabled', true);
+
+        obtenerObservacionPorIdPaUbicacion(idPaUbicacion);
+        obtenerObservacionAlcaldiaPorIdPaUbicacion(idPaUbicacion);
+
+        if (tieneProgramacionMagnitudRecursos) {
+            $("#tabMagni").removeClass("deshabilitar-tab");
+            $('#tabMagni').css('visibility', 'visible');
+            if (tipoSeguimiento != TIPO_SEGUIMIENTO_DOS_PLANES) {
+                $("#tabPoblacion").css('visibility', 'visible');
+            }
+            $('#tabDatos').hide();
+            $('#tab01').hide();
+            $('#tab03').hide();
+            $('#tab02').show();
+            $('#tabMagni').addClass('is-active');
+            $('#tabPoblacion').removeClass('is-active');
+        } else {
+            $("#tabMagni").addClass("deshabilitar-tab");
+            $('#tabMagni').css('visibility', 'visible');
+            if (tipoSeguimiento != TIPO_SEGUIMIENTO_DOS_PLANES) {
+                $("#tabPoblacion").css('visibility', 'visible');
+            }
+            $('#tabDatos').hide();
+            $('#tab01').hide();
+            $('#tab03').show();
+            $('#tab02').hide();
+            $('#tabMagni').removeClass('is-active');
+            $('#tabPoblacion').addClass('is-active');
+        }
+
+        if (GLOBAL_id_ls_tipo_anua_actividad_seleccionada != TIPOLOGIA_ANUALIZACION_SUMA) {
+            $("#magnitudContAnt").attr('disabled', true);
+            $("#magnitudEntAnt").attr('disabled', true);
+        }
+
+    }
+
+    function cargarMagnitudes(idPaUbicacion) {
+        let vigencia = $("#select_anio_programacion").val();
+        let promesa = $.ajax({
+            type: "GET",
+            url: "/Segplan/paseguimiento/obtener_pa_act_ubi_seg_mag_por_id_pa_ubicacion/" + idPaUbicacion + "/" + vigencia + "/" + idPlanAperturaAnterior,
+            beforeSend: function () {
+                Swal.fire({
+                    title: 'Cargando...',
+                    position: 'top',
+                    allowOutsideClick: () => !Swal.isLoading(),
+                    onBeforeOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+            },
+            error: function () {
+                Swal.close();
+            }
+        });
+        $.when(promesa).done(function (response) {
+            Swal.close();
+
+            renderizarDatosUbicacion(response.lstObjectsDTO);
+            renderizarDatosUbicacion2(response.lstObjectsDTO);
+
+
+        });
+    }
+
+    function cargarMagnitudes2(yearFinanciacion, idPaUbicacion, estaCargandoUbicacion) {
+        var paActUbiSegMagDTO = {
+            yearFinanciacion: yearFinanciacion,
+            idPaUbicacion: idPaUbicacion,
+            idPlanValidacionAnterior: idPlanAperturaAnterior
+        };
+
+        var mensajeRespuesta = "";
+        var codigoRespuesta = "";
+        $.ajax({
+            type: 'POST',
+            url: '/Segplan/' + '/paseguimiento/obtener_todos_pa_act_ubi_seg_mag_vig_para_entidades',
+            data: paActUbiSegMagDTO,
+            beforeSend: function () {
+                Swal.fire({
+                    title: 'Cargando...',
+                    position: 'top',
+                    allowOutsideClick: () => !Swal.isLoading(),
+                    onBeforeOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+            },
+            success: function (response) {
+                Swal.close()
+                mensajeRespuesta = response.msgRespuesta;
+                codigoRespuesta = response.codigoRespuesta;
+
+                tieneRecursosVigenciaActualEntidad = response.recursosStringVigActual !== "";
+                tieneRecursosVigenciaAnteriorEntidad = response.recursosStringVigAnterior !== "";
+                tieneMagnitudVigenciaAnteriorEntidad = response.magnitudStringVigAnterior !== "";
+                tieneMagnitudVigenciaActualEntidad = response.magnitudStringVigActual !== "";
+
+                $("#magprogviganterior").val(formatBigDecimalBigJsV4SinSignoPesos(response.magnitudStringVigAnterior)).trigger('blur');
+                $("#recprogviganterior").val(formatBigDecimalBigJsV4SinSignoPesos(response.recursosStringVigAnterior)).trigger('blur');
+                $("#magprogvigactual").val(formatBigDecimalBigJsV4SinSignoPesos(response.magnitudStringVigActual)).trigger('blur');
+                $("#recprogvigactual").val(formatBigDecimalBigJsV4SinSignoPesos(response.recursosStringVigActual)).trigger('blur');
+
+                renderizarDatosUbicacion(response.lstObjectsDTO);
+                renderizarDatosUbicacion2(response.lstObjectsDTO);
+                obtenerObservacionPorIdPaUbicacion(idPaUbicacion);
+                obtenerObservacionAlcaldiaPorIdPaUbicacion(idPaUbicacion);
+                PORCENTAJE_TOTAL_EJECUTADO_VALIDAR = response.total1
+                // if(!estaCargandoUbicacion){
+                // 	verificarPorcentajeEjecucion();
+                // }
+
+            },
+            error: function () {
+                Swal.close();
+            }
+        });
+    }
+
+    function renderizarDatosUbicacion(datos) {
+
+        let contenido = "";
+        $('#tableSegMagnitudes tbody').empty();
+
+        if (datos.length > 0) {
+            //Se valida si ya tiene seguimiento en la planificacion actual
+            let prueba = datos.find((o) => {
+                return o.idPlanificacionOrigen === idPlanificacionActual
+            })
+            $("#buttonEditarMP").attr('disabled', typeof (prueba) === "undefined");
+            $("#buttonEliminarMP").attr('disabled', typeof (prueba) === "undefined");
+            $("#btnAgregarMagnitudesEntidad").attr('disabled', typeof (prueba) !== "undefined");
+        } else {
+            $("#buttonEditarMP").attr('disabled', true);
+            $("#buttonEliminarMP").attr('disabled', true);
+            $("#btnAgregarMagnitudesEntidad").attr('disabled', false);
+        }
+
+        datos.forEach(response => {
+
+            contenido += '<tr>';
+            if (response.fechaUbiSeg != null) {
+                contenido += '<td class="derechaPresupuesto">' + response.fechaUbiSeg + '</td>';
+            } else {
+                contenido += '<td></td>';
+            }
+
+            if (response.vigencia != null) {
+                contenido += '<td class="derechaPresupuesto">' + response.vigencia + '</td>';
+            } else {
+                contenido += '<td></td>';
+            }
+
+            if (response.magnitudProgramadaString != null) {
+                let magProgramada = response.magnitudProgramadaString.replace(/\./g, "").replace(",", ".");
+                contenido += '<td class="derechaPresupuesto">' + formatBigDecimalNoSign(magProgramada) + '</td>';
+            } else {
+                contenido += '<td></td>';
+            }
+
+            if (response.magnitudContString != null) {
+                let magnitudCont = response.magnitudContString.replace(/\./g, "").replace(",", ".");
+
+                contenido += '<td class="derechaPresupuesto">' + formatBigDecimalNoSign(magnitudCont) + '</td>';
+            } else {
+                contenido += '<td></td>';
+            }
+
+            if (response.porcentajeMagnitudContString != null) {
+                contenido += '<td class="derechaPresupuesto">' + response.porcentajeMagnitudContString + '%' + '</td>';
+            } else {
+                contenido += '<td></td>';
+            }
+
+            if (response.magnitudEntString != null) {
+                let magnitudEnt = response.magnitudEntString.replace(/\./g, "").replace(",", ".");
+                contenido += '<td class="derechaPresupuesto">' + formatBigDecimalNoSign(magnitudEnt) + '</td>';
+            } else {
+                contenido += '<td></td>';
+            }
+
+            if (response.porcentajeMagnitudEntString != null) {
+                contenido += '<td class="derechaPresupuesto">' + response.porcentajeMagnitudEntString + '%' + '</td>';
+            } else {
+                contenido += '<td></td>';
+            }
+
+            if (esAdmin && response.idPlanificacionOrigen !== idPlanificacionActual) {
+                contenido += '<td class="derechaPresupuesto">' +
+                    '<div class="row">' +
+                    '<button href="" type="button" id="buttonEditarSM" class="edit" onClick="obtenerDatosMagnitudEntidad(' + GLOBAL_id_pa_ubicacion_seleccionada + ', ' + response.idPlanificacionOrigen + ',true)">' +
+                    '<img src="css/img/icono-1-azul.png" class="editar"/>' +
+                    '</button>' +
+                    '<button href="" type="button" id="buttonEliminarSM" class="edit" onClick="eliminarSeguimientoMagnitudRecursosPlanificacionActualEntidad(' + GLOBAL_id_pa_ubicacion_seleccionada + ', ' + response.idPlanificacionOrigen + ')">' +
+                    '<img src="css/img/icono-eliminar.png" class="editar"/>' +
+                    '</button>' +
+                    '</div>' +
+                    '</td>';
+            } else {
+                contenido += '<td></td>'
+            }
+
+            contenido += '</tr>';
+
+        });
+
+        $('#tableSegMagnitudes').DataTable().clear().destroy();
+        $('#tableSeguimientoMagnitudesUbicacionBody').append(contenido);
+        inicializarDataTableSegMagnitudes();
+    }
+
+    function renderizarDatosUbicacion2(datos) {
+
+        let contenido = "";
+        $('#tableSeguimientoRecursos tbody').empty();
+
+        datos.forEach(response => {
+
+            contenido += '<tr>';
+            if (response.fechaUbiSeg != null) {
+                contenido += '<td class="derechaPresupuesto">' + response.fechaUbiSeg + '</td>';
+            } else {
+                contenido += '<td></td>';
+            }
+
+            if (response.vigencia != null) {
+                contenido += '<td class="derechaPresupuesto">' + response.vigencia + '</td>';
+            } else {
+                contenido += '<td></td>';
+            }
+
+            if (response.recursosProgramadoString != null) {
+                let recursosProg = response.recursosProgramadoString.replace(/\./g, "").replace(",", ".");
+                contenido += '<td class="derechaPresupuesto">' + formatBigDecimalBigJs(recursosProg) + '</td>';
+            } else {
+                contenido += '<td></td>';
+            }
+
+            if (response.recursosString != null) {
+                let recursosEjec = response.recursosString.replace(/\./g, "").replace(",", ".");
+                contenido += '<td class="derechaPresupuesto">' + formatBigDecimalBigJs(recursosEjec) + '</td>';
+            } else {
+                contenido += '<td></td>';
+            }
+
+            if (response.porcentajeRecursosString != null) {
+                contenido += '<td class="derechaPresupuesto">' + response.porcentajeRecursosString + '%' + '</td>';
+            } else {
+                contenido += '<td></td>';
+            }
+
+            if (response.girosString != null) {
+                let giros = response.girosString.replace(/\./g, "").replace(",", ".");
+                contenido += '<td class="derechaPresupuesto">' + formatBigDecimalBigJs(giros) + '</td>';
+            } else {
+                contenido += '<td></td>';
+            }
+
+            if (response.porcentajeGirosString != null) {
+                contenido += '<td class="derechaPresupuesto">' + response.porcentajeGirosString + '%' + '</td>';
+            } else {
+                contenido += '<td></td>';
+            }
+
+            contenido += '</tr>';
+
+        });
+        $('#tableSeguimientoRecursos').DataTable().clear().destroy();
+        $('#tableSeguimientoRecursosUbicacionBody').append(contenido);
+        inicializarDataTableSegRecursos();
+    }
+
+    function cargarRecursos(idPaUbicacion) {
+        let promesa = $.ajax({
+            type: "GET",
+            url: "/Segplan/paseguimiento/obtener_desagregacion_por_id_pa_ubicacion/" + idPaUbicacion,
+            beforeSend: function () {
+                Swal.fire({
+                    title: 'Cargando...',
+                    position: 'top',
+                    allowOutsideClick: () => !Swal.isLoading(),
+                    onBeforeOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+            },
+            error: function () {
+                Swal.close();
+            }
+        });
+        $.when(promesa).done(function (response) {
+            Swal.close();
+
+            renderizarDatosUbicacionRecurso(response.lstObjectsDTO);
+
+        });
+    }
+
+    function renderizarDatosUbicacionRecurso(datos) {
+
+        let contenido = "";
+        $('#tableSeguimientoRecursos tbody').empty();
+
+        datos.forEach(response => {
+
+            response.listaPaActUbiDesagregacionDTO.forEach(listaDesagregacion => {
+
+                contenido += '<tr id="' + response.fecha + '">';
+                contenido += '<td class="derechaPresupuesto">' + (new Date()).getDay() + '/' + (new Date()).getMonth() + '/' + (new Date()).getFullYear() + '</td>';
+
+                if (!listaDesagregacion.length && listaDesagregacion.vigencia != null) {
+                    contenido += '<td class="derechaPresupuesto">' + listaDesagregacion.vigencia + '</td>';
+                } else {
+                    contenido += '<td></td>';
+                }
+
+                if (!listaDesagregacion.length && listaDesagregacion.recursos != null) {
+                    let recursosConcatenadas = listaDesagregacion.recursosString.split(',')[0];
+                    contenido += '<td class="derechaPresupuesto">' + formatBigDecimalBigJs(recursosConcatenadas) + '</td>';
+                } else {
+                    contenido += '<td></td>';
+                }
+
+                contenido += '</tr>';
+
+
+            });
+        });
+
+        $('#tableSeguimientoRecursosUbicacionBody').append(contenido);
+    }
+
+    function inicializarDataTableSegMagnitudes() {
+
+        $('#tableSegMagnitudes  thead th').each(function () {
+            var title = $(this).text();
+            if (title != "Acciones")
+                $(this).html('<div class="form-group" id="centrado2">' + '<label for="th" class="blanco">' + title + '</label>' + '<div class="centrado">' + '<input class="form-control filter" id="nombre1" type="text"  placeholder="&#xf0b0; Filtrar ' + title + '" />' + '</div>' + '</div>');
+        });
+
+        let tableSegMagnitudes = $("#tableSegMagnitudes").DataTable({
+            "orderCellsTop": true,
+            "order": [0, 'asc'],
+            "processing": true,
+            "ordering": true,
+            "destroy": true,
+            "language": {
+                "info": '<div class="formato">_END_ de _TOTAL_ registros</div>',
+                "infoEmpty": '<div class="formato">0 de 0.</div>',
+                "infoFiltered": "(filtrados de un total de _MAX_ registros)",
+                "zeroRecords": "No se han encontrado coincidencias.",
+                "responsive": true,
+                "paginate": {
+                    "first": '<img src="css/img/icono-flecha-doble-izquierda.png" class="flecha-paginador">',
+                    "last": '<img src="css/img/icono-flecha-doble-derecha.png" class="flecha-paginador">',
+                    "next": '<img src="css/img/icono-flecha-derecha.png" class="flecha-paginador">',
+                    "previous": '<img src="css/img/icono-flecha-izquierda.png" class="flecha-paginador">'
+                },
+                "lengthMenu": "_MENU_",
+            },
+			"lengthMenu": [[5, 10, 20, 50, -1], [ 5, 10, 20, 50, "Todos" ] ],
+            "pageLength": 5,
+            "pagingType": "full_numbers",
+            "dom": "<'row'<'col-sm-12 col-md-12'>>"
+                + "<'row'<'col-sm-12 col-md-12'tr>>"
+                + "<'row'<'col-sm-8 col-md-6'><'col-sm-2 col-md-1'l><'col-sm-1 col-md-2'i><'col-sm-1 col-md-3'p>>",
+        });
+        $('div.dataTables_length select').addClass("formato-2");
+        $.fn.DataTable.ext.pager.numbers_length = 5;
+
+        tableSegMagnitudes.columns().every(function () {
+            var that = this;
+            $('input', this.header()).on('keyup change clear', function () {
+                if (that.search() !== this.value) {
+                    that
+                        .search(this.value)
+                        .draw();
+                }
+            });
+        });
+
+
+        $('.filter').on('click', function (e) {
+            e.stopPropagation();
+        });
+
+    }
+
+    function inicializarDataTableSegRecursos() {
+
+        $('#tableSeguimientoRecursos  thead th').each(function () {
+            var title = $(this).text();
+            if (title != "Acciones")
+                $(this).html('<div class="form-group" id="centrado2">' + '<label for="th" class="blanco">' + title + '</label>' + '<div class="centrado">' + '<input class="form-control filter" id="nombre1" type="text"  placeholder="&#xf0b0; Filtrar ' + title + '" />' + '</div>' + '</div>');
+        });
+
+        let tableSeguimientoRecursos = $("#tableSeguimientoRecursos").DataTable({
+            "orderCellsTop": true,
+            "order": [1, 'asc'],
+            "processing": true,
+            "ordering": true,
+            "destroy": true,
+            "language": {
+                "info": '<div class="formato">_END_ de _TOTAL_ registros</div>',
+                "infoEmpty": '<div class="formato">0 de 0.</div>',
+                "infoFiltered": "(filtrados de un total de _MAX_ registros)",
+                "zeroRecords": "No se han encontrado coincidencias.",
+                "responsive": true,
+                "paginate": {
+                    "first": '<img src="css/img/icono-flecha-doble-izquierda.png" class="flecha-paginador">',
+                    "last": '<img src="css/img/icono-flecha-doble-derecha.png" class="flecha-paginador">',
+                    "next": '<img src="css/img/icono-flecha-derecha.png" class="flecha-paginador">',
+                    "previous": '<img src="css/img/icono-flecha-izquierda.png" class="flecha-paginador">'
+                },
+                "lengthMenu": "_MENU_",
+            },
+			"lengthMenu": [[5, 10, 20, 50, -1], [ 5, 10, 20, 50, "Todos" ] ],
+            "pageLength": 5,
+            "pagingType": "full_numbers",
+            "dom": "<'row'<'col-sm-12 col-md-12'>>"
+                + "<'row'<'col-sm-12 col-md-12'tr>>"
+                + "<'row'<'col-sm-8 col-md-6'><'col-sm-2 col-md-1'l><'col-sm-1 col-md-2'i><'col-sm-1 col-md-3'p>>",
+        });
+        $('div.dataTables_length select').addClass("formato-2");
+        $.fn.DataTable.ext.pager.numbers_length = 5;
+
+        tableSeguimientoRecursos.columns().every(function () {
+            var that = this;
+            $('input', this.header()).on('keyup change clear', function () {
+                if (that.search() !== this.value) {
+                    that
+                        .search(this.value)
+                        .draw();
+                }
+            });
+        });
+
+
+        $('.filter').on('click', function (e) {
+            e.stopPropagation();
+        });
+
+    }
+
+    function cargarMagnitudesAlcaldia(idPaUbicacion) {
+        let vigencia = $("#select_anio_programacion").val();
+        let promesa = $.ajax({
+            type: "GET",
+            url: "/Segplan/paseguimiento/obtener_pa_act_ubi_seg_mag_por_id_pa_ubicacion/" + idPaUbicacion + "/" + vigencia + "/" + idPlanAperturaAnterior,
+            beforeSend: function () {
+                Swal.fire({
+                    title: 'Cargando...',
+                    position: 'top',
+                    allowOutsideClick: () => !Swal.isLoading(),
+                    onBeforeOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+            },
+            error: function () {
+                Swal.close();
+            }
+        });
+        $.when(promesa).done(function (response) {
+            Swal.close();
+
+            renderizarDatosUbicacionAlcaldia(response.lstObjectsDTO);
+
+        });
+    }
+
+    function cargarMagnitudesAlcaldia2(yearFinanciacion, idPaUbicacion) {
+        var paActUbiSegMagDTO = {
+            yearFinanciacion: yearFinanciacion,
+            idPaUbicacion: idPaUbicacion,
+            idPlanValidacionAnterior: idPlanAperturaAnterior
+        };
+
+        var mensajeRespuesta = "";
+        var codigoRespuesta = "";
+        $.ajax({
+            type: 'POST',
+            url: '/Segplan/' + '/paseguimiento/obtener_todos_pa_act_ubi_seg_mag_para_alcaldias',
+            data: paActUbiSegMagDTO,
+            beforeSend: function () {
+                Swal.fire({
+                    title: 'Cargando...',
+                    position: 'top',
+                    allowOutsideClick: () => !Swal.isLoading(),
+                    onBeforeOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+            },
+            success: function (response) {
+                Swal.close();
+                mensajeRespuesta = response.msgRespuesta;
+                codigoRespuesta = response.codigoRespuesta;
+                PORCENTAJE_TOTAL_EJECUTADO_VALIDAR = response.total1;
+                renderizarDatosUbicacionAlcaldia(response.lstObjectsDTO);
+
+            },
+            error: function () {
+                Swal.close();
+            }
+        });
+    }
+
+    function renderizarDatosUbicacionAlcaldia(datos) {
+
+        let contenido = "";
+        $('#tableSegMagnitudesAlcaldia tbody').empty();
+
+        if (datos.length > 0) {
+            let prueba = datos.find((o) => {
+                return o.idPlanificacion === idPlanificacionActual
+            })
+            $("#btnAgregarMagAlcaldia").attr('disabled', typeof (prueba) !== "undefined");
+            $('#buttonEditarMPAlcaldia').attr('disabled', typeof (prueba) === "undefined");
+            $('#buttonEliminarMPAlcaldia').attr('disabled', typeof (prueba) === "undefined");
+        } else {
+            $('#btnAgregarMagAlcaldia').attr('disabled', false);
+            $('#buttonEditarMPAlcaldia').attr('disabled', true);
+            $('#buttonEliminarMPAlcaldia').attr('disabled', true);
+        }
+
+        datos.forEach(response => {
+
+            contenido += '<tr id="' + response.fecha + '">';
+            if (response.fecha != null) {
+                contenido += '<td class="derechaPresupuesto">' + response.fecha + '</td>';
+            } else {
+                contenido += '<td></td>';
+            }
+
+            if (response.yearFinanciacion != null) {
+                contenido += '<td class="derechaPresupuesto">' + response.yearFinanciacion + '</td>';
+            } else {
+                contenido += '<td></td>';
+            }
+
+            if (response.magnitudProgramadaString != null) {
+                let magnitudProgramada = response.magnitudProgramadaString.replace(/\./g, "").replace(",", ".");
+                contenido += '<td class="derechaPresupuesto">' + formatBigDecimalBigJsV4SinSignoPesos(magnitudProgramada) + '</td>';
+            } else {
+                contenido += '<td></td>';
+            }
+
+            if (response.recursosProgramadoString != null) {
+                let recursosProgramados = response.recursosProgramadoString.replace(/\./g, "").replace(",", ".");
+                contenido += '<td class="derechaPresupuesto">' + formatBigDecimalBigJsV4SinSignoPesos(recursosProgramados) + '</td>';
+            } else {
+                contenido += '<td></td>';
+            }
+
+            if (response.magnitudContString != null) {
+                let magnitudContratada = response.magnitudContString.replace(/\./g, "").replace(",", ".");
+                contenido += '<td class="derechaPresupuesto">' + formatBigDecimalBigJsV4SinSignoPesos(magnitudContratada) + '</td>';
+            } else {
+                contenido += '<td></td>';
+            }
+
+            if (response.porcentajeContratadoString != null) {
+                contenido += '<td class="derechaPresupuesto">' + response.porcentajeContratadoString + '%' + '</td>';
+            } else {
+                contenido += '<td></td>';
+            }
+
+            if (response.comprimisoString != null) {
+                let compromiso = response.comprimisoString.replace(/\./g, "").replace(",", ".");
+                contenido += '<td class="derechaPresupuesto">' + formatBigDecimalBigJsV4SinSignoPesos(compromiso) + '</td>';
+            } else {
+                contenido += '<td></td>';
+            }
+
+            if (response.porcentajeCompromisoString != null) {
+                let porcentajeCompromiso = response.porcentajeCompromisoString.replace(/\./g, "").replace(",", ".");
+                contenido += '<td class="derechaPresupuesto">' + porcentajeCompromiso + '%' + '</td>';
+            } else {
+                contenido += '<td></td>';
+            }
+
+            if (response.giroString != null) {
+                let giroConcatenadas = response.giroString.replace(/\./g, "").replace(",", ".");
+                contenido += '<td class="derechaPresupuesto">' + formatBigDecimalBigJsV4SinSignoPesos(giroConcatenadas) + '</td>';
+            } else {
+                contenido += '<td></td>';
+            }
+
+            if (response.porcentajeGirosString != null) {
+                contenido += '<td class="derechaPresupuesto">' + response.porcentajeGirosString + '%' + '</td>';
+            } else {
+                contenido += '<td></td>';
+            }
+
+            contenido += '</tr>';
+
+
+        });
+
+        $('#tableSegMagnitudesAlcaldia').DataTable().clear().destroy();
+        $('#tableSeguimientoMagnitudesAlcaldiaUbicacionBody').append(contenido);
+        inicializarDataTableSegMagnitudesAlcaldia();
+        if (datos.length > 0) {
+            SEGUIMIENTO_GLOBAL = datos[0].idUbiSeg;
+        } else {
+            SEGUIMIENTO_GLOBAL = 0;
+        }
+        cargarSegEntregadoActPorUbicVigActyAntAlcaldia(SEGUIMIENTO_GLOBAL);
+    }
+
+    function inicializarDataTableSegMagnitudesAlcaldia() {
+
+        $('#tableSegMagnitudesAlcaldia  thead th').each(function () {
+            var title = $(this).text();
+            if (title != "Titulo")
+                $(this).html('<div class="form-group" id="centrado2">' + '<label for="th" class="blanco">' + title + '</label>' + '<div class="centrado">' + '<input class="form-control filter" id="nombre1" type="text"  placeholder="&#xf0b0; Filtrar ' + title + '" />' + '</div>' + '</div>');
+        });
+
+        let tableSegMagnitudesAlcaldia = $("#tableSegMagnitudesAlcaldia").DataTable({
+            "orderCellsTop": true,
+            "order": [1, 'asc'],
+            "processing": true,
+            "ordering": true,
+            "destroy": true,
+            "language": {
+                "info": '<div class="formato">_END_ de _TOTAL_ registros</div>',
+                "infoEmpty": '<div class="formato">0 de 0.</div>',
+                "infoFiltered": "(filtrados de un total de _MAX_ registros)",
+                "zeroRecords": "No se han encontrado coincidencias.",
+                "responsive": true,
+                "paginate": {
+                    "first": '<img src="css/img/icono-flecha-doble-izquierda.png" class="flecha-paginador">',
+                    "last": '<img src="css/img/icono-flecha-doble-derecha.png" class="flecha-paginador">',
+                    "next": '<img src="css/img/icono-flecha-derecha.png" class="flecha-paginador">',
+                    "previous": '<img src="css/img/icono-flecha-izquierda.png" class="flecha-paginador">'
+                },
+                "lengthMenu": "_MENU_",
+            },
+			"lengthMenu": [[5, 10, 20, 50, -1], [ 5, 10, 20, 50, "Todos" ] ],
+            "pageLength": 5,
+            "pagingType": "full_numbers",
+            "dom": "<'row'<'col-sm-12 col-md-12'>>"
+                + "<'row'<'col-sm-12 col-md-12'tr>>"
+                + "<'row'<'col-sm-8 col-md-6'><'col-sm-2 col-md-1'l><'col-sm-1 col-md-2'i><'col-sm-1 col-md-3'p>>",
+        });
+        $('div.dataTables_length select').addClass("formato-2");
+        $.fn.DataTable.ext.pager.numbers_length = 5;
+
+        tableSegMagnitudesAlcaldia.columns().every(function () {
+            var that = this;
+            $('input', this.header()).on('keyup change clear', function () {
+                if (that.search() !== this.value) {
+                    that
+                        .search(this.value)
+                        .draw();
+                }
+            });
+        });
+
+
+        $('.filter').on('click', function (e) {
+            e.stopPropagation();
+        });
+
+    }
+
+    function mostrarTabMagnitudesyRecursosPorUsuario() {
+
+        if (esAlcaldia) {
+            $('#tab02-1').hide();
+            $('#tab02-2').show();
+        } else {
+            $('#tab02-1').show();
+            $('#tab02-2').hide();
+        }
+    }
+
+    function cargarConsolidados(idPaUbicacion) {
+        let vigencia = $("#select_anio_programacion").val();
+        let promesa = $.ajax({
+            type: "GET",
+            url: "/Segplan/paseguimiento/obtener_pa_act_ubi_seg_mag_por_id_pa_ubicacion/" + idPaUbicacion + "/" + vigencia + "/" + idPlanAperturaAnterior,
+            beforeSend: function () {
+                Swal.fire({
+                    title: 'Cargando...',
+                    position: 'top',
+                    allowOutsideClick: () => !Swal.isLoading(),
+                    onBeforeOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+            },
+            error: function () {
+                Swal.close();
+            }
+        });
+        $.when(promesa).done(function (response) {
+            Swal.close();
+
+            renderizarDatosUbicacionAlcaldia(response.lstObjectsDTO);
+
+        });
+    }
+
+    function obtenerObservacionPorIdPaUbicacion(idPaUbicacion) {
+        let promesaData = $.ajax({
+            type: "GET",
+            url: "/Segplan/paseguimiento/obtener_observacion_id_pa_ubicacion/" + idPaUbicacion + "/" + idPlanAperturaAnterior + "/" + idPlanificacionActual,
+            ajax: false,
+            beforeSend: function () {
+                Swal.fire({
+                    title: 'Cargando...',
+                    allowOutsideClick: () => !Swal.isLoading(),
+                    onBeforeOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+            },
+
+        })
+        $.when(promesaData).done(function (datos) {
+            Swal.close();
+            if (datos.observacion != null) {
+                $('#obsMagnitud').val(datos.observacion);
+                $("#btnAgregarMagnitudesEntidad").attr('disabled', datos.idPlanificacion == idPlanificacionActual);
+                $('#buttonEditarMP').attr('disabled', datos.idPlanificacion != idPlanificacionActual);
+                $('#buttonEliminarMP').attr('disabled', datos.idPlanificacion != idPlanificacionActual);
+            } else {
+                $('#obsMagnitud').val("");
+            }
+
+        });
+    }
+
+    function obtenerObservacionAlcaldiaPorIdPaUbicacion(idPaUbicacion) {
+        let promesaData = $.ajax({
+            type: "GET",
+            url: "/Segplan/paseguimiento/obtener_observacion_id_pa_ubicacion/" + idPaUbicacion + "/" + idPlanAperturaAnterior + "/" + idPlanificacionActual,
+            ajax: false,
+            beforeSend: function () {
+                Swal.fire({
+                    title: 'Cargando...',
+                    allowOutsideClick: () => !Swal.isLoading(),
+                    onBeforeOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+            },
+
+        })
+        $.when(promesaData).done(function (datos) {
+            Swal.close();
+            if (datos.observacion != null) {
+                $('#obsMagnitudAlcaldia').val(datos.observacion);
+                // $("#btnAgregarMagAlcaldia").attr('disabled',datos.idPlanificacion===idPlanificacionActual);
+                // $('#buttonEditarMPAlcaldia').attr('disabled',datos.idPlanificacion!==idPlanificacionActual);
+                // $('#buttonEliminarMPAlcaldia').attr('disabled',datos.idPlanificacion!==idPlanificacionActual);
+            } else {
+                $('#obsMagnitudAlcaldia').val("");
+            }
+
+        });
+    }
+
+    function renderizarDatosConsolidados(datos) {
+
+        let text1 = 'Ubicación de la inversión ejecutada por proyecto';
+        let text2 = 'Ubicación de la inversión ejecutada por actividad del proyecto';
+
+        let contenido = "";
+        $('#tableConsolidados tbody').empty();
+
+
+        contenido += '<tr id="' + "ubiInvEjecProy" + '">';
+
+        contenido += '<td class="derechaPresupuesto">' + text1 + '</td>';
+
+
+        if (datos.total1 != null) {
+            contenido += '<td class="derechaPresupuesto">' + formatBigDecimalBigJs(datos.total1.toString()) + '</td>';
+        } else {
+            contenido += '<td></td>';
+        }
+
+        if (datos.total2 != null) {
+            contenido += '<td class="derechaPresupuesto">' + formatBigDecimalBigJs(datos.total2.toString()) + '</td>';
+        } else {
+            contenido += '<td></td>';
+        }
+
+        contenido += '</tr>';
+        contenido += '<tr id="' + "ubiInvEjecActProy" + '">';
+
+        contenido += '<td class="derechaPresupuesto">' + text2 + '</td>';
+
+        if (datos.total3 != null) {
+            contenido += '<td class="derechaPresupuesto">' + formatBigDecimalBigJs(datos.total3.toString()) + '</td>';
+        } else {
+            contenido += '<td></td>';
+        }
+
+        if (datos.total4 != null) {
+            contenido += '<td class="derechaPresupuesto">' + formatBigDecimalBigJs(datos.total4.toString()) + '</td>';
+        } else {
+            contenido += '<td></td>';
+        }
+
+        contenido += '</tr>';
+
+        $('#tableConsolidados').DataTable().clear().destroy();
+        $('#tableConsolidadosBody').append(contenido);
+        inicializarDataTableConsolidados();
+    }
+
+    function inicializarDataTableConsolidados() {
+
+        $('#tableConsolidados  thead th').each(function () {
+            var title = $(this).text();
+            if (title != "")
+                $(this).html('<div class="form-group" id="centrado2">' + '<label for="th" class="blanco">' + title + '</label>' + '<div class="centrado">' + '<input class="form-control filter" id="nombre1" type="text"  placeholder="&#xf0b0; Filtrar ' + title + '" />' + '</div>' + '</div>');
+        });
+
+        let tableConsolidados = $("#tableConsolidados").DataTable({
+            "orderCellsTop": true,
+            "order": [1, 'asc'],
+            "processing": true,
+            "ordering": true,
+            "destroy": true,
+            "language": {
+                "info": '<div class="formato">_END_ de _TOTAL_ registros</div>',
+                "infoEmpty": '<div class="formato">0 de 0.</div>',
+                "infoFiltered": "(filtrados de un total de _MAX_ registros)",
+                "zeroRecords": "No se han encontrado coincidencias.",
+                "responsive": true,
+                "paginate": {
+                    "first": '<img src="css/img/icono-flecha-doble-izquierda.png" class="flecha-paginador">',
+                    "last": '<img src="css/img/icono-flecha-doble-derecha.png" class="flecha-paginador">',
+                    "next": '<img src="css/img/icono-flecha-derecha.png" class="flecha-paginador">',
+                    "previous": '<img src="css/img/icono-flecha-izquierda.png" class="flecha-paginador">'
+                },
+                "lengthMenu": "_MENU_",
+            },
+			"lengthMenu": [[5, 10, 20, 50, -1], [ 5, 10, 20, 50, "Todos" ] ],
+            "pageLength": 5,
+            "pagingType": "full_numbers",
+            "dom": "<'row'<'col-sm-12 col-md-12'>>"
+                + "<'row'<'col-sm-12 col-md-12'tr>>"
+                + "<'row'<'col-sm-8 col-md-6'><'col-sm-2 col-md-1'l><'col-sm-1 col-md-2'i><'col-sm-1 col-md-3'p>>",
+        });
+        $('div.dataTables_length select').addClass("formato-2");
+        $.fn.DataTable.ext.pager.numbers_length = 5;
+
+        tableConsolidados.columns().every(function () {
+            var that = this;
+            $('input', this.header()).on('keyup change clear', function () {
+                if (that.search() !== this.value) {
+                    that
+                        .search(this.value)
+                        .draw();
+                }
+            });
+        });
+
+
+        $('.filter').on('click', function (e) {
+            e.stopPropagation();
+        });
+
+    }
+
+    let listaUbicaciones = [];
+
+    function obtenerDatosConsolidados(idProyecto) {
+        listaUbicaciones = [];
+        let vigencia = $('#select_anio_programacion').val();
+        let promesaProyecto = $.ajax({
+            type: "GET",
+            url: "/Segplan/consultarPaActividadAsociadaSeguimiento/" + idProyecto + "/" + idPlanAperturaAnterior + "/" + vigencia,
+            beforeSend: function () {
+                Swal.fire({
+                    title: 'Cargando...',
+                    position: 'top',
+                    allowOutsideClick: () => !Swal.isLoading(),
+                    onBeforeOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+            },
+            success: function (response) {
+
+            }
+        });
+        $.when(promesaProyecto).done(function (datos) {
+            Swal.close();
+
+            let listaActividades = datos.lstObjectsDTO;
+
+            for (var i = 0; i < listaActividades.length; i++) {
+                consultarUbicacionesParaConsolidados(listaActividades[i].idPaActividad);
+            }
+
+        })
+    }
+
+    function consultarUbicacionesParaConsolidados(idPaActividad) {
+        let vigencia = $('#select_anio_programacion').val();
+        let promesaProyecto = $.ajax({
+            type: "GET",
+            url: "/Segplan/consultarUbicacionesPorActividadAsociadaSeguimiento/" + idPaActividad + "/" + vigencia + "/" + idPlanAperturaAnterior,
+            beforeSend: function () {
+                Swal.fire({
+                    title: 'Cargando...',
+                    position: 'top',
+                    allowOutsideClick: () => !Swal.isLoading(),
+                    onBeforeOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+            },
+            success: function (response) {
+            }
+        });
+        $.when(promesaProyecto).done(function (datos) {
+            Swal.close();
+
+            for (var i = 0; i < datos.lstObjectsDTO.length; i++) {
+                listaUbicaciones.push(datos.lstObjectsDTO[i].idPaUbicacion)
+            }
+
+
+        })
+    }
+
+    function sumaCompromisosingresadosNivelUbicacionDeActivDelProy(idPaUbicacion) {
+        listaUbicaciones.push(idPaUbicacion);
+        let stringListaUbicaciones = "";
+        for (var i = 0; i < listaUbicaciones.length; i++) {
+            stringListaUbicaciones = listaUbicaciones[i] + ",";
+        }
+
+        obtenerSumaGirosYCompromisos(stringListaUbicaciones);
+    }
+
+    function obtenerSumaGirosYCompromisos(stringListaUbicaciones) {
+
+        let promesaProyecto = $.ajax({
+            type: "GET",
+            url: "/Segplan/paseguimiento/suma_compromisos_ingresados_nivel_ubicacion_activ_proy/" + stringListaUbicaciones + "/" + GLOBAL_id_pa_actividad_seleccionada + "/" + $('#select_nombre_proyecto_programacion').val() + "/" + idPlanAperturaAnterior,
+            ajax: false,
+            beforeSend: function () {
+                Swal.fire({
+                    title: 'Cargando...',
+                    position: 'top',
+                    allowOutsideClick: () => !Swal.isLoading(),
+                    onBeforeOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+            },
+            success: function (response) {
+            }
+        });
+        $.when(promesaProyecto).done(function (datos) {
+            Swal.close();
+            renderizarDatosConsolidados(datos);
+            if (!esAlcaldia) {
+                setTimeout(function () {
+                    verificarPorcentajeEjecucionAutomatico()
+                }, 2000);
+            }
+        })
+    }
+
+
+    function inicializarDataTableSegMagnitudesSegAlcaldia() {
+        $('#tableSegEntregado  thead th').each(function () {
+            var title = $(this).text();
+            if (title != "Acciones")
+                $(this).html('<div class="form-group" id="centrado2">' + '<label for="th" class="blanco">' + title + '</label>' + '<div class="centrado">' + '<input class="form-control filter" id="nombre1" type="text"  placeholder="&#xf0b0; Filtrar ' + title + '" />' + '</div>' + '</div>');
+        });
+
+        let tableSegEntregado = $("#tableSegEntregado").DataTable({
+            "orderCellsTop": true,
+            "order": [1, 'asc'],
+            "processing": true,
+            "ordering": true,
+            "destroy": true,
+            "language": {
+                "info": '<div class="formato">_END_ de _TOTAL_ registros</div>',
+                "infoEmpty": '<div class="formato">0 de 0.</div>',
+                "infoFiltered": "(filtrados de un total de _MAX_ registros)",
+                "zeroRecords": "No se han encontrado coincidencias.",
+                "responsive": true,
+                "paginate": {
+                    "first": '<img src="css/img/icono-flecha-doble-izquierda.png" class="flecha-paginador">',
+                    "last": '<img src="css/img/icono-flecha-doble-derecha.png" class="flecha-paginador">',
+                    "next": '<img src="css/img/icono-flecha-derecha.png" class="flecha-paginador">',
+                    "previous": '<img src="css/img/icono-flecha-izquierda.png" class="flecha-paginador">'
+                },
+                "lengthMenu": "_MENU_",
+            },
+			"lengthMenu": [[5, 10, 20, 50, -1], [ 5, 10, 20, 50, "Todos" ] ],
+            "pageLength": 5,
+            "pagingType": "full_numbers",
+            "dom": "<'row'<'col-sm-12 col-md-12'>>"
+                + "<'row'<'col-sm-12 col-md-12'tr>>"
+                + "<'row'<'col-sm-8 col-md-6'><'col-sm-2 col-md-1'l><'col-sm-1 col-md-2'i><'col-sm-1 col-md-3'p>>",
+        });
+        $('div.dataTables_length select').addClass("formato-2");
+        $.fn.DataTable.ext.pager.numbers_length = 5;
+
+        tableSegEntregado.columns().every(function () {
+            var that = this;
+            $('input', this.header()).on('keyup change clear', function () {
+                if (that.search() !== this.value) {
+                    that
+                        .search(this.value)
+                        .draw();
+                }
+            });
+        });
+
+
+        $('.filter').on('click', function (e) {
+            e.stopPropagation();
+        });
+    }
+
+    function llenarConsolidadoMagnitudporActividaddelProyecto(yearFinanciacion, idPaActividad) {
+        var paActUbiSegMagDTO = {
+            yearFinanciacion: yearFinanciacion,
+            idPaActividad: idPaActividad,
+            idPlanValidacionAnterior: idPlanAperturaAnterior
+        };
+
+        var mensajeRespuesta = "";
+        var codigoRespuesta = "";
+        $.ajax({
+            type: 'POST',
+            url: '/Segplan/' + '/paseguimiento/obtener_consolidado_de_maginitudes_por_actividad_para_entidades',
+            data: paActUbiSegMagDTO,
+            beforeSend: function () {
+                Swal.fire({
+                    title: 'Cargando...',
+                    position: 'top',
+                    allowOutsideClick: () => !Swal.isLoading(),
+                    onBeforeOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+            },
+            success: function (response) {
+                mensajeRespuesta = response.msgRespuesta;
+                codigoRespuesta = response.codigoRespuesta;
+            },
+            error: function () {
+                Swal.close();
+            },
+            complete: function (data) {
+                Swal.close();
+                if (codigoRespuesta == 200) {
+
+                    var magnitudContConcatenadas = data.responseJSON.magnitudContConcatenadas;
+                    var magnitudesContSeparadas = magnitudContConcatenadas.split(";");
+                    var magnitudEntConcatenadas = data.responseJSON.magnitudEntConcatenadas;
+                    var magnitudesEntSeparadas = magnitudEntConcatenadas.split(";");
+                    var vigenciaConcatenadas = data.responseJSON.vigenciaConcatenadas;
+                    var vigenciaSeparadas = vigenciaConcatenadas.split(";");
+
+                    $("#inputVigenciaActMagEnt").val(vigenciaSeparadas[1] == "-1" ? "" : vigenciaSeparadas[1]);
+                    $("#inputVigenciaAntMagEnt").val(vigenciaSeparadas[0] == "-1" ? "" : vigenciaSeparadas[0]);
+                    $("#inputMagContAnt").val(formatBigDecimalNoSign(magnitudesContSeparadas[0] == null || magnitudesContSeparadas[0] == "" ? '' : new Big(magnitudesContSeparadas[0].replace(",", ".")).toFixed(2)));
+                    $("#inputMagContAct").val(formatBigDecimalNoSign(magnitudesContSeparadas[1] == null || magnitudesContSeparadas[1] == "" ? '' : new Big(magnitudesContSeparadas[1].replace(",", ".")).toFixed(2)));
+                    $("#inputMagEntAnt").val(formatBigDecimalNoSign(magnitudesEntSeparadas[0] == null || magnitudesEntSeparadas[0] == "" ? '' : new Big(magnitudesEntSeparadas[0].replace(",", ".")).toFixed(2)));
+                    $("#inputMagEntAct").val(formatBigDecimalNoSign(magnitudesEntSeparadas[1] == null || magnitudesEntSeparadas[1] == "" ? '' : new Big(magnitudesEntSeparadas[1].replace(",", ".")).toFixed(2)));
+
+                } else {
+                    Swal.fire({
+                        title: "¡Información!",
+                        text: mensajeRespuesta,
+                        icon: "warning",
+                        confirmButtonText: 'Aceptar',
+                        allowOutsideClick: () => false
+                    })
+                }
+            }
+        });
+    }
+
+    function llenarConsultarConsolidadoDeRecursosPorActividad(yearFinanciacion, idPaActividad) {
+        var paActUbiSegMagDTO = {
+            yearFinanciacion: yearFinanciacion,
+            idPaActividad: idPaActividad,
+            idPlanValidacionAnterior: idPlanAperturaAnterior
+        };
+
+        var mensajeRespuesta = "";
+        var codigoRespuesta = "";
+        $.ajax({
+            type: 'POST',
+            url: '/Segplan/' + '/paseguimiento/obtener_consolidado_de_recursos_por_actividad_para_entidades',
+            data: paActUbiSegMagDTO,
+            beforeSend: function () {
+                Swal.fire({
+                    title: 'Cargando...',
+                    position: 'top',
+                    allowOutsideClick: () => !Swal.isLoading(),
+                    onBeforeOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+            },
+            success: function (response) {
+                mensajeRespuesta = response.msgRespuesta;
+                codigoRespuesta = response.codigoRespuesta;
+            },
+            error: function () {
+                Swal.close();
+            },
+            complete: function (data) {
+                Swal.close();
+                if (codigoRespuesta == 200) {
+
+                    var compromisos = data.responseJSON.recursosString;
+                    var recursosreservas = data.responseJSON.recursosReservasString;
+                    var giros = data.responseJSON.girosString;
+                    $("#inputCompromisoRecActProy").val(formatBigDecimalBigJs(compromisos == null || compromisos == "" ? '' : new Big(compromisos.replace(",", ".")).toFixed(0)));
+                    $("#inputReservaRecActProy").val(formatBigDecimalBigJs(recursosreservas == null || recursosreservas == "" ? '' : new Big(recursosreservas.replace(",", ".")).toFixed(0)));
+                    $("#inputGiroRecActProy").val(formatBigDecimalBigJs(giros == null || giros == "" ? '' : new Big(giros.replace(",", ".")).toFixed(0)));
+                } else {
+                    Swal.fire({
+                        title: "¡Información!",
+                        text: mensajeRespuesta,
+                        icon: "warning",
+                        confirmButtonText: 'Aceptar',
+                        allowOutsideClick: () => false
+                    })
+                }
+            }
+        });
+    }
+
+    function llenarConsultarConsolidadoDeRecursosPorProyecto(yearFinanciacion, idProyInversion) {
+        var paActUbiSegMagDTO = {
+            yearFinanciacion: yearFinanciacion,
+            idProyInversion: idProyInversion,
+            idPlanValidacionAnterior: idPlanAperturaAnterior
+        };
+
+        var mensajeRespuesta = "";
+        var codigoRespuesta = "";
+        $.ajax({
+            type: 'POST',
+            url: '/Segplan/' + '/paseguimiento/obtener_consolidado_de_recursos_por_proyecto_para_entidades',
+            data: paActUbiSegMagDTO,
+            beforeSend: function () {
+                Swal.fire({
+                    title: 'Cargando...',
+                    position: 'top',
+                    allowOutsideClick: () => !Swal.isLoading(),
+                    onBeforeOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+            },
+            success: function (response) {
+                mensajeRespuesta = response.msgRespuesta;
+                codigoRespuesta = response.codigoRespuesta;
+            },
+            error: function () {
+                Swal.close();
+            },
+            complete: function (data) {
+                Swal.close();
+                if (codigoRespuesta == 200) {
+
+                    var compromisos = data.responseJSON.recursosString;
+                    var recursosreservas = data.responseJSON.recursosReservasString;
+                    var girosProy = data.responseJSON.girosString;
+                    $("#inputCompromisoRecEjeProy").val(formatBigDecimalBigJs(compromisos == null || compromisos == "" ? '' : new Big(compromisos.replace(",", ".")).toFixed(0)));
+                    $("#inputReservaRecEjeProy").val(formatBigDecimalBigJs(recursosreservas == null || recursosreservas == "" ? '' : new Big(recursosreservas.replace(",", ".")).toFixed(0)));
+                    $("#inputTotalGiro").val(formatBigDecimalBigJs(girosProy == null || girosProy == "" ? '' : new Big(girosProy.replace(",", ".")).toFixed(0)));
+
+
+                } else {
+                    Swal.fire({
+                        title: "¡Información!",
+                        text: mensajeRespuesta,
+                        icon: "warning",
+                        confirmButtonText: 'Aceptar',
+                        allowOutsideClick: () => false
+                    })
+                }
+            }
+        });
+    }
+
+
+    function cargarSegEntregadoActPorUbicVigActyAntAlcaldia(idUbiSeg) {
+        let idPlanificacion2 = 0;
+        let vigencia = $('#select_anio_programacion').val();
+        if (idPlanificacion != null) {
+            idPlanificacion2 = idPlanificacion;
+        }
+        let promesa = $.ajax({
+            type: "GET",
+            url: "/Segplan/paseguimiento/obtener_todos_pa_act_ubi_seg_mag_vig_por_id_ubi_seg_para_alcaldias/" + GLOBAL_id_pa_actividad_seleccionada + "/" + vigencia + "/" + idUbiSeg + "/" + idPlanificacion2 + "/" + idPlanAperturaAnterior,
+            beforeSend: function () {
+                Swal.fire({
+                    title: 'Cargando...',
+                    position: 'top',
+                    allowOutsideClick: () => !Swal.isLoading(),
+                    onBeforeOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+            },
+            error: function () {
+                Swal.close();
+            }
+        });
+        $.when(promesa).done(function (response) {
+            Swal.close();
+
+            renderizarDatosSegEntregadoActPorUbicVigActyAntAlcaldia(response.lstObjectsDTO);
+
+        });
+    }
+
+    function renderizarDatosSegEntregadoActPorUbicVigActyAntAlcaldia(datos) {
+
+        let contenido = "";
+        $('#tableSegEntregado tbody').empty();
+
+        if (datos !== undefined) {
+            datos.forEach(response => {
+
+                contenido += '<tr id="' + response.fecha + '">';
+                if (response.vigencia != null) {
+                    contenido += '<td class="derechaPresupuesto">' + response.vigencia + '</td>';
+                } else {
+                    contenido += '<td></td>';
+                }
+
+                if (response.magnitudProgramadaString != null) {
+                    let magnitudProgramada = response.magnitudProgramadaString.replace(/\./g, "").replace(",", ".");
+                    contenido += '<td class="derechaPresupuesto">' + formatBigDecimalBigJsV4SinSignoPesos(magnitudProgramada) + '</td>';
+                } else {
+                    contenido += '<td></td>';
+                }
+
+
+                if (response.magnitudContString != null) {
+                    let magnitudContratada = response.magnitudContString.replace(/\./g, "").replace(",", ".");
+                    contenido += '<td class="derechaPresupuesto">' + formatBigDecimalBigJsV4SinSignoPesos(magnitudContratada) + '</td>';
+                } else {
+                    contenido += '<td></td>';
+                }
+
+                if (response.magnitudEntString != null) {
+                    let magnitudEntString = response.magnitudEntString.replace(/\./g, "").replace(",", ".");
+                    contenido += '<td class="derechaPresupuesto">' + formatBigDecimalBigJsV4SinSignoPesos(magnitudEntString) + '</td>';
+                } else {
+                    contenido += '<td></td>';
+                }
+
+                if (response.porcentajeMagnitudEntString != null) {
+                    contenido += '<td class="derechaPresupuesto">' + response.porcentajeMagnitudEntString + '%' + '</td>';
+                } else {
+                    contenido += '<td></td>';
+                }
+
+                if (response.stringLsCondicion != null) {
+                    contenido += '<td class="derechaPresupuesto">' + response.stringLsCondicion + '</td>';
+                } else {
+                    contenido += '<td></td>';
+                }
+
+                contenido += '</tr>';
+
+            });
+        }
+
+        $('#tableSegEntregado').DataTable().clear().destroy();
+        $('#tableSegEntregadoBody').append(contenido);
+        inicializarDataTableSegEntregadoActPorUbicVigActyAntAlcaldia();
+    }
+
+    function inicializarDataTableSegEntregadoActPorUbicVigActyAntAlcaldia() {
+
+        $('#tableSegEntregado  thead th').each(function () {
+            var title = $(this).text();
+            if (title != "Titulo")
+                $(this).html('<div class="form-group" id="centrado2">' + '<label for="th" class="blanco">' + title + '</label>' + '<div class="centrado">' + '<input class="form-control filter" id="nombre1" type="text"  placeholder="&#xf0b0; Filtrar ' + title + '" />' + '</div>' + '</div>');
+        });
+
+        let tableSegEntregado = $("#tableSegEntregado").DataTable({
+            "orderCellsTop": true,
+            "order": [0, 'asc'],
+            "processing": true,
+            "ordering": true,
+            "destroy": true,
+            "language": {
+                "info": '<div class="formato">_END_ de _TOTAL_ registros</div>',
+                "infoEmpty": '<div class="formato">0 de 0.</div>',
+                "infoFiltered": "(filtrados de un total de _MAX_ registros)",
+                "zeroRecords": "No se han encontrado coincidencias.",
+                "responsive": true,
+                "paginate": {
+                    "first": '<img src="css/img/icono-flecha-doble-izquierda.png" class="flecha-paginador">',
+                    "last": '<img src="css/img/icono-flecha-doble-derecha.png" class="flecha-paginador">',
+                    "next": '<img src="css/img/icono-flecha-derecha.png" class="flecha-paginador">',
+                    "previous": '<img src="css/img/icono-flecha-izquierda.png" class="flecha-paginador">'
+                },
+                "lengthMenu": "_MENU_",
+            },
+		"lengthMenu": [[5, 10, 20, 50, -1], [ 5, 10, 20, 50, "Todos" ] ],
+            "pageLength": 5,
+            "pagingType": "full_numbers",
+            "dom": "<'row'<'col-sm-12 col-md-12'>>"
+                + "<'row'<'col-sm-12 col-md-12'tr>>"
+                + "<'row'<'col-sm-8 col-md-6'><'col-sm-2 col-md-1'l><'col-sm-1 col-md-2'i><'col-sm-1 col-md-3'p>>",
+        });
+        $('div.dataTables_length select').addClass("formato-2");
+        $.fn.DataTable.ext.pager.numbers_length = 5;
+
+        tableSegEntregado.columns().every(function () {
+            var that = this;
+            $('input', this.header()).on('keyup change clear', function () {
+                if (that.search() !== this.value) {
+                    that
+                        .search(this.value)
+                        .draw();
+                }
+            });
+        });
+
+
+        $('.filter').on('click', function (e) {
+            e.stopPropagation();
+        });
+
+    }
+
+    function validarSumatoriasRecursosAlcaldia() {
+        //Espacio para inconsistencia de tipo bloqueante Alcaldia
+    }
+
+    function validarSumatoriasRecursosEntidad() {
+
+        let compromisosProyecto = $('#apropiacionPI').val();
+        let reservasProyecto = $('#reservasPI').val();
+        let girosProyecto = $('#ponderacionPI').val();
+
+        let compromisosActividadProyecto = $('#inputCompromisoRecActProy').val();
+        let reservasActividadProyecto = $('#inputReservaRecActProy').val();
+
+        let compromisosProyectoSinDecimal = compromisosProyecto.split(',')[0];
+        let reservasProyectoSinDecimal = reservasProyecto.split(',')[0];
+        let compromisosProyectoSinDecimalSinSignoPesos = compromisosProyectoSinDecimal.substring(1);
+        let reservasProyectoSinDecimalSinSignoPesos = reservasProyectoSinDecimal.substring(1);
+
+        let compromisosActividadProyectoSinDecimal = compromisosActividadProyecto.split(',')[0];
+        let reservasActividadProyectoSinDecimal = reservasActividadProyecto.split(',')[0];
+        let compromisosActividadProyectoSinDecimalSinSignoPesos = compromisosActividadProyectoSinDecimal.substring(1);
+        let reservasActividadProyectoSinDecimalSinSignoPesos = reservasActividadProyectoSinDecimal.substring(1);
+        let girosActividadProyectoSinDecimalSinSignoPesos = girosActividadProyectoSinDecimal.substring(1);
+
+        var compromisosProyectoNum = parseInt(compromisosProyectoSinDecimalSinSignoPesos);
+        var reservasProyectoNum = parseInt(reservasProyectoSinDecimalSinSignoPesos);
+        var compromisosActividadProyectoNum = parseInt(compromisosActividadProyectoSinDecimalSinSignoPesos);
+        var reservasActividadProyectoNum = parseInt(reservasActividadProyectoSinDecimalSinSignoPesos);
+        var girosActividadProyectoNum = parseInt(girosActividadProyectoSinDecimalSinSignoPesos);
+
+        if ((compromisosProyectoNum + reservasProyectoNum) !=
+            (compromisosActividadProyectoNum + reservasActividadProyectoNum + girosActividadProyectoNum)) {
+            //Espacio para inconsistencia de tipo bloqueante(Seguimiento de recursos cuya sumatoria total reportada es
+            // diferente a la información de presupuesto)
+        }
+
+
+        contenido += '<td class="derechaPresupuesto">' + formatBigDecimalBigJs(magnitudEntString) + '</td>';
+    }
+
+    function verificarPorcentajeEjecucion() {
+        if ((esAdmin || tienePermisosModificarDatos) && tieneGestionCrudHabilitada) {
+            console.log("verificarPorcentajeEjecucion", $('#estadoPaActividad').val(), ESTADO_FINALIZADO_POR_CUMPLIMIENTO, PORCENTAJE_TOTAL_EJECUTADO_VALIDAR);
+            if ($('#estadoPaActividad').val() != ESTADO_FINALIZADO_POR_CUMPLIMIENTO && PORCENTAJE_TOTAL_EJECUTADO_VALIDAR >= 100) {
+                Swal.fire({
+                    title: "¡Información!",
+                    text: '¿Finalizar Actividad por cumplimiento?',
+                    showCancelButton: true,
+                    confirmButtonColor: '#3085d6',
+                    cancelButtonColor: '#d33',
+                    confirmButtonText: 'Aceptar',
+                    cancelButtonText: 'Cancelar',
+                    allowOutsideClick: () => false
+                }).then((result) => {
+                    if (result.value) {
+                        let promesa = $.ajax({
+                            type: "GET",
+                            url: "/Segplan/paseguimiento/actualizar_estado_actividad_asociada/" + ESTADO_FINALIZADO_POR_CUMPLIMIENTO + "/" + GLOBAL_id_pa_actividad_seleccionada,
+                            beforeSend: function () {
+                                Swal.fire({
+                                    title: 'Cargando...',
+                                    position: 'top',
+                                    allowOutsideClick: () => !Swal.isLoading(),
+                                    onBeforeOpen: () => {
+                                        Swal.showLoading();
+                                    }
+                                });
+                            },
+                            error: function () {
+                                Swal.close();
+                            }
+                        });
+                        $.when(promesa).done(function (response) {
+                            Swal.close();
+                            $('#estadoPaActividad').val(ESTADO_FINALIZADO_POR_CUMPLIMIENTO)
+                        });
+                    }
+                })
+            } else {
+                let mensaje = "La actividad no cumple las condiciones para ser cerrada por cumplimiento";
+                Swal.fire({
+                    title: "¡Información!",
+                    text: mensaje,
+                    confirmButtonText: 'Aceptar',
+                    allowOutsideClick: () => false
+                })
+            }
+        } else if (!esAdmin && !tienePermisosModificarDatos) {
+            let mensaje = "No tiene permisos para modificar datos de la entidad seleccionada";
+            Swal.fire({
+                title: "¡Información!",
+                text: mensaje,
+                confirmButtonText: 'Aceptar',
+                allowOutsideClick: () => false
+            });
+        } else {
+            let mensaje = "La entidad ya se encuentra cerrada para gestionar información";
+            Swal.fire({
+                title: "¡Información!",
+                text: mensaje,
+                confirmButtonText: 'Aceptar',
+                allowOutsideClick: () => false
+            })
+        }
+    }
+
+
+    function verificarPorcentajeEjecucionAutomatico() {
+        if ((esAdmin || tienePermisosModificarDatos) && tieneGestionCrudHabilitada) {
+            console.log("verificarPorcentajeEjecucion", $('#estadoPaActividad').val(), ESTADO_FINALIZADO_POR_CUMPLIMIENTO, PORCENTAJE_TOTAL_EJECUTADO_VALIDAR);
+            if ($('#estadoPaActividad').val() != ESTADO_FINALIZADO_POR_CUMPLIMIENTO && PORCENTAJE_TOTAL_EJECUTADO_VALIDAR >= 100) {
+                Swal.fire({
+                    title: "¡Información!",
+                    text: '¿Finalizar Actividad por cumplimiento?',
+                    showCancelButton: true,
+                    confirmButtonColor: '#3085d6',
+                    cancelButtonColor: '#d33',
+                    confirmButtonText: 'Aceptar',
+                    cancelButtonText: 'Cancelar',
+                    allowOutsideClick: () => false
+                }).then((result) => {
+                    if (result.value) {
+                        let promesa = $.ajax({
+                            type: "GET",
+                            url: "/Segplan/paseguimiento/actualizar_estado_actividad_asociada/" + ESTADO_FINALIZADO_POR_CUMPLIMIENTO + "/" + GLOBAL_id_pa_actividad_seleccionada,
+                            beforeSend: function () {
+                                Swal.fire({
+                                    title: 'Cargando...',
+                                    position: 'top',
+                                    allowOutsideClick: () => !Swal.isLoading(),
+                                    onBeforeOpen: () => {
+                                        Swal.showLoading();
+                                    }
+                                });
+                            },
+                            error: function () {
+                                Swal.close();
+                            }
+                        });
+                        $.when(promesa).done(function (response) {
+                            Swal.close();
+                            $('#estadoPaActividad').val(ESTADO_FINALIZADO_POR_CUMPLIMIENTO)
+                        });
+                    }
+                })
+            }
+        }
+    }
+
+    function mostrarSeguimientoCRP(idPaActividad) {
+        $('#idPanelPrincipal').hide();
+        $('#idAsociarCRP').show();
+
+        let promesa = $.ajax({
+            type: "GET",
+            url: "/Segplan/paseguimiento/obtener_seguimiento_crp_alcaldias/" + globalEntidad + "/" + codigoProyectoGlobal + "/" + idPaActividad + "/" + vigenciaGLOBAL + "/" + idPlanAperturaAnterior,
+            beforeSend: function () {
+                Swal.fire({
+                    title: 'Cargando...',
+                    position: 'top',
+                    allowOutsideClick: () => !Swal.isLoading(),
+                    onBeforeOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+            },
+            error: function () {
+                Swal.close();
+            }
+        });
+        $.when(promesa).done(function (response) {
+            Swal.close();
+
+            renderizarDatosCRPAlcaldia(response.lstObjectsDTO, idPaActividad);
+
+        })
+    }
+
+    function renderizarDatosCRPAlcaldia(datos, idPaActividad) {
+
+        $("#tableCrp").DataTable().clear().destroy();
+
+        datos.forEach(indicador => {
+            let contenido = "";
+            contenido += '<tr id="crp' + indicador.idCrp + '">';
+            if (indicador.idCrp != null) {
+                contenido += '<td class="derechaPresupuesto">' + indicador.idCrp + '</td>';
+            } else {
+                contenido += '<td></td>';
+            }
+
+            if (indicador.numeroCRP != null) {
+                contenido += '<td class="derechaPresupuesto">' + formatBigDecimalBigJsV3(indicador.numeroCRP.toString()) + '</td>';
+            } else {
+                contenido += '<td></td>';
+            }
+
+            contenido += '<td class="derechaPresupuesto">' + indicador.fechaRegistro + '</td>';
+            contenido += '<td class="derechaPresupuesto">' + indicador.beneficiario + '</td>';
+
+            if (indicador.compromiso != null) {
+                contenido += '<td class="derechaPresupuesto">' + formatBigDecimalBigJsV3(indicador.compromiso.toString()) + '</td>';
+            } else {
+                contenido += '<td></td>';
+            }
+
+            if (indicador.objeto != null) {
+                contenido += '<td class="derechaPresupuesto">' + indicador.beneficiario + '</td>';
+            } else {
+                contenido += '<td></td>';
+            }
+
+            if (indicador.anulaciones != null) {
+                contenido += '<td class="derechaPresupuesto">' + formatBigDecimalBigJs(indicador.anulaciones.toString()) + '</td>';
+            } else {
+                contenido += '<td></td>';
+            }
+
+            if (indicador.ajustes != null) {
+                contenido += '<td class="derechaPresupuesto">' + formatBigDecimalBigJs(indicador.ajustes.toString()) + '</td>';
+            } else {
+                contenido += '<td></td>';
+            }
+
+            if (indicador.valorNeto != null) {
+                contenido += '<td class="derechaPresupuesto">' + formatBigDecimalBigJs(indicador.valorNeto.toString()) + '</td>';
+            } else {
+                contenido += '<td></td>';
+            }
+
+            if (indicador.valorGiros != null) {
+                contenido += '<td class="derechaPresupuesto">' + formatBigDecimalBigJs(indicador.valorGiros.toString()) + '</td>';
+            } else {
+                contenido += '<td></td>';
+            }
+
+            if (indicador.paCrpActividadSeg != null && indicador.paCrpActividadSeg.compromisos != null) {
+                contenido += '<td class="derechaPresupuesto">' + formatBigDecimalBigJs(indicador.paCrpActividadSeg.compromisosString.toString()) + '</td>';
+            } else {
+                contenido += '<td></td>';
+            }
+
+            if (indicador.paCrpActividadSeg != null && indicador.paCrpActividadSeg.giros != null) {
+                contenido += '<td class="derechaPresupuesto">' + formatBigDecimalBigJs(indicador.paCrpActividadSeg.girosString.toString()) + '</td>';
+            } else {
+                contenido += '<td></td>';
+            }
+
+            contenido += '<td><div class="centrar-acciones"><button id="idEditarNuevaPlanificacion" onclick="editarSeguimientoCRP(' + indicador.valorNeto + ', ' + indicador.valorGiros + ', \'' + indicador.paCrpActividadSeg.compromisosString + '\', \'' + indicador.paCrpActividadSeg.girosString + '\', ' + idPaActividad + ', ' + indicador.idCrp + ', ' + indicador.paCrpActividadSeg.idCrpSeg + ',  event);" class="boton-editar-eliminar-anualizacion-ubicacion claseeditarplanificacion"><img src="css/img/icono-1-azul.png" class="editar" alt="Icono editar"></button></div></td>'
+            contenido += '<td></td>';
+            contenido += '<td></td>';
+            contenido += '<td></td>';
+            contenido += '<td></td>';
+
+            contenido += '</tr>';
+            $('#idBodyTableCrp').append(contenido);
+
+        });
+
+        agregarFiltrosATabla();
+
+    }
+
+    function agregarFiltrosATabla() {
+
+        let tablaIndicador = $("#tableCrp");
+
+        tablaIndicador.find('thead th').each(function () {
+            var title = $(this).text();
+            if (title != "Acción") {
+                $(this).html(
+                    '<div class="form-group" id="centrado2">' +
+                    '<label for="th" class="blanco">' +
+                    title +
+                    "</label>" +
+                    '<div class="centrado">' +
+                    '<input class="form-control filter" id="nombre1" type="text"  placeholder="&#xf0b0; Filtrar ' +
+                    title +
+                    '" />' +
+                    "</div>" +
+                    "</div>"
+                );
+            }
+        });
+
+        tablaIndicador = tablaIndicador.DataTable({
+            "orderCellsTop": true,
+            "order": [0, 'desc'],
+            "columnDefs": [
+				{ "orderable": false, "targets": 5 },
+                {
+                    "targets": [13, 14, 15, 16],
+                    "visible": false,
+                    "searchable": false
+                }
+            ],
+            "processing": true,
+            "ordering": true,
+            "destroy": true,
+            "language": {
+                "processing": 'Cargando...',
+                "info": '<div class="formato">_END_ de _TOTAL_ registros</div>',
+                "infoEmpty": '<div class="formato">0 de 0.</div>',
+                "infoFiltered": '<div class="formato">(filtrados de un total de _MAX_ registros)</div>',
+                "zeroRecords": "No se han encontrado coincidencias.",
+                "responsive": true,
+                "paginate": {
+                    "first": '<img src="css/img/icono-flecha-doble-izquierda.png" class="flecha-paginador">',
+                    "last": '<img src="css/img/icono-flecha-doble-derecha.png" class="flecha-paginador">',
+                    "next": '<img src="css/img/icono-flecha-derecha.png" class="flecha-paginador">',
+                    "previous": '<img src="css/img/icono-flecha-izquierda.png" class="flecha-paginador">'
+                },
+                "lengthMenu": "_MENU_",
+            },
+
+            "lengthMenu": [[5, 10, 25, 50, -1],
+				[ 5, 10, 25, 50, "Todos" ] ],
+            "pageLength": 5,
+            "pagingType": "full_numbers",
+            "dom": "<'row'<'col-sm-5 col-md-7'>>" +
+                "<'row'<'col-sm-8 col-md-7'tr>>" +
+                "<'row'<'col-sm-8 col-md-6'><'col-sm-2 col-md-1'l><'col-sm-1 col-md-2'i><'col-sm-1 col-md-3'p>>",
+
+        });
+        $('div.dataTables_length select').addClass("formato-2");
+        $.fn.DataTable.ext.pager.numbers_length = 5;
+
+        tablaIndicador.columns().every(function () {
+            var that = this;
+
+            $('input', this.header()).on('keyup change clear', function () {
+                if (that.search() !== this.value) {
+                    that
+                        .search(this.value)
+                        .draw();
+                }
+            });
+        });
+        $('.filter').on('click', function (e) {
+            e.stopPropagation();
+        });
+
+        $('.botonEditar').on('click', function (e) {
+            e.stopPropagation();
+        });
+
+    }
+
+    function editarSeguimientoCRP(valorNeto, valorGiros, compromisos, girosActividad, idActividad, idCrp, idCrpSeg, e) {
+        e.stopPropagation();
+        if ((esAdmin || tienePermisosModificarDatos) && tieneGestionCrudHabilitada) {
+            let proyecto = $('#select_nombre_proyecto_programacion').val();
+            $("#modalAsociarCRP").modal('show');
+            $('#idProyectoInvCRP').val(proyecto);
+            $('#idActividadSelCRP').val(idActividad);
+            idCrpSeleccionado = idCrp;
+            editarCRPAlcaldias = false;
+            if (idActividad != null && idCrpSeg != null) {
+                editarCRPAlcaldias = true;
+                idCRPSeguimientoSel = idCrpSeg;
+            } else {
+                idCRPSeguimientoSel = 0;
+            }
+            if (valorNeto != null) {
+                $('#valorNetoCRP').val(formatBigDecimalBigJs(valorNeto.toString()));
+            } else {
+                $('#valorNetoCRP').val("")
+            }
+
+            if (compromisos != null && compromisos != "null") {
+                $('#valorCompromActividad').val(formatBigDecimalBigJs(compromisos.toString()));
+                $('#idValorGirosComprActiviCrp').attr('disabled', false);
+            } else {
+                $('#valorCompromActividad').val("");
+                $('#idValorGirosComprActiviCrp').attr('disabled', true);
+                $('#idValorGirosComprActiviCrp').val("");
+            }
+
+            if (valorGiros != null && valorGiros != "null") {
+                $('#idValorGirosCRP').val(formatBigDecimalBigJs(valorGiros.toString()));
+            } else {
+                $('#idValorGirosCRP').val("");
+            }
+
+            if (girosActividad != null && girosActividad != "null") {
+                $('#idValorGirosComprActiviCrp').val(formatBigDecimalBigJs(girosActividad.toString()));
+                $('#idValorGirosComprActiviCrp').attr('disabled', false);
+            } else {
+                $('#idValorGirosComprActiviCrp').val("");
+                $('#idValorGirosComprActiviCrp').attr('disabled', true);
+            }
+        } else if (!esAdmin && !tienePermisosModificarDatos) {
+            let mensaje = "No tiene permisos para modificar datos de la entidad seleccionada";
+            Swal.fire({
+                title: "¡Información!",
+                text: mensaje,
+                confirmButtonText: 'Aceptar',
+                allowOutsideClick: () => false
+            });
+        } else {
+            let mensaje = "La entidad ya se encuentra cerrada para gestionar información";
+            Swal.fire({
+                title: "¡Información!",
+                text: mensaje,
+                confirmButtonText: 'Aceptar',
+                allowOutsideClick: () => false
+            })
+        }
+
+    }
+
+</script>
+<script type="text/javascript" th:src="@{/js/nhspdd/formato-porcentaje.js}"></script>
+<script type="text/javascript" th:src="@{/js/nhspdd/formato-magnitud.js}"></script>
+<script type="text/javascript" th:src="@{/js/nhspdd/formato-dinero.js}"></script>
+</html>

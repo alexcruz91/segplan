@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head xmlns:th="http://www.thymeleaf.org">
+<meta charset="utf-8">
+<meta name="viewport"
+	content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+<title>Insert title here</title>
+</head>
+<body>
+	<div class="modal fade" id="agregarEditarInstrumento" tabindex="-1"
+		role="dialog" aria-labelledby="exampleModalCenterTitle"
+		aria-hidden="true">
+		<div class="modal-dialog modal-dialog-centered" role="document">
+			<div class="modal-content">
+				<div class="modal-header bg2">
+					<div class="row">
+						<div class="col-4 col-sm-3 col-md-4 col-lg-4">
+							<img id="logo-segPlan" src="/Segplan/css/img/icono-seg.png">
+						</div>
+						<div class="col-8 col-sm-3 col-md-8 col-lg-8">
+							<span class="tituloInstrumento" style="font-size: 20px; margin-left: 10px;">Agregar/editar instrumento</span>
+						</div>
+					</div>
+					<button type="button" class="close" data-dismiss="modal"
+						aria-label="Close">
+						<span aria-hidden="true">&times;</span>
+					</button>
+				</div>
+				<div class="modal-body">
+					<div class="form-container2">
+						<form th:action="@{/agregarEditarPotInstrumentos}" th:object="${pot}"
+							method="post">
+							<input type="hidden" id="idInstrumento" name="idInstrumentoPot">
+							<input type="hidden" th:value="${potDTOGet.idPot}" name="idPot">
+							<div class="row mt-2">
+								<div class="col-sm-12">
+									<label class=" texto">Código Instrumentos:*</label>
+								</div>
+
+							</div>
+							<div class="row mt-1">
+								<div class="col-sm-12">
+									<input type="text" class="form-control" maxlength="10"
+										placeholder="Longitud 10" id="codigoInst"
+										name="codigoPotInstrumento">
+								</div>
+
+							</div>
+							<div class="row mt-2">
+								<div class="col-sm-12">
+									<label class="texto">Nivel del Instrumento:*</label>
+								</div>
+
+							</div>
+							<div class="row mt-1">
+								<div class="col-sm-12">
+									<select class="form-control select2ins" id="idNiveles"
+										name="idLsNivelInst" style="width: 100%;">
+										<option value="">Selecione una opción</option>
+										<!-- <option th:each="lista : ${nivelInstrumento}"
+											th:value="${lista.idArgumento}" th:text="${lista.resultado}"></option> -->
+									</select>
+								</div>
+
+							</div>
+							<div class="row mt-2">
+								<div class="col-sm-12">
+									<label class="texto">Denominación del Instrumento:*</label>
+								</div>
+
+							</div>
+							<div class="row mt-1">
+								<div class="col-sm-12">
+									<select class="form-control select2ins" id="denominacion"
+										name="idLsDenominacion" style="width: 100%;">
+										<option value="">Selecione una opción</option>
+									</select>
+								</div>
+
+							</div>
+							<br>
+							<div class="col-md-12">
+								<div class="hr"></div>
+							</div>
+							<div class="float-right mt-3">
+								<a href="#" data-dismiss="modal" id="cancelar">Cancelar</a><span>&nbsp;&nbsp;</span>
+
+								<button style="width: auto !important;" type="submit"
+									class="btnAgregarPotInstrumento" name="save" id="boton-modal">
+									<img src="css/img/icono-guardar.png" class="iconGuardar"
+										alt="Icono guadar">Guardar
+								</button>
+							</div>
+						</form>
+						
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</body>
+<script th:inline="javascript">
+	
+$(document).ready(function() {
+
+	/*<![CDATA[*/
+	 lvl1_datos_select = /*[[${primerNivel}]]*/;
+	 lvl2_datos_select = /*[[${segundoNivel}]]*/;
+	 lvl3_datos_select = /*[[${tercerNivel}]]*/;
+	 
+	
+	 niveles_datos_select = /*[[${nivelInstrumento}]]*/;
+	  /*]]>*/
+
+	  function mostrarDatosSelects() {
+		niveles_datos_select.forEach(function (item) {
+			let data = {
+				id: item.idArgumento,
+				text: item.resultado
+			}
+			let newOption = new Option(data.text, data.id, false, false);
+			$("#idNiveles").append(newOption).trigger('change');
+		});
+	}
+
+	mostrarDatosSelects();
+
+	$("#codigoInst").on('input', function () {
+		this.value = this.value.replace(/[^0-9]/g, '');
+	});
+
+	$.fn.modal.Constructor.prototype._enforceFocus = function() {};
+				$('.select2ins').select2({
+					//minimumResultsForSearch: Infinity
+					// dropdownParent : $('#editarEquipamientoModal'),
+					language : {
+
+						noResults : function() {
+
+							return "No hay resultado";
+						},
+						searching : function() {
+
+							return "Buscando..";
+						}
+					}
+
+				});
+
+
+	 $('.btnAgregarPotInstrumento').click(function () {
+		 var codigo = document.getElementById("codigoInst").value;
+		 var nivel = document.getElementById("idNiveles").value;
+		 var deno = document.getElementById("denominacion").value;
+
+
+		 let select1 = $('#idNiveles').val();
+
+		 if (select1 === "" || select1 == 0) {
+			 $('#idNiveles').next().find('.select2-selection').addClass('requerido');
+		 } else {
+			 $('#idNiveles').next().find('.select2-selection').removeClass('requerido');
+		 }
+
+		 let select2 = $('#denominacion').val();
+
+		 if (select2 === "" || select2 == 0) {
+			 $('#denominacion').next().find('.select2-selection').addClass('requerido');
+		 } else {
+			 $('#denominacion').next().find('.select2-selection').removeClass('requerido');
+		 }
+
+		 if(codigo==""){
+			 $('#codigoInst').addClass('requerido')
+		 }else{
+			$('#codigoInst').removeClass('requerido')
+		 }
+
+		 
+		 if (codigo == "" || nivel == "" || deno == ""){
+			 Swal.fire({
+			        title:"¡Advertencia!",
+				    text: "Existen campos obligatorios que no se han registrado",
+			        icon: "warning",
+			        confirmButtonText: 'Aceptar',
+			        allowOutsideClick: () => false
+		   })
+		    return false; 
+		 }
+	 });
+});	
+</script>
+</html>

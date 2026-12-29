@@ -1,0 +1,98 @@
+--------------------------------------------------------
+--  DDL for Procedure SP_SPDD_COPY_BPPROYINV
+--------------------------------------------------------
+set define off;
+
+  CREATE OR REPLACE NONEDITIONABLE PROCEDURE "SPDD"."SP_SPDD_COPY_BPPROYINV" (p_idProyInversion IN NUMBER, p_idProyInversionNuevo OUT NUMBER) AS
+    v_proyecto_inversion SPDD_BP_PROYECTO_INVERSION%ROWTYPE;
+BEGIN
+    SELECT * INTO v_proyecto_inversion FROM SPDD_BP_PROYECTO_INVERSION WHERE id_proy_inversion = p_idProyInversion;
+
+    INSERT INTO SPDD_BP_PROYECTO_INVERSION(
+    ID_PROY_INVERSION,
+    CODIGO,
+    NOMBRE,
+    CODIGO_BPIN,
+    CODIGO_ENTIDAD,
+    NOMBRE_BPIN,
+    ID_LS_ETAPA,
+    NOMBRE_POAI,
+    ANTECEDENTE,
+    SITUACION,
+    DESCRIPCION_UNIVERSO,
+    CUANTIFICACION,
+    ID_LS_UNIDAD,
+    DESCRIPCION,
+    OBJETIVO,
+    OBSERVACION,
+    NOMBRE_GERENTE,
+    CORREO,
+    TELEFONO,
+    CARGO,
+    AREA,
+    FECHA_RESPONSABLE,
+    OBSERACION_REG,    
+    VERSION,
+    APORTE_CIUDADANO,
+    BLOQUEO,
+    ID_LS_ESTADO,
+    FECHA_ESTADO,
+    FECHA_VERSION,
+    ID_ARCH_UCM,
+    PESO,
+    ENFOQUE_GENERO,
+    ID_PLAN_DESARROLLO,
+    ID_LS_SECTOR_AL,
+    ID_PLAN_LOCAL,
+    VIG_FUTURAS,
+    ACTUALIZADO,
+    PESTANA,
+    USUARIO_INSCRIPCION,
+    APLICA_POT,
+    APLICA_PMR
+    ) VALUES (
+    NULL,
+    v_proyecto_inversion.codigo,
+    v_proyecto_inversion.NOMBRE,
+    v_proyecto_inversion.CODIGO_BPIN,
+    v_proyecto_inversion.CODIGO_ENTIDAD,
+    v_proyecto_inversion.NOMBRE_BPIN,
+    v_proyecto_inversion.ID_LS_ETAPA,
+    v_proyecto_inversion.NOMBRE_POAI,
+    v_proyecto_inversion.ANTECEDENTE,
+    v_proyecto_inversion.SITUACION,
+    v_proyecto_inversion.DESCRIPCION_UNIVERSO,
+    v_proyecto_inversion.CUANTIFICACION,
+    v_proyecto_inversion.ID_LS_UNIDAD,
+    v_proyecto_inversion.DESCRIPCION,
+    v_proyecto_inversion.OBJETIVO,
+    v_proyecto_inversion.OBSERVACION,
+    v_proyecto_inversion.NOMBRE_GERENTE,
+    v_proyecto_inversion.CORREO,
+    v_proyecto_inversion.TELEFONO,
+    v_proyecto_inversion.CARGO,
+    v_proyecto_inversion.AREA,
+    v_proyecto_inversion.FECHA_RESPONSABLE,
+    v_proyecto_inversion.OBSERACION_REG,    
+    v_proyecto_inversion.version+1,
+    v_proyecto_inversion.APORTE_CIUDADANO,
+    v_proyecto_inversion.BLOQUEO,
+    v_proyecto_inversion.ID_LS_ESTADO,
+    v_proyecto_inversion.FECHA_ESTADO,
+    SYSDATE,
+    v_proyecto_inversion.ID_ARCH_UCM,
+    v_proyecto_inversion.PESO,
+    v_proyecto_inversion.ENFOQUE_GENERO,
+    v_proyecto_inversion.ID_PLAN_DESARROLLO,
+    v_proyecto_inversion.ID_LS_SECTOR_AL,
+    v_proyecto_inversion.ID_PLAN_LOCAL,
+    v_proyecto_inversion.VIG_FUTURAS,
+    1,
+    v_proyecto_inversion.PESTANA,
+    v_proyecto_inversion.USUARIO_INSCRIPCION,
+    v_proyecto_inversion.APLICA_POT,
+    v_proyecto_inversion.APLICA_PMR
+    ) RETURNING ID_PROY_INVERSION INTO p_idProyInversionNuevo;
+END;
+  GRANT EXECUTE ON "SPDD"."SP_SPDD_COPY_BPPROYINV" TO "SPDD_ADMIN"
+  GRANT EXECUTE ON "SPDD"."SP_SPDD_COPY_BPPROYINV" TO "SPDD_CONSULTA"

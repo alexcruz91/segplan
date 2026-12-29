@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<title></title>
+<meta charset="UTF-8">
+<meta name="viewport"
+	content="width=device-width, initial-scale=1, shrink-to-fit=no">
+</head>
+<!--modal-->
+<div class="modal fade" id="modalFiltroActi" tabindex="-1"
+	role="dialog" aria-labelledby="exampleModalCenterTitle"
+	aria-hidden="true">
+	<div class="modal-dialog modal-lg" role="document">
+		<div class="modal-content">
+			<div class="modal-header bg2">
+				<div class="row">
+					<div class="col-5 col-sm-5 col-md-5 col-lg-5">
+						<img id="logo-segPlan" th:src="@{/css/img/icono-seg.png}"
+							alt="icono seg">
+					</div>
+					<div class="col-7 col-sm-7 col-md-7 col-lg-7"
+						style="margin-top: 10px;">
+
+						<span class="tituloPresupuesto" style="margin-left: 30px;">
+							Filtrar</span>
+
+					</div>
+				</div>
+				<button type="button" class="close" data-dismiss="modal"
+					aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+			</div>
+			<div class="modal-body">
+				<div class="form-container2">
+                    <form id="formFiltrar">
+                        <input type="hidden" name="actividadesConcatenadas" id="actividadesConcatenadas">
+                        <input type="hidden" name="ubicacionesConcatenadas" id="ubicacionesConcatenadas">
+                        <input type="hidden" name="idProyInv" id="idProyInvFiltrar">
+                    </form>
+                    <div class="tabs">
+                        <div class="tab-button-outer">
+                            <ul id="tab-button2">
+                                <li  id= "tabActi"style="width:80px;" ><a href="#tab001" >Actividades</a></li>
+                                <li id="tabubi" style="width:80px;" ><a href="#tab002">Ubicación</a></li>
+                               
+                            </ul>
+                            
+                        </div>
+                        <div class="tab-select-outer">
+                            <select id="tab-select2">
+                                <option value="#tab001">Actividades</option>
+                                <option value="#tab002">Ubicación</option>
+                                
+                            </select>
+                        </div>
+                        <div id="tab001" class="tab-contents2">
+                            <div th:include="pa/programacion/programacion-ubicacion/tabs/tab-actividades.html">
+                            </div>
+                        </div>
+                        <div id="tab002" class="tab-contents2">
+                            <div th:include="pa/programacion/programacion-ubicacion/tabs/tab-ubicaciones.html">
+                            </div>
+                        </div>
+                        
+                    </div>
+					
+					<div class="float-right mt-5">
+						<a href="#" data-dismiss="modal" id="cancelar">Cancelar</a> <span>&nbsp;&nbsp;</span>
+
+						<button type="button" id="filtrar" class="boton-regresar">
+                            <img src="css/img/volver-over.png" class="volver" alt="Iconos volver">&nbsp;&nbsp; Volver
+                    </button>
+					</div>
+				</div>
+            </div>
+            <script th:inline="javascript">
+                $(function() {
+                var $tabButtonItem = $('#tab-button2 li'), $tabSelect = $('#tab-select'), $tabContents = $('.tab-contents2'), activeClass = 'is-active';
+                $tabButtonItem.first().addClass(activeClass);
+                $tabContents.not(':first').hide();
+                $tabButtonItem.find('a').on('click', function(e) {
+                var target = $(this).attr('href');
+                $tabButtonItem.removeClass(activeClass);
+                $(this).parent().addClass(activeClass);
+                // console.log($(this).parent().addClass(activeClass));
+                $tabSelect.val(target);
+                $tabContents.hide();
+                $(target).show();
+                e.preventDefault();
+    	});
+
+    	$tabSelect.on('change', function() {
+    		var target = $(this).val(), targetSelectNum = $(this).prop(
+    				'selectedIndex');
+
+    		$tabButtonItem.removeClass(activeClass);
+    		$tabButtonItem.eq(targetSelectNum).addClass(activeClass);
+    		$tabContents.hide();
+    		$(target).show();
+    	});
+    });
+                $(document).ready(function () {
+                    $('#filtrar').click(function () {
+                        let concatenaAct = "";
+                        let concatenaUbi = "";
+                        let separador1 = "";
+                        let separador2 = "";
+                        console.log(actividades2);
+                        console.log(ubicaciones);
+                        if(ubicaciones.size > 0 || actividades2.size > 0){
+                            for (let ubicacion of ubicaciones) {
+                                concatenaUbi = concatenaUbi + separador1 + ubicacion;
+                                separador1 = ";";
+                            }
+                            for (let actividad of actividades2) {
+                                concatenaAct = concatenaAct + separador2 + actividad;
+                                separador2 = ";";
+                            }
+                            $('#actividadesConcatenadas').val(concatenaAct);
+                            $('#ubicacionesConcatenadas').val(concatenaUbi);
+                            $('#formFiltrar').submit();
+                        }else{
+                            Swal.fire({
+				                 title: "¡Advertencia!",
+				                 text: "Existen campos obligatorios que no se han registrado",
+				 
+				                 confirmButtonText: 'Aceptar',
+				                 allowOutsideClick: () => false
+			                })
+                            return false;
+                        }
+                        
+                      })
+                    $('#formFiltrar').submit(function (e) { 
+                        e.preventDefault();
+                        let data = $(this).serialize();
+		
+                         let busqueda = $.ajax({
+                            type: "POST",
+                            url: "/Segplan/filtrarActividades",
+                            data: data,
+                            beforeSend: function () {
+                                Swal.fire({
+                                title: 'Cargando...',
+                                position: 'top',
+                                allowOutsideClick: () => !Swal.isLoading(),
+                                onBeforeOpen: () => {
+                                Swal.showLoading();
+                                    }
+                                });
+                            },
+                            success: function (response) {
+            
+                            }
+                        });
+                        $.when(busqueda).done(function (datos){
+                            Swal.close();
+                            limpiarDatosGenerales();
+                            limpiarTabUbicaciones();
+                            tabActividades();
+                            console.log(datos);
+                            $('#menuBase').empty();
+                            $('#modalFiltroActi').modal('hide');
+                            let listaActividades = datos.listaActividades;
+                            for (let i = 0; i < listaActividades.length; i++) {
+                                let concatena = listaActividades[i].proceso+" "+listaActividades[i].magnitud+" "+listaActividades[i].stringLsUnidadMedida+" "+listaActividades[i].descripcion;
+                                var contenido = '';
+                                    contenido += '<ul id="menuBase1" class="padre'+listaActividades[i].idPaActividad+'"><li class="alinearEjes">';
+                                let observaciones = "";
+                                if(listaActividades[i].observaciones != null){
+                                    observaciones = listaActividades[i].observaciones.replaceAll("\r","").replaceAll("\n","<br>").replaceAll("\"","&#x22;");
+                                }
+                                    contenido += '<div class="row"><div class="col-sm-8"><span onclick="funcionArbol('+listaActividades[i].consecutivo+','+listaActividades[i].idPaActividad+',\''+listaActividades[i].descripcion+'\',\''+listaActividades[i].stringLsTipoProgr+'\',\''+listaActividades[i].magnitud+'\',\''+listaActividades[i].stringLsPoblacion+'\',\''+listaActividades[i].stringLsEstado+'\','+listaActividades[i].ponderacion+','+datos.totalPonderacionProy+',\''+listaActividades[i].stringLsTipoAnua+'\',\''+listaActividades[i].stringlinea+'\',\''+listaActividades[i].conceptoLineaInversion+'\',\''+listaActividades[i].sectorLineaInversion+'\',\''+listaActividades[i].nombreIndicadorPMR+'\',\''+listaActividades[i].stringIndicadorAL+'\',\''+observaciones+'\','+listaActividades[i].idLsPoblacion+','+listaActividades[i].idLsTipoAnua+', \''+concatena+'\','+listaActividades[i].idLsEstado+')" class="titulo nivel1Titulo despliega" id="actividad-'+listaActividades[i].idPaActividad+'" class="titulo nivel1Titulo despliega" id="actividad-'+listaActividades[i].idPaActividad+',\''+listaActividades[i].nombreIndicadorPMR+'\'" ><img src="css/img/arbol-azul.png" id="'+listaActividades[i].idPaActividad+'" class="flechas-despliegue">&nbsp;&nbsp'+listaActividades[i].consecutivo+'&nbsp;&nbsp;&nbsp;&nbsp;'+concatena+'</span></div>';
+                                    contenido += '<div class="col-sm-4 " style="text-align: right;" >  <img style="width: 4px;cursor:pointer;" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" src="css/img/puntos-over.png" id="'+listaActividades[i].idPaActividad+'" class="flechas-despliegue">'
+                                    
+                                    if(!esProfesional){
+                                        contenido += '<div class="dropdown-menu"><a class="dropdown-item" href="#" onclick="editarActividad('+listaActividades[i].idPaActividad+','+listaActividades[i].idLsTipoProgr+','+listaActividades[i].magnitud+','+listaActividades[i].idLsTipoAnua+','+listaActividades[i].idLsPoblacion+','+listaActividades[i].idActividad+','+listaActividades[i].idLsEstado+','+listaActividades[i].ponderacion+','+listaActividades[i].idProyLinea+','+listaActividades[i].idProyPmr+','+listaActividades[i].idProyInvInd+',\''+observaciones+'\')">Editar</a>'
+                                        contenido += '<a onclick="eliminarActividad('+listaActividades[i].idPaActividad+')" class="dropdown-item" href="#">Eliminar</a><a onclick="copiarUbicaciones('+listaActividades[i].idPaActividad+')" class="dropdown-item" href="#">Copiar ubicaciones</a>';
+                                    }
+                                    contenido += '<a onclick="verCadenaValor('+listaActividades[i].idActividad+',\''+listaActividades[i].stringlinea+'\',\''+listaActividades[i].conceptoLineaInversion+'\',\''+listaActividades[i].sectorLineaInversion+'\',\''+listaActividades[i].nombreIndicadorPMR+'\')" class="dropdown-item" href="#">Ver cadena de valor</a><a class="dropdown-item" href="#">Agregar Ubicación</a></div></div></div>'
+                                    contenido += '</ul></li></ul>';
+                                    $('#menuBase').append(contenido);
+                                
+                            }
+                            console.log(actividadesFiltro);
+                            for (let i = 0; i < datos.listaUbicaciones.length; i++) {
+                                actividadesFiltro.add(datos.listaUbicaciones[i].idPaActividad);
+                                $('.ubicacion' + datos.listaUbicaciones[i].idPaUbicacion).remove();
+                                let urlVisorPaActividad = urlVisorPa;
+                                let urlIrVisorPaActividad = urlIrVisorPa;
+                                urlVisorPaActividad = urlVisorPaActividad.replace("idActividad=","idActividad="+datos.listaUbicaciones[i].idPaActividad);
+                                urlVisorPaActividad = urlVisorPaActividad.replace("token=","token="+token);
+                                urlVisorPaActividad = urlVisorPaActividad.replace("usuario=","usuario="+usuario);
+                                urlIrVisorPaActividad = urlIrVisorPaActividad.replace("idUbicacion=","idUbicacion="+datos.listaUbicaciones[i].idPaUbicacion);
+                                urlIrVisorPaActividad = urlIrVisorPaActividad.replace("token=","token="+token);
+                                urlIrVisorPaActividad = urlIrVisorPaActividad.replace("usuario=","usuario="+usuario);
+                                let contenido = '';
+                                contenido += '<ul id="menuBas" class="ubicacion' + datos.listaUbicaciones[i].idPaUbicacion + ' alinearHijos"><li>';
+                                contenido += '<span class="titulo titulo-nivel text-nowrap despliega">Ubicaciones:</span><br>';
+                                contenido += '<div class="row"><div class="col-sm-8"><input type="radio" class="problematicas alinearRadio ubicacionNo'+datos.listaUbicaciones[i].idPaUbicacion+'" name="ubiPaAct" onclick="cargarUbicacion(' + datos.listaUbicaciones[i].idPaUbicacion + ','+datos.listaUbicaciones[i].idLsPoblacion+','+datos.listaUbicaciones[i].idLsTipoProgr+','+datos.listaUbicaciones[i].aplicaTema+','+datos.listaUbicaciones[i].idPaActividad +',\''+datos.listaUbicaciones[i].strNivelGeografico+'\' ,'+datos.listaUbicaciones[i].idLsTipoAnua+')"><span class="texto-plano text-nowrap" style="white-space: initial !important;"> ' + datos.listaUbicaciones[i].idPaUbicacion + '-' + datos.listaUbicaciones[i].denominacion + '</span></div>';
+                                contenido += '<div class="col-sm-4 " style="text-align: right;" >  <img style="width: 4px;cursor:pointer;" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" src="css/img/puntos-over.png" class="flechas-despliegue">'
+                                if(!esProfesional){
+                                    contenido += '<div class="dropdown-menu"> <a onclick="eliminarUbicacion('+datos.listaUbicaciones[i].idPaUbicacion+')" class="dropdown-item" href="#">Eliminar</a><a onclick="copiarAsociacionesUbicacion('+datos.listaUbicaciones[i].idPaUbicacion+',\''+datos.listaUbicaciones[i].idPaUbicacion+'\')" class="dropdown-item" href="#">Copiar asociaciones</a>';
+                                }else{
+                                    contenido += '<div class="dropdown-menu">';
+                                }
+                                contenido += '<a class="dropdown-item" href="#" onclick="redirigirVisor('+datos.listaUbicaciones[i].idPaActividad+',\''+urlIrVisorPaActividad+'\','+datos.listaUbicaciones[i].idLsTipoAnua+')">Ir al visor</a></div></div></div>';
+                                contenido += '</li></ul>';
+
+                                $('.padre' + datos.listaUbicaciones[i].idPaActividad).append(contenido);
+                                $("#actividad-" + datos.listaUbicaciones[i].idPaActividad).css("color", "#A079E6");
+                                $("#actividad-" + datos.listaUbicaciones[i].idPaActividad).find('img').attr("src", "css/img/arbol-morado.png");
+                                $("#actividad-" + datos.listaUbicaciones[i].idPaActividad).removeClass('despliega');
+                                
+                            }
+                        })
+                    });
+                });
+            </script>
+		</div>
+	</div>

@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport"
+		  content="width=device-width, initial-scale=1, shrink-to-fit=no">
+	<link rel="stylesheet" type="text/css" th:href="@{/css/modal/modal.css}">
+
+	<title>Insert title here</title>
+</head>
+<body>
+<div class="modal fade" id="modalSolicitarCierreConIndicadores"
+	 tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle"
+	 aria-hidden="true">
+	<div class="modal-dialog modal-dialog-centered" role="document">
+		<div class="modal-content">
+			<div class="modal-header bg2 d-flex align-items-center">
+				<img class="m-0" id="logo-segPlan"
+					 src="/Segplan/css/img/icono-seg.png"> <span type="button"
+																 class="tituloEje m-0" style="font-size: 20px">Solicitar
+						cierre inconsistencia / alertas</span>
+
+				<button type="button" class="close m-0" data-dismiss="modal"
+						aria-label="Close">
+					<span aria-hidden="true">×</span>
+				</button>
+			</div>
+
+			<div class="modal-body">
+				<div class="form-container2">
+					<form id="formCierreInconsistencia" method="post">
+						<input type="hidden" name="idProyInversion" id="idProyInvCierreIncons">
+						<input type="hidden" name="tipoPlanAccion" id="tipoPlanAccionCierre">
+						<input type="hidden" name="rolUsuario" id="idRolusuarioCierre">
+						<input type="hidden" id="idInconsistenciaAux"
+							   name="idInconsistencia">
+						<input type="hidden" id="idInconsistenciaStateAux"
+							   name="idInconsistenciaState">
+						<input type="hidden"
+							   id="codigoEntidadAux" name="codigoEntidad">
+						<div id="inputJustificacion">
+							<div class="row mt-1">
+								<div class="col-sm-12">
+									<div class="form-group">
+										<div class="texto">
+											<label for="exampleFormControlTextarea1">Justificación:*</label>
+
+
+										</div>
+									</div>
+								</div>
+							</div>
+							<textarea class="form-control textAreaGenerico"
+									  id="idDescripcion" name="justificacion" rows="3"
+									  maxlength="1000"></textarea>
+						</div>
+
+
+						<div id="MensajeConfirmacion">
+							<br>
+							<div class="texto">
+								<label for="exampleFormControlTextarea1">¿Esta seguro de cerrar esta
+									inconsistencia?.</label>
+							</div>
+						</div>
+
+						<!-- 							<textarea rows="" cols="4" class="form-control textAreaGenerico" -->
+						<!-- 								name="justificacion" id="idDescripcion" maxlength="1500"></textarea> -->
+						<br>
+						<div class="hr"></div>
+						<br>
+						<div class="float-right">
+							<a href="#" data-dismiss="modal" id="cancelar">Cancelar</a><span>&nbsp;&nbsp;</span>
+							<button class="agregarJustificacionCierre"
+									name="btnAgregarNivel1" type="submit" id="boton-modal">
+								<img src="css/img/icono-guardar.png" class="guardar"
+									 alt="Icono guardar">&nbsp;&nbsp;Guardar
+							</button>
+
+							<button class="agregarJustificacionCierreModal"
+									name="btnAgregarNivel2" type="submit" id="boton-modal">
+								<img src="css/img/icono-guardar.png" class="guardar"
+									 alt="Icono guardar">&nbsp;&nbsp;Aceptar
+							</button>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+</body>
+<script th:inline="javascript">
+	$(document).ready(function () {
+		$(document).on('submit', '#formCierreInconsistencia', function (e) {
+			e.preventDefault();
+			let estado = $("#idInconsistenciaStateAux").val();
+			let justificacion = $("#idDescripcion").val();
+			if (estado === "0" && justificacion === "") {
+				Swal.fire({
+					title: 'Información',
+					text: 'Falta Justificación por ingresar, por favor revisar',
+					confirmButtonText: 'Aceptar',
+					allowOutsideClick: () => false
+				});
+			} else if (estado === "1" || estado === "0" && justificacion !== "") {
+				ajaxActualizarCierre(JSON.parse($("#idInconsistenciaAux").val()), estado, justificacion);
+			}
+			return false;
+		});
+
+
+		$('.agregarJustificacionCierre').click(function () {
+			let justificacion = $("#idDescripcion").val();
+			if (justificacion == "" && $("#idInconsistenciaStateAux").val() === 1) {
+				Swal.fire({
+					title: 'Información',
+					text: 'Falta Justificación por ingresar, por favor revisar',
+					confirmButtonText: 'Aceptar',
+					allowOutsideClick: () => false
+				})
+				return false;
+			} else {
+				return true;
+			}
+		});
+	});
+
+	function ajaxActualizarCierre(inconsistencia, estado, justificacion) {
+		let promesa = $.ajax({
+			type: "POST",
+			url: "/Segplan/actualizaInconsistenciasSP",
+			data: {
+				idProyInversion: inconsistencia.idProyInversion,
+				codigoProyectoInversion: inconsistencia.codigoProyectoInversion,
+				nombreProyectoInversion: inconsistencia.nombreProyectoInversion,
+				momento: inconsistencia.momento,
+				vigencia: inconsistencia.vigencia,
+				descripcion: inconsistencia.descripcion,
+				idPlanDesarrollo: idPddInformes,
+				nombrePlanDesarrollo: nombrePddInformes,
+				codigoEntidad: codigoEntidadInformes,
+				nombreEntidadLocalidad: nombreEntidadInformes,
+				modulo: inconsistencia.modulo,
+				subModulo: inconsistencia.subModulo,
+				consecutivo: inconsistencia.consecutivo,
+				codigo: estado,
+				justificacion: justificacion
+			},
+			beforeSend: function () {
+				Swal.fire({
+					title: 'Cargando...',
+					position: 'top',
+					allowOutsideClick: () => !Swal.isLoading(),
+					onBeforeOpen: () => {
+						Swal.showLoading();
+					}
+				});
+			},
+			success: function (data) {
+				Swal.close();
+				$("#idDescripcion").val("");
+				mensajeRespuesta = data.msgRespuesta;
+				codigoRespuesta = data.codigoRespuesta;
+			},
+			error: function () {
+				Swal.close();
+			},
+			complete: function (data) {
+			}
+		});
+		$.when(promesa).done(function (datos) {
+			Swal.fire({
+				title: 'Información',
+				text: datos.msgRespuesta,
+				confirmButtonText: 'Aceptar',
+				allowOutsideClick: () => false
+			}).then(() => {
+				$("#modalSolicitarCierreConIndicadores").modal('hide');
+				generarInconsistencias();
+			})
+		});
+	}
+</script>
+</html>

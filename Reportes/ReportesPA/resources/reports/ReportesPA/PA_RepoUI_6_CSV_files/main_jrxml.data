@@ -1,0 +1,1445 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.17.0.final using JasperReports Library version 6.4.3  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="PA_RepoUI_6_CSV" pageWidth="4000" pageHeight="100" columnWidth="4000" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" isIgnorePagination="true" uuid="71212943-d6a2-4970-946a-6883d82a2582">
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w1" value="0"/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w2" value="1000"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="SPDD.xml"/>
+	<property name="ireport.jasperserver.url" value="http://10.5.49.3:8081/jasperserver/"/>
+	<property name="ireport.jasperserver.user" value="jasperadmin"/>
+	<property name="ireport.jasperserver.report.resource" value="/reports/ReportesPA/PA_RepoUI_6_CSV_files/main_jrxml"/>
+	<property name="ireport.jasperserver.reportUnit" value="/reports/ReportesPA/PA_RepoUI_6_CSV"/>
+	<property name="net.sf.jasperreports.export.csv.field.delimiter" value=";"/>
+	<parameter name="PDD" class="java.lang.Integer"/>
+	<parameter name="POLITICA" class="java.lang.String"/>
+	<queryString language="SQL">
+		<![CDATA[SELECT DISTINCT 
+fpdd.ID_PLAN_DESARROLLO||' - '||fpdd.NOMBRE_PLAN AS NOMBRE_PLAN, 
+(SELECT codigo_distrital||'-'||nombre FROM SPDD_REPORTE_ENTIDAD where codigo_distrital = fproyinv.codigo_entidad) AS ENTIDAD,
+fpolpub.politica AS POLITICA,
+fproyinv.CODIGO||'-'||fproyinv.NOMBRE AS PROY,
+(fmetap.ID_META_PRODUCTO||' - '||
+	(SELECT RESULTADO FROM SPDD_ARGUMENTO_LISTA_SIMPLE WHERE ID_ARGUMENTO = fmetap.ID_LS_VERBO)||' '||fmetap.MAGNITUD||' '||
+	(SELECT RESULTADO FROM SPDD_ARGUMENTO_LISTA_SIMPLE WHERE ID_ARGUMENTO = fmetap.ID_LS_UNIDAD_MEDIDA)||' '||fmetap.COMPLEMENTO) AS META,
+(fproyact.CONSECUTIVO||' - '||fproyact.PROCESO||' '||fproyact.MAGNITUD||' '||
+(SELECT RESULTADO FROM SPDD_ARGUMENTO_LISTA_SIMPLE WHERE ID_ARGUMENTO = fproyact.ID_LS_UNIDAD_MEDIDA)||' '||fproyact.DESCRIPCION) AS ACTIVIDAD,
+(SELECT RESULTADO FROM SPDD_ARGUMENTO_LISTA_SIMPLE WHERE ID_ARGUMENTO = factasoc.ID_LS_TIPO_ANUA) AS TIPOLOGIA,
+fubica.cod_limit||'-'||(select distinct b.nombre from SPDD_GEO_LIMIT_TX a, SPDD_GEO_LIMIT_EVW b where a.ID_GEO_LIMIT = b.OBJECTID and a.ID_GEO_LIMIT_TX = fubica.cod_limit) AS LOCALIZACION,
+fubica.ID_PA_UBICACION||' - '||fubica.DENOMINACION AS DENOMINACION,
+fubica.NOMBRE||' - '||fubica.DIRECCION AS DIRECCION,
+(SELECT ARGUMENTO FROM SPDD_PARAMETRO_GENERAl WHERE NOMBRE = 'NOMBRE_SISTEMA') AS NOMBRE_SISTEMA,
+-- ***************** Year 1 ***************** --
+fpdd.YEAR_INICIO+0 AS Y1,
+(SELECT SUM(MAGNITUD) FROM SPDD_PA_ACT_UBI_DESAGREGACION WHERE ID_DESAGREGA IN (
+	SELECT ID_DESAGREGA FROM SPDD_PA_ACT_UBI_DESAGREGA_ANUA WHERE ID_PA_UBICACION = fubica.ID_PA_UBICACION AND VIG_ORIGEN = fpdd.YEAR_INICIO AND VIGENCIA = fpdd.YEAR_INICIO+0)) AS MAG_PROG_Y1,
+(SELECT SUM(RECURSOS) FROM SPDD_PA_ACT_UBI_DESAGREGACION WHERE ID_DESAGREGA IN (
+	SELECT ID_DESAGREGA FROM SPDD_PA_ACT_UBI_DESAGREGA_ANUA WHERE ID_PA_UBICACION = fubica.ID_PA_UBICACION AND VIG_ORIGEN = fpdd.YEAR_INICIO AND VIGENCIA = fpdd.YEAR_INICIO+0)) AS REC_PROG_Y1,
+(SELECT SUM(MAGNITUD_CONT) FROM SPDD_PA_ACT_UBI_SEG_MAG_VIG WHERE ID_UBI_SEG IN (
+	SELECT ID_UBI_SEG FROM SPDD_PA_ACT_UBI_SEG_MAG WHERE ID_PA_UBICACION = fubica.ID_PA_UBICACION) AND VIGENCIA = fpdd.YEAR_INICIO+0) AS MAG_CONTR_Y1,
+(SELECT SUM(COMPROMISO) FROM SPDD_PA_ACT_UBI_SEG_MAG WHERE ID_PA_UBICACION = fubica.ID_PA_UBICACION) AS COMPROMISO_Y1,
+(SELECT SUM(MAGNITUD_ENT) FROM SPDD_PA_ACT_UBI_SEG_MAG_VIG WHERE ID_UBI_SEG IN (
+	SELECT ID_UBI_SEG FROM SPDD_PA_ACT_UBI_SEG_MAG WHERE ID_PA_UBICACION = fubica.ID_PA_UBICACION) AND VIGENCIA = fpdd.YEAR_INICIO+0) AS MAG_ENTRE_Y1,
+(SELECT SUM(GIROS) FROM SPDD_PA_ACT_UBI_SEG_MAG_VIG WHERE ID_UBI_SEG IN (
+	SELECT ID_UBI_SEG FROM SPDD_PA_ACT_UBI_SEG_MAG WHERE ID_PA_UBICACION = fubica.ID_PA_UBICACION) AND VIGENCIA = fpdd.YEAR_INICIO+0) AS GIROS_Y1,
+-- ***************** Year 2 ***************** --
+fpdd.YEAR_INICIO+1 AS Y2,
+(SELECT SUM(MAGNITUD) FROM SPDD_PA_ACT_UBI_DESAGREGACION WHERE ID_DESAGREGA IN (
+	SELECT ID_DESAGREGA FROM SPDD_PA_ACT_UBI_DESAGREGA_ANUA WHERE ID_PA_UBICACION = fubica.ID_PA_UBICACION AND VIG_ORIGEN = fpdd.YEAR_INICIO AND VIGENCIA = fpdd.YEAR_INICIO+1)) AS MAG_PROG_Y2,
+(SELECT SUM(RECURSOS) FROM SPDD_PA_ACT_UBI_DESAGREGACION WHERE ID_DESAGREGA IN (
+	SELECT ID_DESAGREGA FROM SPDD_PA_ACT_UBI_DESAGREGA_ANUA WHERE ID_PA_UBICACION = fubica.ID_PA_UBICACION AND VIG_ORIGEN = fpdd.YEAR_INICIO AND VIGENCIA = fpdd.YEAR_INICIO+1)) AS REC_PROG_Y2,
+(SELECT SUM(MAGNITUD_CONT) FROM SPDD_PA_ACT_UBI_SEG_MAG_VIG WHERE ID_UBI_SEG IN (
+	SELECT ID_UBI_SEG FROM SPDD_PA_ACT_UBI_SEG_MAG WHERE ID_PA_UBICACION = fubica.ID_PA_UBICACION) AND VIGENCIA = fpdd.YEAR_INICIO+1) AS MAG_CONTR_Y2,
+(SELECT SUM(COMPROMISO) FROM SPDD_PA_ACT_UBI_SEG_MAG WHERE ID_PA_UBICACION = fubica.ID_PA_UBICACION) AS COMPROMISO_Y2,
+(SELECT SUM(MAGNITUD_ENT) FROM SPDD_PA_ACT_UBI_SEG_MAG_VIG WHERE ID_UBI_SEG IN (
+	SELECT ID_UBI_SEG FROM SPDD_PA_ACT_UBI_SEG_MAG WHERE ID_PA_UBICACION = fubica.ID_PA_UBICACION) AND VIGENCIA = fpdd.YEAR_INICIO+1) AS MAG_ENTRE_Y2,
+(SELECT SUM(GIROS) FROM SPDD_PA_ACT_UBI_SEG_MAG_VIG WHERE ID_UBI_SEG IN (
+	SELECT ID_UBI_SEG FROM SPDD_PA_ACT_UBI_SEG_MAG WHERE ID_PA_UBICACION = fubica.ID_PA_UBICACION) AND VIGENCIA = fpdd.YEAR_INICIO+1) AS GIROS_Y2,
+-- ***************** Year 3 ***************** --
+fpdd.YEAR_INICIO+2 AS Y3,
+(SELECT SUM(MAGNITUD) FROM SPDD_PA_ACT_UBI_DESAGREGACION WHERE ID_DESAGREGA IN (
+	SELECT ID_DESAGREGA FROM SPDD_PA_ACT_UBI_DESAGREGA_ANUA WHERE ID_PA_UBICACION = fubica.ID_PA_UBICACION AND VIG_ORIGEN = fpdd.YEAR_INICIO AND VIGENCIA = fpdd.YEAR_INICIO+2)) AS MAG_PROG_Y3,
+(SELECT SUM(RECURSOS) FROM SPDD_PA_ACT_UBI_DESAGREGACION WHERE ID_DESAGREGA IN (
+	SELECT ID_DESAGREGA FROM SPDD_PA_ACT_UBI_DESAGREGA_ANUA WHERE ID_PA_UBICACION = fubica.ID_PA_UBICACION AND VIG_ORIGEN = fpdd.YEAR_INICIO AND VIGENCIA = fpdd.YEAR_INICIO+2)) AS REC_PROG_Y3,
+(SELECT SUM(MAGNITUD_CONT) FROM SPDD_PA_ACT_UBI_SEG_MAG_VIG WHERE ID_UBI_SEG IN (
+	SELECT ID_UBI_SEG FROM SPDD_PA_ACT_UBI_SEG_MAG WHERE ID_PA_UBICACION = fubica.ID_PA_UBICACION) AND VIGENCIA = fpdd.YEAR_INICIO+2) AS MAG_CONTR_Y3,
+(SELECT SUM(COMPROMISO) FROM SPDD_PA_ACT_UBI_SEG_MAG WHERE ID_PA_UBICACION = fubica.ID_PA_UBICACION) AS COMPROMISO_Y3,
+(SELECT SUM(MAGNITUD_ENT) FROM SPDD_PA_ACT_UBI_SEG_MAG_VIG WHERE ID_UBI_SEG IN (
+	SELECT ID_UBI_SEG FROM SPDD_PA_ACT_UBI_SEG_MAG WHERE ID_PA_UBICACION = fubica.ID_PA_UBICACION) AND VIGENCIA = fpdd.YEAR_INICIO+2) AS MAG_ENTRE_Y3,
+(SELECT SUM(GIROS) FROM SPDD_PA_ACT_UBI_SEG_MAG_VIG WHERE ID_UBI_SEG IN (
+	SELECT ID_UBI_SEG FROM SPDD_PA_ACT_UBI_SEG_MAG WHERE ID_PA_UBICACION = fubica.ID_PA_UBICACION) AND VIGENCIA = fpdd.YEAR_INICIO+2) AS GIROS_Y3,
+-- ***************** Year 4 ***************** --
+fpdd.YEAR_INICIO+3 AS Y4,
+(SELECT SUM(MAGNITUD) FROM SPDD_PA_ACT_UBI_DESAGREGACION WHERE ID_DESAGREGA IN (
+	SELECT ID_DESAGREGA FROM SPDD_PA_ACT_UBI_DESAGREGA_ANUA WHERE ID_PA_UBICACION = fubica.ID_PA_UBICACION AND VIG_ORIGEN = fpdd.YEAR_INICIO AND VIGENCIA = fpdd.YEAR_INICIO+3)) AS MAG_PROG_Y4,
+(SELECT SUM(RECURSOS) FROM SPDD_PA_ACT_UBI_DESAGREGACION WHERE ID_DESAGREGA IN (
+	SELECT ID_DESAGREGA FROM SPDD_PA_ACT_UBI_DESAGREGA_ANUA WHERE ID_PA_UBICACION = fubica.ID_PA_UBICACION AND VIG_ORIGEN = fpdd.YEAR_INICIO AND VIGENCIA = fpdd.YEAR_INICIO+3)) AS REC_PROG_Y4,
+(SELECT SUM(MAGNITUD_CONT) FROM SPDD_PA_ACT_UBI_SEG_MAG_VIG WHERE ID_UBI_SEG IN (
+	SELECT ID_UBI_SEG FROM SPDD_PA_ACT_UBI_SEG_MAG WHERE ID_PA_UBICACION = fubica.ID_PA_UBICACION) AND VIGENCIA = fpdd.YEAR_INICIO+3) AS MAG_CONTR_Y4,
+(SELECT SUM(COMPROMISO) FROM SPDD_PA_ACT_UBI_SEG_MAG WHERE ID_PA_UBICACION = fubica.ID_PA_UBICACION) AS COMPROMISO_Y4,
+(SELECT SUM(MAGNITUD_ENT) FROM SPDD_PA_ACT_UBI_SEG_MAG_VIG WHERE ID_UBI_SEG IN (
+	SELECT ID_UBI_SEG FROM SPDD_PA_ACT_UBI_SEG_MAG WHERE ID_PA_UBICACION = fubica.ID_PA_UBICACION) AND VIGENCIA = fpdd.YEAR_INICIO+3) AS MAG_ENTRE_Y4,
+(SELECT SUM(GIROS) FROM SPDD_PA_ACT_UBI_SEG_MAG_VIG WHERE ID_UBI_SEG IN (
+	SELECT ID_UBI_SEG FROM SPDD_PA_ACT_UBI_SEG_MAG WHERE ID_PA_UBICACION = fubica.ID_PA_UBICACION) AND VIGENCIA = fpdd.YEAR_INICIO+3) AS GIROS_Y4,
+-- ***************** Year 5 ***************** --
+fpdd.YEAR_INICIO+4 AS Y5,
+(SELECT SUM(MAGNITUD) FROM SPDD_PA_ACT_UBI_DESAGREGACION WHERE ID_DESAGREGA IN (
+	SELECT ID_DESAGREGA FROM SPDD_PA_ACT_UBI_DESAGREGA_ANUA WHERE ID_PA_UBICACION = fubica.ID_PA_UBICACION AND VIG_ORIGEN = fpdd.YEAR_INICIO AND VIGENCIA = fpdd.YEAR_INICIO+4)) AS MAG_PROG_Y5,
+(SELECT SUM(RECURSOS) FROM SPDD_PA_ACT_UBI_DESAGREGACION WHERE ID_DESAGREGA IN (
+	SELECT ID_DESAGREGA FROM SPDD_PA_ACT_UBI_DESAGREGA_ANUA WHERE ID_PA_UBICACION = fubica.ID_PA_UBICACION AND VIG_ORIGEN = fpdd.YEAR_INICIO AND VIGENCIA = fpdd.YEAR_INICIO+4)) AS REC_PROG_Y5,
+(SELECT SUM(MAGNITUD_CONT) FROM SPDD_PA_ACT_UBI_SEG_MAG_VIG WHERE ID_UBI_SEG IN (
+	SELECT ID_UBI_SEG FROM SPDD_PA_ACT_UBI_SEG_MAG WHERE ID_PA_UBICACION = fubica.ID_PA_UBICACION) AND VIGENCIA = fpdd.YEAR_INICIO+4) AS MAG_CONTR_Y5,
+(SELECT SUM(COMPROMISO) FROM SPDD_PA_ACT_UBI_SEG_MAG WHERE ID_PA_UBICACION = fubica.ID_PA_UBICACION) AS COMPROMISO_Y5,
+(SELECT SUM(MAGNITUD_ENT) FROM SPDD_PA_ACT_UBI_SEG_MAG_VIG WHERE ID_UBI_SEG IN (
+	SELECT ID_UBI_SEG FROM SPDD_PA_ACT_UBI_SEG_MAG WHERE ID_PA_UBICACION = fubica.ID_PA_UBICACION) AND VIGENCIA = fpdd.YEAR_INICIO+4) AS MAG_ENTRE_Y5,
+(SELECT SUM(GIROS) FROM SPDD_PA_ACT_UBI_SEG_MAG_VIG WHERE ID_UBI_SEG IN (
+	SELECT ID_UBI_SEG FROM SPDD_PA_ACT_UBI_SEG_MAG WHERE ID_PA_UBICACION = fubica.ID_PA_UBICACION) AND VIGENCIA = fpdd.YEAR_INICIO+4) AS GIROS_Y5
+FROM  SPDD_PDD_POLITICA_PUBLICA fpolpub 
+INNER JOIN SPDD_BP_PROY_INV_POLITICA fpinvpol ON fpinvpol.ID_POL_PUB = fpolpub.ID_POL_PUB
+INNER JOIN SPDD_BP_PROYECTO_INVERSION fproyinv ON fproyinv.ID_PROY_INVERSION = fpinvpol.ID_PROY_INVERSION
+INNER JOIN SPDD_PDD fpdd ON fpdd.ID_PLAN_DESARROLLO = fproyinv.ID_PLAN_DESARROLLO
+INNER JOIN SPDD_PA_ACT_UBI_POLITICA fpolubic ON fpolubic.ID_PROY_POLITICA = fpinvpol.ID_PROY_POLITICA
+INNER JOIN SPDD_PA_ACT_UBICACION fubica ON fubica.ID_PA_UBICACION = fpolubic.ID_PA_UBICACION
+INNER JOIN SPDD_PA_ACTIVIDAD_ASOCIADA factasoc ON fubica.ID_PA_ACTIVIDAD = factasoc.ID_PA_ACTIVIDAD 
+INNER JOIN SPDD_BP_PROY_INV_ACTIVIDAD fproyact ON factasoc.ID_ACTIVIDAD = fproyact.ID_ACTIVIDAD 
+INNER JOIN SPDD_BP_PROY_INV_PRODUCTO fproyprod ON fproyact.ID_PRODUCTO = fproyprod.ID_PRODUCTO 
+INNER JOIN SPDD_BP_PROY_INV_META_PLAN fproymetap ON fproyprod.ID_PROY_META_PLAN = fproymetap.ID_PROY_META_PLAN 
+INNER JOIN SPDD_PDD_META_PRODUCTO fmetap ON fmetap.ID_META_PRODUCTO = fproymetap.ID_META_PRODUCTO 
+INNER JOIN SPDD_BP_PROY_INV_ESPECIF fproyespe ON fproymetap.ID_PROY_OBJ_ESPECIF = fproyespe.ID_PROY_OBJ_ESPECIF 
+WHERE fpdd.id_plan_desarrollo = $P{PDD}
+AND fproyinv.VERSION = (SELECT MAX (VERSION) FROM SPDD_PA_PROY_INV_ASOCIADO WHERE CODIGO = fproyinv.CODIGO)
+AND NVL(fpolpub.COD_POLITICA,0) = CASE WHEN $P{POLITICA} IS NULL THEN NVL(fpolpub.COD_POLITICA,0) ELSE $P{POLITICA} END
+ORDER BY POLITICA, PROY, ACTIVIDAD, ENTIDAD, TIPOLOGIA, LOCALIZACION, DENOMINACION, DIRECCION]]>
+	</queryString>
+	<field name="NOMBRE_PLAN" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="NOMBRE_PLAN"/>
+		<property name="com.jaspersoft.studio.field.label" value="NOMBRE_PLAN"/>
+	</field>
+	<field name="ENTIDAD" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="ENTIDAD"/>
+		<property name="com.jaspersoft.studio.field.label" value="ENTIDAD"/>
+	</field>
+	<field name="POLITICA" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="POLITICA"/>
+		<property name="com.jaspersoft.studio.field.label" value="POLITICA"/>
+	</field>
+	<field name="PROY" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="PROY"/>
+		<property name="com.jaspersoft.studio.field.label" value="PROY"/>
+	</field>
+	<field name="META" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="META"/>
+		<property name="com.jaspersoft.studio.field.label" value="META"/>
+	</field>
+	<field name="ACTIVIDAD" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="ACTIVIDAD"/>
+		<property name="com.jaspersoft.studio.field.label" value="ACTIVIDAD"/>
+	</field>
+	<field name="TIPOLOGIA" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="TIPOLOGIA"/>
+		<property name="com.jaspersoft.studio.field.label" value="TIPOLOGIA"/>
+	</field>
+	<field name="LOCALIZACION" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="LOCALIZACION"/>
+		<property name="com.jaspersoft.studio.field.label" value="LOCALIZACION"/>
+	</field>
+	<field name="DENOMINACION" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="DENOMINACION"/>
+		<property name="com.jaspersoft.studio.field.label" value="DENOMINACION"/>
+	</field>
+	<field name="DIRECCION" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="DIRECCION"/>
+		<property name="com.jaspersoft.studio.field.label" value="DIRECCION"/>
+	</field>
+	<field name="NOMBRE_SISTEMA" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="NOMBRE_SISTEMA"/>
+		<property name="com.jaspersoft.studio.field.label" value="NOMBRE_SISTEMA"/>
+	</field>
+	<field name="Y1" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="Y1"/>
+		<property name="com.jaspersoft.studio.field.label" value="Y1"/>
+	</field>
+	<field name="MAG_PROG_Y1" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="MAG_PROG_Y1"/>
+		<property name="com.jaspersoft.studio.field.label" value="MAG_PROG_Y1"/>
+	</field>
+	<field name="REC_PROG_Y1" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="REC_PROG_Y1"/>
+		<property name="com.jaspersoft.studio.field.label" value="REC_PROG_Y1"/>
+	</field>
+	<field name="MAG_CONTR_Y1" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="MAG_CONTR_Y1"/>
+		<property name="com.jaspersoft.studio.field.label" value="MAG_CONTR_Y1"/>
+	</field>
+	<field name="COMPROMISO_Y1" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="COMPROMISO_Y1"/>
+		<property name="com.jaspersoft.studio.field.label" value="COMPROMISO_Y1"/>
+	</field>
+	<field name="MAG_ENTRE_Y1" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="MAG_ENTRE_Y1"/>
+		<property name="com.jaspersoft.studio.field.label" value="MAG_ENTRE_Y1"/>
+	</field>
+	<field name="GIROS_Y1" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="GIROS_Y1"/>
+		<property name="com.jaspersoft.studio.field.label" value="GIROS_Y1"/>
+	</field>
+	<field name="Y2" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="Y2"/>
+		<property name="com.jaspersoft.studio.field.label" value="Y2"/>
+	</field>
+	<field name="MAG_PROG_Y2" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="MAG_PROG_Y2"/>
+		<property name="com.jaspersoft.studio.field.label" value="MAG_PROG_Y2"/>
+	</field>
+	<field name="REC_PROG_Y2" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="REC_PROG_Y2"/>
+		<property name="com.jaspersoft.studio.field.label" value="REC_PROG_Y2"/>
+	</field>
+	<field name="MAG_CONTR_Y2" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="MAG_CONTR_Y2"/>
+		<property name="com.jaspersoft.studio.field.label" value="MAG_CONTR_Y2"/>
+	</field>
+	<field name="COMPROMISO_Y2" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="COMPROMISO_Y2"/>
+		<property name="com.jaspersoft.studio.field.label" value="COMPROMISO_Y2"/>
+	</field>
+	<field name="MAG_ENTRE_Y2" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="MAG_ENTRE_Y2"/>
+		<property name="com.jaspersoft.studio.field.label" value="MAG_ENTRE_Y2"/>
+	</field>
+	<field name="GIROS_Y2" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="GIROS_Y2"/>
+		<property name="com.jaspersoft.studio.field.label" value="GIROS_Y2"/>
+	</field>
+	<field name="Y3" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="Y3"/>
+		<property name="com.jaspersoft.studio.field.label" value="Y3"/>
+	</field>
+	<field name="MAG_PROG_Y3" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="MAG_PROG_Y3"/>
+		<property name="com.jaspersoft.studio.field.label" value="MAG_PROG_Y3"/>
+	</field>
+	<field name="REC_PROG_Y3" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="REC_PROG_Y3"/>
+		<property name="com.jaspersoft.studio.field.label" value="REC_PROG_Y3"/>
+	</field>
+	<field name="MAG_CONTR_Y3" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="MAG_CONTR_Y3"/>
+		<property name="com.jaspersoft.studio.field.label" value="MAG_CONTR_Y3"/>
+	</field>
+	<field name="COMPROMISO_Y3" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="COMPROMISO_Y3"/>
+		<property name="com.jaspersoft.studio.field.label" value="COMPROMISO_Y3"/>
+	</field>
+	<field name="MAG_ENTRE_Y3" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="MAG_ENTRE_Y3"/>
+		<property name="com.jaspersoft.studio.field.label" value="MAG_ENTRE_Y3"/>
+	</field>
+	<field name="GIROS_Y3" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="GIROS_Y3"/>
+		<property name="com.jaspersoft.studio.field.label" value="GIROS_Y3"/>
+	</field>
+	<field name="Y4" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="Y4"/>
+		<property name="com.jaspersoft.studio.field.label" value="Y4"/>
+	</field>
+	<field name="MAG_PROG_Y4" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="MAG_PROG_Y4"/>
+		<property name="com.jaspersoft.studio.field.label" value="MAG_PROG_Y4"/>
+	</field>
+	<field name="REC_PROG_Y4" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="REC_PROG_Y4"/>
+		<property name="com.jaspersoft.studio.field.label" value="REC_PROG_Y4"/>
+	</field>
+	<field name="MAG_CONTR_Y4" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="MAG_CONTR_Y4"/>
+		<property name="com.jaspersoft.studio.field.label" value="MAG_CONTR_Y4"/>
+	</field>
+	<field name="COMPROMISO_Y4" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="COMPROMISO_Y4"/>
+		<property name="com.jaspersoft.studio.field.label" value="COMPROMISO_Y4"/>
+	</field>
+	<field name="MAG_ENTRE_Y4" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="MAG_ENTRE_Y4"/>
+		<property name="com.jaspersoft.studio.field.label" value="MAG_ENTRE_Y4"/>
+	</field>
+	<field name="GIROS_Y4" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="GIROS_Y4"/>
+		<property name="com.jaspersoft.studio.field.label" value="GIROS_Y4"/>
+	</field>
+	<field name="Y5" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="Y5"/>
+		<property name="com.jaspersoft.studio.field.label" value="Y5"/>
+	</field>
+	<field name="MAG_PROG_Y5" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="MAG_PROG_Y5"/>
+		<property name="com.jaspersoft.studio.field.label" value="MAG_PROG_Y5"/>
+	</field>
+	<field name="REC_PROG_Y5" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="REC_PROG_Y5"/>
+		<property name="com.jaspersoft.studio.field.label" value="REC_PROG_Y5"/>
+	</field>
+	<field name="MAG_CONTR_Y5" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="MAG_CONTR_Y5"/>
+		<property name="com.jaspersoft.studio.field.label" value="MAG_CONTR_Y5"/>
+	</field>
+	<field name="COMPROMISO_Y5" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="COMPROMISO_Y5"/>
+		<property name="com.jaspersoft.studio.field.label" value="COMPROMISO_Y5"/>
+	</field>
+	<field name="MAG_ENTRE_Y5" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="MAG_ENTRE_Y5"/>
+		<property name="com.jaspersoft.studio.field.label" value="MAG_ENTRE_Y5"/>
+	</field>
+	<field name="GIROS_Y5" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="GIROS_Y5"/>
+		<property name="com.jaspersoft.studio.field.label" value="GIROS_Y5"/>
+	</field>
+	<title>
+		<band height="30">
+			<staticText>
+				<reportElement stretchType="ElementGroupHeight" x="0" y="0" width="100" height="30" uuid="171133c1-9454-4a20-bf40-089a65da642c">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="0af94a95-6ac5-453b-9bd6-d31e8c64f3d1"/>
+				</reportElement>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Nombre PDD]]></text>
+			</staticText>
+			<staticText>
+				<reportElement stretchType="ElementGroupHeight" x="100" y="0" width="100" height="30" uuid="713681b5-537a-4122-9740-450b95e1c461">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="0af94a95-6ac5-453b-9bd6-d31e8c64f3d1"/>
+				</reportElement>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Entidad]]></text>
+			</staticText>
+			<staticText>
+				<reportElement stretchType="ElementGroupHeight" x="300" y="0" width="100" height="30" uuid="8d959cf4-9fa0-4014-b19a-beeb18914c6d">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="0af94a95-6ac5-453b-9bd6-d31e8c64f3d1"/>
+				</reportElement>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Proyecto]]></text>
+			</staticText>
+			<staticText>
+				<reportElement stretchType="ElementGroupHeight" x="400" y="0" width="100" height="30" uuid="dac62222-5da7-4ebd-a2a4-8a88f9d90a19">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="0af94a95-6ac5-453b-9bd6-d31e8c64f3d1"/>
+				</reportElement>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Meta Plan de Desarrollo]]></text>
+			</staticText>
+			<staticText>
+				<reportElement stretchType="ElementGroupHeight" x="500" y="0" width="100" height="30" uuid="88c1cc37-ced0-4e63-bed1-fd76bcc001c5">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="0af94a95-6ac5-453b-9bd6-d31e8c64f3d1"/>
+				</reportElement>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Actividad]]></text>
+			</staticText>
+			<staticText>
+				<reportElement stretchType="ElementGroupHeight" x="600" y="0" width="100" height="30" uuid="447d3da3-bb44-4020-b595-f3d047b99d94">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="0af94a95-6ac5-453b-9bd6-d31e8c64f3d1"/>
+				</reportElement>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Tipo de anualización]]></text>
+			</staticText>
+			<staticText>
+				<reportElement stretchType="ElementGroupHeight" x="700" y="0" width="100" height="30" uuid="1cdfc022-63ec-4df3-a07b-b1a4270cd084">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="0af94a95-6ac5-453b-9bd6-d31e8c64f3d1"/>
+				</reportElement>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Localización]]></text>
+			</staticText>
+			<staticText>
+				<reportElement stretchType="ElementGroupHeight" x="800" y="0" width="100" height="30" uuid="a630e7b6-5ff6-46c1-a455-ea163c2999e4">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="0af94a95-6ac5-453b-9bd6-d31e8c64f3d1"/>
+				</reportElement>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Denominación]]></text>
+			</staticText>
+			<staticText>
+				<reportElement stretchType="ElementGroupHeight" x="900" y="0" width="100" height="30" uuid="b034c1fb-2ddd-4d36-a482-4e31abcc1191">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="0af94a95-6ac5-453b-9bd6-d31e8c64f3d1"/>
+				</reportElement>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Dirección]]></text>
+			</staticText>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="1000" y="0" width="100" height="30" uuid="25ab4ee3-6814-432f-9fd4-6e88557a2360"/>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Magnitud programada "+$F{Y1}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="1100" y="0" width="100" height="30" uuid="19dd3af9-d432-4703-8581-c498bef332c2"/>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Recursos programados "+$F{Y1}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="1200" y="0" width="100" height="30" uuid="b1ccd81f-efb2-4ed8-953c-3ac94a987eb6"/>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Magnitud contratada "+$F{Y1}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="1300" y="0" width="100" height="30" uuid="ca1fdba9-3e3b-4abd-a447-51b6da20d8b2"/>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Compromisos "+$F{Y1}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="1400" y="0" width="100" height="30" uuid="cf5a8819-cd06-4185-84c2-780f1091b03b"/>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Magnitud entregada "+$F{Y1}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="1500" y="0" width="100" height="30" uuid="e13d16a6-efda-451e-b3b7-b24dd5a09fe3"/>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Giros "+$F{Y1}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="1600" y="0" width="100" height="30" uuid="2fca535d-69cd-40f6-a335-33709d2f0496"/>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Magnitud programada "+$F{Y2}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="1700" y="0" width="100" height="30" uuid="c253b4f8-90d9-458c-a19a-a9a5e4c4a112"/>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Recursos programados "+$F{Y2}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="1800" y="0" width="100" height="30" uuid="bb1361ff-475b-487d-a443-c0551fea4dd8"/>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Magnitud contratada "+$F{Y2}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="1900" y="0" width="100" height="30" uuid="496a0172-8e17-4774-aaf6-fd1fce3f6297"/>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Compromisos "+$F{Y2}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="2000" y="0" width="100" height="30" uuid="12f73511-1a2a-426c-bf64-99857cf51966"/>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Magnitud entregada "+$F{Y2}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="2100" y="0" width="100" height="30" uuid="e0d5b48c-0efe-4d9a-8c69-fdfa192e716c"/>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Giros "+$F{Y2}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="2200" y="0" width="100" height="30" uuid="04c04247-370b-4d40-a83b-cf7a06a0ba9d"/>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Magnitud programada "+$F{Y3}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="2300" y="0" width="100" height="30" uuid="bf641f47-5e82-4e1c-bda8-f65e31ebfac3"/>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Recursos programados "+$F{Y3}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="2400" y="0" width="100" height="30" uuid="b6f4678a-fe04-4002-ab7d-2a06c2b0dadf"/>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Magnitud contratada "+$F{Y3}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="2500" y="0" width="100" height="30" uuid="65245f92-7a34-482c-8aa7-17dcd9b045cb"/>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Compromisos "+$F{Y3}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="2600" y="0" width="100" height="30" uuid="2c9dd337-d679-413b-8755-21d9ebb805e1"/>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Magnitud entregada "+$F{Y3}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="2700" y="0" width="100" height="30" uuid="febd3d96-845e-4c77-9bd3-09a635876e42"/>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Giros "+$F{Y3}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="2800" y="0" width="100" height="30" uuid="90999c20-db23-4f49-8206-4bbbc27a68aa"/>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Magnitud programada "+$F{Y4}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="2900" y="0" width="100" height="30" uuid="850a1af7-68f9-45d4-b766-986577d1ea69"/>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Recursos programados "+$F{Y4}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="3000" y="0" width="100" height="30" uuid="99c00beb-74f1-44df-86c7-64ead4b5c76a"/>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Magnitud contratada "+$F{Y4}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="3100" y="0" width="100" height="30" uuid="59a73e31-c1b8-4749-90c6-57d77f299a01"/>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Compromisos "+$F{Y4}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="3200" y="0" width="100" height="30" uuid="3f90fd07-ea88-4f79-b541-816657f3fe1d"/>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Magnitud entregada "+$F{Y4}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="3300" y="0" width="100" height="30" uuid="04d7e540-e850-453c-be9b-fc8c9faddd1c"/>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Giros "+$F{Y4}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="3400" y="0" width="100" height="30" uuid="67240dea-e116-4708-8b94-26ff8e5f05c6"/>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Magnitud programada "+$F{Y5}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="3500" y="0" width="100" height="30" uuid="f2ee84ad-8098-46ca-a34a-8cd96fc40dbf"/>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Recursos programados "+$F{Y5}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="3600" y="0" width="100" height="30" uuid="a84774f4-158c-4504-a0c8-35ccac146b7a"/>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Magnitud contratada "+$F{Y5}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="3700" y="0" width="100" height="30" uuid="9050f425-f9f1-47f3-9116-8982c8784a0f"/>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Compromisos "+$F{Y5}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="3800" y="0" width="100" height="30" uuid="fcdc36c5-d136-4dec-908a-2cce8ffc07c2"/>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Magnitud entregada "+$F{Y5}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="3900" y="0" width="100" height="30" uuid="25e68121-4f64-4dbe-9135-759183a1e8ba"/>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Giros "+$F{Y5}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement stretchType="ElementGroupHeight" x="200" y="0" width="100" height="30" uuid="1f3d8ec0-ba5e-4818-a76c-1c562369717c">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="0af94a95-6ac5-453b-9bd6-d31e8c64f3d1"/>
+				</reportElement>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Política]]></text>
+			</staticText>
+		</band>
+	</title>
+	<detail>
+		<band height="30" splitType="Stretch">
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="0" y="0" width="100" height="30" uuid="602c7540-2134-43cf-b486-ffe6114974cf">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="0af94a95-6ac5-453b-9bd6-d31e8c64f3d1"/>
+				</reportElement>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{NOMBRE_PLAN}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="100" y="0" width="100" height="30" uuid="1d3dbd96-5a43-45a9-894d-fbb2b1e97007">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="53330028-ca8b-4512-a79c-fedd012c1bd4"/>
+				</reportElement>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{ENTIDAD}==null)?"-":$F{ENTIDAD}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="300" y="0" width="100" height="30" uuid="c9ac21e1-97a3-4f07-a3b4-4476a3396614">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="53330028-ca8b-4512-a79c-fedd012c1bd4"/>
+				</reportElement>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{PROY}==null)?"-":$F{PROY}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="400" y="0" width="100" height="30" uuid="cf39529d-852f-473d-944d-8957025c0c69">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="53330028-ca8b-4512-a79c-fedd012c1bd4"/>
+				</reportElement>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{META}==null)?"-":$F{META}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="500" y="0" width="100" height="30" uuid="6bc997bf-1732-4a95-99bc-04f9d917edca">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="53330028-ca8b-4512-a79c-fedd012c1bd4"/>
+				</reportElement>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{ACTIVIDAD}==null)?"-":$F{ACTIVIDAD}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="600" y="0" width="100" height="30" uuid="575f3d5f-7887-438c-9eb8-b4f458cc163b">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="53330028-ca8b-4512-a79c-fedd012c1bd4"/>
+				</reportElement>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{TIPOLOGIA}==null)?"-":$F{TIPOLOGIA}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="700" y="0" width="100" height="30" uuid="256b695e-a0bb-4a42-8652-dce381faba24">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="53330028-ca8b-4512-a79c-fedd012c1bd4"/>
+				</reportElement>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{LOCALIZACION}==null)?"-":$F{LOCALIZACION}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="800" y="0" width="100" height="30" uuid="b8b7a32a-4f43-4803-97e5-95c395d9154d">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="53330028-ca8b-4512-a79c-fedd012c1bd4"/>
+				</reportElement>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{DENOMINACION}==null)?"-":$F{DENOMINACION}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="900" y="0" width="100" height="30" uuid="9ef4fb7b-9c2b-4617-841f-f3188317a8a5">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="53330028-ca8b-4512-a79c-fedd012c1bd4"/>
+				</reportElement>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{DIRECCION}==null)?"-":$F{DIRECCION}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="1000" y="0" width="100" height="30" uuid="d2cccad1-541c-44b4-bb42-a21c72a52750">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="53330028-ca8b-4512-a79c-fedd012c1bd4"/>
+				</reportElement>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{MAG_PROG_Y1}==null)?"-":$F{MAG_PROG_Y1}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="1100" y="0" width="100" height="30" uuid="b755412e-bad4-47de-88e6-5a92546962e0">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="53330028-ca8b-4512-a79c-fedd012c1bd4"/>
+				</reportElement>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{REC_PROG_Y1}==null)?"-":$F{REC_PROG_Y1}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="1200" y="0" width="100" height="30" uuid="5d587f64-6254-4372-a68e-de4f1bbdaabe">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="53330028-ca8b-4512-a79c-fedd012c1bd4"/>
+				</reportElement>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{MAG_CONTR_Y1}==null)?"-":$F{MAG_CONTR_Y1}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="1300" y="0" width="100" height="30" uuid="5287f511-95a6-4b68-8771-d6bb90b7d8e0">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="53330028-ca8b-4512-a79c-fedd012c1bd4"/>
+				</reportElement>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{COMPROMISO_Y1}==null)?"-":$F{COMPROMISO_Y1}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="1400" y="0" width="100" height="30" uuid="2edbc41b-b19d-4110-84e8-9eb0a20f096a">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="53330028-ca8b-4512-a79c-fedd012c1bd4"/>
+				</reportElement>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{MAG_ENTRE_Y1}==null)?"-":$F{MAG_ENTRE_Y1}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="1500" y="0" width="100" height="30" uuid="d2560256-bf70-4078-9622-9d28f3ce7f41">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="53330028-ca8b-4512-a79c-fedd012c1bd4"/>
+				</reportElement>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{GIROS_Y1}==null)?"-":$F{GIROS_Y1}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="1600" y="0" width="100" height="30" uuid="d8f1923c-9357-4426-af70-e1570e54fa44">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="53330028-ca8b-4512-a79c-fedd012c1bd4"/>
+				</reportElement>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{MAG_PROG_Y2}==null)?"-":$F{MAG_PROG_Y2}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="1700" y="0" width="100" height="30" uuid="6522f121-3cd0-4e1b-8fc6-163e66f03194">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="53330028-ca8b-4512-a79c-fedd012c1bd4"/>
+				</reportElement>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{REC_PROG_Y2}==null)?"-":$F{REC_PROG_Y2}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="1800" y="0" width="100" height="30" uuid="6bd36a2c-2e94-4cad-a0fd-396a8c97a49c">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="53330028-ca8b-4512-a79c-fedd012c1bd4"/>
+				</reportElement>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{MAG_CONTR_Y2}==null)?"-":$F{MAG_CONTR_Y2}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="1900" y="0" width="100" height="30" uuid="61387c2a-bde4-43d9-807a-0e0d5f2b32f1">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="53330028-ca8b-4512-a79c-fedd012c1bd4"/>
+				</reportElement>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{COMPROMISO_Y2}==null)?"-":$F{COMPROMISO_Y2}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="2000" y="0" width="100" height="30" uuid="aa9d3717-ddfc-4d1e-bcb5-fde5866cdd11">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="53330028-ca8b-4512-a79c-fedd012c1bd4"/>
+				</reportElement>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{MAG_ENTRE_Y2}==null)?"-":$F{MAG_ENTRE_Y2}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="2100" y="0" width="100" height="30" uuid="c1b8d108-d439-46fb-bf48-2884f43ba482">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="53330028-ca8b-4512-a79c-fedd012c1bd4"/>
+				</reportElement>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{GIROS_Y2}==null)?"-":$F{GIROS_Y2}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="2200" y="0" width="100" height="30" uuid="0a92e0a7-f484-4e7b-bfb3-9a74f31710cc">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="53330028-ca8b-4512-a79c-fedd012c1bd4"/>
+				</reportElement>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{MAG_PROG_Y3}==null)?"-":$F{MAG_PROG_Y3}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="2300" y="0" width="100" height="30" uuid="2e0626c7-930f-42cb-8e47-ad0728399daf">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="53330028-ca8b-4512-a79c-fedd012c1bd4"/>
+				</reportElement>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{REC_PROG_Y3}==null)?"-":$F{REC_PROG_Y3}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="2400" y="0" width="100" height="30" uuid="a8a523f2-3d0e-4dcc-9051-4a1cef3c0a17">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="53330028-ca8b-4512-a79c-fedd012c1bd4"/>
+				</reportElement>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{MAG_CONTR_Y3}==null)?"-":$F{MAG_CONTR_Y3}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="2500" y="0" width="100" height="30" uuid="7e081ca5-ebf3-4610-b636-172e4e8cc149">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="53330028-ca8b-4512-a79c-fedd012c1bd4"/>
+				</reportElement>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{COMPROMISO_Y3}==null)?"-":$F{COMPROMISO_Y3}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="2600" y="0" width="100" height="30" uuid="5409331e-d2b5-400a-abdd-a15cb874e75a">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="53330028-ca8b-4512-a79c-fedd012c1bd4"/>
+				</reportElement>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{MAG_ENTRE_Y3}==null)?"-":$F{MAG_ENTRE_Y3}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="2700" y="0" width="100" height="30" uuid="3d805ece-b52c-4117-83a1-c8eaf1334d17">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="53330028-ca8b-4512-a79c-fedd012c1bd4"/>
+				</reportElement>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{GIROS_Y3}==null)?"-":$F{GIROS_Y3}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="2800" y="0" width="100" height="30" uuid="ed48a0a3-cc50-48f8-89e2-fc2ce0559f78">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="53330028-ca8b-4512-a79c-fedd012c1bd4"/>
+				</reportElement>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{MAG_PROG_Y4}==null)?"-":$F{MAG_PROG_Y4}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="2900" y="0" width="100" height="30" uuid="14685221-31f8-45e3-a3cd-f27068cdcee3">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="53330028-ca8b-4512-a79c-fedd012c1bd4"/>
+				</reportElement>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{REC_PROG_Y4}==null)?"-":$F{REC_PROG_Y4}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="3000" y="0" width="100" height="30" uuid="f434bbd5-f004-4fd2-b924-6d1f8e8e521e">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="53330028-ca8b-4512-a79c-fedd012c1bd4"/>
+				</reportElement>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{MAG_CONTR_Y4}==null)?"-":$F{MAG_CONTR_Y4}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="3100" y="0" width="100" height="30" uuid="7d81e21d-58a3-4bd3-ba8b-485c41df3dcc">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="53330028-ca8b-4512-a79c-fedd012c1bd4"/>
+				</reportElement>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{COMPROMISO_Y4}==null)?"-":$F{COMPROMISO_Y4}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="3200" y="0" width="100" height="30" uuid="efb3b753-ed2a-4713-aba1-c3a9173dafa5">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="53330028-ca8b-4512-a79c-fedd012c1bd4"/>
+				</reportElement>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{MAG_ENTRE_Y4}==null)?"-":$F{MAG_ENTRE_Y4}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="3300" y="0" width="100" height="30" uuid="800ca61b-a5ef-41a9-872d-81749fee2c60">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="53330028-ca8b-4512-a79c-fedd012c1bd4"/>
+				</reportElement>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{GIROS_Y4}==null)?"-":$F{GIROS_Y4}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="3400" y="0" width="100" height="30" uuid="60779363-7183-4e7d-ac22-9fcbcd6de35b">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="53330028-ca8b-4512-a79c-fedd012c1bd4"/>
+				</reportElement>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{MAG_PROG_Y5}==null)?"-":$F{MAG_PROG_Y5}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="3500" y="0" width="100" height="30" uuid="02044669-caf1-4074-9798-bf54bb36301c">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="53330028-ca8b-4512-a79c-fedd012c1bd4"/>
+				</reportElement>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{REC_PROG_Y5}==null)?"-":$F{REC_PROG_Y5}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="3600" y="0" width="100" height="30" uuid="7f94c215-ec65-49bb-94df-b5190c204df7">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="53330028-ca8b-4512-a79c-fedd012c1bd4"/>
+				</reportElement>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{MAG_CONTR_Y5}==null)?"-":$F{MAG_CONTR_Y5}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="3700" y="0" width="100" height="30" uuid="450fda17-bec8-41b5-9e62-5f07aebf1145">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="53330028-ca8b-4512-a79c-fedd012c1bd4"/>
+				</reportElement>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{COMPROMISO_Y5}==null)?"-":$F{COMPROMISO_Y5}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="3800" y="0" width="100" height="30" uuid="54607f69-be9c-4e46-b9c0-2329a1c93bd1">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="53330028-ca8b-4512-a79c-fedd012c1bd4"/>
+				</reportElement>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{MAG_ENTRE_Y5}==null)?"-":$F{MAG_ENTRE_Y5}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="3900" y="0" width="100" height="30" uuid="3a0bbd4f-0ac6-4079-810e-372b773e386a">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="53330028-ca8b-4512-a79c-fedd012c1bd4"/>
+				</reportElement>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{GIROS_Y5}==null)?"-":$F{GIROS_Y5}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="200" y="0" width="100" height="30" uuid="acd763f5-e230-49e4-a07a-8a0ea4b68637">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="53330028-ca8b-4512-a79c-fedd012c1bd4"/>
+				</reportElement>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{POLITICA}==null)?"-":$F{POLITICA}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

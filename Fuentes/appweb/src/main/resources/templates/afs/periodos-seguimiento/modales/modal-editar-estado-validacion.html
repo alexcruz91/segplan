@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+	<title>Insert title here</title>
+</head>
+<link rel="stylesheet" type="text/css" th:href="@{/css/modal/modal.css}">
+<link th:href="@{/css/modal/select2.css}" rel="stylesheet">
+<script src="js/ext/select2.min.js"></script>
+
+<body>
+	<div class="modal fade" id="modalEditarEstadoValidacion" tabindex="-1" role="dialog"
+		aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+		<div class="modal-dialog modal-dialog-centered" role="document">
+
+			<div class="modal-content">
+
+				<div class="modal-header bg2 d-flex align-items-center">
+					<img class="m-0" id="logo-segPlan" src="/Segplan/css/img/icono-seg.png">
+					<span type="button" class="tituloEje m-0">Editar estado de validación</span>
+
+					<button type="button" class="close m-0" data-dismiss="modal" aria-label="Close">
+						<span aria-hidden="true">×</span>
+					</button>
+				</div>
+
+				<div class="modal-body">
+					<form id="formularioEditarValidado" method="get">
+						<input type="hidden" class="form-control" id="idValidacion" name="idValidacion">
+						<input type="hidden" class="form-control" id="idValidacionAux" name="validado" value="0">
+						<input type="hidden" class="form-control" id="idPlanificacion" name="idPlanificacion">
+						<input type="hidden" class="form-control" id="codigoEntidad" name="codigoEntidad">
+						<div class="form-container2">
+							<div class="row">
+								<div class="col-sm-8">
+									<label for="ubicacionInversion">Validado: </label>
+									<input type="checkbox" class="checkI" id="idValidadoCheck">
+								</div>
+							</div>
+
+							<div class="row mt-1">
+								<div class="col-sm-12">
+									<div class="form-group">
+										<div class="texto">
+											<label for="exampleFormControlTextarea1">Observaciones:*</label>
+
+											<textarea class="form-control" style="border: 1px solid #00529C;
+																	border-radius: 10px;
+																	font-size: 12px;
+																	height: 100px; align-content: flex-start;" id="idDescripcion" name="observaciones" rows="3"></textarea>
+										</div>
+									</div>
+								</div>
+							</div>
+
+							<br>
+							<div class="hr"></div>
+							<br>
+							<div class="float-right">
+								<a href="#" data-dismiss="modal" id="cancelar">Cancelar</a><span>&nbsp;&nbsp;</span>
+								<button class="agregarIndicadorMpPdd" name="btnAgregarNivel1" type="submit"
+									id="boton-modal">
+									<img src="css/img/icono-guardar.png" class="guardar"
+										alt="Icono guardar">&nbsp;&nbsp;Guardar
+								</button>
+							</div>
+						</div>
+					</form>
+				</div>
+			</div>
+
+		</div>
+	</div>
+	</div>
+</body>
+<script th:inline="javascript">
+
+
+	$(document).ready(function () {
+		$('.js-example-basic-single').select2({
+			language: {
+
+				noResults: function () {
+
+					return "No hay resultado";
+				},
+				searching: function () {
+
+					return "Buscando..";
+				}
+			}
+		});
+
+		
+		$(document).on('submit', '#formularioEditarValidado', function (e) {
+			e.preventDefault();
+			let observaciones = $("#idDescripcion").val();
+			console.log("EDITAR"+observaciones.length+"fin")
+			observaciones = observaciones.trim();
+			if(observaciones != ""){
+				if(observaciones.length <= 200){		
+			var data = $(this).serialize();
+			let promesa = $.ajax({
+				type: "POST",
+				url: "/Segplan/modificar_estado_entidad_validacion",
+				data: data,
+
+				beforeSend: function(){
+									Swal.fire({
+							                  title: 'Cargando...',
+							                  allowOutsideClick: () => !Swal.isLoading(),
+							                  onBeforeOpen: () => {
+							                    Swal.showLoading();
+							                  }
+							                });
+								},
+
+				success: function (response) {
+			
+				}
+			});
+
+			$.when(promesa).done(function (response) {
+
+				Swal.fire({
+					title: '¡Información!',
+					text: response.msgRespuesta,
+					confirmButtonText: 'Aceptar',
+					allowOutsideClick: () => false
+					
+				}).then((result) => {
+					if (result.value) {
+						if (response.codigoRespuesta == 200) {
+							$("#idTablaEstadoValidacion").DataTable().destroy();
+							$("#idTablaEstadoValidacion tbody").empty();
+							listarEstadosDeValidacion();
+							$('#modalEditarEstadoValidacion').modal('hide');
+						}
+					}
+				})
+
+
+			})
+				}else{
+					Swal.fire({
+						title: '¡Información!',
+						text: "El campo no debe tener mas de 200 caracteres",
+						confirmButtonText: 'Aceptar',
+						allowOutsideClick: () => false
+					});
+				
+				$("#idDescripcion").addClass('requerido');
+
+				}
+		}else{
+			
+                Swal.fire({
+                    title: '¡Información!',
+                    text: "Existen campos obligatorios que no se han registrado",
+                    confirmButtonText: 'Aceptar',
+                    allowOutsideClick: () => false
+				});
+				
+				$("#idDescripcion").addClass('requerido');
+				
+		}
+		});
+
+		$('#idValidadoCheck').click(function () {
+
+			var isChecked = document.getElementById('idValidadoCheck').checked;
+			console.log(isChecked);
+			if (isChecked) {
+				document.getElementById('idValidacionAux').value = 1;
+			} else if (!isChecked) {
+				document.getElementById('idValidacionAux').value = 0;
+			}
+
+		});
+
+	});
+
+
+</script>
+
+</html>

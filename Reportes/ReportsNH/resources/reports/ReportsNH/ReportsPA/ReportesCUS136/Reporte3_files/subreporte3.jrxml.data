@@ -1,0 +1,262 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.20.0.final using JasperReports Library version 6.4.3  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="subreporte3" pageWidth="800" pageHeight="842" columnWidth="800" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="2a1bf0cd-9d29-4917-9125-1192a63c3548">
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="New Data Adapter "/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w1" value="377"/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w2" value="612"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="com.jaspersoft.studio.unit." value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.pageHeight" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.pageWidth" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.topMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.bottomMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.leftMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.rightMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.columnWidth" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.columnSpacing" value="pixel"/>
+	<property name="ireport.jasperserver.url" value="http://10.5.49.3:8081/jasperserver/"/>
+	<property name="ireport.jasperserver.user" value="jasperadmin"/>
+	<property name="ireport.jasperserver.report.resource" value="/reports/ReportsNH/ReportsPA/ReportesCUS136/Reporte3_files/subreporte3.jrxml"/>
+	<property name="ireport.jasperserver.reportUnit" value="/reports/ReportsNH/ReportsPA/ReportesCUS136/Reporte3"/>
+	<parameter name="ID_PROY_INVERSION" class="java.math.BigDecimal"/>
+	<parameter name="VIGENCIA" class="java.lang.Long"/>
+	<parameter name="SUB_TEMPLATE1" class="net.sf.jasperreports.engine.JasperReport"/>
+	<queryString>
+		<![CDATA[SELECT DISTINCT
+ sbpia.id_actividad,
+ sbpia.consecutivo
+ || '.'
+ ||	sbpia.proceso
+ || ' '
+ ||	sbpia.magnitud || ' ' || argunidad.RESULTADO 
+ || ' '
+ || sbpia.descripcion actividad
+ FROM SPDD_BP_PROYECTO_INVERSION sbpi
+ INNER JOIN SPDD_BP_PROY_INV_ESPECIF spbpie ON spbpie.ID_PROY_INVERSION = sbpi.ID_PROY_INVERSION
+ INNER JOIN SPDD_BP_PROY_INV_META_PLAN sbpimp ON sbpimp.ID_PROY_OBJ_ESPECIF = spbpie.ID_PROY_OBJ_ESPECIF
+ INNER JOIN SPDD_BP_PROY_INV_PRODUCTO sbpip ON sbpip.ID_PROY_META_PLAN = sbpimp.ID_PROY_META_PLAN
+ INNER JOIN SPDD_BP_PROY_INV_ACTIVIDAD sbpia ON sbpia.ID_PRODUCTO = sbpip.ID_PRODUCTO
+  INNER JOIN SPDD_ARGUMENTO_LISTA_SIMPLE argunidad ON argunidad.ID_ARGUMENTO = sbpia.ID_LS_UNIDAD_MEDIDA 
+ INNER JOIN SPDD_PA_ACTIVIDAD_ASOCIADA apaa ON apaa.ID_ACTIVIDAD = sbpia.ID_ACTIVIDAD
+ INNER JOIN SPDD_PA_ACT_UBICACION apau ON apau.ID_PA_ACTIVIDAD = apaa.ID_PA_ACTIVIDAD
+ INNER JOIN SPDD_PA_ACT_UBI_SEG_MAG spausm ON spausm.ID_PA_UBICACION = apau.ID_PA_UBICACION
+ INNER JOIN SPDD_PA_ACT_UBI_SEG_MAG_VIG spaausmv ON spaausmv.ID_UBI_SEG = spausm.ID_UBI_SEG
+ INNER JOIN SPDD_PA_PROY_INV_ASOCIADO sppia ON sppia.ID_PROY_INVERSION = spbpie.ID_PROY_INVERSION
+ INNER JOIN SPDD_INFORMACION_PRESUPUESTAL sip ON sip.CODIGO_PROYECTO = sbpi.CODIGO   AND sip.CODIGO_DISTRITAL = sbpi.CODIGO_ENTIDAD 
+ AND sip.ID_PLAN_DESARROLLO = sbpi.ID_PLAN_DESARROLLO 
+  WHERE apaa.ID_LS_TIPO_PROGR <> (SELECT VALOR FROM SPDD_REGLA_NEGOCIO_LS ls WHERE ls.LLAVE='TIPO_PROGRAMACION_PA_GESTION_RECURSOS') AND (spausm.OBSERVACION IS NULL AND spaausmv.MAGNITUD_CONT IS NULL AND spaausmv.MAGNITUD_ENT IS NULL)
+  AND sbpi.ID_PROY_INVERSION = $P{ID_PROY_INVERSION} AND sip.year = $P{VIGENCIA} AND spaausmv.vigencia = $P{VIGENCIA}
+  AND apaa.ID_LS_ESTADO = (SELECT W.VALOR FROM SPDD_REGLA_NEGOCIO_LS W WHERE W.LLAVE = 'PA_ESTADO_ACTIVIDAD_EJECUCION')
+ GROUP BY 
+ sbpia.id_actividad,
+ sbpia.consecutivo
+ || '.'
+ ||	sbpia.proceso
+ || ' '
+ ||	sbpia.magnitud || ' ' || argunidad.RESULTADO 
+ || ' '
+ || sbpia.descripcion,
+ spaausmv.recursos
+  HAVING
+ 	SUM(CASE WHEN (spaausmv.VIGENCIA = $P{VIGENCIA}) THEN spaausmv.recursos ELSE 0 END)+ SUM(CASE WHEN (spaausmv.VIGENCIA =$P{VIGENCIA}) THEN spausm.COMPROMISO ELSE 0 END) IS NOT NULL 
+ 	OR SUM(CASE WHEN (spaausmv.VIGENCIA = $P{VIGENCIA}-1) THEN spaausmv.recursos ELSE 0 END) IS NOT NULL
+ ORDER BY sbpia.consecutivo
+ || '.'
+ ||	sbpia.proceso
+ || ' '
+ ||	sbpia.magnitud || ' ' || argunidad.RESULTADO 
+ || ' '
+ || sbpia.descripcion ASC]]>
+	</queryString>
+	<field name="ID_ACTIVIDAD" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="ID_ACTIVIDAD"/>
+		<property name="com.jaspersoft.studio.field.label" value="ID_ACTIVIDAD"/>
+	</field>
+	<field name="ACTIVIDAD" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="ACTIVIDAD"/>
+		<property name="com.jaspersoft.studio.field.label" value="ACTIVIDAD"/>
+	</field>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<detail>
+		<band height="20" splitType="Stretch">
+			<staticText>
+				<reportElement stretchType="RelativeToTallestObject" mode="Transparent" x="110" y="0" width="80" height="20" isPrintWhenDetailOverflows="true" forecolor="#000000" backcolor="#DEEBF7" uuid="9b9b19fe-a00a-4969-b641-5f42c1b87d1a">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<box leftPadding="5">
+					<pen lineWidth="0.5" lineColor="#4494CD"/>
+					<topPen lineWidth="0.5" lineColor="#4494CD"/>
+					<leftPen lineWidth="0.5" lineColor="#4494CD"/>
+					<bottomPen lineWidth="0.5" lineColor="#4494CD"/>
+					<rightPen lineWidth="0.5" lineColor="#4494CD"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="8" isBold="false"/>
+				</textElement>
+				<text><![CDATA[]]></text>
+			</staticText>
+			<staticText>
+				<reportElement stretchType="RelativeToTallestObject" mode="Transparent" x="190" y="0" width="80" height="20" isPrintWhenDetailOverflows="true" forecolor="#000000" backcolor="#DEEBF7" uuid="3e8aac2c-aa8a-491c-ae92-37ab653baa84">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<box leftPadding="5">
+					<pen lineWidth="0.5" lineColor="#4494CD"/>
+					<topPen lineWidth="0.5" lineColor="#4494CD"/>
+					<leftPen lineWidth="0.5" lineColor="#4494CD"/>
+					<bottomPen lineWidth="0.5" lineColor="#4494CD"/>
+					<rightPen lineWidth="0.5" lineColor="#4494CD"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="8" isBold="false"/>
+				</textElement>
+				<text><![CDATA[]]></text>
+			</staticText>
+			<staticText>
+				<reportElement stretchType="RelativeToTallestObject" mode="Transparent" x="270" y="0" width="70" height="20" isPrintWhenDetailOverflows="true" forecolor="#000000" backcolor="#DEEBF7" uuid="25d424da-efd9-48e5-aa45-3f4d20379375">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<box leftPadding="5">
+					<pen lineWidth="0.5" lineColor="#4494CD"/>
+					<topPen lineWidth="0.5" lineColor="#4494CD"/>
+					<leftPen lineWidth="0.5" lineColor="#4494CD"/>
+					<bottomPen lineWidth="0.5" lineColor="#4494CD"/>
+					<rightPen lineWidth="0.5" lineColor="#4494CD"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="8" isBold="false"/>
+				</textElement>
+				<text><![CDATA[]]></text>
+			</staticText>
+			<staticText>
+				<reportElement stretchType="RelativeToTallestObject" mode="Transparent" x="340" y="0" width="60" height="20" isPrintWhenDetailOverflows="true" forecolor="#000000" backcolor="#DEEBF7" uuid="f965856c-f67a-42ba-834f-2c9e2d6eb1a1">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<box leftPadding="5">
+					<pen lineWidth="0.5" lineColor="#4494CD"/>
+					<topPen lineWidth="0.5" lineColor="#4494CD"/>
+					<leftPen lineWidth="0.5" lineColor="#4494CD"/>
+					<bottomPen lineWidth="0.5" lineColor="#4494CD"/>
+					<rightPen lineWidth="0.5" lineColor="#4494CD"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="8" isBold="false"/>
+				</textElement>
+				<text><![CDATA[]]></text>
+			</staticText>
+			<staticText>
+				<reportElement stretchType="RelativeToTallestObject" mode="Transparent" x="400" y="0" width="60" height="20" isPrintWhenDetailOverflows="true" forecolor="#000000" backcolor="#DEEBF7" uuid="47e97b34-3157-42f1-8978-1fda47a2b5c5">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<box leftPadding="5">
+					<pen lineWidth="0.5" lineColor="#4494CD"/>
+					<topPen lineWidth="0.5" lineColor="#4494CD"/>
+					<leftPen lineWidth="0.5" lineColor="#4494CD"/>
+					<bottomPen lineWidth="0.5" lineColor="#4494CD"/>
+					<rightPen lineWidth="0.5" lineColor="#4494CD"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="8" isBold="false"/>
+				</textElement>
+				<text><![CDATA[]]></text>
+			</staticText>
+			<staticText>
+				<reportElement stretchType="RelativeToTallestObject" mode="Transparent" x="460" y="0" width="80" height="20" isPrintWhenDetailOverflows="true" forecolor="#000000" backcolor="#DEEBF7" uuid="0f5b7a3e-afea-40a7-bc63-348283dd52c5">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<box leftPadding="5">
+					<pen lineWidth="0.5" lineColor="#4494CD"/>
+					<topPen lineWidth="0.5" lineColor="#4494CD"/>
+					<leftPen lineWidth="0.5" lineColor="#4494CD"/>
+					<bottomPen lineWidth="0.5" lineColor="#4494CD"/>
+					<rightPen lineWidth="0.5" lineColor="#4494CD"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="8" isBold="false"/>
+				</textElement>
+				<text><![CDATA[]]></text>
+			</staticText>
+			<staticText>
+				<reportElement stretchType="RelativeToTallestObject" mode="Transparent" x="540" y="0" width="80" height="20" isPrintWhenDetailOverflows="true" forecolor="#000000" backcolor="#DEEBF7" uuid="e8995723-32a2-4540-910b-b8bcf7017e3b">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<box leftPadding="5">
+					<pen lineWidth="0.5" lineColor="#4494CD"/>
+					<topPen lineWidth="0.5" lineColor="#4494CD"/>
+					<leftPen lineWidth="0.5" lineColor="#4494CD"/>
+					<bottomPen lineWidth="0.5" lineColor="#4494CD"/>
+					<rightPen lineWidth="0.5" lineColor="#4494CD"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="8" isBold="false"/>
+				</textElement>
+				<text><![CDATA[]]></text>
+			</staticText>
+			<staticText>
+				<reportElement stretchType="RelativeToTallestObject" mode="Transparent" x="620" y="0" width="70" height="20" isPrintWhenDetailOverflows="true" forecolor="#000000" backcolor="#DEEBF7" uuid="90e6891b-3bbb-40a1-b976-9bcb7ead50c6">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<box leftPadding="5">
+					<pen lineWidth="0.5" lineColor="#4494CD"/>
+					<topPen lineWidth="0.5" lineColor="#4494CD"/>
+					<leftPen lineWidth="0.5" lineColor="#4494CD"/>
+					<bottomPen lineWidth="0.5" lineColor="#4494CD"/>
+					<rightPen lineWidth="0.5" lineColor="#4494CD"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="8" isBold="false"/>
+				</textElement>
+				<text><![CDATA[]]></text>
+			</staticText>
+			<staticText>
+				<reportElement stretchType="RelativeToTallestObject" mode="Transparent" x="690" y="0" width="60" height="20" isPrintWhenDetailOverflows="true" forecolor="#000000" backcolor="#DEEBF7" uuid="82ab6707-761c-4f11-8ef0-5e180ff6ed9c">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<box leftPadding="5">
+					<pen lineWidth="0.5" lineColor="#4494CD"/>
+					<topPen lineWidth="0.5" lineColor="#4494CD"/>
+					<leftPen lineWidth="0.5" lineColor="#4494CD"/>
+					<bottomPen lineWidth="0.5" lineColor="#4494CD"/>
+					<rightPen lineWidth="0.5" lineColor="#4494CD"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="8" isBold="false"/>
+				</textElement>
+				<text><![CDATA[]]></text>
+			</staticText>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="RelativeToTallestObject" mode="Opaque" x="0" y="0" width="110" height="20" isPrintWhenDetailOverflows="true" forecolor="#000000" backcolor="#DEEBF7" uuid="b72e8c49-3e82-407c-8f71-af159d8abb7e">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<box leftPadding="5">
+					<pen lineWidth="0.5" lineColor="#4494CD"/>
+					<topPen lineWidth="0.5" lineColor="#4494CD"/>
+					<leftPen lineWidth="0.5" lineColor="#4494CD"/>
+					<bottomPen lineWidth="0.5" lineColor="#4494CD"/>
+					<rightPen lineWidth="0.5" lineColor="#4494CD"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{ACTIVIDAD}]]></textFieldExpression>
+			</textField>
+		</band>
+		<band height="20">
+			<subreport>
+				<reportElement x="0" y="0" width="750" height="20" uuid="b44a5155-0cce-46de-aaf4-680126c0f423"/>
+				<subreportParameter name="ID_ACTIVIDAD">
+					<subreportParameterExpression><![CDATA[$F{ID_ACTIVIDAD}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="ID_PROY_INVERSION">
+					<subreportParameterExpression><![CDATA[$P{ID_PROY_INVERSION}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="VIGENCIA">
+					<subreportParameterExpression><![CDATA[$P{VIGENCIA}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SUB_TEMPLATE1}]]></subreportExpression>
+			</subreport>
+		</band>
+	</detail>
+</jasperReport>

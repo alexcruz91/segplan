@@ -1,0 +1,17 @@
+--------------------------------------------------------
+--  DDL for Trigger TRG_SPDD_PA_ACT_UBI_POT_OBRA_I
+--------------------------------------------------------
+
+  CREATE OR REPLACE NONEDITIONABLE TRIGGER "SPDD"."TRG_SPDD_PA_ACT_UBI_POT_OBRA_I" 
+	BEFORE INSERT 
+	ON SPDD."SPDD_PA_ACT_UBI_POT_OBRA" 
+	FOR EACH ROW 
+	BEGIN 
+		SELECT SPDD."SEQ_SPDD_PA_ACT_UBI_POT_OBRA_I".NEXTVAL 
+		INTO :NEW."ID_UBI_OBRA" 
+		FROM DUAL; 
+	END;
+
+
+
+ALTER TRIGGER "SPDD"."TRG_SPDD_PA_ACT_UBI_POT_OBRA_I" ENABLE

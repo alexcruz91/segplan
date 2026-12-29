@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.17.0.final using JasperReports Library version 6.17.0-6d93193241dd8cc42629e188b94f9e0bc5722efd  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="subreporte1" pageWidth="530" pageHeight="842" columnWidth="530" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="7b93a748-5284-4e56-a04b-3e1dcbc710b0">
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="New Data Adapter "/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w1" value="279"/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w2" value="714"/>
+	<parameter name="VIGENCIA" class="java.lang.Long"/>
+	<parameter name="P_CODIGO_ENTIDAD" class="java.lang.String"/>
+	<parameter name="TIPO_PLAN" class="java.lang.Long"/>
+	<parameter name="ID_PROY_INVERSION" class="java.math.BigDecimal"/>
+	<parameter name="SUB_TEMPLATE0" class="net.sf.jasperreports.engine.JasperReport"/>
+	<queryString>
+		<![CDATA[SELECT DISTINCT
+ 	spct.ID_TAREA,
+ 	FN_CODIGO_TAREA(spct.ID_TAREA)
+ 	|| ' '
+	||	spct.DESCRIPCION tarea
+ 	FROM SPDD_PA_CRONOGRAMA_TAREA_SEG spct
+ 	INNER JOIN SPDD_PA_CRONOGRAMA_SEG spc ON spc.ID_PA_CRONOGRAMA = spct.ID_PA_CRONOGRAMA
+ 	INNER JOIN SPDD_BP_PROYECTO_INVERSION sbpi ON sbpi.ID_PROY_INVERSION = spc.ID_PROY_INVERSION
+ 	INNER JOIN SPDD_ENTIDAD se ON se.CODIGO_ENTIDAD = sbpi.CODIGO_ENTIDAD
+ 	INNER JOIN (
+                SELECT distinct SPDD_PA_AFS_PLANIFICACION.* FROM SPDD_PA_AFS_PLANIFICACION
+                JOIN SPDD_PA_AFS_PLAN_VALIDACION ON SPDD_PA_AFS_PLANIFICACION.ID_PLANIFICACION = SPDD_PA_AFS_PLAN_VALIDACION.ID_PLANIFICACION
+                WHERE TO_DATE(TO_CHAR(SPDD_PA_AFS_PLANIFICACION.FECHA_INICIO_EAL, 'yyyy-mm-dd')|| ' '
+                  || SPDD_PA_AFS_PLANIFICACION.HORA_INICIO_EAL, 'yyyy-mm-dd HH24:MI') <= SYSDATE
+                AND TO_DATE(TO_CHAR(SPDD_PA_AFS_PLANIFICACION.FECHA_FINAL_EAL, 'yyyy-mm-dd')|| ' '
+                  || SPDD_PA_AFS_PLANIFICACION.HORA_FINAL_EAL, 'yyyy-mm-dd HH24:MI') >= SYSDATE
+                  AND SPDD_PA_AFS_PLAN_VALIDACION.CODIGO_ENTIDAD = $P{P_CODIGO_ENTIDAD}
+            ) plan on sbpi.ID_PLAN_DESARROLLO = plan.ID_PLAN_DESARROLLO
+ 	WHERE spc.VIGENCIA = plan.VIGENCIA
+ 	AND spc.VIGENCIA = $P{VIGENCIA}
+ 	AND se.CODIGO_ENTIDAD = $P{P_CODIGO_ENTIDAD}
+ 	AND sbpi.ID_PROY_INVERSION = $P{ID_PROY_INVERSION}
+ 	AND (spct.ID_LS_TIPO_TAREA = (SELECT VALOR FROM SPDD_REGLA_NEGOCIO_LS WHERE LLAVE='PA_TIPO_CRONOGRAMA_NO_DESAGREGA')
+         OR spct.ID_LS_TIPO_TAREA IS NULL)
+     AND spct.ID_LS_ESTADO_TAREA = (select VALOR from SPDD_REGLA_NEGOCIO_LS where LLAVE='PA_ESTADO_CRONOGRAMA_ACTIVO')    
+ 	AND (CASE
+                WHEN spct.HITO=0
+                    AND spct.ID_TAREA NOT IN (SELECT SEG2.ID_TAREA FROM SPDD_PA_TAREA_SEG SEG2 where 
+                    (case when extract(month from SEG2.FECHA_CORTE) <= 2 and (SEG2.MES >= 11 and SEG2.VIGENCIA= plan.VIGENCIA+1 ) then
+                            1
+                          when extract(month from SEG2.FECHA_CORTE) >= 1 and SEG2.VIGENCIA = plan.VIGENCIA then
+                            1
+                          else
+                            0
+                          end) = 1
+                    ) then 1
+                WHEN spct.HITO=1
+                    AND  spct.ID_TAREA = (select distinct progra.ID_TAREA
+                                                                 from SPDD_PA_CRONOGRAMA_PROGRAM_SEG progra
+                                                                 where progra.VIGENCIA = plan.VIGENCIA and VALOR is not null
+                                                                 and progra.MES <= extract(MONTH FROM plan.FECHA_REPORTE) and progra.MES >= extract(MONTH FROM plan.FECHA_REPORTE)-2
+                                                                 and progra.ID_TAREA = spct.ID_TAREA)
+                    AND spct.ID_TAREA NOT IN (SELECT SEG2.ID_TAREA FROM SPDD_PA_TAREA_SEG SEG2 where seg2.VIGENCIA=plan.VIGENCIA) then 1
+                else 0 end) =1]]>
+	</queryString>
+	<field name="ID_TAREA" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="ID_TAREA"/>
+		<property name="com.jaspersoft.studio.field.label" value="ID_TAREA"/>
+	</field>
+	<field name="TAREA" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="TAREA"/>
+		<property name="com.jaspersoft.studio.field.label" value="TAREA"/>
+	</field>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<columnHeader>
+		<band height="20">
+			<staticText>
+				<reportElement x="0" y="0" width="330" height="20" uuid="cb348d43-f002-44f2-832f-33618fe3d40e"/>
+				<box>
+					<pen lineWidth="1.0" lineStyle="Solid" lineColor="#4494CD"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<text><![CDATA[Tarea]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="330" y="0" width="200" height="20" uuid="fd1542f2-a1cb-4673-aa51-13e6491f6cf5"/>
+				<box>
+					<pen lineWidth="1.0" lineStyle="Solid" lineColor="#4494CD"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<text><![CDATA[Mes]]></text>
+			</staticText>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="20" splitType="Stretch">
+			<textField textAdjust="ScaleFont">
+				<reportElement mode="Opaque" x="0" y="0" width="330" height="20" forecolor="#000000" backcolor="#FFFFFF" uuid="6230e3e2-4fa7-40c7-beb2-d845d92352aa"/>
+				<box>
+					<pen lineWidth="1.0" lineStyle="Solid" lineColor="#4494CD"/>
+				</box>
+				<textElement textAlignment="Justified" verticalAlignment="Middle" rotation="None" markup="none">
+					<font fontName="SansSerif" size="8" isBold="false" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfEncoding="Cp1252" isPdfEmbedded="false"/>
+					<paragraph lineSpacing="Single" leftIndent="5" rightIndent="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{TAREA}]]></textFieldExpression>
+			</textField>
+			<subreport>
+				<reportElement x="330" y="0" width="200" height="20" uuid="ebacf5b1-d7c8-4872-887f-db5af9bdeb20"/>
+				<subreportParameter name="TIPO_PLAN">
+					<subreportParameterExpression><![CDATA[$P{TIPO_PLAN}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="ID_PROY_INVERSION">
+					<subreportParameterExpression><![CDATA[$P{ID_PROY_INVERSION}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="P_CODIGO_ENTIDAD">
+					<subreportParameterExpression><![CDATA[$P{P_CODIGO_ENTIDAD}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="ID_TAREA">
+					<subreportParameterExpression><![CDATA[$F{ID_TAREA}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="VIGENCIA">
+					<subreportParameterExpression><![CDATA[$P{VIGENCIA}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SUB_TEMPLATE0}]]></subreportExpression>
+			</subreport>
+		</band>
+	</detail>
+</jasperReport>

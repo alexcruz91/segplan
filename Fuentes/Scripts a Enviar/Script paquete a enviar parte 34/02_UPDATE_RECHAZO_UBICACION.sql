@@ -1,0 +1,2 @@
+UPDATE SPDD.SPDD_CONFIG_NOTIFICACION SET MENSAJE = 'La Entidad/AL %s,%s ha rechazdo la Ubicación dibujada por su entidad %s, %s. Justificación: %s' WHERE OPERACION_ORIGEN = 'RECHAZO_UBICACION';
+COMMIT;

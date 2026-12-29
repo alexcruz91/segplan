@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+	<title>Insert title here</title>
+</head>
+<link rel="stylesheet" type="text/css" th:href="@{/css/modal/modal.css}">
+<link th:href="@{/css/modal/select2.css}" rel="stylesheet">
+<script src="js/ext/select2.min.js"></script>
+
+<body>
+	<div class="modal fade" id="modalAgregarNuevaPlanificacion" tabindex="-1" role="dialog"
+		aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+		<div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+			<div class="modal-content">
+				<div class="modal-header bg2 d-flex align-items-center">
+					<img class="m-0" id="logo-segPlan" src="/Segplan/css/img/icono-seg.png">
+					<span type="button" class="tituloEje m-0" id="titulo-planificacion"></span>
+
+					<button type="button" class="close m-0" data-dismiss="modal" aria-label="Close">
+						<span aria-hidden="true">×</span>
+					</button>
+				</div>
+
+				<div class="modal-body">
+					<div class="form-container2">
+					<form action="" id="formAgregarPlanificacion" method="post">
+						<input type="hidden" id="idPlanificacion" name="idPlanificacion">
+						<div class="row mt-1">
+							<div class="col-sm-6">
+								<label class="texto">Plan de desarrollo:<b style="color: black">*</b></label>
+							</div>
+							<div class="col-sm-6">
+								<label class="texto">Tipo de plan:<b style="color: black">*</b></label>
+							</div>
+						</div>
+						<div class="row mt-1">
+
+							<input type="hidden" id="idPlandesarrolloHidden" name="idPlanDesarrollo">
+							<div class="col-sm-6">
+								<select id="select_planDesarollo" style="width:100% !important"
+									class="form-control js-example-basic-single camposObligatoriosPlanificacion">
+									<option value="">Seleccione una opción</option>
+									<option  th:each="pddVigente: ${pddVigente}" th:value="${pddVigente.idPlanDesarrollo}" th:text="${pddVigente.idPlanDesarrollo}+'-'+${pddVigente.nombrePlan}"></option>
+								</select>
+							</div>
+							<div class="col-sm-6">
+								<input type="hidden" id="idLsTipoPlanHidden" name="idLsTipoPlan">
+								<select id="select_tipo" style="width:100% !important"
+									class="form-control js-example-basic-single camposObligatoriosPlanificacion">
+									<option value="">Seleccione una opción</option>
+									<option  th:each="tipoPlan: ${allTipoPlan}" th:value="${tipoPlan.idArgumento}" th:text="${tipoPlan.resultado}"></option>
+								</select>
+							</div>
+						</div>
+						<div class="row mt-1">
+							<div class="col-sm-6">
+								<label class="texto">Tipo de proceso:<b style="color: black">*</b></label>
+							</div>
+							<div class="col-sm-6">
+								<label class="texto">Fecha de reporte:<b style="color: black">*</b></label>
+							</div>
+						</div>
+						<div class="row mt-1">
+							<div class="col-sm-6">
+								<input type="hidden" id="idLsProcesoHidden" name="idLsProceso">
+								<select id="select_tipoProceso" style="width:100% !important"
+									class="form-control js-example-basic-single camposObligatoriosPlanificacion">
+									<option value="">Seleccione una opción</option>
+									<!-- <option  th:each="tipoProceso: ${allProcesos}" th:value="${tipoProceso.idArgumento}" th:text="${tipoProceso.resultado}"></option> -->
+								</select>
+							</div>
+							<div class="col-sm-6">
+								<input type="date" class="form-control disenioInput camposObligatoriosPlanificacion" onkeydown="return false"
+									id="fechaReporte" name="fechaReporte"><br>
+							</div>
+						</div>
+						<div class="row mt-1">
+							<div class="col-sm-6">
+								<label class="texto">Vigencia:<b style="color: black">*</b></label>
+							</div>
+							<div class="col-sm-6">
+								<label class="texto">Consecutivo:</label>
+							</div>
+						</div>
+						<div class="row mt-1">
+							<div class="col-sm-6">
+								<select id="select_vigencia" name="vigencia" style="width:100% !important"
+									class="form-control js-example-basic-single camposObligatoriosPlanificacion">
+									<option value="">Seleccione una opción</option>
+									<option  th:each="vigencia: ${vigencias}" th:value="${vigencia}" th:text="${vigencia}"></option>
+								</select>
+							</div>
+							<div class="col-sm-6">
+								<input type="text" class="form-control input-generalidades" maxlength="20"
+									style="text-align: right;" id="idConsecutivo" name="consecutivo" readonly>
+							</div>
+						</div>
+						<div class="abs-center mt-2 " style="font-size: 20px">
+							<span><b>Periodo ingreso información E/AL: </b></span><br>
+							<div class="hr-1"></div>
+						</div>
+						<div class="row mt-1">
+							<div class="col-sm-6">
+								<label class="texto">Fecha de inicio:<b style="color: black">*</b></label>
+							</div>
+							<div class="col-sm-6">
+								<label class="texto">Fecha final:<b style="color: black">*</b></label>
+							</div>
+						</div>
+						<div class="row mt-1">
+							<div class="col-sm-3">
+								<input type="date" class="form-control disenioInput camposObligatoriosPlanificacion" onkeydown="return false"
+									id="fechaDeInicioEAL" name="fechaInicioEal"><br>
+							</div>
+							<div class="col-sm-3">
+								<input type="text" class="form-control input-hora camposObligatoriosPlanificacion" maxlength="5"
+									style="text-align: right;" id="horaInicialEAL" name="horaInicioEal" placeholder="hh:mm">
+							</div>
+							<div class="col-sm-3">
+								<input type="date" class="form-control disenioInput camposObligatoriosPlanificacion" onkeydown="return false"
+									id="fechaFinalEAL" name="fechaFinalEal"><br>
+							</div>
+							<div class="col-sm-3">
+								<input type="text" class="form-control input-hora camposObligatoriosPlanificacion" maxlength="5"
+									style="text-align: right;" id="horaFinalEal" name="horaFinalEal" placeholder="hh:mm">
+							</div>
+						</div>
+						<div class="row mt-1">
+							<div class="col-sm-12">
+								<label class="texto">Dias transcurridos para alerta:</label>
+							</div>
+						</div>
+						<div class="row mt-1">
+							<div class="col-sm-3">
+								<label class="texto">Alerta media: <b style="color: black">*</b></label>
+							</div>
+							<div class="col-sm-3">
+								<label class="texto">Alerta alta: <b style="color: black">*</b></label>
+							</div>
+						</div>
+						<div class="row mt-1">
+							<div class="col-sm-3">
+								<input type="text" class="form-control input-hora camposObligatoriosPlanificacion" maxlength="3"
+									style="text-align: right;" id="alertaMedia" name="alMediaEal">
+							</div>
+							<div class="col-sm-3">
+								<input type="text" class="form-control input-hora camposObligatoriosPlanificacion" maxlength="3"
+									style="text-align: right;" id="alertaAlta" name="alAltaEal">
+							</div>
+						</div>
+						<div class="abs-center mt-2 " style="font-size: 20px">
+							<span><b>Revision SDP: </b></span><br>
+							<div class="hr-1"></div>
+						</div>
+						<div class="row mt-1">
+							<div class="col-sm-6">
+								<label class="texto">Fecha de inicio:<b style="color: black">*</b></label>
+							</div>
+							<div class="col-sm-3">
+								<label class="texto">Fecha final:<b style="color: black">*</b></label>
+							</div>
+						</div>
+						<div class="row mt-1">
+							<div class="col-sm-3">
+								<input type="date" class="form-control disenioInput camposObligatoriosPlanificacion" onkeydown="return false"
+									id="fechaDeInicioSDP" name="fechaInicioSdp"><br>
+							</div>
+							<div class="col-sm-3">
+								<input type="text" class="form-control input-hora camposObligatoriosPlanificacion" maxlength="5"
+									style="text-align: right;" id="horaInicialSDP" name="horaInicioSdp" placeholder="hh:mm">
+							</div>
+							<div class="col-sm-3">
+								<input type="date" class="form-control disenioInput camposObligatoriosPlanificacion" onkeydown="return false"
+									id="fechaFinalSDP" name="fechaFinalSdp"><br>
+							</div>
+							<div class="col-sm-3">
+								<input type="text" class="form-control input-hora camposObligatoriosPlanificacion" maxlength="5"
+									style="text-align: right;" id="horaFinalSDP" name="horaFinalSdp" placeholder="hh:mm">
+							</div>
+						</div>
+						<div class="abs-center mt-2 " style="font-size: 20px">
+							<span><b>Consolidación de programa Nivel 2: </b></span><br>
+							<div class="hr-1"></div>
+						</div>
+						<div class="row mt-1">
+							<div class="col-sm-6">
+								<label class="texto">Fecha de inicio:<b style="color: black">*</b></label>
+							</div>
+							<div class="col-sm-3">
+								<label class="texto">Fecha final:<b style="color: black">*</b></label>
+							</div>
+						</div>
+						<div class="row mt-1">
+							<div class="col-sm-3">
+								<input type="date" class="form-control disenioInput" onkeydown="return false"
+									id="fechaDeInicioN2" name="fechaInicioN2"><br>
+							</div>
+							<div class="col-sm-3">
+								<input type="text" class="form-control input-hora" maxlength="5"
+									style="text-align: right;" id="horaInicialN2" name="horaInicioN2" placeholder="hh:mm">
+							</div>
+							<div class="col-sm-3">
+								<input type="date" class="form-control disenioInput" onkeydown="return false"
+									id="fechaFinalN2" name="fechaFinN2"><br>
+							</div>
+							<div class="col-sm-3">
+								<input type="text" class="form-control input-hora" maxlength="5"
+									style="text-align: right;" id="horaFinalN2" name="horaFinN2" placeholder="hh:mm">
+							</div>
+						</div>
+						<div class="row mt-1">
+							<div class="col-sm-12">
+								<label class="texto">Dias transcurridos para alerta:</label>
+							</div>
+						</div>
+						<div class="row mt-1">
+							<div class="col-sm-3">
+								<label class="texto">Alerta media: <b style="color: black">*</b></label>
+							</div>
+							<div class="col-sm-3">
+								<label class="texto">Alerta alta: <b style="color: black">*</b></label>
+							</div>
+						</div>
+						<div class="row mt-1">
+							<div class="col-sm-3">
+								<input type="text" class="form-control input-hora" maxlength="3"
+									style="text-align: right;" id="alertaMediaN2" name="alMediaN2">
+							</div>
+							<div class="col-sm-3">
+								<input type="text" class="form-control input-hora" maxlength="3"
+									style="text-align: right;" id="alertaAltaN2" name="alAltaN2">
+							</div>
+						</div>
+						<div class="row mt-1">
+							<div class="col-sm-7">
+								<label class="texto">Límite de devolución a la entidad en minutos: <b
+										style="color: black">*</b></label>
+							</div>
+						</div>
+						<div class="row mt-1">
+							<div class="col-sm-5">
+								<input type="hidden" id="idlimiteDevoEntidadMin2" name="limiteDevolucion">
+
+								<input type="text" class="form-control input-generalidades" maxlength="4"
+									style="text-align: right; width:100% !important" id="limiteDevoEntidadMin"
+									 onKeyUp = "formatoEnMiles()">
+							</div>
+						</div>
+						<div class="row mt-1">
+							<div class="col-sm-4">
+								<label class="texto">Tipo de seguimiento: <b style="color: black">*</b></label>
+							</div>
+						</div>
+						<div class="row mt-1">
+							<div class="col-sm-7">
+								<select id="select_tipoSeguimiento" name="idLsTipoSeguimiento" style="width:100% !important"
+									class="form-control js-example-basic-single">
+									<option value="">Seleccione una opción</option>
+									<option  th:each="tipoSeguimiento: ${allTipoSeguimiento}" th:value="${tipoSeguimiento.idArgumento}" th:text="${tipoSeguimiento.resultado}"></option>
+
+								</select>
+							</div>
+						</div>
+						<div class="row mt-1">
+							<div class="col-sm-12">
+								<div class="form-group">
+									<div class="texto">
+										<label for="exampleFormControlTextarea1">Observaciones:</label>
+
+										<textarea class="form-control" style="border: 1px solid #00529C;
+																border-radius: 10px;
+																font-size: 12px;
+																 height: 100px;"
+											id="idObservaciones" name="observaciones" rows="3" maxlength="1000"></textarea>
+									</div>
+								</div>
+							</div>
+						</div>
+						<div class="row mt-1">
+							<div class="col-sm-12">
+								<div class="form-group">
+									<div class="texto">
+										<label for="exampleFormControlTextarea1">Descripción de novedades al proceso de
+											planificación:</label>
+
+										<textarea class="form-control"
+										style="border: 1px solid #00529C;
+											border-radius: 10px;
+									 		font-size: 12px;
+									 height: 100px;" id="idDescripcion" name="descripcion" rows="3" maxlength="2000"></textarea>
+									</div>
+								</div>
+							</div>
+						</div>
+						<br>
+						<div class="hr"></div>
+						<br>
+						<div class="float-right">
+							<a href="#" data-dismiss="modal" id="cancelar">Cancelar</a><span>&nbsp;&nbsp;</span>
+							<button class="agregarPlanificacion" name="btnAgregarNivel1" type="submit"
+								id="boton-modal">
+								<img src="css/img/icono-guardar.png" class="guardar"
+									alt="Icono guardar">&nbsp;&nbsp;Guardar
+							</button>
+						</div>
+					</form>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	</div>
+</body>
+<script th:inline="javascript">
+	//variable para guardar la informacion del campo reglaLs de tipoPlan para validacion
+let tipoPlanLocal;
+let tipoPlanDistrital;
+	//variables que guarar la informacion suministrada por el usuario para hacer validaciones
+let valorSelectTipoPlan = "";
+let valorSelectTipoProceso = "";
+let valorFechaReporte = "";
+let valorVigencia = "";
+let valorFechaInicialEAL = "";
+let valorHoraInicialEAL = "";
+let valorFechaFinalEAL = "";
+let valorFechaInicioSDP = "";
+let valorHoraInicioSDP = "";
+let valorFechaFinalSDP = "";
+let valorFechaInicioN2 = "";
+let valorHoraInicioN2 = "";
+let valorFechaFinalN2 = "";
+let numeroElementosSelectProceso = 0;
+let tipoSeguimientoCompleto;
+	$(document).ready(function () {
+		$('.js-example-basic-single').select2({
+			language: {
+
+				noResults: function () {
+
+					return "No hay resultado";
+				},
+				searching: function () {
+
+					return "Buscando..";
+				}
+			}
+		});
+
+		/*<![CDATA[*/
+		tipoPlanLocal = /*[[${tipoPlanLocal.valor}]]*/;
+		tipoPlanDistrital = /*[[${tipoPlanDistrital.valor}]]*/;
+		procesoProgramacion = /*[[${procesoProgramacion.valor}]]*/;
+		procesoSeguimiento = /*[[${procesoSeguimiento.valor}]]*/;
+		procesoPoai = /*[[${procesoPoai.valor}]]*/;
+		tipoSeguimientoCompleto = /*[[${tipoSeguimientoCompleto.valor}]]*/;
+		/*]]>*/
+
+		validadorInputTipoNumerico("#alertaMedia");
+		validadorInputTipoNumerico("#alertaAlta");
+		validadorInputTipoNumerico("#alertaMediaN2");
+		validadorInputTipoNumerico("#alertaAltaN2");
+		validadorInputTipoNumerico("#limiteDevoEntidadMin");
+		validadorDeCambios();
+		validadorOrdenCampos();
+
+
+		console.log("tipoPlanLocal de regla negocio: " + tipoPlanLocal);
+	});
+
+
+	function validadorFormatoHora(idJQuery){
+		$(idJQuery).on('input', function () {
+				const regex = /^[0-9]{2}:[0-9]{2}$/gm;
+
+				if($(this).val().match(regex)){
+					let campo = $(idJQuery).val();
+					let aregloFecha;
+					arregloFecha = campo.split(":");
+					if(arregloFecha[0] <=23 && arregloFecha[1]<=59){
+						$(idJQuery).removeClass("requerido");
+					}else{
+						$(idJQuery).addClass("requerido");
+					}
+				}else{
+				$(idJQuery).addClass("requerido");
+				}
+
+		});
+	}
+	function validadorFormatoHorasubmit(idJQuery){
+		let validador = true;
+				const regex = /^[0-9]{2}:[0-9]{2}$/gm;
+
+				if($(idJQuery).val().match(regex)){
+					let campo = $(idJQuery).val();
+					let aregloFecha;
+					arregloFecha = campo.split(":");
+					if(arregloFecha[0] <=23 && arregloFecha[1]<=59){
+						$(idJQuery).removeClass("requerido");
+						validador = true;
+					}else{
+						$(idJQuery).addClass("requerido");
+						validador = false;
+					}
+				}else{
+				$(idJQuery).addClass("requerido");
+				validador = false;
+				}
+
+		return validador;
+	}
+
+
+	function validadorInputTipoNumerico(idJQuery) {
+		$(idJQuery).on("input", function () {
+            this.value = this.value.replace(/[^0-9]/g, "");
+        });
+
+	}
+
+
+	function validadorDeCambios() {
+		$('#select_planDesarollo').change(function() {
+			valorSelectPDD = $(this).val();
+			if(valorSelectPDD == null){
+				valorSelectPDD = valorSelectPDDAux;
+			}
+			validadorOrdenCampos();
+			limpiarSelect("select_tipoProceso")
+			cargarSelectTipoProceso();
+			$('#idPlandesarrolloHidden').val(valorSelectPDD)
+
+		});
+		$('#select_tipo').change(function() {
+			valorSelectTipoPlan = $(this).val();
+			validadorOrdenCampos();
+			limpiarSelect("select_tipoProceso")
+			cargarSelectTipoProceso();
+			$('#idLsTipoPlanHidden').val(valorSelectTipoPlan)
+			if(valorSelectTipoProceso == procesoSeguimiento
+					&& valorSelectTipoPlan == tipoPlanDistrital){
+
+				$('#select_tipoSeguimiento').addClass("camposObligatoriosPlanificacion");
+				$('#select_tipoSeguimiento').attr('disabled',false);
+			}else{
+				$('#select_tipoSeguimiento').removeClass("camposObligatoriosPlanificacion");
+				$('#select_tipoSeguimiento').attr('disabled',true);
+				$('#select_tipoSeguimiento').val("").trigger('change');
+				if(valorSelectTipoProceso == procesoSeguimiento
+						&& valorSelectTipoPlan == tipoPlanLocal){
+					$('#select_tipoSeguimiento').val(tipoSeguimientoCompleto).trigger('change');
+				}
+			}
+
+			if(valorSelectTipoPlan == tipoPlanDistrital && valorSelectTipoProceso == procesoSeguimiento){
+				$('#fechaDeInicioN2').attr('disabled',false);
+				$('#alertaMediaN2').attr('disabled',false);
+				$('#alertaAltaN2').attr('disabled',false);
+				$('#limiteDevoEntidadMin').attr('disabled',false);
+				$('#fechaDeInicioN2').addClass("camposObligatoriosPlanificacion");
+				$('#fechaFinalN2').addClass("camposObligatoriosPlanificacion");
+				$('#horaInicialN2').addClass("camposObligatoriosPlanificacion");
+				$('#horaFinalN2').addClass("camposObligatoriosPlanificacion");
+				$('#alertaMediaN2').addClass("camposObligatoriosPlanificacion");
+				$('#alertaAltaN2').addClass("camposObligatoriosPlanificacion");
+				$('#limiteDevoEntidadMin').addClass("camposObligatoriosPlanificacion");
+			}else{
+				$('#fechaDeInicioN2').attr('disabled',true);
+				$('#alertaMediaN2').attr('disabled',true);
+				$('#alertaAltaN2').attr('disabled',true);
+				$('#limiteDevoEntidadMin').attr('disabled',true);
+				$('#fechaDeInicioN2').removeClass("camposObligatoriosPlanificacion");
+				$('#fechaFinalN2').removeClass("camposObligatoriosPlanificacion");
+				$('#horaInicialN2').removeClass("camposObligatoriosPlanificacion");
+				$('#horaFinalN2').removeClass("camposObligatoriosPlanificacion");
+				$('#alertaMediaN2').removeClass("camposObligatoriosPlanificacion");
+				$('#alertaAltaN2').removeClass("camposObligatoriosPlanificacion");
+				$('#limiteDevoEntidadMin').removeClass("camposObligatoriosPlanificacion");
+				$('#fechaDeInicioN2').val("");
+				$('#fechaFinalN2').val("");
+				$('#horaInicialN2').val("");
+				$('#horaFinalN2').val("");
+				$('#alertaMediaN2').val("");
+				$('#alertaAltaN2').val("");
+				$('#limiteDevoEntidadMin').val("");
+			}
+		});
+		$('#select_tipoProceso').change(function() {
+			valorSelectTipoProceso = $(this).val();
+			validadorOrdenCampos();
+			$('#idLsProcesoHidden').val(valorSelectTipoProceso)
+			if(valorSelectTipoProceso == procesoSeguimiento
+				&& valorSelectTipoPlan == tipoPlanDistrital){
+				$('#select_tipoSeguimiento').attr('disabled',false);
+				$('#select_tipoSeguimiento').addClass("camposObligatoriosPlanificacion");
+			}else{
+				$('#select_tipoSeguimiento').removeClass("camposObligatoriosPlanificacion");
+				$('#select_tipoSeguimiento').attr('disabled',true);
+				$('#select_tipoSeguimiento').val("").trigger('change');
+				if(valorSelectTipoProceso == procesoSeguimiento
+						&& valorSelectTipoPlan == tipoPlanLocal){
+					$('#select_tipoSeguimiento').val(tipoSeguimientoCompleto).trigger('change');
+				}
+			}
+		});
+		$('#fechaReporte').change(function() {
+			valorFechaReporte = $(this).val();
+			validadorOrdenCampos();
+		});
+		$('#select_vigencia').change(function() {
+			valorVigencia = $(this).val();
+			validadorOrdenCampos();
+		});
+		$('#fechaDeInicioEAL').change(function() {
+			valorFechaInicialEAL = $(this).val();
+			validadorOrdenCampos();
+		});
+
+		$('#horaInicialEAL').change(function() {
+			valorHoraInicialEAL = $(this).val();
+			validadorOrdenCampos();
+		});
+		$('#fechaFinalEAL').change(function() {
+			valorFechaFinalEAL = $(this).val();
+			validadorOrdenCampos();
+		});
+		$('#fechaDeInicioSDP').change(function() {
+			valorFechaInicioSDP = $(this).val();
+			validadorOrdenCampos();
+		});
+		$('#horaInicialSDP').change(function() {
+			valorHoraInicioSDP = $(this).val();
+			validadorOrdenCampos();
+		});
+		$('#fechaFinalSDP').change(function() {
+			valorFechaFinalSDP = $(this).val();
+			validadorOrdenCampos();
+		});
+		$('#fechaDeInicioN2').change(function() {
+			valorFechaInicioN2 = $(this).val();
+			validadorOrdenCampos();
+		});
+		$('#horaInicialN2').change(function() {
+			valorHoraInicioN2 = $(this).val();
+			validadorOrdenCampos();
+		});
+		$('#fechaFinalN2').change(function() {
+			valorFechaFinalN2 = $(this).val();
+			validadorOrdenCampos();
+		});
+
+
+
+	}
+
+function validadorHoraTotalSubmit(){
+	let validacionResultado = true;
+	if(valorSelectTipoPlan == tipoPlanLocal){
+		if(!validadorFormatoHorasubmit("#horaInicialEAL")|| !validadorFormatoHorasubmit("#horaFinalEal") ||
+		!validadorFormatoHorasubmit("#horaInicialSDP") || !validadorFormatoHorasubmit("#horaFinalSDP")){
+			validacionResultado = false;
+		}
+	}else{
+		if(!validadorFormatoHorasubmit("#horaInicialEAL")|| !validadorFormatoHorasubmit("#horaFinalEal") ||
+		!validadorFormatoHorasubmit("#horaInicialSDP") || !validadorFormatoHorasubmit("#horaFinalSDP")){
+			validacionResultado = false;
+		}
+	}
+
+	return validacionResultado;
+}
+
+function validarVigenciaYFechaReporte(){
+	let validado = true;
+
+	if($('#select_tipoProceso').val() != procesoPoai){
+		let vigencia = $("#select_vigencia").val();
+		let fechaReporte = $("#fechaReporte").val().split("-");
+		if(vigencia===undefined || vigencia==="" || fechaReporte===undefined
+				|| vigencia!==fechaReporte[0]){
+			validado = false;
+		}
+	}else{
+		let vigencia = $("#select_vigencia").val();
+		let fechaReporte = $("#fechaReporte").val().split("-");
+		if(vigencia===undefined || vigencia==="" || fechaReporte===undefined){
+			validado = false;
+		}
+	}
+	return validado;
+}
+
+function validadorHoraTotal(){
+	if(valorSelectTipoPlan == tipoPlanLocal){
+		validadorFormatoHora("#horaInicialEAL");
+		validadorFormatoHora("#horaFinalEal");
+		validadorFormatoHora("#horaInicialSDP");
+		validadorFormatoHora("#horaFinalSDP");
+	}else{
+		validadorFormatoHora("#horaInicialEAL");
+		validadorFormatoHora("#horaFinalEal");
+		validadorFormatoHora("#horaInicialSDP");
+		validadorFormatoHora("#horaFinalSDP");
+		validadorFormatoHora("#horaInicialN2");
+		validadorFormatoHora("#horaFinalN2");
+	}
+
+}
+
+	function validadorOrdenCampos2(){
+
+		//----------------------------------------
+		validadorHoraTotal();
+//---------------------------------------------------------------------
+		console.log("Este es el valor del argumento tipo local de la lista")
+		console.log(valorSelectTipoPlan);
+		if(valorSelectTipoPlan == tipoPlanLocal){
+			$('#horaInicialN2').attr('disabled',true);
+			$('#fechaFinalN2').attr('disabled',true);
+			$('#horaFinalN2').attr('disabled',true);
+			$('#alertaMediaN2').attr('disabled',true);
+			$('#alertaAltaN2').attr('disabled',true);
+			$('#limiteDevoEntidadMin').attr('disabled',true);
+
+			$('#fechaDeInicioN2').val("");
+			$('#horaInicialN2').val("");
+			$('#fechaFinalN2').val("");
+			$('#horaFinalN2').val("");
+			$('#alertaMediaN2').val("");
+			$('#alertaAltaN2').val("");
+			$('#limiteDevoEntidadMin').val("");
+
+			$('#fechaDeInicioN2').removeClass('camposObligatoriosPlanificacion');
+			$('#horaInicialN2').removeClass('camposObligatoriosPlanificacion');
+			$('#fechaFinalN2').removeClass('camposObligatoriosPlanificacion');
+			$('#horaFinalN2').removeClass('camposObligatoriosPlanificacion');
+			$('#alertaMediaN2').removeClass('camposObligatoriosPlanificacion');
+			$('#alertaAltaN2').removeClass('camposObligatoriosPlanificacion');
+			$('#limiteDevoEntidadMin').removeClass('camposObligatoriosPlanificacion');
+
+		}else{
+			$('#horaInicialN2').attr('disabled',false);
+			$('#fechaFinalN2').attr('disabled',false);
+			$('#horaFinalN2').attr('disabled',false);
+			$('#alertaMediaN2').attr('disabled',false);
+			$('#alertaAltaN2').attr('disabled',false);
+			$('#limiteDevoEntidadMin').attr('disabled',false);
+
+			$('#fechaDeInicioN2').addClass('camposObligatoriosPlanificacion');
+			$('#horaInicialN2').addClass('camposObligatoriosPlanificacion');
+			$('#fechaFinalN2').addClass('camposObligatoriosPlanificacion');
+			$('#horaFinalN2').addClass('camposObligatoriosPlanificacion');
+			$('#alertaMediaN2').addClass('camposObligatoriosPlanificacion');
+			$('#alertaAltaN2').addClass('camposObligatoriosPlanificacion');
+			$('#limiteDevoEntidadMin').addClass('camposObligatoriosPlanificacion');
+			if(valorFechaInicioN2 != ""){
+				$('#horaInicialN2').attr('disabled',false);
+			}else{
+				$('#horaInicialN2').attr('disabled',true);
+			}
+//--------------------------------------------------------
+			if(valorFechaInicioN2 != "" && valorHoraInicioN2 != ""){
+				$('#fechaFinalN2').attr('disabled',false);
+			}else{
+				$('#fechaFinalN2').attr('disabled',true);
+			}
+//------------------------------------------------------------------------
+			if(valorFechaFinalN2 != "" ){
+				$('#horaFinalN2').attr('disabled',false);
+			}else{
+				$('#horaFinalN2').attr('disabled',true);
+			}
+		}
+
+		if(valorSelectTipoPlan == tipoPlanDistrital && valorSelectTipoProceso == procesoSeguimiento){
+			$('#fechaDeInicioN2').attr('disabled',false);
+			$('#alertaMediaN2').attr('disabled',false);
+			$('#alertaAltaN2').attr('disabled',false);
+			$('#limiteDevoEntidadMin').attr('disabled',false);
+			$('#fechaDeInicioN2').addClass("camposObligatoriosPlanificacion");
+			$('#fechaFinalN2').addClass("camposObligatoriosPlanificacion");
+			$('#horaInicialN2').addClass("camposObligatoriosPlanificacion");
+			$('#horaFinalN2').addClass("camposObligatoriosPlanificacion");
+			$('#alertaMediaN2').addClass("camposObligatoriosPlanificacion");
+			$('#alertaAltaN2').addClass("camposObligatoriosPlanificacion");
+			$('#limiteDevoEntidadMin').addClass("camposObligatoriosPlanificacion");
+		}else{
+			$('#fechaDeInicioN2').attr('disabled',true);
+			$('#alertaMediaN2').attr('disabled',true);
+			$('#alertaAltaN2').attr('disabled',true);
+			$('#limiteDevoEntidadMin').attr('disabled',true);
+			$('#fechaDeInicioN2').removeClass("camposObligatoriosPlanificacion");
+			$('#fechaFinalN2').removeClass("camposObligatoriosPlanificacion");
+			$('#horaInicialN2').removeClass("camposObligatoriosPlanificacion");
+			$('#horaFinalN2').removeClass("camposObligatoriosPlanificacion");
+			$('#alertaMediaN2').removeClass("camposObligatoriosPlanificacion");
+			$('#alertaAltaN2').removeClass("camposObligatoriosPlanificacion");
+			$('#limiteDevoEntidadMin').removeClass("camposObligatoriosPlanificacion");
+		}
+
+//------------------------------------------------------------------------
+		console.log("Entro a la parte de validacion para el select del pdd: "+valorSelectPDD)
+		if(valorSelectPDD != "" && valorSelectTipoPlan != "" && valorSelectTipoProceso != ""
+				&& valorFechaReporte !="" && valorVigencia != ""){
+			$('#fechaDeInicioEAL').attr('disabled',false);
+		}else{
+			$('#fechaDeInicioEAL').attr('disabled',true);
+		}
+//----------------------------------------------------------------------------
+		if(valorFechaInicialEAL != ""){
+			$('#horaInicialEAL').attr('disabled',false);
+		}else{
+			$('#horaInicialEAL').attr('disabled',true);
+		}
+		//----------------------------------------------------
+		if(valorFechaInicialEAL != "" && valorHoraInicialEAL != ""){
+			$('#fechaFinalEAL').attr('disabled',false);
+		}else{
+			$('#fechaFinalEAL').attr('disabled',true);
+		}
+//---------------------------------------------------------------------------
+		if(valorFechaFinalEAL != "" ){
+			$('#horaFinalEal').attr('disabled',false);
+		}else{
+			$('#horaFinalEal').attr('disabled',true);
+		}
+//---------------------------------------------
+		if(valorFechaInicioSDP != ""){
+			$('#horaInicialSDP').attr('disabled',false);
+		}else{
+			$('#horaInicialSDP').attr('disabled',true);
+		}
+//--------------------------------------------------------
+		if(valorFechaInicioSDP != "" && valorHoraInicioSDP != ""){
+			$('#fechaFinalSDP').attr('disabled',false);
+		}else{
+			$('#fechaFinalSDP').attr('disabled',true);
+		}
+//------------------------------------------------------------------------
+		if(valorFechaFinalSDP != "" ){
+			$('#horaFinalSDP').attr('disabled',false);
+		}else{
+			$('#horaFinalSDP').attr('disabled',true);
+		}
+
+	}
+
+	function validadorOrdenCampos(){
+
+		//----------------------------------------
+		validadorHoraTotal();
+//---------------------------------------------------------------------
+			console.log("Este es el valor del argumento tipo local de la lista")
+			console.log(valorSelectTipoPlan);
+			if(valorSelectTipoPlan == tipoPlanLocal){
+			$('#horaInicialN2').attr('disabled',true);
+			$('#fechaFinalN2').attr('disabled',true);
+			$('#horaFinalN2').attr('disabled',true);
+			$('#alertaMediaN2').attr('disabled',true);
+			$('#alertaAltaN2').attr('disabled',true);
+			$('#limiteDevoEntidadMin').attr('disabled',true);
+
+			$('#fechaDeInicioN2').val("");
+			$('#horaInicialN2').val("");
+			$('#fechaFinalN2').val("");
+			$('#horaFinalN2').val("");
+			$('#alertaMediaN2').val("");
+			$('#alertaAltaN2').val("");
+			$('#limiteDevoEntidadMin').val("");
+
+			$('#fechaDeInicioN2').removeClass('camposObligatoriosPlanificacion');
+			$('#horaInicialN2').removeClass('camposObligatoriosPlanificacion');
+			$('#fechaFinalN2').removeClass('camposObligatoriosPlanificacion');
+			$('#horaFinalN2').removeClass('camposObligatoriosPlanificacion');
+			$('#alertaMediaN2').removeClass('camposObligatoriosPlanificacion');
+			$('#alertaAltaN2').removeClass('camposObligatoriosPlanificacion');
+			$('#limiteDevoEntidadMin').removeClass('camposObligatoriosPlanificacion');
+
+			}else{
+			$('#horaInicialN2').attr('disabled',false);
+			$('#fechaFinalN2').attr('disabled',false);
+			$('#horaFinalN2').attr('disabled',false);
+			$('#alertaMediaN2').attr('disabled',false);
+			$('#alertaAltaN2').attr('disabled',false);
+			$('#limiteDevoEntidadMin').attr('disabled',false);
+
+			$('#fechaDeInicioN2').addClass('camposObligatoriosPlanificacion');
+			$('#horaInicialN2').addClass('camposObligatoriosPlanificacion');
+			$('#fechaFinalN2').addClass('camposObligatoriosPlanificacion');
+			$('#horaFinalN2').addClass('camposObligatoriosPlanificacion');
+			$('#alertaMediaN2').addClass('camposObligatoriosPlanificacion');
+			$('#alertaAltaN2').addClass('camposObligatoriosPlanificacion');
+			$('#limiteDevoEntidadMin').addClass('camposObligatoriosPlanificacion');
+			if(valorFechaInicioN2 != ""){
+				$('#horaInicialN2').attr('disabled',false);
+			}else{
+				$('#horaInicialN2').attr('disabled',true);
+			}
+//--------------------------------------------------------
+			if(valorFechaInicioN2 != "" && valorHoraInicioN2 != ""){
+				$('#fechaFinalN2').attr('disabled',false);
+			}else{
+				$('#fechaFinalN2').attr('disabled',true);
+			}
+//------------------------------------------------------------------------
+			if(valorFechaFinalN2 != "" ){
+				$('#horaFinalN2').attr('disabled',false);
+			}else{
+				$('#horaFinalN2').attr('disabled',true);
+			}
+			}
+
+			if(valorSelectTipoPlan == tipoPlanDistrital && valorSelectTipoProceso == procesoSeguimiento){
+				$('#fechaDeInicioN2').attr('disabled',false);
+				$('#alertaMediaN2').attr('disabled',false);
+				$('#alertaAltaN2').attr('disabled',false);
+				$('#limiteDevoEntidadMin').attr('disabled',false);
+				$('#fechaDeInicioN2').addClass("camposObligatoriosPlanificacion");
+				$('#fechaFinalN2').addClass("camposObligatoriosPlanificacion");
+				$('#horaInicialN2').addClass("camposObligatoriosPlanificacion");
+				$('#horaFinalN2').addClass("camposObligatoriosPlanificacion");
+				$('#alertaMediaN2').addClass("camposObligatoriosPlanificacion");
+				$('#alertaAltaN2').addClass("camposObligatoriosPlanificacion");
+				$('#limiteDevoEntidadMin').addClass("camposObligatoriosPlanificacion");
+			}else{
+				$('#fechaDeInicioN2').attr('disabled',true);
+				$('#alertaMediaN2').attr('disabled',true);
+				$('#alertaAltaN2').attr('disabled',true);
+				$('#limiteDevoEntidadMin').attr('disabled',true);
+				$('#fechaDeInicioN2').removeClass("camposObligatoriosPlanificacion");
+				$('#fechaFinalN2').removeClass("camposObligatoriosPlanificacion");
+				$('#horaInicialN2').removeClass("camposObligatoriosPlanificacion");
+				$('#horaFinalN2').removeClass("camposObligatoriosPlanificacion");
+				$('#alertaMediaN2').removeClass("camposObligatoriosPlanificacion");
+				$('#alertaAltaN2').removeClass("camposObligatoriosPlanificacion");
+				$('#limiteDevoEntidadMin').removeClass("camposObligatoriosPlanificacion");
+				$('#fechaDeInicioN2').val("");
+				$('#fechaFinalN2').val("");
+				$('#horaInicialN2').val("");
+				$('#horaFinalN2').val("");
+				$('#alertaMediaN2').val("");
+				$('#alertaAltaN2').val("");
+				$('#limiteDevoEntidadMin').val("");
+			}
+
+//------------------------------------------------------------------------
+		console.log("Entro a la parte de validacion para el select del pdd: "+valorSelectPDD)
+			if(valorSelectPDD != "" && valorSelectTipoPlan != "" && valorSelectTipoProceso != ""
+			&& valorFechaReporte !="" && valorVigencia != ""){
+				$('#fechaDeInicioEAL').attr('disabled',false);
+			}else{
+				$('#fechaDeInicioEAL').attr('disabled',true);
+			}
+//----------------------------------------------------------------------------
+			if(valorFechaInicialEAL != ""){
+				$('#horaInicialEAL').attr('disabled',false);
+			}else{
+				$('#horaInicialEAL').attr('disabled',true);
+			}
+		//----------------------------------------------------
+			if(valorFechaInicialEAL != "" && valorHoraInicialEAL != ""){
+				$('#fechaFinalEAL').attr('disabled',false);
+			}else{
+				$('#fechaFinalEAL').attr('disabled',true);
+			}
+//---------------------------------------------------------------------------
+			if(valorFechaFinalEAL != "" ){
+				$('#horaFinalEal').attr('disabled',false);
+			}else{
+				$('#horaFinalEal').attr('disabled',true);
+			}
+//---------------------------------------------
+			if(valorFechaInicioSDP != ""){
+				$('#horaInicialSDP').attr('disabled',false);
+			}else{
+				$('#horaInicialSDP').attr('disabled',true);
+			}
+//--------------------------------------------------------
+			if(valorFechaInicioSDP != "" && valorHoraInicioSDP != ""){
+				$('#fechaFinalSDP').attr('disabled',false);
+			}else{
+				$('#fechaFinalSDP').attr('disabled',true);
+			}
+//------------------------------------------------------------------------
+			if(valorFechaFinalSDP != "" ){
+				$('#horaFinalSDP').attr('disabled',false);
+			}else{
+				$('#horaFinalSDP').attr('disabled',true);
+			}
+
+}
+
+function cargarSelectTipoProceso(){
+
+	if(valorSelectPDD != "" && valorSelectTipoPlan != ""){
+	$.ajax({
+             type: 'GET',
+             url: '/Segplan/obtener-lista_simple-planificacion/'+ valorSelectPDD + '/' + valorSelectTipoPlan,
+             beforeSend: function () {
+                 Swal.fire({
+                     title: 'Cargando...',
+                     position: 'top',
+                     allowOutsideClick: () => !Swal.isLoading(),
+                     onBeforeOpen: () => {
+                         Swal.showLoading();
+                     }
+                 });
+             },
+
+             success: function (data) {
+				 console.log("Esta es la info del select proceso")
+				 console.log(data.lstObjectsDTO);
+				 Swal.close();
+				 for (let i = 0; i < data.lstObjectsDTO.length; i++) {
+            		$("#select_tipoProceso").append('<option value="' + data.lstObjectsDTO[i].idArgumento + '" >' + data.lstObjectsDTO[i].resultado + '</option>');
+					numeroElementosSelectProceso = i+1;
+				}
+				if(validacionAgregarModificar == 0){
+					if(numeroElementosSelectProceso > 1){
+					$('#select_tipoProceso option[value='+procesoProgramacion+']').remove();
+					}
+				}else{
+					if(valorProcesoModificar != procesoProgramacion){
+						$('#select_tipoProceso option[value='+procesoProgramacion+']').remove();
+					}
+				}
+
+				if(valorProcesoModificar != "" && valorProcesoModificar != null){
+					$("#select_tipoProceso").val(valorProcesoModificar).trigger('change')
+					valorProcesoModificar = ""
+				}
+
+
+             }
+			});
+		}
+}
+
+function formatoEnMiles(){
+	let valor = document.getElementById('limiteDevoEntidadMin').value
+	let valor2 = validarCampoMonedaBigJs(valor.toString())[1]
+	$('#limiteDevoEntidadMin').val(formatoMiles(valor2.toString()))
+	$('#idlimiteDevoEntidadMin2').val(valor2)
+
+}
+function limpiarSelect(idSelect) {
+	$(idSelect).empty();
+	let select = document.getElementById(idSelect);
+	select.innerHTML = '<option value="">Seleccione una opcion</option>'
+	}
+</script>
+
+</html>

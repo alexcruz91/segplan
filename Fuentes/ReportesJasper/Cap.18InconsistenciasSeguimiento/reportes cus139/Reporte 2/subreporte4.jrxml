@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.17.0.final using JasperReports Library version 6.17.0-6d93193241dd8cc42629e188b94f9e0bc5722efd  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="subreporte4" pageWidth="180" pageHeight="60" columnWidth="180" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="d293bf07-3142-4fbd-ae3a-745279af2acd">
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="SPDD_QA"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w1" value="288"/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w2" value="705"/>
+	<parameter name="VIGENCIA" class="java.lang.Long"/>
+	<parameter name="P_CODIGO_ENTIDAD" class="java.lang.String"/>
+	<parameter name="TIPO_PLAN" class="java.lang.Long"/>
+	<parameter name="ID_PROY_INVERSION" class="java.math.BigDecimal"/>
+	<parameter name="ID_TAREA" class="java.math.BigDecimal"/>
+	<parameter name="ID_PLANIFICACION" class="java.lang.Long"/>
+	<queryString>
+		<![CDATA[SELECT papcopia.FECHA_REPORTE,
+ 	se.CODIGO_ENTIDAD,
+ 	sbpi.ID_PROY_INVERSION,
+ 	spct.ID_TAREA,
+ 	spts.MES,
+ 	spts.EJECUTADO
+ 	FROM SPDD_PA_CRONOGRAMA_TAREA_SEG spct 
+ 	INNER JOIN SPDD_PA_CRONOGRAMA_SEG spc ON spc.ID_PA_CRONOGRAMA = spct.ID_PA_CRONOGRAMA
+ 	INNER JOIN SPDD_BP_PROYECTO_INVERSION sbpi ON sbpi.ID_PROY_INVERSION = spc.ID_PROY_INVERSION
+ 	INNER JOIN SPDD_ENTIDAD se ON se.CODIGO_ENTIDAD = sbpi.CODIGO_ENTIDAD
+ 	INNER JOIN SPDD_PA_TAREA_SEG spts ON spts.ID_TAREA = spct.ID_TAREA
+ 	INNER JOIN SPDD_PA_AFS_PLANIFICACION papcopia ON papcopia.ID_PLAN_DESARROLLO = sbpi.ID_PLAN_DESARROLLO
+ 	WHERE papcopia.ID_PLANIFICACION = $P{ID_PLANIFICACION} AND spc.VIGENCIA =  $P{VIGENCIA} AND papcopia.VIGENCIA =  $P{VIGENCIA} AND se.CODIGO_ENTIDAD = $P{P_CODIGO_ENTIDAD} AND sbpi.ID_PROY_INVERSION = $P{ID_PROY_INVERSION} AND spct.ID_TAREA = $P{ID_TAREA}
+ 	 AND spct.ID_LS_ESTADO_TAREA = (select VALOR from SPDD_REGLA_NEGOCIO_LS where LLAVE='PA_ESTADO_CRONOGRAMA_ACTIVO')
+	 	AND EXTRACT(YEAR FROM spts.FECHA_CORTE) = EXTRACT(YEAR FROM papcopia.FECHA_REPORTE)
+	 	ORDER BY spts.MES]]>
+	</queryString>
+	<field name="CODIGO_ENTIDAD" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="CODIGO_ENTIDAD"/>
+		<property name="com.jaspersoft.studio.field.label" value="CODIGO_ENTIDAD"/>
+	</field>
+	<field name="ID_PROY_INVERSION" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="ID_PROY_INVERSION"/>
+		<property name="com.jaspersoft.studio.field.label" value="ID_PROY_INVERSION"/>
+	</field>
+	<field name="ID_TAREA" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="ID_TAREA"/>
+		<property name="com.jaspersoft.studio.field.label" value="ID_TAREA"/>
+	</field>
+	<field name="MES" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="MES"/>
+		<property name="com.jaspersoft.studio.field.label" value="MES"/>
+	</field>
+	<field name="EJECUTADO" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="EJECUTADO"/>
+		<property name="com.jaspersoft.studio.field.label" value="EJECUTADO"/>
+	</field>
+	<variable name="V_MES" class="java.lang.String">
+		<variableExpression><![CDATA[$F{MES}.equals(new BigDecimal(0))?"ENERO":$F{MES}.equals(new BigDecimal(1))?"FEBRERO":$F{MES}.equals(new BigDecimal(2))?"MARZO":$F{MES}.equals(new BigDecimal(3))?"ABRIL":$F{MES}.equals(new BigDecimal(4))?"MAYO":$F{MES}.equals(new BigDecimal(5))?"JUNIO":$F{MES}.equals(new BigDecimal(6))?"JULIO":$F{MES}.equals(new BigDecimal(7))?"AGOSTO":$F{MES}.equals(new BigDecimal(8))?"SEPTIEMBRE":$F{MES}.equals(new BigDecimal(9))?"OCTUBRE":$F{MES}.equals(new BigDecimal(10))?"NOVIEMBRE":$F{MES}.equals(new BigDecimal(11))?"DICIEMBRE":""]]></variableExpression>
+	</variable>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<detail>
+		<band height="26" splitType="Stretch">
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+			<textField textAdjust="ScaleFont">
+				<reportElement x="0" y="0" width="110" height="26" uuid="c2d48525-9180-413a-9afc-093c02a3a6bb">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="1.0" lineStyle="Solid" lineColor="#4494CD"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$V{V_MES}]]></textFieldExpression>
+			</textField>
+			<textField textAdjust="ScaleFont">
+				<reportElement x="110" y="0" width="70" height="26" uuid="501aed31-3e5d-47c7-b553-7ae8239afa30">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="1.0" lineStyle="Solid" lineColor="#4494CD"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{EJECUTADO}==null?"":$F{EJECUTADO}+"%"]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

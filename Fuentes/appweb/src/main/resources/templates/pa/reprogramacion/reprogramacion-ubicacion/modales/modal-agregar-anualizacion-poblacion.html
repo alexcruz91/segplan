@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <title>Agregar equipamiento</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+</head>
+
+<div class="modal fade" id="modalAgregarAnualizacionPoblacionAux" tabindex="-1" role="dialog"
+    aria-labelledby="modalAgregarAnualizacionPoblacionAux" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header bg2">
+
+                <div class="row">
+                    <div class="col-5 col-sm-3 col-md-5 col-lg-5">
+                        <img id="logo-segPlan" th:src="@{/css/img/icono-seg.png}" alt="Icono segplan">
+                    </div>
+                    <div class="col-7 col-sm-3 col-md-7 col-lg-7">
+                        <span class="tituloEq" style="font-size: 23px;"
+                            id="tituloModalAgregarAnualizacionPoblacion">Agregar anualización de la población</span>
+                    </div>
+                </div>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="formularioAgregarAnualizacionPoblacion" method="post" object="agregarAnualizacionPoblacion">
+                    <div class="container-fluid">
+                        <div class="row">
+                            <div class="col">
+                                <div class="form-group">
+                                    <label class="texto" for="selectPaActUbiEtarioAnualText">Tipología: *
+                                    </label>
+                                    <select
+                                        class="form-control obligatoriedadAnualizacionPoblacion listaTipologia js-example-basic-single"
+                                        style="width: 100% !important" name="idLsTipologia"
+                                        id="selectPaActUbiEtarioAnual">
+                                        <option value="">Seleccione una opción</option>
+                                        <option th:each="listaTopologia: ${listaTopologia}"
+                                            th:value="${listaTopologia.idArgumento}"
+                                            th:text="${listaTopologia.resultado}">
+                                        </option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-6">
+                                <div class="texto text-center mb-2">
+                                    Vigencia
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="texto text-center mb-2">
+                                    Magnitud: *
+                                </div>
+                            </div>
+                        </div>
+                        <div id="inputsAgregarAnualizacionPoblacion"></div>
+                        <input type="hidden" class="form-control" id="idUbiEtarioAnualizacionPoblacion"
+                            name="idUbiEtario">
+                        <input type="hidden" class="form-control" id="tipologiaAnualizacion"
+                            name="argumentoLsTipologia">
+                        <input type="hidden" class="form-control" id="idProyInversionAnualizacionPoblacion"
+                            name="idProyInversion">
+                        <input type="hidden" name="idProyInv" id="idProyInvAnualPobla">
+                        <input type="hidden" name="tipoPlanAccion" id="idPlanaccionAnualPobla">
+
+                        <div id="totalTipologiaAnualizacionPoblacion">
+                            <div class="row" >
+                                <div class="col-6">
+                                    <div class="texto text-center mb-2">
+                                        Total
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <input class="form-control inputGenerico w-100 mb-2 text-right" type="text"
+                                        id="totalAnualizacionPoblacion" disabled>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <br>
+                    <div class="hr"></div>
+                    <br>
+                    <div class="float-right">
+                        <a id="cancelar" href="#" data-dismiss="modal">Cancelar</a><span>&nbsp;&nbsp;</span>
+                        <button type="submit" class="myFormButton agregar" name="save" id="boton-modal"
+                            onclick="conversorPoblacionAnualizacion()"><img src="css/img/icono-guardar.png"
+                                class="guardar" alt="Icono guardar">&nbsp;&nbsp;Guardar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<script type="text/javascript">
+
+    //Editar 1 - Agregar 2
+    let auxiliarAgregarModificarAnualizacionPoblacion;
+
+    $(document).ready(function () {
+
+
+        $.fn.modal.Constructor.prototype._enforceFocus = function() {};
+
+        $('#selectPaActUbiEtarioAnual').on('change', function () {
+            var valor = $(this).val();
+            var nombreSelect = $('select[name="idMetaProducto"] option:selected').text();
+            document.getElementById('tipologiaAnualizacion').value = nombreSelect;
+
+            if(valor != TIPOLOGIASUMAGLOBAL){
+                $("#totalTipologiaAnualizacionPoblacion").css("display","none");
+            }else{
+                $("#totalTipologiaAnualizacionPoblacion").css("display","block");
+            }
+
+        });
+
+        $(document).on('submit', '#formularioAgregarAnualizacionPoblacion', function (e) {
+            e.preventDefault();
+            $('#idProyInvAnualPobla').val(GLOBAL_id_proyecto_inversion);
+            $('#idPlanaccionAnualPobla').val(GLOBAL_tipoPlanAccion);
+            var data = $(this).serialize();
+
+            let variables = $('.obligatoriedadAnualizacionPoblacion');
+            var contador = variables.length;
+
+            for (var i = 0; i < variables.length; i++) {
+                if ($(variables[i]).val() == '' || $(variables[i]).val() == undefined) {
+                    $(variables[i]).addClass('requerido');
+                    $(variables[i]).next().find('.select2-selection').addClass('requerido');
+                    contador = contador - 1;
+                } else {
+                    $(variables[i]).next().find('.select2-selection').removeClass('requerido');
+                    $(variables[i]).removeClass('requerido');
+                }
+            }
+
+            if (contador != variables.length) {
+                Swal.fire({
+                    title: '¡Información!',
+                    text: "Existen campos obligatorios que no se han registrado",
+                    confirmButtonText: 'Aceptar',
+                    allowOutsideClick: () => false
+                });
+                return false;
+            }
+
+            if (auxiliarAgregarModificarAnualizacionPoblacion == 1) {
+                $.ajax({
+                    type: "POST",
+                    url: "/Segplan/modificar-pa-act-ubi-etario-anual",
+                    data: data,
+                    beforeSend: function () {
+                        Swal.fire({
+                            title: 'Cargando...',
+                            allowOutsideClick: () => !Swal.isLoading(),
+                            onBeforeOpen: () => {
+                                Swal.showLoading();
+                            }
+                        });
+                    },
+                    success: function (response) {
+                        Swal.close();
+                        if (response.codigoRespuesta == 600) {
+                            Swal.fire({
+                                title: '¡Información!',
+                                text: response.msgRespuesta,
+                                confirmButtonText: 'Aceptar',
+                                allowOutsideClick: () => false
+                            }).then((result) => {
+                                if (result.value) {
+                                    window.location.href="/Segplan/home"
+                                }
+                            });
+                        }
+                        else if (response.codigoRespuesta == 200) {
+                            Swal.fire({
+                                title: '¡Información!',
+                                text: 'Información registrada correctamente',
+                                confirmButtonText: 'Aceptar',
+                                allowOutsideClick: () => false
+                            }).then((result) => {
+                                if (result.value) {
+                                    obtenerAnualizacionDeLaPoblacion(document.getElementById("idUbiEtarioAnualizacionPoblacion").value);
+                                }
+                            });
+                        } else if (response.codigoRespuesta == 209) {
+                            Swal.fire({
+                                title: '¡Información!',
+                                text: 'La tipología ya ha sido anualizada',
+                                confirmButtonText: 'Aceptar',
+                                allowOutsideClick: () => false
+                            });
+                        } else {
+                            Swal.fire({
+                                title: '¡Información!',
+                                text: 'Ha ocurrido un error al guardar la información',
+                                confirmButtonText: 'Aceptar',
+                                allowOutsideClick: () => false
+                            });
+                        }
+                        $("#modalAgregarAnualizacionPoblacionAux").modal('hide');
+                    }
+                });
+            } else if (auxiliarAgregarModificarAnualizacionPoblacion == 2) {
+                $.ajax({
+                    type: "POST",
+                    url: "/Segplan/agregar-anualizacion-de-la-poblacion",
+                    data: data,
+                    beforeSend: function () {
+                        Swal.fire({
+                            title: 'Cargando...',
+                            allowOutsideClick: () => !Swal.isLoading(),
+                            onBeforeOpen: () => {
+                                Swal.showLoading();
+                            }
+                        });
+                    },
+                    success: function (response) {
+                        if (response.codigoRespuesta == 600) {
+                            Swal.fire({
+                                title: '¡Información!',
+                                text: response.msgRespuesta,
+                                confirmButtonText: 'Aceptar',
+                                allowOutsideClick: () => false
+                            }).then((result) => {
+                                if (result.value) {
+                                    window.location.href="/Segplan/home"
+                                }
+                            });
+
+                        }
+                        else if (response.codigoRespuesta == 200) {
+                            Swal.fire({
+                                title: '¡Información!',
+                                text: 'Información registrada correctamente',
+                                confirmButtonText: 'Aceptar',
+                                allowOutsideClick: () => false
+                            }).then((result) => {
+                                if (result.value) {
+                                    obtenerAnualizacionDeLaPoblacion(document.getElementById("idUbiEtarioAnualizacionPoblacion").value);
+                                }
+                            });
+
+                        } else if (response.codigoRespuesta == 209) {
+                            Swal.fire({
+                                title: '¡Información!',
+                                text: 'La tipología ya ha sido anualizada',
+                                confirmButtonText: 'Aceptar',
+                                allowOutsideClick: () => false
+                            });
+                        } else {
+                            Swal.fire({
+                                title: '¡Información!',
+                                text: 'Ha ocurrido un error al guardar la información',
+                                confirmButtonText: 'Aceptar',
+                                allowOutsideClick: () => false
+                            });
+                        }
+                        $("#modalAgregarAnualizacionPoblacionAux").modal('hide');
+                    }
+                });
+            } else {
+                Swal.fire({
+                    title: '¡Información!',
+                    text: 'Ha ocurrido un error!',
+                    confirmButtonText: 'Aceptar',
+                    allowOutsideClick: () => false
+                });
+            }
+        });
+    });
+
+    function editarAnualizacionPoblacion(idLsTipologia, idEtAnual1, idEtAnual2, idEtAnual3, idEtAnual4, idEtAnual5, magnitud1, magnitud2, magnitud3, magnitud4, magnitud5, vigencia1, vigencia2, vigencia3, vigencia4, vigencia5) {
+
+        if(!tieneFinanciamientoReservas){
+            if((esAdmin || tienePermisosModificarDatos) && tieneGestionCrudHabilitada){
+                document.getElementById("tituloModalAgregarAnualizacionPoblacion").innerHTML = "Editar anualización de la población";
+
+                let total = 0;
+
+                if (document.getElementById('idEtAnualPoblacion1'))
+                    document.getElementById('idEtAnualPoblacion1').value = "";
+                if (document.getElementById('idEtAnualPoblacion2'))
+                    document.getElementById('idEtAnualPoblacion2').value = "";
+                if (document.getElementById('idEtAnualPoblacion3'))
+                    document.getElementById('idEtAnualPoblacion3').value = "";
+                if (document.getElementById('idEtAnualPoblacion4'))
+                    document.getElementById('idEtAnualPoblacion4').value = "";
+                if (document.getElementById('idEtAnualPoblacion5'))
+                    document.getElementById('idEtAnualPoblacion5').value = "";
+
+                if (document.getElementById('magnitudAnualizacionPoblacion1'))
+                    document.getElementById('magnitudAnualizacionPoblacion1').value = "";
+                if (document.getElementById('magnitudAnualizacionPoblacion2'))
+                    document.getElementById('magnitudAnualizacionPoblacion2').value = "";
+                if (document.getElementById('magnitudAnualizacionPoblacion3'))
+                    document.getElementById('magnitudAnualizacionPoblacion3').value = "";
+                if (document.getElementById('magnitudAnualizacionPoblacion4'))
+                    document.getElementById('magnitudAnualizacionPoblacion4').value = "";
+                if (document.getElementById('magnitudAnualizacionPoblacion5'))
+                    document.getElementById('magnitudAnualizacionPoblacion5').value = "";
+
+                if(vigencia1 != null){
+                    for (let index = 0; index < GLOBAL_ANIOS_VIGENCIA_PDD.length; index++) {
+                        if(GLOBAL_ANIOS_VIGENCIA_PDD[index] == vigencia1){
+                            if (document.getElementById('idEtAnualPoblacion'+(index+1)))
+                                document.getElementById('idEtAnualPoblacion'+(index+1)).value = idEtAnual1;
+                            document.getElementById('magnitudAnualizacionPoblacion'+(index+1)).value = magnitud1;
+                            total += magnitud1;
+                        }
+                    }
+                }
+
+                if(vigencia2 != null){
+                    for (let index = 0; index < GLOBAL_ANIOS_VIGENCIA_PDD.length; index++) {
+                        if(GLOBAL_ANIOS_VIGENCIA_PDD[index] == vigencia2){
+                            if (document.getElementById('idEtAnualPoblacion'+(index+1)))
+                                document.getElementById('idEtAnualPoblacion'+(index+1)).value = idEtAnual2;
+                            document.getElementById('magnitudAnualizacionPoblacion'+(index+1)).value = magnitud2;
+                            total += magnitud2;
+                        }
+                    }
+                }
+
+                if(vigencia3 != null){
+                    for (let index = 0; index < GLOBAL_ANIOS_VIGENCIA_PDD.length; index++) {
+                        if(GLOBAL_ANIOS_VIGENCIA_PDD[index] == vigencia3){
+                            if (document.getElementById('idEtAnualPoblacion'+(index+1)))
+                                document.getElementById('idEtAnualPoblacion'+(index+1)).value = idEtAnual3;
+                            document.getElementById('magnitudAnualizacionPoblacion'+(index+1)).value = magnitud3;
+                            total += magnitud3;
+                        }
+                    }
+                }
+
+                if(vigencia4 != null){
+                    for (let index = 0; index < GLOBAL_ANIOS_VIGENCIA_PDD.length; index++) {
+                        if(GLOBAL_ANIOS_VIGENCIA_PDD[index] == vigencia4){
+                            if (document.getElementById('idEtAnualPoblacion'+(index+1)))
+                                document.getElementById('idEtAnualPoblacion'+(index+1)).value = idEtAnual4;
+                            document.getElementById('magnitudAnualizacionPoblacion'+(index+1)).value = magnitud4;
+                            total += magnitud4;
+                        }
+                    }
+                }
+
+                if(vigencia5 != null){
+                    for (let index = 0; index < GLOBAL_ANIOS_VIGENCIA_PDD.length; index++) {
+                        if(GLOBAL_ANIOS_VIGENCIA_PDD[index] == vigencia5){
+                            if (document.getElementById('idEtAnualPoblacion'+(index+1)))
+                                document.getElementById('idEtAnualPoblacion'+(index+1)).value = idEtAnual5;
+                            document.getElementById('magnitudAnualizacionPoblacion'+(index+1)).value = magnitud5;
+                            total += magnitud5;
+                        }
+                    }
+                }
+
+                document.getElementById('totalAnualizacionPoblacion').value = formatNumber(total.toString()) ;
+
+                $('#selectPaActUbiEtarioAnual').next().find('.select2-selection').removeClass('requerido');
+                $('#selectPaActUbiEtarioAnual').val(idLsTipologia).trigger('change');
+
+                auxiliarAgregarModificarAnualizacionPoblacion = 1;
+                $('#modalAgregarAnualizacionPoblacionAux').modal('show');
+            }else if(!esAdmin && !tienePermisosModificarDatos){
+                let mensaje = "No tiene permisos para modificar datos de la entidad seleccionada";
+                Swal.fire({
+                    title: "¡Información!",
+                    text: mensaje,
+                    confirmButtonText: 'Aceptar',
+                    allowOutsideClick: () => false
+                })
+            }else{
+                let mensaje = "La entidad ya se encuentra cerrada para gestionar información";
+                Swal.fire({
+                    title: "¡Información!",
+                    text: mensaje,
+                    confirmButtonText: 'Aceptar',
+                    allowOutsideClick: () => false
+                })
+            }
+        }
+    }
+
+    function calcularTotalAnualizacionPoblacion(idMagnitud) {
+
+        let aux = true;
+        let contador = 1;
+        let resultado = 0;
+        let numAux = 0;
+
+        while (aux) {
+            if (document.getElementById("magnitudAnualizacionPoblacion" + contador)) {
+                if (document.getElementById("magnitudAnualizacionPoblacion" + contador).value != "") {
+                    numAux = parseFloat(validarCampoMonedaBigJs(document.getElementById("magnitudAnualizacionPoblacion" + contador).value.replace(".",""))[1]);
+                    resultado += numAux;
+                }
+            } else
+                aux = false;
+            contador++;
+        }
+        document.getElementById('totalAnualizacionPoblacion').value = formatNumber(resultado.toString()) ;
+    }
+
+    function conversorPoblacionAnualizacion() {
+
+        let variables = $('.magnitudAnualizacionPoblacion');
+        let variablesHidden = $('.magnitudAnualizacionPoblacionHidden');
+        for (var i = 0; i < variables.length; i++) {
+            $(variablesHidden[i]).val($(variables[i]).val().replace(/\./g, "").replace(",", ".").toString());
+        }
+    }
+</script>
+</html>

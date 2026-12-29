@@ -1,0 +1,18 @@
+--------------------------------------------------------
+--  DDL for Trigger TRG_SPDD_PDL_ID_PLAN_LOCAL
+--------------------------------------------------------
+
+  CREATE OR REPLACE NONEDITIONABLE TRIGGER "SPDD"."TRG_SPDD_PDL_ID_PLAN_LOCAL" 
+	BEFORE INSERT 
+	ON SPDD."SPDD_PDL" 
+	FOR EACH ROW 
+	BEGIN 
+		SELECT SPDD."SEQ_SPDD_PDL_ID_PLAN_LOCAL".NEXTVAL 
+		INTO :NEW."ID_PLAN_LOCAL" 
+		FROM DUAL; 
+	END;
+
+
+
+
+ALTER TRIGGER "SPDD"."TRG_SPDD_PDL_ID_PLAN_LOCAL" ENABLE

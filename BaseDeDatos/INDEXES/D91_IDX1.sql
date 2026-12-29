@@ -1,0 +1,5 @@
+--------------------------------------------------------
+--  DDL for Index D91_IDX1
+--------------------------------------------------------
+
+  CREATE INDEX "SPDD"."D91_IDX1" ON "SPDD"."D91" ("SDE_DELETES_ROW_ID", "SDE_STATE_ID") PCTFREE 10 INITRANS 4 MAXTRANS 255 COMPUTE STATISTICS NOLOGGING  STORAGE( INITIAL 65536 NEXT 1048576 MAXEXTENTS 2147483645) TABLESPACE "USERS"

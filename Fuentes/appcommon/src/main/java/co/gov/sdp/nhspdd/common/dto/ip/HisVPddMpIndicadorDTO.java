@@ -1,0 +1,21 @@
+package co.gov.sdp.nhspdd.common.dto.ip;
+
+import co.gov.sdp.nhspdd.common.dto.RespuestaDTO;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+
+/**
+ * Clase que representa el DTO de la entidad HisVPddMpIndicador
+ *
+ * @author eleal@sumset.com
+ * @version 1.0 05/07/2020
+ */
+@Data
+@EqualsAndHashCode(callSuper = true)
+public class HisVPddMpIndicadorDTO extends RespuestaDTO {
+
+	private Long idMetaProdInd;
+	private Long idIndicador;
+	private Long idMetaProducto;
+
+}

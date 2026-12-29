@@ -1,0 +1,245 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.17.0.final using JasperReports Library version 6.4.3  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="PA_RepoPOAI_01_LOCALIZACION" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="667e9f56-a5ce-4db6-ad55-59187e252fbe">
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="ConexionProyectos"/>
+	<property name="ireport.jasperserver.url" value="http://10.5.49.3:8081/jasperserver/"/>
+	<property name="ireport.jasperserver.user" value="jasperadmin"/>
+	<property name="ireport.jasperserver.report.resource" value="/reports/ReportesPA/PA_RepoPOAI_01_LOCALIZACION_files/main_jrxml"/>
+	<property name="ireport.jasperserver.reportUnit" value="/reports/ReportesPA/PA_RepoPOAI_01_LOCALIZACION"/>
+	<parameter name="ANNO" class="java.lang.Integer">
+		<defaultValueExpression><![CDATA[2021]]></defaultValueExpression>
+	</parameter>
+	<queryString language="SQL">
+		<![CDATA[SELECT 
+
+pdd.NOMBRE_PLAN,
+NVL(( select nivel1.DESCRIPCION from  SPDD_PDD_NIVEL nivel1 where nivel1.ID_PDD_NIVEL = NIVATR.ID_PDD_NIVEL AND nivel1.COD_NIVEL = 1 ),' ') as NIVEL1,
+NVL(( select nivel1.DESCRIPCION from  SPDD_PDD_NIVEL nivel1 where nivel1.ID_PDD_NIVEL = NIVATR.ID_PDD_NIVEL AND nivel1.COD_NIVEL = 2 ), ' ') as NIVEL2,
+proinv.CODIGO,
+proinv.NOMBRE AS PROYECTO,
+
+PAACTUBI.ID_PA_UBICACION,
+UBIPG.NOM_LOCALIDAD,
+PAACTUBI.DENOMINACION,
+PAACTUBI.NOMBRE,
+SUM(POAUACT.MAGNITUD) ACT_MAGNITUD,
+SUM(POAUACT.RECURSOS) ACT_RECURSOS,
+SUM(POAIUBI.MAGNITUD) UBI_MAGNITUD,
+SUM(POAIUBI.RECURSOS) UBI_RECURSOS
+FROM
+SPDD_GEO_UBICACION_PG_ACT_TX GEOACTTX
+INNER JOIN SPDD_UBI_DETALLE_LOCALIDAD_PG UBIPG ON UBIPG.ID_UBIC_PG_TX = GEOACTTX.ID_UBIC_PG_TX
+INNER JOIN SPDD_PA_ACT_UBICACION PAACTUBI ON PAACTUBI.ID_PA_UBICACION = GEOACTTX.COD_ACTIVITY
+INNER JOIN SPDD_PA_POAI_V_UBICACION POAIUBI ON POAIUBI.ID_PA_UBICACION = PAACTUBI.ID_PA_UBICACION
+INNER JOIN SPDD_PA_POAI_V_ACTIVIDAD POAUACT ON  POAUACT.ID_PA_POAI_V_ACT = POAIUBI.ID_PA_POAI_V_ACT
+INNER JOIN SPDD_PA_POAI_PROYECTO POAIPROY ON POAIPROY.ID_POAI_PROYECTO = POAUACT.ID_PA_POAI_V_PROY
+INNER JOIN SPDD_PA_ACTIVIDAD_ASOCIADA POAIACT ON  POAIACT.ID_PA_ACTIVIDAD = POAUACT.ID_PA_ACTIVIDAD
+
+INNER JOIN SPDD_BP_PROYECTO_INVERSION PROINV on PROINV.ID_PROY_INVERSION = POAIPROY.ID_PROY_INVERSION
+INNER JOIN SPDD_BP_PROY_INV_ATRIB_PDD PRINAT on PRINAT.ID_PROY_INVERSION = PROINV.ID_PROY_INVERSION
+INNER JOIN SPDD_PDD_NIVEL_ATRIBUTO NIVATR on NIVATR.ID_ATRIBUTO = PRINAT.ID_ATRIBUTO
+INNER JOIN SPDD_PDD PDD ON PDD.ID_PLAN_DESARROLLO = PDD.ID_PLAN_DESARROLLO
+
+GROUP BY UBIPG.ID_UBIC_PG_TX
+,UBIPG.NOM_LOCALIDAD
+,PAACTUBI.DENOMINACION
+,PAACTUBI.ID_PA_UBICACION
+,PAACTUBI.NOMBRE
+,pdd.NOMBRE_PLAN
+,proinv.CODIGO
+,proinv.NOMBRE
+,NIVATR.ID_PDD_NIVEL]]>
+	</queryString>
+	<field name="NOMBRE_PLAN" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="NOMBRE_PLAN"/>
+		<property name="com.jaspersoft.studio.field.label" value="NOMBRE_PLAN"/>
+	</field>
+	<field name="NIVEL1" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="NIVEL1"/>
+		<property name="com.jaspersoft.studio.field.label" value="NIVEL1"/>
+	</field>
+	<field name="NIVEL2" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="NIVEL2"/>
+		<property name="com.jaspersoft.studio.field.label" value="NIVEL2"/>
+	</field>
+	<field name="CODIGO" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="CODIGO"/>
+		<property name="com.jaspersoft.studio.field.label" value="CODIGO"/>
+	</field>
+	<field name="PROYECTO" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="PROYECTO"/>
+		<property name="com.jaspersoft.studio.field.label" value="PROYECTO"/>
+	</field>
+	<field name="ID_PA_UBICACION" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="ID_PA_UBICACION"/>
+		<property name="com.jaspersoft.studio.field.label" value="ID_PA_UBICACION"/>
+	</field>
+	<field name="NOM_LOCALIDAD" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="NOM_LOCALIDAD"/>
+		<property name="com.jaspersoft.studio.field.label" value="NOM_LOCALIDAD"/>
+	</field>
+	<field name="DENOMINACION" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="DENOMINACION"/>
+		<property name="com.jaspersoft.studio.field.label" value="DENOMINACION"/>
+	</field>
+	<field name="NOMBRE" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="NOMBRE"/>
+		<property name="com.jaspersoft.studio.field.label" value="NOMBRE"/>
+	</field>
+	<field name="ACT_MAGNITUD" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="ACT_MAGNITUD"/>
+		<property name="com.jaspersoft.studio.field.label" value="ACT_MAGNITUD"/>
+	</field>
+	<field name="ACT_RECURSOS" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="ACT_RECURSOS"/>
+		<property name="com.jaspersoft.studio.field.label" value="ACT_RECURSOS"/>
+	</field>
+	<field name="UBI_MAGNITUD" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="UBI_MAGNITUD"/>
+		<property name="com.jaspersoft.studio.field.label" value="UBI_MAGNITUD"/>
+	</field>
+	<field name="UBI_RECURSOS" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="UBI_RECURSOS"/>
+		<property name="com.jaspersoft.studio.field.label" value="UBI_RECURSOS"/>
+	</field>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band height="48" splitType="Stretch">
+			<textField>
+				<reportElement x="0" y="29" width="554" height="16" uuid="b4ee8a3a-ea98-44a9-808c-88777d5be15f">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Center">
+					<font fontName="Arial" size="13"/>
+				</textElement>
+				<textFieldExpression><![CDATA["POAI " + $P{ANNO}.toString() + " POR LOCALIZACIÓN GEOGRAFICA "]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="10" y="11" width="554" height="16" uuid="b9dc6417-9997-4dbc-99a4-7e64318a7241">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Center">
+					<font fontName="Arial" size="13"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Plan de Desarrollo BOGOTÁ HUMANA "]]></textFieldExpression>
+			</textField>
+		</band>
+	</title>
+	<pageHeader>
+		<band height="32" splitType="Stretch">
+			<textField>
+				<reportElement x="0" y="10" width="554" height="16" uuid="516ddc06-e2e4-4563-95e7-eb2306bccf92">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Center">
+					<font fontName="Arial" size="13"/>
+				</textElement>
+				<textFieldExpression><![CDATA["112 - Secretaría de Educación - SED "]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageHeader>
+	<columnHeader>
+		<band height="70" splitType="Stretch">
+			<textField>
+				<reportElement x="0" y="10" width="554" height="16" uuid="83ba8ae5-3776-4076-b90f-8bd83b2d65e7">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Center">
+					<font fontName="Arial" size="13"/>
+				</textElement>
+				<textFieldExpression><![CDATA["112 - Secretaría de Educación - SED "]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="0" y="27" width="190" height="33" uuid="17f437c4-443b-4336-b7c8-35db0591eb10">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Center">
+					<font fontName="Arial" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Nivel 1 / Nivel 2 /Proyecto/Meta Plan de Desarrollo /Actividad / Ubicación"]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="190" y="27" width="144" height="33" uuid="f6d86c66-3ed6-4f09-b190-26cfa96a502a">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Center">
+					<font fontName="Arial" size="10"/>
+				</textElement>
+			</textField>
+			<textField>
+				<reportElement x="444" y="27" width="110" height="33" uuid="9049b78a-3446-4b4d-877c-1736995f7536">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Center">
+					<font fontName="Arial" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Recursos Programados"]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="334" y="27" width="110" height="33" uuid="0a4a4e89-0d1f-4dd9-a8c2-335d28d2fc98">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Center">
+					<font fontName="Arial" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Magnitud Programada"]]></textFieldExpression>
+			</textField>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="125" splitType="Stretch">
+			<textField>
+				<reportElement x="0" y="1" width="190" height="19" uuid="cec37139-16f8-488b-a3c3-58ed24a08c62">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Center">
+					<font fontName="Arial" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{NOMBRE}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="190" y="1" width="144" height="19" uuid="522db8f5-a14d-4986-b3c6-b9f790dfab3d">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Center">
+					<font fontName="Arial" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{DENOMINACION}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="334" y="1" width="110" height="19" uuid="32e194ee-e951-423e-87f2-ede9b4f01500">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Center">
+					<font fontName="Arial" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{ACT_MAGNITUD}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="444" y="1" width="110" height="19" uuid="fa661ce0-de79-4eec-96ea-164673cce3bb">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Center">
+					<font fontName="Arial" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{ACT_RECURSOS}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<columnFooter>
+		<band height="45" splitType="Stretch">
+			<textField>
+				<reportElement x="0" y="10" width="554" height="16" uuid="e5219344-9e32-4b08-8868-35a6bbf9ef78">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Right">
+					<font fontName="Arial" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA["TOTAL:" +SUM($F{UBI_RECURSOS})]]></textFieldExpression>
+			</textField>
+		</band>
+	</columnFooter>
+</jasperReport>

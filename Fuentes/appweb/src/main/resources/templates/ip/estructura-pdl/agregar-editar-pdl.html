@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:include="/header :: headFragment">
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+	<title id="pageTitle">Registrar Editar PDL</title>
+</head>
+</head>
+<link rel="stylesheet" type="text/css" th:href="@{/css/ip/pdd.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/filtros/yadcf-consultar-pg.css}">
+<link th:href="@{/css/modal/select2.css}" rel="stylesheet">
+<script
+	src="js/ext/select2.min.js"></script>
+
+<body>
+	<header th:replace="/home:: header"></header>
+	<nav aria-label="breadcrumb">
+		<ul class="breadcrumb" id="migas">
+			<li class="breadcrumb-item"><em class="fa fa-home">&nbsp;&nbsp;|&nbsp;&nbsp;</em>Instrumentos de planeación
+			</li>
+			<li class="breadcrumb-item" aria-current="page">Estructura plan de desarrollo</li>
+			<li class="breadcrumb-item " aria-current="page"><a th:href="@{/estructura-pdl}">Estructura plan de
+					desarrollo local</a></li>
+			<li class="breadcrumb-item active" aria-current="page" id="act">Edición del plan de desarrollo local</li>
+		</ul>
+	</nav>
+
+	<div class="form-container3">
+		<div class="abs-center">
+			<span>Creación / Edición del plan de desarrollo local</span><br>
+		</div>
+		<div class="hr-1"></div>
+		<br> <input type="hidden" id="agregarPdl" th:value="${agregar}">
+		<input type="hidden" th:if="${pdlDTO != null}" th:value="${pdlDTO.consecutivo}" id="consecutivoPdlEditar">
+		<form th:action="@{/crear-editar-pdl}" th:objet="${pdl}" method="post">
+			<div class="row mt-3">
+				<input type="hidden" th:if="${pdlDTO != null}" th:value="${pdlDTO.idPlanDesarrollo}"
+					name="idPlanDesarrollo">
+				<input type="hidden" th:if="${pdlDTO != null}" th:value="${pdlDTO.copiaEstructura}" name="copiaEstructura">	
+				<div class="col-sm-3 mt-2">
+					<div class="texto " align="right">
+						<label> Código alcaldía local: *</label>
+					</div>
+				</div>
+				<div class="col-sm-2">
+					<input type="hidden" th:if="${pdlDTO != null}" th:value="${pdlDTO.codigoEntidad}" id="codigoEnti">
+					<select class="form-control required select2-classic" id="codiEntidad" name="codigoEntidad">
+						<option value = ""></option>
+						<option th:each="lista: ${alcadias}" th:value="${lista.codigoEntidad}"
+							th:text="${lista.codigoEntidad}">
+					</select>
+				</div>
+				<div class="col-sm-2 mt-2" align="right">
+					<div class="texto float-right">
+						<label>Alcaldía local:</label>
+					</div>
+				</div>
+				<div class="col-md-2">
+					<input type="text" class="form-control" readonly="readonly" id="nombreEntidad">
+				</div>
+				<div class="col-sm-2 mt-2">
+					<div class="texto float-right">
+						<label>Código PDL:</label>
+					</div>
+				</div>
+				<div class="col-sm-1">
+					<input type="text" class="form-control" readonly="readonly" id="idPlanLocal" name="consecutivo">
+					<input type="hidden" id="idLocal" th:if="${pdlDTO != null}" th:value="${pdlDTO.idPlanLocal}"
+						name="idPlanLocal">
+				</div>
+			</div>
+			<div class="row mt-2">
+				<div class="col-sm-3 mt-2" align="right">
+					<div class="texto ">
+						<label>Nombre del plan: *</label>
+					</div>
+				</div>
+				<div class="col-sm-9">
+					<input type="text" class="form-control required" placeholder="Longitud 200" maxlength="200"
+						id="nombrePlan" name="nombrePlan">
+					<input type="hidden" id="namePlan" th:if="${pdlDTO != null}" th:value="${pdlDTO.nombrePlan}">
+				</div>
+			</div>
+			<div class="row mt-3">
+				<div class="col-sm-3 mt-2 float-right" align="right">
+					<div class="texto ">
+						<label>URL PDL:</label>
+					</div>
+				</div>
+				<div class="col-sm-4">
+					<input type="text" class="form-control" placeholder="Longitud 200" maxlength="200" id="urlPlan"
+						name="urlPlan">
+					<input type="hidden" id="nameUrl" th:if="${pdlDTO != null}" th:value="${pdlDTO.urlPlan}">
+				</div>
+			</div>
+			<div class="row mt-2">
+				<div class="col-sm-3 mt-2">
+					<div class="texto" align="right">
+						<label>Tipo acto administrativo: *</label>
+					</div>
+				</div>
+				<div class="col-sm-4">
+					<select class="form-control required" name="idLsAdoptado" id="idLsAdoptado">
+						<option value="" selected="selected">Seleccione una opcion</option>
+						<option th:each="adoptado: ${adoptados}" th:value="${adoptado.idArgumento}"
+							th:text="${adoptado.resultado}">
+					</select>
+					<input type="hidden" id="tipoActo" th:if="${pdlDTO != null}" th:value="${pdlDTO.idLsAdoptado}">
+				</div>
+			</div>
+			<div class="row mt-2">
+				<div class="col-sm-3 mt-2" align="right">
+					<div class="texto">
+						<label>N° Acto administrativo: *</label>
+					</div>
+				</div>
+				<div class="col-sm-4">
+					<input type="text" class="form-control required" id="actoAdministrativo" name="actoAdministrativo"
+						onkeypress='return event.charCode >= 48 && event.charCode <= 57' maxlength="10">
+					<input type="hidden" id="actoAdmi" th:if="${pdlDTO != null}"
+						th:value="${pdlDTO.actoAdministrativo}">
+				</div>
+			</div>
+			<div class="row mt-2">
+				<div class="col-sm-3 mt-2" align="right">
+					<div class="texto ">
+						<label>Fecha acto administrativo: *</label>
+					</div>
+				</div>
+				<div class="col-sm-4">
+					<input type="date" onkeydown="return false" class="form-control required" id="fechaActo"
+						name="fechaActo">
+					<input type="hidden" id="fechaAdmi" th:if="${pdlDTO != null}" th:value="${pdlDTO.fechaActo}">
+				</div>
+			</div>
+			<div class="row mt-3">
+				<div class="col-sm-3 mt-2" align="right">
+					<div class="texto ">
+						<label>Año inicio: *</label>
+					</div>
+				</div>
+				<div class="col-sm-2">
+					<input type="text" name="yearInicio" class="form-control number inicial required" id="yearInicio"
+						placeholder="longitud 4" maxlength="4">
+					<input type="hidden" id="anioInicio" th:if="${pdlDTO != null}" th:value="${pdlDTO.yearInicio}">
+				</div>
+				<div class="col-sm-2" align="right">
+					<div class="texto ">
+						<label>Año final: *</label>
+					</div>
+				</div>
+				<div class="col-sm-2">
+					<input type="text" name="yearFinal" class="form-control number final required" id="yearFinal"
+						placeholder="longitud 4" maxlength="4">
+					<input type="hidden" id="anioFinal" th:if="${pdlDTO != null}" th:value="${pdlDTO.yearFinal}">
+				</div>
+				<div class="col-sm-2" align="right">
+					<div class="texto">
+						<label>No años:</label>
+					</div>
+				</div>
+				<div class="col-sm-1">
+					<input type="text" class="form-control total" disabled="disabled" id="numAnios">
+				</div>
+			</div>
+			<div class="row mt-4">
+				<div class="col-sm-3" align="right">
+					<div class="texto">
+						<label>Estado del plan</label>
+					</div>
+				</div>
+				<div class="col-sm-4">
+					<select class="form-control" required="required" id="idLsEstadoPlan">
+						<option th:each="nivel: ${estado}" th:value="${nivel.idArgumento}" th:text="${nivel.resultado}">
+					</select>
+					<input type="hidden" id="idEstadoPdl" name="idLsEstadoPlan">
+					<input type="hidden" id="idLsEstado" th:if="${pdlDTO != null}" th:value="${pdlDTO.idLsEstadoPlan}">
+				</div>
+			</div>
+			<div class="row mt-2">
+				<div class="col-sm-3" align="right">
+					<div class="texto ">
+						<label>Nombre de alcalde local:</label>
+					</div>
+				</div>
+				<div class="col-sm-8">
+					<input type="text" class="form-control" placeholder="Longitud 100" maxlength="100"
+						name="nombreAlcaldeLocal" id="nombreAlcaldeLocal">
+					<input type="hidden" id="alcalde" th:if="${pdlDTO != null}" th:value="${pdlDTO.nombreAlcaldeLocal}">
+				</div>
+			</div>
+			<div class="row mt-2">
+				<div class="col-sm-3" align="right">
+					<div class="texto ">
+						<label>Correo de alcalde local:</label>
+					</div>
+				</div>
+				<div class="col-sm-8">
+					<input type="email" class="form-control" placeholder="Longitud 100" maxlength="100"
+						name="correoAlcaldeLocal" id="correoAlcaldeLocal">
+					<input type="hidden" id="correo" th:if="${pdlDTO != null}" th:value="${pdlDTO.correoAlcaldeLocal}">
+				</div>
+			</div>
+			<br>
+			<div class="float-right mt-1">
+				<a th:href="@{/estructura-pdl}" id="cancelar">Cancelar</a><span>&nbsp;&nbsp;&nbsp;&nbsp;</span>
+				<button class="btn-guardar" type="submit" id="BtnGuardarPdl">
+					<img src="css/img/icono-guardar.png" class="guardar" alt="Icono guardar">&nbsp;&nbsp;Guardar
+				</button>
+			</div>
+		</form>
+		<br><br>
+	</div>
+	<div th:include="afs/autenticacion/modal-cambiar-contrasena.html"></div>
+	<br>
+	<br>
+
+	<footer th:replace="/home:: footer"></footer>
+	<script th:inline="javascript">
+	let idLsEstadoVi;
+		$(document).ready(function () {
+			/*<![CDATA[*/
+			var mensajeRes = /*[[${messageRespuesta}]]*/;
+			var entidades = /*[[${entidades}]]*/;
+			var estado = /*[[${estado}]]*/;
+			var consecutivo = /*[[${consecutivoPdl}]]*/;
+			let alcaldias = /*[[${alcadias}]]*/;
+			let idLsEstadoVi = /*[[${idLsEstadoVi}]]*/;
+			
+			console.log("lista AL",alcaldias);
+			$('.select2-classic').select2({
+				//minimumResultsForSearch: Infinity
+				//dropdownParent : $('#editarEquipamientoModal'),
+				language : {
+
+					noResults : function() {
+
+						return "No hay resultado";
+					},
+					searching : function() {
+
+						return "Buscando..";
+					}
+				}
+
+			});
+			console.log(estado);
+			// seleccionar entidad
+			$("#codiEntidad").change(function () {
+				var codigo = $(this).val();
+				var nameEntidad = "";
+				for (var i = 0; i < entidades.length; i++) {
+					if (codigo == entidades[i].codigoDistrital) {
+						nameEntidad = entidades[i].nombre;
+					}
+				}
+				document.getElementById("nombreEntidad").value = nameEntidad;
+			});
+			//fin seleccionar entidad
+
+			// seleccionar estado
+			var agregar = document.getElementById("agregarPdl").value;
+			var nameEstado = "";
+			if (agregar === "agregar") {
+
+				document.getElementById("idPlanLocal").value = consecutivo.secuencia;
+				document.getElementById("act").innerHTML = "Creación del plan de desarrollo local"
+				for (var i = 0; i < estado.length; i++) {
+					nameEstado = estado[i].idArgumento;
+					if (nameEstado == idLsEstadoVi) {
+						$("#idLsEstadoPlan option[value='" + estado[i].idArgumento + "']").attr("selected", true);
+						document.getElementById("idEstadoPdl").value = estado[i].idArgumento;
+					}
+
+				}
+				document.getElementById("idLsEstadoPlan").disabled = true;
+
+			}
+
+			// mensajes de respuesta
+			if (mensajeRes != null) {
+				Swal.fire({
+					title: '¡Información!',
+					text: mensajeRes,
+					icon: 'info',
+					confirmButtonText: 'Aceptar',
+					allowOutsideClick: () => false
+				}).then((result) => {
+					if (result.value) {
+						window.location = "estructura-pdl"
+					}
+				})
+			}
+
+			// editar pdl
+
+			var codigoEntidad = $("#codigoEnti").val();
+			var nombreEntidad = "";
+			$('#codiEntidad').val(codigoEntidad).trigger('change');
+			$("#codiEntidad option[value='" + codigoEntidad + "']").attr("selected", true);
+			for (var i = 0; i < entidades.length; i++) {
+				if (codigoEntidad == entidades[i].codigoDistrital) {
+					nombreEntidad = entidades[i].nombre;
+					document.getElementById("nombreEntidad").value = nombreEntidad;
+				}
+			}
+			var idLocal = document.getElementById("idLocal").value;
+			document.getElementById("idPlanLocal").value = idLocal;
+			var nombrePlan = document.getElementById("namePlan").value;
+			document.getElementById("nombrePlan").value = nombrePlan;
+			var url = document.getElementById("nameUrl").value;
+			document.getElementById("urlPlan").value = url;
+			var tipoActo = document.getElementById("tipoActo").value;
+			document.getElementById("idLsAdoptado").value = tipoActo;
+			var acto = document.getElementById("actoAdmi").value;
+			document.getElementById("actoAdministrativo").value = acto;
+			var fecha = document.getElementById("fechaAdmi").value;
+			document.getElementById("fechaActo").value = fecha;
+			var anioInicio = document.getElementById("anioInicio").value;
+			var anioFinal = document.getElementById("anioFinal").value;
+			document.getElementById("yearInicio").value = anioInicio;
+			document.getElementById("yearFinal").value = anioFinal;
+			var suma = anioFinal - anioInicio;
+			document.getElementById("numAnios").value = suma;
+			var estado = document.getElementById("idLsEstado").value;
+			$("#idLsEstadoPlan option[value='" + estado + "']").attr("selected", true);
+			document.getElementById("idEstadoPdl").value = estado;
+			$("#idLsEstadoPlan").change(function () {
+				var estado = $(this).val();
+				document.getElementById("idEstadoPdl").value = estado;
+			});
+			var alcalde = document.getElementById("alcalde").value;
+			var correo = document.getElementById("correo").value;
+			document.getElementById("nombreAlcaldeLocal").value = alcalde;
+			document.getElementById("correoAlcaldeLocal").value = correo;
+			var consec = document.getElementById("consecutivoPdlEditar").value;
+			document.getElementById("idPlanLocal").value = consec;
+			/*]]>*/
+
+		});
+
+		// accion que permite validar el guardar un pdl
+		$('#BtnGuardarPdl').click(function () {
+
+			let anios = $('.total').val();
+
+
+			let variables = $('.required');
+			var contador = variables.length;
+			for (var i = 0; i < variables.length; i++) {
+				if ($(variables[i]).val() == '' || $(variables[i]).val() == undefined) {
+					$(variables[i]).addClass('requerido');
+					$(variables[i]).next().find('.select2-selection').addClass('requerido');
+					contador = contador - 1;
+				} else {
+					$(variables[i]).removeClass('requerido');
+					$(variables[i]).next().find('.select2-selection').removeClass('requerido');
+				}
+			}
+
+			if (contador != variables.length) {
+				Swal.fire({
+					title: "¡Advertencia!",
+					text: "Existen campos obligatorios que no se han registrado",
+					confirmButtonText: 'Aceptar',
+					allowOutsideClick: () => false
+				})
+				return false;
+			}
+
+			if (isNaN($('#actoAdministrativo').val())) {
+
+				$('#actoAdministrativo').addClass('requerido')
+				Swal.fire({
+					title: "¡Advertencia!",
+					text: "El campo (N° Acto Administrativo) debe ser númerico",
+					confirmButtonText: 'Aceptar',
+					allowOutsideClick: () => false
+				})
+				return false;
+
+			}
+
+			if (anios > 5 || anios < 1) {
+
+				$('#yearInicio').addClass('requerido');
+				$('#yearFinal').addClass('requerido');
+
+				Swal.fire({
+					title: "¡Advertencia!",
+					text: "El campo (No Años) debe estar entre 1 y 5 ",
+					confirmButtonText: 'Aceptar',
+					allowOutsideClick: () => false
+				})
+				return false;
+
+			}
+		});
+
+	</script>
+	<script type="text/javascript">
+		$(document).ready(function () {
+			$('.number').on('input', function () {
+				this.value = this.value.replace(/[^0-9]/g, '');
+			});
+			var inicial = $('.inicial').val();
+			var fin = $('.final').val();
+			$('.inicial').change(function () {
+				inicial = $(this).val();
+				if (fin != 0) {
+					let sumanios = (fin - inicial) + 1;
+					$('.total').val(sumanios);
+					if (sumanios > 5 || sumanios < 1) {
+						Swal.fire({
+							title: "¡Advertencia!",
+							text: "El campo (No Años) debe estar entre 1 y 5 ",
+							confirmButtonText: 'Aceptar',
+							allowOutsideClick: () => false
+						})
+					}
+				} else if (inicial == 0 || fin == 0) {
+					$('.total').val('');
+				}
+				if (inicial === '' || fin === '') {
+					$('.total').val('');
+				}
+
+			});
+			$('.final').change(function () {
+				fin = $(this).val();
+				if (inicial != 0) {
+					let sumanios = (fin - inicial) + 1;
+					$('.total').val(sumanios);
+					if (sumanios > 5 || sumanios < 1) {
+						Swal.fire({
+							title: "¡Advertencia!",
+							text: "El campo (No Años) debe estar entre 1 y 5 ",
+							confirmButtonText: 'Aceptar',
+							allowOutsideClick: () => false
+						})
+					}
+				} else if (inicial == 0 || fin == 0) {
+					$('.total').val('');
+				}
+				if (inicial === '' || fin === '') {
+					$('.total').val('');
+				}
+			});
+		});
+	</script>
+</body>
+</html>

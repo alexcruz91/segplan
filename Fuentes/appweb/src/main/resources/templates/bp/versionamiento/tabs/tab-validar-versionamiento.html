@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<title></title>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+</head>
+
+<body>
+	<div class="row ">
+		<div class="col-sm-6 d-flex justify-content-center">
+			<span class="abs-center mt-2 text-center " style="font-size: 16px">Ficha
+				EBI Inicial</span><br>
+		</div>
+		<div class="col-sm-6 d-flex justify-content-center">
+			<span class="abs-center mt-2 text-center" style="font-size: 16px">Ficha
+				EBI Final</span><br>
+		</div>
+	</div>
+
+	<div class="row">
+	
+				<div class="col-sm-6 d-flex" th:include="bp/versionamiento/fichasEBI/fichaEbiInicial.html"></div>
+	
+				<div class="col-sm-6 d-flex" th:include="bp/versionamiento/fichasEBI/fichaEbiFinal.html"></div>
+
+	</div>
+
+	<br>
+
+
+	<div class="row">
+		<div class="col-4 col-sm-8 col-md-4 col-lg-4"></div>
+		<div class="col-4 col-sm-8 col-md-4 col-lg-2">
+			<button type="button" class="boton-aprobar" onclick="aprobarVersionEBI()">Aprobar versión</button>
+		</div>
+		<div class="col-4 col-sm-8 col-md-4 col-lg-4">
+			<button type="button" class="boton-solicitar" onclick="solicitarAjuste();">Solicitar ajuste</button>
+		</div>
+
+	</div>
+	<br>
+	<div class="float-right">
+		<a th:href="@{/consultar-versionamiento}" >
+			<button type="button" class="boton-regresar">
+				<img src="css/img/volver-over.png" class="volver" alt="Icono volver">&nbsp;&nbsp;Volver
+
+			</button>
+		</a>
+	</div>
+
+	<br>
+	<br>
+
+
+</body>
+<script type="text/javascript" th:src="@{/js/nhspdd/comparador.js}"></script>
+<script type="text/javascript" th:src="@{/js/nhspdd/comparadorverificar.js}"></script>
+<script type="text/javascript" th:src="@{/js/src/metodos-validacion-moneda.js}"></script>
+<script th:inline="javascript">
+	 let data1;
+	 let data2;
+ 	let proyectoT1="";
+	let editar="";
+	let esAdscrita =0;
+	let idAaprobar=0;
+    $(document).ready(function () {
+
+        /*<![CDATA[*/
+		proyectoT1 = /*[[${proyecto}]]*/;
+		editar = /*[[${editar}]]*/;
+		esAdscrita = /*[[${esAdscrita}]]*/;
+		/*]]>*/
+
+        console.log(editar)
+
+        // metodo inicializador
+        function mainT4(){
+
+            // funciones de los modales
+            funcionesModales();
+            // Identificación del proyecto de inversión Entidad
+            llenarseccion1EBIInicial();
+            // Clasificación del Proyecto
+           // llenarseccion2EBIInicial();
+            // Participación Ciudadana
+            llenarseccion3EBIInicial();
+        }
+        fichaEBIDatos()
+        mainT4();
+
+    });
+
+
+    // funciones de los modales registrar proyecto y solicitar ajuste
+    function funcionesModales() {
+        $('#registrarProyectoTabRegistrar').click(function (e) {
+
+            $('#registrarProyectoModal').modal('show');
+            e.preventDefault();
+
+        });
+
+        $('#solicitarAjusteBtn').click(function (e) {
+
+            $('#solicitarAjusteModal').modal('show');
+            e.preventDefault();
+
+        });
+    }
+    // funciion para llenar la seccion 1 de EBI inicial
+    function llenarseccion1EBIInicial(){
+
+        
+        // document.getElementById('nombreProyEBI1').innerHTML= proyectoT1.nombreProyecto;
+        // document.getElementById('versionProyEBI1').innerHTML= proyectoT1.version;
+        // document.getElementById('BancoEBI1').innerHTML= proyectoT1.stringBancoProyecto;
+        // document.getElementById('BancoEBI1').innerHTML= proyectoT1.stringBancoProyecto;
+        // document.getElementById('EstadoEBI1').innerHTML= proyectoT1.stringLsEstado+" "+proyecto.fechaEstado;
+        // document.getElementById('TipoProyEBI1').innerHTML= proyectoT1.stringstipoProy;
+        // document.getElementById('EtapaProyEBI1').innerHTML= proyectoT1.stringLsEtapa;
+        
+        
+
+    }
+//     // funciion para llenar la seccion 2 de EBI inicial
+//     function llenarseccion2EBIInicial(){
+//         document.getElementById('PlanDesarrolloEBI1').innerHTML= proyectoT1.stringPlanDesarrolloDistrital;
+
+//         llenarPoliticaPublicaEBI1();
+//         document.getElementById('PoliticaPEBI1').innerHTML= ``;
+//         // document.getElementById('ProgramaEBI1').innerHTML= proyectoT1.stringLsEtapa;
+//         // document.getElementById('PoliticaPEBI1').innerHTML= proyectoT1.stringLsEtapa;
+//         // document.getElementById('PotEBI1').innerHTML= proyectoT1.stringLsEtapa;
+//     }
+    // funciion para llenar la seccion 2 de EBI inicial
+    function llenarseccion3EBIInicial(){
+
+
+    }
+
+
+    // peticiones ajax
+    function llenarPoliticaPublicaEBI1(){
+
+        // $.ajax({
+        //     type: "method",
+        //     url: "url",
+        //     data: "data",
+        //     dataType: "dataType",
+        //     success: function (response) {
+
+        //     }
+        // });
+
+    }
+function fichaEBIDatos(){
+   let idPlan = proyectoT1.idPlanDesarrolloDistrital;
+   let codigo = proyectoT1.codigoProyecto;
+   let codigoEntidad = proyectoT1.codigoEntidad;
+   let ficha1;
+   let ficha2;
+   
+	var data = $(this).serialize();
+	   var ajax = $.ajax({
+	        type: 'GET',
+	        url: '/Segplan/'+'consultarFichaEbiInicialYFinal/'+codigo+"/"+idPlan+"/"+codigoEntidad,
+	        data: data,
+	        beforeSend: function () {
+                Swal.fire({
+                    title: 'Cargando...',
+                    position: 'top',
+                    allowOutsideClick: () => !Swal.isLoading(),
+                    onBeforeOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+            },
+	        success: function (data) {
+	            Swal.close();
+	        },
+	        error: function () {
+	            Swal.close();
+	         },         
+	        complete: function () {
+	        
+	                }
+	         });
+	   
+	   $.when (ajax).done(function (datos) {
+		   data1 = datos.lstObjectsDTO[0];
+		   data2 = datos.lstObjectsDTO[1];
+
+		   ficha1= datos.lstObjectsDTO[0];
+		   ficha2= datos.lstObjectsDTO[1];
+		   //---Ficha Inicial
+		   
+		   idAaprobar = ficha2.idProyInversion;
+
+		   document.getElementById('nombreProyEBI1').innerHTML= data1.nombreProyecto;
+        	document.getElementById('versionProyEBI1').innerHTML= data1.version;
+        	document.getElementById('BancoEBI1').innerHTML= data1.stringBancoProyecto;
+        	document.getElementById('BancoEBI1').innerHTML= data1.stringBancoProyecto;
+        	document.getElementById('EstadoEBI1').innerHTML= data1.stringLsEstado+" "+proyecto.fechaEstado;
+        	document.getElementById('TipoProyEBI1').innerHTML= data1.stringstipoProy;
+        	document.getElementById('EtapaProyEBI1').innerHTML= data1.stringLsEtapa;
+		   document.getElementById('NombreProyectoPOAI1').innerHTML = data1.nombrePoai;
+
+		   document.getElementById('nombreEntidadEBI1').innerHTML= data1.nombreEntidad;
+		   
+		   //seccion 2
+		   document.getElementById('PlanDesarrolloEBI1').innerHTML= data1.stringPlanDesarrolloDistrital;
+		   document.getElementById('PlanDesarrolloEBI2').innerHTML= data2.stringPlanDesarrolloDistrital;
+		   
+		   document.getElementById('PlanDesarrolloEBI1M').innerHTML= data1.stringPlanDesarrolloDistrital;
+		   document.getElementById('PlanDesarrolloEBI2M').innerHTML= data2.stringPlanDesarrolloDistrital;
+
+		   let arrayEjesPdl1 =[];
+		   let arrayEjesPdd1 =[];
+           if (data1.stringEntidad === "AL"){
+        	   let programas = "";
+        	   let ejes = "";
+        	   for (let i = 0; i<data1.listaBpProyInvAtribPDL.length; i++){
+        		   programas +=  data1.listaBpProyInvAtribPDL[i].stringAtributo + ",";
+				   document.getElementById('ProgramaEBI1').innerHTML= programas;
+				   document.getElementById('ProgramaEBI1M').innerHTML= programas;
+        		   if (arrayEjesPdl1.includes(data1.listaBpProyInvAtribPDL[i].idPadre) === false){
+					   arrayEjesPdl1.push(data1.listaBpProyInvAtribPDL[i].idPadre);
+					   ejes +=  data1.listaBpProyInvAtribPDD[i].stringNombrePadre + ",";
+					   document.getElementById('EjeEstrateEBI1').innerHTML= ejes;
+					   document.getElementById('EjeEstrateEBI1M').innerHTML= ejes;
+					  
+				   }
+        	   }
+		   }else {
+			   let programas = "";
+			   let ejes = "";
+			   for (let i = 0; i<data1.listaBpProyInvAtribPDD.length; i++){
+				   programas +=  data1.listaBpProyInvAtribPDD[i].stringAtributo + ",";
+				   document.getElementById('ProgramaEBI1').innerHTML= programas;
+				   document.getElementById('ProgramaEBI1M').innerHTML= programas;
+				   if (arrayEjesPdd1.includes(data1.listaBpProyInvAtribPDD[i].idPadre) === false){
+					   arrayEjesPdd1.push(data1.listaBpProyInvAtribPDD[i].idPadre);
+					   ejes +=  data1.listaBpProyInvAtribPDD[i].stringNombrePadre + ",";
+					   document.getElementById('EjeEstrateEBI1').innerHTML= ejes;
+					   document.getElementById('EjeEstrateEBI1M').innerHTML= ejes;
+					 
+				   }
+			  }
+		   }
+		   let politica1 = "";
+		   let pot1 = "";
+		   for (let i = 0; i<data1.listaBpProyInvPolitica.length; i++){
+			   politica1 += data1.listaBpProyInvPolitica[i].stringPolPub + '<br>';
+			   document.getElementById('PoliticaPEBI1').innerHTML= politica1;
+			   document.getElementById('PoliticaPEBI1M').innerHTML= politica1;
+
+			   
+		   }
+		   for (let i = 0; i<data1.listaBpProyInvObraPot.length; i++){
+			   pot1 += data1.listaBpProyInvObraPot[i].stringObraProyPot + '<br>';
+			   document.getElementById('PotEBI1').innerHTML= pot1;
+			   document.getElementById('PotEBI1M').innerHTML= pot1;
+
+		   }
+		   
+		   //seccion 3
+		     let aporte = "";
+		   document.getElementById("aporteCiudadanoFEBI1").innerHTML = '';
+		   document.getElementById("aporteCiudadanoFEBI1M").innerHTML = '';
+		     if(data1.listaBpIniciativaCiudadana != null){ //Si es alcaldia
+		     	if(data1.listaBpIniciativaCiudadana.length > 0){
+					document.getElementById("aporteCiudadanoFEBI1").innerHTML= document.getElementById("aporteCiudadanoFEBI1").innerHTML + 'Iniciativas ciudadanas';
+					document.getElementById("aporteCiudadanoFEBI1M").innerHTML= document.getElementById("aporteCiudadanoFEBI1M").innerHTML + 'Iniciativas ciudadanas';
+				}else{
+					document.getElementById("aporteCiudadanoFEBI1").innerHTML= 'No aplica';
+					document.getElementById("aporteCiudadanoFEBI1M").innerHTML= 'No aplica';
+				}
+			 }else if(data1.listaBpProyInvAporte){ // Si es entidad
+				 if(data1.listaBpProyInvAporte.length > 0){
+				 	document.getElementById("aporteCiudadanoFEBI1").innerHTML= document.getElementById("aporteCiudadanoFEBI1").innerHTML + '<br>Otros aportes y procesos de participación ciudadana';
+				 	document.getElementById("aporteCiudadanoFEBI1M").innerHTML= document.getElementById("aporteCiudadanoFEBI1M").innerHTML + '<br>Otros aportes y procesos de participación ciudadana';
+				 }
+				 if(data1.aporteCiudadano !== 0){
+				 	document.getElementById("aporteCiudadanoFEBI1").innerHTML= document.getElementById("aporteCiudadanoFEBI1").innerHTML + '<br>Aportes ciudadanos para la formulación del PDD';
+				 	document.getElementById("aporteCiudadanoFEBI1M").innerHTML= document.getElementById("aporteCiudadanoFEBI1M").innerHTML + '<br>Aportes ciudadanos para la formulación del PDD';
+				 }
+				 if(data1.listaBpProyInvAporte.length === 0 && data1.aporteCiudadano === 0){
+				 	document.getElementById("aporteCiudadanoFEBI1").innerHTML= '<br>No aplica';
+				 	document.getElementById("aporteCiudadanoFEBI1M").innerHTML= '<br>No aplica';
+				 }
+				 document.getElementById("aporteCiudadanoFEBI1").innerHTML = document.getElementById("aporteCiudadanoFEBI1").innerHTML.substring(4);
+				 document.getElementById("aporteCiudadanoFEBI1M").innerHTML = document.getElementById("aporteCiudadanoFEBI1M").innerHTML.substring(4);
+			 }
+		   
+		   //seccion 4
+		   document.getElementById("antecedenteFEBI1").innerHTML= data1.antecedente;
+		   document.getElementById("situacionFEBI1").innerHTML= data1.situacion;
+		   document.getElementById("descripcionUniversoFEBI1").innerHTML= data1.descripcionUniverso; 
+		   document.getElementById("cuantificacionEBI1").innerHTML= data1.cuantificacion + " " + data1.stringLsUnidad;
+		   document.getElementById("arbolEBI1").innerHTML= data1.bpProyInvFileArbol.nombre;
+		   document.getElementById("fechaIncorporacionEBI1").innerHTML= data1.bpProyInvFileArbol.fecha;
+
+		   document.getElementById("antecedenteFEBI1M").innerHTML= data1.antecedente;
+		   document.getElementById("situacionFEBI1M").innerHTML= data1.situacion;
+		   document.getElementById("descripcionUniversoFEBI1M").innerHTML= data1.descripcionUniverso; 
+		   document.getElementById("cuantificacionEBI1M").innerHTML= data1.cuantificacion + " " + data1.stringLsUnidad;
+		   document.getElementById("arbolEBI1M").innerHTML= data1.bpProyInvFileArbol.nombre;
+		   document.getElementById("fechaIncorporacionEBI1M").innerHTML= data1.bpProyInvFileArbol.fecha;
+
+		   document.getElementById("localizacionEBI1").innerHTML = data1.localizacionUniverso;
+			document.getElementById("localizacionEBI1M").innerHTML = data1.localizacionUniverso;
+
+		   document.getElementById("uplEBI1").innerHTML = data1.stringsUpl;
+		   document.getElementById("uplEBI1M").innerHTML = data1.stringsUpl;
+		
+		   //seccion 5
+		   document.getElementById("descripcionFEBI1").innerHTML= data1.descripcion;
+		   document.getElementById("descripcionFEBI1M").innerHTML= data1.descripcion;
+		   
+		   //seccion 6
+		   pintarCadenaValor(data1, "generalObjetivoFEBI1", "idEspecificos1", "#objetivoEspecifFEBI1");
+		   pintarCadenaValor(data1, "generalObjetivoFEBI1M", "idEspecificos4", "#objetivoEspecifFEBI1M");
+		   
+		   //seccion 7
+		   pintarFuentes(data1, "#cabezaFuentes1", "#bodyFuentes1", "claseFuentes1");
+		   pintarFuentes(data1, "#cabezaFuentes1M", "#bodyFuentes1M", "claseFuentes3");
+		   
+		   //seccion 8
+		   
+		   pintarComponentes(data1, "#cabezaComponente1", "#cuerpoComponente1", "claseComponentes1");
+		   pintarComponentes(data1, "#cabezaComponente1M", "#cuerpoComponente1M", "claseComponentes2");
+		   
+		   //seccion 9
+		   
+		   pintarPoblacion(data1, "#cuerpoPoblacion1", "clasePoblacion1");
+		   pintarPoblacion(data1, "#cuerpoPoblacion1M", "clasePoblacion3");
+
+		   //seccion 10
+
+		   pintarUbicacion(data1, "#cuerpoUbicacion1", "claseUbicacion1");
+		   pintarUbicacion(data1, "#cuerpoUbicacion1M", "claseUbicacion3");
+		   
+		   //seccion 11
+		   document.getElementById("nombreGerenteFEBI1").innerHTML= data1.nombreGerente;
+		   document.getElementById("correoGerenteFEBI1").innerHTML= data1.correo;
+		   document.getElementById("telefonoGerenteFEBI1").innerHTML= data1.telefono;
+		   document.getElementById("cargoGerenteFEBI1").innerHTML= data1.cargo;
+		   document.getElementById("areaGerenteFEBI1").innerHTML= data1.area;
+		   document.getElementById("fechaGerenteFEBI1").innerHTML= data1.fechaResponsable;
+
+		   document.getElementById("nombreGerenteFEBI1M").innerHTML= data1.nombreGerente;
+		   document.getElementById("correoGerenteFEBI1M").innerHTML= data1.correo;
+		   document.getElementById("telefonoGerenteFEBI1M").innerHTML= data1.telefono;
+		   document.getElementById("cargoGerenteFEBI1M").innerHTML= data1.cargo;
+		   document.getElementById("areaGerenteFEBI1M").innerHTML= data1.area;
+		   document.getElementById("fechaGerenteFEBI1M").innerHTML= data1.fechaResponsable;
+		   
+		   //seccion 12
+		   pintarFormulacion(data1, "#cuerpoFormulacionFEBI1", "claseFormulacion5");
+		   document.getElementById("nombreArchFormEBI1").innerHTML= data1.bpProyInvFileFormula.nombreArchivo;
+		   document.getElementById("fechaCargueFormEBI1").innerHTML= data1.bpProyInvFileFormula.fecha;
+
+		   pintarFormulacion(data1, "#cuerpoFormulacionFEBI1M", "claseFormulacion3");
+		   document.getElementById("nombreArchFormEBI1M").innerHTML= data1.bpProyInvFileFormula.nombreArchivo;
+		   document.getElementById("fechaCargueFormEBI1M").innerHTML= data1.bpProyInvFileFormula.fecha;
+
+		   //seccion 13
+		   document.getElementById("observacionesRegFEBI1").innerHTML= data1.obseracionReg;
+		   document.getElementById("observacionesRegFEBI1M").innerHTML= data1.obseracionReg;
+
+		   
+		   //seccion 14
+		   pintarViabilidad(data1.stringEntidad, data1, "#cuerpoViabilidadFEBI1", "claseViablidad1", "stringViabilidadFEBI1");
+		   pintarViabilidad(data1.stringEntidad, data1, "#cuerpoViabilidadFEBI1M", "claseViablidad3", "stringViabilidadFEBI1M");
+
+		   document.getElementById("nombreViabilidadEBI1").innerHTML= data1.bpProyInvViabilidad.nombre;
+		   document.getElementById("correoViabilidadEBI1").innerHTML= data1.bpProyInvViabilidad.correo;
+		   document.getElementById("telefonoTelefonoEBI1").innerHTML= data1.bpProyInvViabilidad.telefono;
+		   document.getElementById("cargoViabiliadEBI1").innerHTML= data1.bpProyInvViabilidad.cargo;
+		   document.getElementById("areaViabilidadEBI1").innerHTML= data1.bpProyInvViabilidad.area;
+		   document.getElementById("fechaViabilidadEBI1").innerHTML= data1.bpProyInvViabilidad.fecha;
+
+		   document.getElementById("nombreViabilidadEBI1M").innerHTML= data1.bpProyInvViabilidad.nombre;
+		   document.getElementById("correoViabilidadEBI1M").innerHTML= data1.bpProyInvViabilidad.correo;
+		   document.getElementById("telefonoTelefonoEBI1M").innerHTML= data1.bpProyInvViabilidad.telefono;
+		   document.getElementById("cargoViabiliadEBI1M").innerHTML= data1.bpProyInvViabilidad.cargo;
+		   document.getElementById("areaViabilidadEBI1M").innerHTML= data1.bpProyInvViabilidad.area;
+		   document.getElementById("fechaViabilidadEBI1M").innerHTML= data1.bpProyInvViabilidad.fecha;
+		   
+		   //---Ficha Final
+		   //seccion 1
+		   document.getElementById('nombreEntidadEBI1').innerHTML= data1.nombreEntidad;
+		   document.getElementById('nombreEntidadEBI2').innerHTML= data2.nombreEntidad;
+		   document.getElementById('nombreProyEBI2').innerHTML= data2.nombreProyecto;
+		   document.getElementById('versionProyEBI2').innerHTML= data2.version;
+		   document.getElementById('BancoEBI2').innerHTML= data2.stringBancoProyecto;
+		   document.getElementById('EstadoEBI2').innerHTML= data2.stringLsEstado+" "+data2.fechaEstado;
+		   document.getElementById('TipoProyEBI2').innerHTML= data2.stringstipoProy;
+		   document.getElementById('TipoProyEBI1').innerHTML=data1.stringstipoProy;
+		   document.getElementById('EtapaProyEBI2').innerHTML= data2.stringLsEtapa;
+		   document.getElementById('NombreProyectoPOAI2').innerHTML = data2.nombrePoai;
+
+
+
+		   document.getElementById('nombreEntidadEBI1M').innerHTML= data1.nombreEntidad;
+		   document.getElementById('nombreEntidadEBI2M').innerHTML= data2.nombreEntidad;
+		   document.getElementById('nombreProyEBI1M').innerHTML= data1.nombreProyecto;
+		   document.getElementById('nombreProyEBI2M').innerHTML= data2.nombreProyecto;
+		   document.getElementById('versionProyEBI1M').innerHTML= data1.version;
+		   document.getElementById('versionProyEBI2M').innerHTML= data2.version;
+		   document.getElementById('BancoEBI1M').innerHTML= data1.stringBancoProyecto;
+		   document.getElementById('BancoEBI2M').innerHTML= data2.stringBancoProyecto;
+		   document.getElementById('EstadoEBI1M').innerHTML= data1.stringLsEstado+" "+data1.fechaEstado;
+		   document.getElementById('EstadoEBI2M').innerHTML= data2.stringLsEstado+" "+data2.fechaEstado;
+		   document.getElementById('TipoProyEBI2M').innerHTML= data2.stringstipoProy;
+		   document.getElementById('TipoProyEBI1M').innerHTML=data1.stringstipoProy;
+		   document.getElementById('EtapaProyEBI1M').innerHTML= data1.stringLsEtapa;
+		   document.getElementById('EtapaProyEBI2M').innerHTML= data2.stringLsEtapa;
+		   document.getElementById('NombreProyectoPOAI1M').innerHTML = data1.nombrePoai;
+		   document.getElementById('NombreProyectoPOAI2M').innerHTML = data2.nombrePoai;
+
+
+
+		   // seccion 2
+		   document.getElementById('PlanDesarrolloEBI2').innerHTML= data2.stringPlanDesarrolloDistrital;
+		   let arrayEjesPdl2 =[];
+		   let arrayEjesPdd2 =[];
+		   if (data2.stringEntidad === "AL"){
+			   let programas = "";
+			   let ejes = "";
+			   for (let i = 0; i<data2.listaBpProyInvAtribPDL.length; i++){
+				   programas +=  data2.listaBpProyInvAtribPDL[i].stringAtributo + ",";
+				   document.getElementById('ProgramaEBI2').innerHTML= programas;
+				   document.getElementById('ProgramaEBI2M').innerHTML= programas;
+				   if (arrayEjesPdl2.includes(data2.listaBpProyInvAtribPDL[i].idPadre) === false){
+					   arrayEjesPdl2.push(data2.listaBpProyInvAtribPDL[i].idPadre);
+					   ejes +=  data2.listaBpProyInvAtribPDL[i].stringNombrePadre + ",";
+					   document.getElementById('ejeProyectoEBI2').innerHTML= ejes;
+					   document.getElementById('EjeEstrateEBI2M').innerHTML= ejes;
+
+					   
+				   }
+			   }
+		   }else {
+			   let programas = "";
+			   let ejes = "";
+			   for (let i = 0; i<data2.listaBpProyInvAtribPDD.length; i++){
+				   programas +=  data2.listaBpProyInvAtribPDD[i].stringAtributo + ",";
+				   document.getElementById('ProgramaEBI2').innerHTML= programas;
+				   document.getElementById('ProgramaEBI2M').innerHTML= programas;
+				   if (arrayEjesPdd2.includes(data2.listaBpProyInvAtribPDD[i].idPadre) === false){
+					   arrayEjesPdd2.push(data2.listaBpProyInvAtribPDD[i].idPadre);
+					   ejes +=  data2.listaBpProyInvAtribPDD[i].stringNombrePadre + ",";
+					   document.getElementById('ejeProyectoEBI2').innerHTML= ejes;
+					   document.getElementById('EjeEstrateEBI2M').innerHTML= ejes;
+				   }
+			   }
+			   
+			   
+		   }
+		   let politica = "";
+		   let pot = "";
+		   for (let i = 0; i<data2.listaBpProyInvPolitica.length; i++){
+			   politica += data2.listaBpProyInvPolitica[i].stringPolPub + '<br>';
+			   document.getElementById('politicaProyectoEBI2').innerHTML= politica;
+			   document.getElementById('politicaProyectoEBI2M').innerHTML= politica;
+		   }
+		   for (let i = 0; i<data2.listaBpProyInvObraPot.length; i++){
+			   pot += data2.listaBpProyInvObraPot[i].stringObraProyPot + '<br>';
+			   document.getElementById("nombrePotProyectoEBI2").innerHTML= pot;
+			   document.getElementById("nombrePotProyectoEBI2M").innerHTML= pot;
+		   }
+		   
+		   // seccion 3
+		   let aporte2 = "";
+		   if(data2.listaBpIniciativaCiudadana != null){ //Si es alcaldia
+			   if(data2.listaBpIniciativaCiudadana.length > 0){
+				   document.getElementById("aporteCiudadanoFEBI2").innerHTML= document.getElementById("aporteCiudadanoFEBI2").innerHTML + 'Iniciativas ciudadanas';
+				   document.getElementById("aporteCiudadanoFEBI2M").innerHTML= document.getElementById("aporteCiudadanoFEBI2M").innerHTML + 'Iniciativas ciudadanas';
+			   }else{
+				   document.getElementById("aporteCiudadanoFEBI2").innerHTML= 'No aplica';
+				   document.getElementById("aporteCiudadanoFEBI2M").innerHTML= 'No aplica';
+			   }
+		   }else if(data2.listaBpProyInvAporte){ // Si es entidad
+			   if(data2.listaBpProyInvAporte.length > 0){
+				   document.getElementById("aporteCiudadanoFEBI2").innerHTML= document.getElementById("aporteCiudadanoFEBI2").innerHTML + '<br>Otros aportes y procesos de participación ciudadana';
+				   document.getElementById("aporteCiudadanoFEBI2M").innerHTML= document.getElementById("aporteCiudadanoFEBI2M").innerHTML + '<br>Otros aportes y procesos de participación ciudadana';
+			   }
+			   if(data2.aporteCiudadano !== 0){
+				   document.getElementById("aporteCiudadanoFEBI2").innerHTML= document.getElementById("aporteCiudadanoFEBI2").innerHTML + '<br>Aportes ciudadanos para la formulación del PDD';
+				   document.getElementById("aporteCiudadanoFEBI2M").innerHTML= document.getElementById("aporteCiudadanoFEBI2M").innerHTML + '<br>Aportes ciudadanos para la formulación del PDD';
+			   }
+			   if (data2.listaBpProyInvAporte.length === 0 && data2.aporteCiudadano === 0){
+				   document.getElementById("aporteCiudadanoFEBI2").innerHTML= '<br>No aplica';
+				   document.getElementById("aporteCiudadanoFEBI2M").innerHTML= '<br>No aplica';
+			   }
+			   document.getElementById("aporteCiudadanoFEBI2").innerHTML= document.getElementById("aporteCiudadanoFEBI2").innerHTML.substring(4);
+			   document.getElementById("aporteCiudadanoFEBI2M").innerHTML = document.getElementById("aporteCiudadanoFEBI2M").innerHTML.substring(4);
+		   }
+		    
+		   
+		   //seccion 4
+		   
+		   document.getElementById("antecedenteFEBI2").innerHTML= data2.antecedente;
+		   document.getElementById("situacionFEBI2").innerHTML= data2.situacion;
+		   document.getElementById("descripcionUniversoFEBI2").innerHTML= data2.descripcionUniverso; 
+		   document.getElementById("cuantificacionEBI2").innerHTML= data2.cuantificacion + " " + data2.stringLsUnidad;
+		   document.getElementById("arbolEBI2").innerHTML= data2.bpProyInvFileArbol.nombre;
+		   document.getElementById("fechaIncorporacionEBI2").innerHTML= data2.bpProyInvFileArbol.fecha;
+
+
+		   document.getElementById("antecedenteFEBI2M").innerHTML= data2.antecedente;
+		   document.getElementById("situacionFEBI2M").innerHTML= data2.situacion;
+		   document.getElementById("descripcionUniversoFEBI2M").innerHTML= data2.descripcionUniverso; 
+		   document.getElementById("cuantificacionEBI2M").innerHTML= data2.cuantificacion + " " + data2.stringLsUnidad;
+		   document.getElementById("arbolEBI2M").innerHTML= data2.bpProyInvFileArbol.nombre;
+		   document.getElementById("fechaIncorporacionEBI2M").innerHTML= data2.bpProyInvFileArbol.fecha;
+
+		   document.getElementById("localizacionEBI2").innerHTML = data2.localizacionUniverso;
+			document.getElementById("localizacionEBI2M").innerHTML = data2.localizacionUniverso;
+
+		   document.getElementById("uplEBI2").innerHTML = data2.stringsUpl;
+		   document.getElementById("uplEBI2M").innerHTML = data2.stringsUpl;
+		 
+		   //seccion 5
+		   document.getElementById("descripcionFEBI2").innerHTML= data2.descripcion;
+		   document.getElementById("descripcionFEBI2M").innerHTML= data2.descripcion;
+
+		   
+		   //seccion 6
+		   pintarCadenaValor(data2, "generalObjetivoFEBI2", "idEspecificos2" , "#objetivoEspecifFEBI2");
+		   pintarCadenaValor(data2, "generalObjetivoFEBI2M", "idEspecificos3" , "#objetivoEspecifFEBI2M");
+		   
+		   //seccion 7
+		   pintarFuentes(data2, "#cabezaFuentes2", "#bodyFuentes2", "claseFuentes0");
+		   pintarFuentes(data2, "#cabezaFuentes2M", "#bodyFuentes2M", "claseFuentes2");
+
+		   //seccion 8
+		   pintarComponentes(data2, "#cabezaComponente2", "#cuerpoComponente2", "claseComponentes4");
+		   pintarComponentes(data2, "#cabezaComponente2M", "#cuerpoComponente2M", "claseComponentes3");
+		   
+		   //seccion 9
+		   pintarPoblacion(data2, "#cuerpoPoblacion2", "clasePoblacion2");
+		   pintarPoblacion(data2, "#cuerpoPoblacion2M", "clasePoblacion4");
+
+		   //seccion 10
+		   pintarUbicacion(data2, "#cuerpoUbicacion2", "claseUbicacion2");
+		   pintarUbicacion(data2, "#cuerpoUbicacion2M", "claseUbicacion4");
+		   
+		   //seccion 11
+		   document.getElementById("nombreGerenteFEBI2").innerHTML= data2.nombreGerente;
+		   document.getElementById("correoGerenteFEBI2").innerHTML= data2.correo;
+		   document.getElementById("telefonoGerenteFEBI2").innerHTML= data2.telefono;
+		   document.getElementById("cargoGerenteFEBI2").innerHTML= data2.cargo;
+		   document.getElementById("areaGerenteFEBI2").innerHTML= data2.area;
+		   document.getElementById("fechaGerenteFEBI2").innerHTML= data2.fechaResponsable;
+
+		   document.getElementById("nombreGerenteFEBI2M").innerHTML= data2.nombreGerente;
+		   document.getElementById("correoGerenteFEBI2M").innerHTML= data2.correo;
+		   document.getElementById("telefonoGerenteFEBI2M").innerHTML= data2.telefono;
+		   document.getElementById("cargoGerenteFEBI2M").innerHTML= data2.cargo;
+		   document.getElementById("areaGerenteFEBI2M").innerHTML= data2.area;
+		   document.getElementById("fechaGerenteFEBI2M").innerHTML= data2.fechaResponsable;
+		   
+		   //seccion 12
+		   pintarFormulacion(data2, "#cuerpoFormulacionFEBI2", "claseFormulacion2");
+		   document.getElementById("nombreArchFormEBI2").innerHTML= data2.bpProyInvFileFormula.nombreArchivo;
+		   document.getElementById("fechaCargueFormEBI2").innerHTML= data2.bpProyInvFileFormula.fecha;
+
+		   pintarFormulacion(data2, "#cuerpoFormulacionFEBI2M", "claseFormulacion4");
+		   document.getElementById("nombreArchFormEBI2M").innerHTML= data2.bpProyInvFileFormula.nombreArchivo;
+		   document.getElementById("fechaCargueFormEBI2M").innerHTML= data2.bpProyInvFileFormula.fecha;
+		 
+		   //seccion 13
+		    document.getElementById("observacionesRegFEBI2").innerHTML= data2.obseracionReg;
+			document.getElementById("observacionesRegFEBI2M").innerHTML= data2.obseracionReg;
+		   //seccion 14
+		   pintarViabilidad(data2.stringEntidad, data2, "#cuerpoViabilidadFEBI2", "claseViablidad2", "stringViabilidadFEBI2");
+		   pintarViabilidad(data2.stringEntidad, data2, "#cuerpoViabilidadFEBI2M", "claseViablidad4", "stringViabilidadFEBI2M");
+		   document.getElementById("nombreViabilidadEBI2").innerHTML= data2.bpProyInvViabilidad.nombre;
+		   document.getElementById("correoViabilidadEBI2").innerHTML= data2.bpProyInvViabilidad.correo;
+		   document.getElementById("telefonoTelefonoEBI2").innerHTML= data2.bpProyInvViabilidad.telefono;
+		   document.getElementById("cargoViabiliadEBI2").innerHTML= data2.bpProyInvViabilidad.cargo;
+		   document.getElementById("areaViabilidadEBI2").innerHTML= data2.bpProyInvViabilidad.area;
+		   document.getElementById("fechaViabilidadEBI2").innerHTML= data2.bpProyInvViabilidad.fecha;
+
+		   document.getElementById("nombreViabilidadEBI2M").innerHTML= data2.bpProyInvViabilidad.nombre;
+		   document.getElementById("correoViabilidadEBI2M").innerHTML= data2.bpProyInvViabilidad.correo;
+		   document.getElementById("telefonoTelefonoEBI2M").innerHTML= data2.bpProyInvViabilidad.telefono;
+		   document.getElementById("cargoViabiliadEBI2M").innerHTML= data2.bpProyInvViabilidad.cargo;
+		   document.getElementById("areaViabilidadEBI2M").innerHTML= data2.bpProyInvViabilidad.area;
+		   document.getElementById("fechaViabilidadEBI2M").innerHTML= data2.bpProyInvViabilidad.fecha;
+		   if(esAdscrita==0){
+			$('.viabilidadCabezaFicha').hide();
+			
+			}
+		   if(esAdscrita == 1){
+				if(data1.bpProyInvViabilidadCabeza!=null){
+				pintarViabilidadCabeza(data1,'#cuerpoViabilidadFEBI1C','claseViabilidadCabeza','StringViabilidadCabeza');
+				document.getElementById("nombreViabilidadEBI1C").innerHTML = data1.bpProyInvViabilidadCabeza.nombre;
+				document.getElementById("correoViabilidadEBI1C").innerHTML = data1.bpProyInvViabilidadCabeza.correo;
+				document.getElementById("telefonoTelefonoEBI1C").innerHTML = data1.bpProyInvViabilidadCabeza.telefono;
+				document.getElementById("cargoViabiliadEBI1C").innerHTML = data1.bpProyInvViabilidadCabeza.cargo;
+				document.getElementById("areaViabilidadEBI1C").innerHTML = data1.bpProyInvViabilidadCabeza.area;
+				document.getElementById("fechaViabilidadEBI1C").innerHTML = data1.bpProyInvViabilidadCabeza.fecha;
+				
+				pintarViabilidadCabeza(data1,'#cuerpoViabilidadFEBI1CM','claseViabilidadCabeza2','StringViabilidadCabeza');
+				document.getElementById("nombreViabilidadEBI1CM").innerHTML = data1.bpProyInvViabilidadCabeza.nombre;
+				document.getElementById("correoViabilidadEBI1CM").innerHTML = data1.bpProyInvViabilidadCabeza.correo;
+				document.getElementById("telefonoTelefonoEBI1CM").innerHTML = data1.bpProyInvViabilidadCabeza.telefono;
+				document.getElementById("cargoViabiliadEBI1CM").innerHTML = data1.bpProyInvViabilidadCabeza.cargo;
+				document.getElementById("areaViabilidadEBI1CM").innerHTML = data1.bpProyInvViabilidadCabeza.area;
+				document.getElementById("fechaViabilidadEBI1CM").innerHTML = data1.bpProyInvViabilidadCabeza.fecha;
+
+				}
+				if(data2.bpProyInvViabilidadCabeza!=null){
+				pintarViabilidadCabeza(data2,'#cuerpoViabilidadFEBI2C','claseViabilidadCabeza3','StringViabilidadCabeza');
+				document.getElementById("nombreViabilidadEBI2C").innerHTML = data2.bpProyInvViabilidadCabeza.nombre;
+				document.getElementById("correoViabilidadEBI2C").innerHTML = data2.bpProyInvViabilidadCabeza.correo;
+				document.getElementById("telefonoTelefonoEBI2C").innerHTML = data2.bpProyInvViabilidadCabeza.telefono;
+				document.getElementById("cargoViabiliadEBI2C").innerHTML = data2.bpProyInvViabilidadCabeza.cargo;
+				document.getElementById("areaViabilidadEBI2C").innerHTML = data2.bpProyInvViabilidadCabeza.area;
+				document.getElementById("fechaViabilidadEBI2C").innerHTML = data2.bpProyInvViabilidadCabeza.fecha;
+				
+				pintarViabilidadCabeza(data2,'#cuerpoViabilidadFEBI2CM','claseViabilidadCabeza4','StringViabilidadCabeza');
+				document.getElementById("nombreViabilidadEBI2CM").innerHTML = data2.bpProyInvViabilidadCabeza.nombre;
+				document.getElementById("correoViabilidadEBI2CM").innerHTML = data2.bpProyInvViabilidadCabeza.correo;
+				document.getElementById("telefonoTelefonoEBI2CM").innerHTML = data2.bpProyInvViabilidadCabeza.telefono;
+				document.getElementById("cargoViabiliadEBI2CM").innerHTML = data2.bpProyInvViabilidadCabeza.cargo;
+				document.getElementById("areaViabilidadEBI2CM").innerHTML = data2.bpProyInvViabilidadCabeza.area;
+				document.getElementById("fechaViabilidadEBI2CM").innerHTML = data2.bpProyInvViabilidadCabeza.fecha;
+				}
+			}
+		   // se validan las secciones modificadas
+		   seccionesModificadas(data1,data2)
+		   seccionesModificadasVerificar(data1,data2)
+
+	   });
+
+	   
+		   
+}
+function pintarViabilidadCabeza(data, body, clase, id) {
+
+		
+$("." + clase).remove();
+let contenido = "";
+for (let i = 0; i < data.listaBpProyInvPreguntaViaCabeza.length; i++) {
+	contenido += '<tr class="label-especifico ' + clase + '">';
+	contenido += '<td colspan="1" id="preguV' + clase + i + '1">' + data.listaBpProyInvPreguntaViaCabeza[i].idPreguntaViab + '</td>';
+	contenido += '<td colspan="12" id="preguV' + clase + i + '2">' + data.listaBpProyInvPreguntaViaCabeza[i].pregunta + '</td>';
+	contenido += '<td colspan="1" id="preguV' + clase + i + '3">Si</td>';
+	contenido += '</tr>';
+}
+
+
+contenido += '<tr class="especificos ' + clase + '">';
+contenido += '<td colspan="14" style=" border-bottom: 1px solid #fff;" >Sustentacion del concepto de viabilidad cabeza de sector</td>';
+contenido += '</tr>';
+
+	
+
+contenido += '<tr class="label-especifico ' + clase + '">';
+if(data.bpProyInvViabilidadCabeza != undefined && data.bpProyInvViabilidadCabeza != null){
+contenido += '<td colspan="14" id="susten1' + clase + '">' + data.bpProyInvViabilidadCabeza.sustentacion + '</td>';
+}
+contenido += '</tr>';
+
+
+contenido += '<tr class="especificos ' + clase + '">';
+contenido += '<td colspan="14" style=" border-bottom: 1px solid #fff;">Observaciones del concepto de viabilidad cabeza de sector</td>';
+contenido += '</tr>';
+
+
+contenido += '<tr class="label-especifico ' + clase + '">';
+	if(data.bpProyInvViabilidadCabeza!=null){
+		contenido += '<td colspan="14" id="observ' + clase + '">' + data.bpProyInvViabilidadCabeza.observacion + '</td>';
+	}
+contenido += '</tr>';
+
+
+contenido += '<tr class="especificos ' + clase + '">';
+contenido += '<td colspan="14" style=" border-bottom: 1px solid #fff;">Responsable del concepto de viabilidad</td>';
+contenido += '</tr>';
+
+
+$(body).append(contenido);
+}
+function pintarCadenaValor(data2, general, clase, id){
+	 document.getElementById(general).innerHTML = data2.objetivo;
+	 var contenido = "";
+	 $("."+clase).remove();
+	 for (let i = 0; i<data2.listabpProyInvEspecif.length; i++){
+		 contenido += '<tr class="'+clase+'">';
+		 contenido += '<td id="Especif'+clase+i+'1">'+data2.listabpProyInvEspecif[i].codigo+'</td>';
+		 contenido += '<td colspan="13" id="Especif'+clase+i+'2">'+data2.listabpProyInvEspecif[i].especifico+'</td>';
+		 contenido += '</tr>';	 
+	 }
+	 
+	 contenido += '<tr class="especificos '+clase+'">';
+     contenido += '<td colspan="14">Metas plan de desarrollo vigente</td>';
+     contenido += '</tr>';
+     
+     contenido += '<tr class="especificos '+clase+'">';
+     contenido += '<th colspan="3">No</th>';
+     contenido += '<th colspan="7">Nombre <td colspan="4"></td></th>';
+     contenido += '</tr>';
+     for (let i=0; i<data2.listaPddMetaProductoDTOMetasPDDvigente.length; i++){
+    	 contenido += '<tr class="especificos '+clase+'">';
+    	 contenido += '<td colspan="3" id="metaPro'+clase+i+'1">'+data2.listaPddMetaProductoDTOMetasPDDvigente[i].idMetaProducto+'</td>';
+		 let nombreConcatenado = data2.listaPddMetaProductoDTOMetasPDDvigente[i].nombreVerbo+" "+data2.listaPddMetaProductoDTOMetasPDDvigente[i].magnitud+" "+data2.listaPddMetaProductoDTOMetasPDDvigente[i].nombreUnidadMedida+" "+data2.listaPddMetaProductoDTOMetasPDDvigente[i].complemento;
+		 contenido += '<td colspan="7" id="metaPro'+clase+i+'5">'+nombreConcatenado+'</td>';
+		 contenido += '<td colspan="4"></td>';
+     	  // contenido += '<td colspan="3" id="metaPro'+clase+i+'2">'+data2.listaPddMetaProductoDTOMetasPDDvigente[i].codigo+'</td>';
+     	//  contenido += '<td colspan="3" id="metaPro'+clase+i+'3">'+data2.listaPddMetaProductoDTOMetasPDDvigente[i].magnitud+'</td>';
+         // contenido += '<td colspan="3" id="metaPro'+clase+i+'4">'+data2.listaPddMetaProductoDTOMetasPDDvigente[i].nombreUnidadMedida+'</td>';
+     	 contenido += '</tr>'; 
+     }
+     contenido += '<tr class="especificos '+clase+'">';
+     contenido += '<td colspan="14">Cadena de valor:</td>';
+     contenido += '</tr>';
+     
+     
+     for (let i =0; i<data2.listaBpProyInvEspecifCadenaValor.length; i++){
+    	 contenido += '<tr class="especificos '+clase+'"><td colspan="14" id="objEspecificosCadenaValor'+clase+i+'1">Objetivo especifico: '+ data2.listaBpProyInvEspecifCadenaValor[i].especifico+'</td></tr>';
+         contenido += '<tr><td colspan="14"></td></tr>';
+    	 data3 = data2.listaBpProyInvEspecifCadenaValor[i];
+    	 for (let j= 0; j<data3.listaBpProyInvMetaPlanAsociados.length; j++){
+    	     contenido += '<tr class="especificos '+clase+'"><td style=" border-bottom: 1px solid #fff;"></td>';
+    	     contenido += '<td colspan="13">Meta plan de desarrollo</td></tr>';
+     		 contenido += '<tr class="label-especifico '+clase+'"><td style=" border-bottom: 1px solid #fff;"></td>';
+
+     		 let concatena = data3.listaBpProyInvMetaPlanAsociados[j].idMetaProducto+" - "+data3.listaBpProyInvMetaPlanAsociados[j].stringLsVerboMetaProducto+" "+data3.listaBpProyInvMetaPlanAsociados[j].magnitudMetaProducto+" "+data3.listaBpProyInvMetaPlanAsociados[j].stringLsUnidadMedidaMetaProducto+" "+data3.listaBpProyInvMetaPlanAsociados[j].complementoMetaProducto;
+			 contenido += '<td colspan="13" id="metaPlanCadenaValor'+i+clase+j+'1">'+concatena+'</td></tr>';
+             contenido += '<tr class="especificos '+clase+'">';
+             contenido += '<td colspan="2" style=" border-bottom: 1px solid #fff;"></td>';
+			 // 'Producto proyecto de inversión' se cambia por 'Producto MGA'
+             contenido += '<td colspan="12">Producto MGA</td></tr>';
+             contenido += '<tr class="especificos '+clase+'">';
+             contenido += '<th colspan="2" style=" border-bottom: 1px solid #fff;"></th>';
+             contenido += '<th colspan="6">Denominación</th>';
+             contenido += '<th colspan="6">Magnitud</th> </tr>';
+             data4 = data3.listaBpProyInvMetaPlanAsociados[j];
+    	 for (let k =0; k<data4.listaBpProyInvProducto.length; k++){
+    		 contenido += '<tr class="label-especifico '+clase+'">';
+             contenido += '<td colspan="2" style=" border-bottom: 1px solid #fff;"></td>';
+             contenido += '<td colspan="6" id="productoCadenaValor'+i+clase+k+'1">'+data4.listaBpProyInvProducto[k].stringLsDenominacion+'</td>';
+             contenido += '<td colspan="6" id="productoCadenaValor'+i+clase+k+'2">'+data4.listaBpProyInvProducto[k].magnitud+'</td></tr>';
+             contenido += '<tr class="especificos '+clase+'">';
+             contenido += '<td colspan="2" style=" border-bottom: 1px solid #fff;"></td>';
+             contenido += '<td colspan="12">Actividades</td></tr>';
+             
+             data5 = data4.listaBpProyInvProducto[k];
+             contenido += '<tr class="especificos '+clase+'">';
+             contenido += '<th colspan="2" style=" border-bottom: 1px solid #fff;"></th>';
+             contenido += '<th>No</th>';
+             contenido += '<th colspan="2">Proceso</th>';
+             contenido += '<th>Magnitud</th>';
+             contenido += '<th colspan="3">Unidad de medida</th>';
+             contenido += '<th colspan="2">Descripcion</th>';
+             contenido += '<th colspan="2">Linea base</th>';
+             contenido += '<th style="width:10%;">Estado</th></tr>';
+             for (let l = 0; l<data5.listaBpProyInvActividad.length; l++){ //actividades
+            	 contenido += '<tr id="actividad'+i+clase+l+'1" class="especificos '+clase+'">';
+                 contenido += '<th colspan="2" style=" border-bottom: 1px solid #fff;"></th>';
+                 contenido += '<th>'+data5.listaBpProyInvActividad[l].consecutivo+'</th>';
+                 contenido += '<th colspan="2">'+data5.listaBpProyInvActividad[l].proceso+'</th>';
+                 contenido += '<th>'+data5.listaBpProyInvActividad[l].magnitud+'</th>';
+                 contenido += '<th colspan="3">'+data5.listaBpProyInvActividad[l].stringLsUnidadMedida+'</th>';
+                 contenido += '<th colspan="2">'+data5.listaBpProyInvActividad[l].descripcion+'</th>';
+                 contenido += '<th colspan="2">'+data5.listaBpProyInvActividad[l].lineaBase+'</th>';
+                 contenido += '<th>'+data5.listaBpProyInvActividad[l].stringLsEstado+'</th></tr>';
+             }
+             
+    	 }
+    	 }
+     }
+	 $(id).append(contenido);
+	 
+	
+ }
+function pintarFuentes(data, head, body, clase){
+	let contenido = "";
+	$("."+clase).remove();
+	
+		contenido += '<tr class="especificos '+clase+'">';
+        contenido += '<th colspan="2">Descripción</th>';
+        if (data.listBpProyInvFinancia[0] != undefined && data.listBpProyInvFinancia[0].vigencia1 != null){
+          contenido += '<th width="200px">'+data.listBpProyInvFinancia[0].vigencia1+'</th>';
+        }
+        if (data.listBpProyInvFinancia[0]  != undefined && data.listBpProyInvFinancia[0].vigencia2 != null){
+      	  contenido += '<th width="200px">'+data.listBpProyInvFinancia[0].vigencia2+'</th>';
+        }
+        if (data.listBpProyInvFinancia[0] != undefined && data.listBpProyInvFinancia[0].vigencia3 != null){
+      	  contenido += '<th width="200px">'+data.listBpProyInvFinancia[0].vigencia3+'</th>';
+        }
+        if (data.listBpProyInvFinancia[0] != undefined && data.listBpProyInvFinancia[0].vigencia4 != null){
+      	  contenido += '<th width="200px">'+data.listBpProyInvFinancia[0].vigencia4+'</th>';
+        }
+        if (data.listBpProyInvFinancia[0] != undefined && data.listBpProyInvFinancia[0].vigencia5 != null){
+      	  contenido += '<th width="200px">'+data.listBpProyInvFinancia[0].vigencia5+'</th>';
+        }
+        contenido += '</tr>';
+	
+	$(head).append(contenido);
+	contenido = "";
+	for (let i=0; i<data.listBpProyInvFinancia.length; i++){
+		contenido += '<tr class="label-especifico '+clase+'">';
+		contenido += '<td style="white-space: nowrap !important;" colspan="2" id="fuente'+clase+i+'1">'+data.listBpProyInvFinancia[i].stringLsFuente+'</td>';
+		if (data.listBpProyInvFinancia[i].montoAnio1 != null || data.listBpProyInvFinancia[i].montoAnio1 != "0.00"){
+        contenido += '<td style="white-space: nowrap !important;" id="fuente'+clase+i+'2">'+formatBigDecimalBigJs(data.listBpProyInvFinancia[i].montoAnio1)+'</td>';
+		}
+		if (data.listBpProyInvFinancia[i].montoAnio2 != "0.00"){
+	    contenido += '<td style="white-space: nowrap !important;" id="fuente'+clase+i+'3">'+formatBigDecimalBigJs(data.listBpProyInvFinancia[i].montoAnio2)+'</td>';
+		}
+		if (data.listBpProyInvFinancia[i].montoAnio3 != "0.00"){
+	    contenido += '<td style="white-space: nowrap !important;" id="fuente'+clase+i+'4">'+formatBigDecimalBigJs(data.listBpProyInvFinancia[i].montoAnio3)+'</td>';
+		}
+		if (data.listBpProyInvFinancia[i].montoAnio4 != "0.00"){
+	    contenido += '<td style="white-space: nowrap !important;" id="fuente'+clase+i+'5">'+formatBigDecimalBigJs(data.listBpProyInvFinancia[i].montoAnio4)+'</td>';
+	    }
+		if (data.listBpProyInvFinancia[i].montoAnio5 != "0.00"){
+	    contenido += '<td style="white-space: nowrap !important;" id="fuente'+clase+i+'6">'+formatBigDecimalBigJs(data.listBpProyInvFinancia[i].montoAnio5)+'</td>';
+		}
+        contenido += '</tr>';
+	}
+    $(body).append(contenido);
+    contenido = "";
+    let sumaMonto1 = 0;
+    let sumaMonto2 = 0;
+    let sumaMonto3 = 0;
+    let sumaMonto4 = 0;
+    let sumaMonto5 = 0;
+    let valueVigencia1 = false;
+    let valueVigencia2 = false;
+    let valueVigencia3 = false;
+    let valueVigencia4 = false;
+    let valueVigencia5 = false;
+
+    for (let i=0; i<data.listBpProyInvFinancia.length; i++) {
+        if (data.listBpProyInvFinancia[i].vigencia1 != null) {
+            valueVigencia1 = true;
+            sumaMonto1 += parseFloat(data.listBpProyInvFinancia[i].montoAnio1);
+        }
+    }
+    contenido += '<td colspan="2" class="especificos">TOTALES</td>';
+
+    if(valueVigencia1){
+        contenido += '<td style="white-space: nowrap !important;" colspan="1" id="total' + clase + '1">' + formatBigDecimalBigJs(sumaMonto1.toString()) + '</td>';
+    }
+
+    for (let i=0; i<data.listBpProyInvFinancia.length; i++) {
+        if (data.listBpProyInvFinancia[i].vigencia2 != null) {
+            valueVigencia2 = true;
+            sumaMonto2 += parseFloat(data.listBpProyInvFinancia[i].montoAnio2);
+        }
+    }
+
+    if(valueVigencia2){
+        contenido += '<td style="white-space: nowrap !important;" colspan="1" id="total' + clase + '2">' + formatBigDecimalBigJs(sumaMonto2.toString()) + '</td>';
+    }
+
+    for (let i=0; i<data.listBpProyInvFinancia.length; i++) {
+        if (data.listBpProyInvFinancia[i].vigencia3 != null) {
+            valueVigencia3 = true;
+            sumaMonto3 += parseFloat(data.listBpProyInvFinancia[i].montoAnio3);
+        }
+    }
+
+    if(valueVigencia3){
+        contenido += '<td style="white-space: nowrap !important;" colspan="1" id="total' + clase + '3">' + formatBigDecimalBigJs(sumaMonto3.toString()) + '</td>';
+    }
+
+    for (let i=0; i<data.listBpProyInvFinancia.length; i++) {
+        if (data.listBpProyInvFinancia[i].vigencia4 != null) {
+            valueVigencia4 = true;
+            sumaMonto4 += parseFloat(data.listBpProyInvFinancia[i].montoAnio4);
+        }
+    }
+
+    if(valueVigencia4){
+        contenido += '<td style="white-space: nowrap !important;" colspan="1" id="total' + clase + '4">' + formatBigDecimalBigJs(sumaMonto4.toString()) + '</td>';
+    }
+
+    for (let i=0; i<data.listBpProyInvFinancia.length; i++) {
+        if (data.listBpProyInvFinancia[i].vigencia5 != null) {
+            valueVigencia5 = true;
+            sumaMonto5 += parseFloat(data.listBpProyInvFinancia[i].montoAnio5);
+        }
+    }
+
+    if(valueVigencia5){
+        contenido += '<td style="white-space: nowrap !important;" colspan="1" id="total' + clase + '5">' + formatBigDecimalBigJs(sumaMonto5.toString()) + '</td>';
+    }
+
+
+    $(body).append(contenido);
+}
+function pintarComponentes(data, head, body, clase){
+	let contenido = "";
+	$("."+clase).remove();
+		contenido += '<tr class="especificos '+clase+'">';
+        contenido += '<th colspan="4">Componente</th>';
+        if (data.listBpProyInvComponente[0] != undefined && data.listBpProyInvComponente[0].vigencia1 != null){
+          contenido += '<th colspan="1">'+data.listBpProyInvComponente[0].vigencia1+'</th>';
+        }
+        if (data.listBpProyInvComponente[0] != undefined && data.listBpProyInvComponente[0].vigencia2 != null){
+      	  contenido += '<th colspan="1">'+data.listBpProyInvComponente[0].vigencia2+'</th>';
+        }
+        if (data.listBpProyInvComponente[0] != undefined && data.listBpProyInvComponente[0].vigencia3 != null){
+      	  contenido += '<th colspan="1">'+data.listBpProyInvComponente[0].vigencia3+'</th>';
+        }
+        if (data.listBpProyInvComponente[0] != undefined && data.listBpProyInvComponente[0].vigencia4 != null){
+      	  contenido += '<th colspan="1">'+data.listBpProyInvComponente[0].vigencia4+'</th>';
+        }
+        if (data.listBpProyInvComponente[0] != undefined && data.listBpProyInvComponente[0].vigencia5 != null){
+      	  contenido += '<th colspan="1">'+data.listBpProyInvComponente[0].vigencia5+'</th>';
+        }
+        contenido += '</tr>';
+
+        $(head).append(contenido);
+	    contenido = "";
+        for (let i=0; i<data.listBpProyInvComponente.length; i++){
+    		contenido += '<tr class="label-especifico '+clase+'">';
+    		contenido += '<td colspan="4" id="comp'+clase+i+'1">Producto MGA: '+data.listBpProyInvComponente[i].stringIdProducto+
+					'<br>Actividad: '+data.listBpProyInvComponente[i].procesoActividad+' '+
+					data.listBpProyInvComponente[i].magnitudStringActividad+' '+
+					data.listBpProyInvComponente[i].stringLsUnidadMedidaActividad+' '+
+					data.listBpProyInvComponente[i].stringIdActividad+
+					'<br>Insumo: '+data.listBpProyInvComponente[i].stringIdLsInsumo+'</td>';
+    		if (data.listBpProyInvComponente[i].vigencia1 != null){
+            contenido += '<td style="white-space: nowrap !important;" colspan="1" id="comp'+clase+i+'2">'+formatBigDecimalBigJs(data.listBpProyInvComponente[i].valor1)+'</td>';
+    		}
+    		if (data.listBpProyInvComponente[i].vigencia2 != null){
+    	    contenido += '<td style="white-space: nowrap !important;" colspan="1" id="comp'+clase+i+'3">'+formatBigDecimalBigJs(data.listBpProyInvComponente[i].valor2)+'</td>';
+    		}
+    		if (data.listBpProyInvComponente[i].vigencia3 != null){
+    	    contenido += '<td style="white-space: nowrap !important;" colspan="1" id="comp'+clase+i+'4">'+formatBigDecimalBigJs(data.listBpProyInvComponente[i].valor3)+'</td>';
+    		}
+    		if (data.listBpProyInvComponente[i].vigencia4 != null){
+    	    contenido += '<td style="white-space: nowrap !important;" colspan="1" id="comp'+clase+i+'5">'+formatBigDecimalBigJs(data.listBpProyInvComponente[i].valor4)+'</td>';
+    	    }
+    		if (data.listBpProyInvComponente[i].vigencia5 != null){
+    	    contenido += '<td style="white-space: nowrap !important;" colspan="1" id="comp'+clase+i+'6">'+formatBigDecimalBigJs(data.listBpProyInvComponente[i].valor5)+'</td>';
+    		}
+            contenido += '</tr>';
+    	}
+		contenido += '<tr class="label-especifico '+clase+'">';
+		contenido += '<td colspan="4" id="comptotal'+clase+'1">Total flujo financiero:</td>';
+		let sumaVigencia1 = 0;
+		let sumaVigencia2 = 0;
+		let sumaVigencia3 = 0;
+		let sumaVigencia4 = 0;
+		let sumaVigencia5 = 0;
+		let tieneVigencia1 = false;
+		let tieneVigencia2 = false;
+		let tieneVigencia3 = false;
+		let tieneVigencia4 = false;
+		let tieneVigencia5 = false;
+		for (let i=0; i<data.listBpProyInvComponente.length; i++) {
+			if (data.listBpProyInvComponente[i].vigencia1 != null) {
+				tieneVigencia1 = true;
+				sumaVigencia1 += parseFloat(data.listBpProyInvComponente[i].valor1);
+			}
+		}
+		if(tieneVigencia1){
+			contenido += '<td style="white-space: nowrap !important;" colspan="1" id="comptotal' + clase + '2">' + formatBigDecimalBigJs(sumaVigencia1.toString()) + '</td>';
+		}
+		for (let i=0; i<data.listBpProyInvComponente.length; i++) {
+			if (data.listBpProyInvComponente[i].vigencia2 != null) {
+				tieneVigencia2 = true;
+				sumaVigencia2 += parseFloat(data.listBpProyInvComponente[i].valor2);
+			}
+		}
+		if(tieneVigencia2){
+			contenido += '<td style="white-space: nowrap !important;" colspan="1" id="comptotal' + clase + '3">' + formatBigDecimalBigJs(sumaVigencia2.toString()) + '</td>';
+		}
+		for (let i=0; i<data.listBpProyInvComponente.length; i++) {
+			if (data.listBpProyInvComponente[i].vigencia3 != null) {
+				tieneVigencia3 = true;
+				sumaVigencia3 += parseFloat(data.listBpProyInvComponente[i].valor3);
+			}
+		}
+		if(tieneVigencia3){
+			contenido += '<td style="white-space: nowrap !important;" colspan="1" id="comptotal' + clase + '4">' + formatBigDecimalBigJs(sumaVigencia3.toString()) + '</td>';
+		}
+		for (let i=0; i<data.listBpProyInvComponente.length; i++) {
+			if (data.listBpProyInvComponente[i].vigencia4 != null) {
+				tieneVigencia4 = true;
+				sumaVigencia4 += parseFloat(data.listBpProyInvComponente[i].valor4);
+			}
+		}
+		if(tieneVigencia4){
+			contenido += '<td style="white-space: nowrap !important;" colspan="1" id="comptotal' + clase + '5">' + formatBigDecimalBigJs(sumaVigencia4.toString()) + '</td>';
+		}
+		for (let i=0; i<data.listBpProyInvComponente.length; i++) {
+			if (data.listBpProyInvComponente[i].vigencia5 != null) {
+				tieneVigencia5 = true;
+				sumaVigencia5 += parseFloat(data.listBpProyInvComponente[i].valor5);
+			}
+		}
+		if(tieneVigencia5){
+			contenido += '<td style="white-space: nowrap !important;" colspan="1" id="comptotal' + clase + '6">' + formatBigDecimalBigJs(sumaVigencia5.toString()) + '</td>';
+		}
+	 	contenido += '</tr>';
+        contenido += '<tr class="label-especifico">';
+        contenido += '<td colspan="2" style="width:20%; border-right: 1px solid #fff; style="white-space: nowrap !important;"">Ejecutado en años anteriores:</td>';
+        contenido += '<td colspan="2" style="width:20%; border-left: 1px solid #fff; style="white-space: nowrap !important;"">Proyección años posteriores:</td>';
+        contenido += '<td colspan="2"></td>';
+		contenido += '<td colspan="2"></td>';
+		contenido += '</tr>';
+
+        let maximo = 0;
+        if (data.listInformacionPresupuestal.length >data.listaBpProyInvPosterior.length){
+        	maximo = data.listInformacionPresupuestal.length;
+        }else {
+        	maximo = data.listaBpProyInvPosterior.length;
+        }
+        	
+        	
+        for (let i =0; i<maximo; i++){
+        	contenido += '<tr class="label-especifico '+clase+'">';
+        	 if (i < data.listInformacionPresupuestal.length){
+        	 contenido += '<td style="white-space: nowrap !important;" id="infoPre'+clase+i+'1">'+data.listInformacionPresupuestal[i].year+'</td>';
+        	 contenido += '<td style="white-space: nowrap !important;" id="infoPre'+clase+i+'2">'+data.listInformacionPresupuestal[i].recursosSuspendidosString+'</td>';
+        	 }else {
+        		 contenido += '<td></td>';
+        		 contenido += '<td></td>';
+        	 }
+        	 
+        	 if (i < data.listaBpProyInvPosterior.length){
+        	 contenido += '<td style="white-space: nowrap !important;" id="poster'+clase+i+'1">'+data.listaBpProyInvPosterior[i].year+'</td>';
+        	 contenido += '<td style="white-space: nowrap !important;" id="poster'+clase+i+'2">'+formatBigDecimalBigJs(data.listaBpProyInvPosterior[i].valor.toString())+'</td>';
+			 contenido += '<td colspan="2"></td>';
+			 contenido += '<td colspan="2"></td>';
+			 }else {
+        		 contenido += '<td></td>';
+            	 contenido += '<td></td>';
+        	 }
+        	 contenido += '</tr>';
+        }
+        
+        contenido += '<tr class="'+clase+'"><td colspan="14"></td></tr><tr>';
+        contenido += '<td colspan="14" style=" border-left: 1px solid #fff;">Vigencias futuras</td></tr>';
+        contenido += '<tr><td colspan="14"></td></tr>';
+        
+        contenido += '<tr class="label-especifico '+clase+'">';
+        contenido += '<td colspan="3">Acto administrativo</td>';
+        contenido += '<td colspan="3">Número</td>';
+        contenido += '<td colspan="4">Fecha</td></tr>';
+        
+        for (let i =0; i<data.listaBpProyInvFutura.length; i++){
+        	contenido += '<tr class="label-especifico '+clase+'">';
+        	contenido += '<td colspan="3" id="vigFut'+clase+i+'1">'+data.listaBpProyInvFutura[i].actoAdministrativo+'</td>';
+        	contenido += '<td colspan="3" id="vigFut'+clase+i+'2">'+data.listaBpProyInvFutura[i].numero+'</td>';
+        	contenido += '<td colspan="4" id="vigFut'+clase+i+'3">'+data.listaBpProyInvFutura[i].fecha+'</td>';
+        	contenido += '</tr>';
+        }
+        
+        $(body).append(contenido);
+}
+function pintarPoblacion(data, body, clase){
+	$("."+clase).remove();
+	contenido = ""; 
+	let suma = 0;
+	for (let i=0; i<data.listaBpProyInvPoblacio.length; i++){
+		 suma = suma + data.listaBpProyInvPoblacio[i].numero;
+		 contenido += '<tr class="label-especifico '+clase+'">';
+         contenido += '<td id="Pobla'+clase+i+'1">'+data.listaBpProyInvPoblacio[i].stringLsEtario+'</td>';
+         contenido += '<td id="Pobla'+clase+i+'2">'+data.listaBpProyInvPoblacio[i].numero+'</td>';
+         contenido += '<td id="Pobla'+clase+i+'3">'+data.listaBpProyInvPoblacio[i].descripcion+'</td>';
+         contenido += '</tr>';
+	 }
+	contenido += '<tr class="label-especifico '+clase+'">';
+    contenido += '<td class="especificos">TOTAL</td>';
+    contenido += '<td>'+suma+'</td>';
+    contenido += '<td></td></tr>';
+	  $(body).append(contenido);
+}
+
+ function pintarUbicacion(data, body, clase){
+	 $("."+clase).remove();
+	 contenido = "";
+	 let suma = 0;
+	 for (let i=0; i<data.listaGeoLimit.length; i++){
+		 suma = suma + data.listaGeoLimit[i].numero;
+		 let nivelUbicacion = "";
+		 if(data.listaGeoLimit[i].nivelGeografico==1){
+			 nivelUbicacion = "Localidad";
+		 }else if(data.listaGeoLimit[i].nivelGeografico==3){
+			 nivelUbicacion = "Regional Colombia"
+		 }else if(data.listaGeoLimit[i].nivelGeografico==2){
+			 nivelUbicacion = "Regional Cundinamarca"
+		 }else if(data.listaGeoLimit[i].nivelGeografico==0){
+			 nivelUbicacion = "Distrital"
+		 }else{
+		 	nivelUbicacion = "Sin datos"
+		 }
+		 // let nivelUbicacion = data.listaGeoLimit[i].nivelGeografico==1?'Localidad':'Distrital';
+		 contenido += '<tr class="label-especifico '+clase+'">';
+		 contenido += '<td id="Ubi'+clase+i+'1">'+nivelUbicacion+'</td>';
+		 contenido += '<td id="Ubi'+clase+i+'2">'+data.listaGeoLimit[i].nombre+'</td>';
+		 contenido += '</tr>';
+	 }
+	 $(body).append(contenido);
+ }
+function pintarFormulacion(data, body, clase){
+	$('.'+clase).remove();
+	let contenido = "";
+	for (let i=0; i<data.listaBpProyInvFileEstudio.length; i++){
+		 contenido += '<tr class="label-especifico '+clase+'">';
+         contenido += '<td colspan="1" class="especificos" id="formulac'+clase+i+'1">'+data.listaBpProyInvFileEstudio[i].consecutivo+'</td>';
+         contenido += '<td colspan="2" id="formulac'+clase+i+'2">'+data.listaBpProyInvFileEstudio[i].nombre+'</td>';
+         contenido += '<td colspan="2" id="formulac'+clase+i+'3">'+data.listaBpProyInvFileEstudio[i].realizado+'</td>';
+         contenido += '<td colspan="2" id="formulac'+clase+i+'4">'+data.listaBpProyInvFileEstudio[i].fecha+'</td>';
+         contenido += '<td colspan="7" id="formulac'+clase+i+'5">'+data.listaBpProyInvFileEstudio[i].nombreArchivo+'</td></tr>';
+	}
+	$(body).append(contenido);
+}
+function pintarViabilidad(clasi, data, body, clase, id){
+	document.getElementById(id).innerHTML= "Aspectos revisados";
+	// if (clasi === "AL"){
+	// document.getElementById(id).innerHTML= "Aspectos revisados";
+	// }else {
+	// document.getElementById(id).innerHTML= "Aspectos revisados cabeza de sector";
+	// }
+	$("."+clase).remove();
+	let contenido = "";
+	for(let i =0; i< data.listaBpProyInvPreguntaVia.length; i++){
+		contenido += '<tr class="label-especifico '+clase+'">';
+		// contenido += '<td colspan="1" id="preguV' + clase + i + '1">' + data.listaBpProyInvPreguntaVia[i].idPreguntaViab + '</td>';
+        contenido += '<td colspan="12" id="preguV'+clase+i+'2">'+data.listaBpProyInvPreguntaVia[i].pregunta+'</td>';
+        contenido += '<td colspan="1" id="preguV'+clase+i+'3">Si</td>';
+        contenido += '</tr>';
+	}
+	
+	if (clasi === "AL"){
+		contenido += '<tr class="especificos '+clase+'">';
+		contenido += '<td colspan="14" style=" border-bottom: 1px solid #fff;" >Sustentacion del concepto de viabilidad entidad</td>';
+		contenido += '</tr>';
+	}else {
+		contenido += '<tr class="especificos '+clase+'">';
+		contenido += '<td colspan="14" style=" border-bottom: 1px solid #fff;" >Sustentacion del concepto de viabilidad cabeza de sector</td>';
+		contenido += '</tr>';
+	}
+	
+	    contenido += '<tr class="label-especifico '+clase+'">';
+		contenido += '<td colspan="14" id="susten1'+clase+'">'+data.bpProyInvViabilidad.sustentacion+'</td>';
+		contenido += '</tr>';
+		
+	if (clasi === "AL"){
+		contenido += '<tr class="especificos '+clase+'">';
+		contenido += '<td colspan="14" style=" border-bottom: 1px solid #fff;">Observaciones del concepto de viabilidad entidad</td>';
+		contenido += '</tr>';
+	}else {
+		contenido += '<tr class="especificos '+clase+'">';
+		contenido += '<td colspan="14" style=" border-bottom: 1px solid #fff;">Observaciones del concepto de viabilidad cabeza de sector</td>';
+		contenido += '</tr>';
+	}
+	
+	  contenido += '<tr class="label-especifico '+clase+'">';
+	  contenido += '<td colspan="14" id="observ'+clase+'">'+data.bpProyInvViabilidad.observacion+'</td>';
+	  contenido += '</tr>';
+	  
+	  if (clasi === "AL"){
+			contenido += '<tr class="especificos '+clase+'">';
+			contenido += '<td colspan="14" style=" border-bottom: 1px solid #fff;">Responsable del concepto de viabilidad entidad</td>';
+			contenido += '</tr>';
+		}else {
+			contenido += '<tr class="especificos '+clase+'">';
+			contenido += '<td colspan="14" style=" border-bottom: 1px solid #fff;">Responsable del concepto de viabilidad</td>';
+			contenido += '</tr>';
+		}
+	
+	$(body).append(contenido);
+}
+</script>
+
+</html>

@@ -1,0 +1,46 @@
+--------------------------------------------------------
+--  DDL for Procedure GENERAR_SCRIPT_FORANEA_CASCADA
+--------------------------------------------------------
+set define off;
+
+  CREATE OR REPLACE NONEDITIONABLE PROCEDURE "SPDD"."GENERAR_SCRIPT_FORANEA_CASCADA" (P_NOMTABLA VARCHAR2, P_CONDICION CLOB,
+    P_NIVEL INTEGER, P_COLUMNAREF VARCHAR2)
+AS
+    CURSOR C_CONSULTA
+    IS
+        SELECT C.TABLE_NAME , C.CONSTRAINT_Name , CC.COLUMN_NAME as FK_Column
+        FROM ALL_CONSTRAINTS C, All_Cons_colUMNs CC
+        WHERE C.Constraint_Name = CC.Constraint_Name
+          AND R_CONSTRAINT_NAME = (SELECT CONSTRAINT_NAME
+                                   FROM ALL_CONSTRAINTS
+                                   WHERE TABLE_NAME = P_NOMTABLA
+                                      AND CONSTRAINT_TYPE = 'P'
+             );
+
+    vCONDICION CLOB;
+    vNOMCOLUMNA VARCHAR2(30);
+BEGIN
+    SELECT COLS.COLUMN_NAME
+    INTO vNOMCOLUMNA
+    FROM ALL_CONSTRAINTS CONS, ALL_CONS_COLUMNS COLS
+    WHERE COLS.TABLE_NAME = P_NOMTABLA
+        AND COLS.OWNER = 'SPDD'
+        AND CONS.CONSTRAINT_TYPE = 'P'
+        AND CONS.CONSTRAINT_NAME = COLS.CONSTRAINT_NAME
+        AND CONS.OWNER = COLS.OWNER
+    ORDER BY COLS.TABLE_NAME, COLS.POSITION;
+
+    IF P_NIVEL = 1 THEN
+        vCONDICION := 'SELECT ' || vNOMCOLUMNA || ' FROM ' || P_NOMTABLA || ' WHERE ' || P_CONDICION;
+    ELSE
+        vCONDICION := 'SELECT ' || vNOMCOLUMNA || ' FROM ' || P_NOMTABLA || ' WHERE ' || P_COLUMNAREF ||
+                      ' IN (' || P_CONDICION || ')';
+    END IF;
+
+    FOR R_CONSULTA IN C_CONSULTA LOOP
+        GENERAR_SCRIPT_FORANEA_CASCADA(R_CONSULTA.TABLE_NAME, vCONDICION, P_NIVEL + 1, R_CONSULTA.FK_Column);
+        DBMS_OUTPUT.PUT_LINE('DELETE FROM ' || R_CONSULTA.TABLE_NAME || ' WHERE ' || R_CONSULTA.FK_Column || ' IN (' ||
+                             vCONDICION || ');');
+    end loop;
+end;
+  GRANT EXECUTE ON "SPDD"."GENERAR_SCRIPT_FORANEA_CASCADA" TO "SPDD_ADMIN"

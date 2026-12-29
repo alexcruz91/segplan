@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport"
+	content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+</head>
+<body>
+	<div class="modal fade" id="crearProductosModal" tabindex="-1"
+		role="dialog" aria-labelledby="exampleModalCenterTitle"
+		aria-hidden="true">
+		<div class="modal-dialog modal-dialog-centered" role="document">
+			<div class="modal-content">
+				<div class="modal-header bg2">
+					<div class="row">
+						<div class="col-sm-5">
+							<img id="logo-segPlan" src="/Segplan/css/img/icono-seg.png">
+						</div>
+						<div class="col-sm-7">
+							<span id="tituloCrearProducto" class="titulo" style="font-size: 20px; margin-left: 10px;">Crear
+								producto MGA</span>
+						</div>
+					</div>
+
+
+					<button type="button" class="close" data-dismiss="modal"
+						aria-label="Close">
+						<span aria-hidden="true">&times;</span>
+					</button>
+				</div>
+				<div class="modal-body">
+					<div class="form-container2">
+						<form id="formAgregrarProductoCadena" method="post">
+							<input type="hidden" id="idMetaPlanCadenaValor"
+								name="idProyMetaPlan">
+							<input type="hidden" id="idProductoCadenaValor"
+								   name="idProducto">
+							<input type="hidden"
+								id="idStringLsDenominaCadena" name="stringLsDenominacion">
+							<input type="hidden"
+								   id="esPlanVigenteCadenaValor" name="esPlanVigente">
+							<input type="hidden"
+								   id="nivelesSonPlanVigentePlanCadenaValor" name="nivelesSonPlanVigente">
+							<div class="row">
+								<div class="col-3">
+									<div class="texto">
+										<label for="tematica">Código</label>
+									</div>
+								</div>
+
+
+							</div>
+							<div class="row">
+								<div class="col-3">
+									<div class="texto">
+										<input type="text" id="idCodigoProductoCadena" style="text-align: right;"
+											readonly="readonly" class="form-control inputGenerico">
+									</div>
+								</div>
+							</div>
+
+							<div class="form-group mt-3">
+								<div class="texto">
+									<label for="tematica">Denominación: *</label>
+								</div>
+								<select style="width: 100% !important"
+									id="denominacionProductoValor"
+									class="form-control js-example-basic-single"
+									name="idLsDenominacion">
+									<option selected="selected">Seleccione una opción</option>
+								</select>
+							</div>
+
+							<div class="row">
+								<div class="col-4">
+									<div class="texto">
+										<label for="tematica">Magnitud: *</label>
+									</div>
+								</div>
+
+							</div>
+							<div class="row">
+								<div class="col-6">
+									<div class="texto">
+										<input type="text" class="form-control inputGenerico" style="text-align: right;"
+											   onkeyup="validarMagnitud('magnitudProductoCadena')" data-type="currencyNumeroEntero"
+											name="magnitud" id="magnitudProductoCadena" maxlength="20">
+									</div>
+								</div>
+							</div>
+							<br>
+							<div class="col-md-12">
+								<div class="hr"></div>
+							</div>
+							<br>
+
+							<div class="float-right">
+								<a href="#" data-dismiss="modal" id="cancelar">Cancelar</a><span>&nbsp;&nbsp;</span>
+								<button class="btnCrearProductoCadena" type="submit"
+									id="boton-modal">
+									<img src="css/img/icono-guardar.png" class="guardar"
+										alt="Icono guardar">&nbsp;&nbsp;Guardar
+								</button>
+							</div>
+						</form>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+</body>
+<script type="text/javascript">
+$(document).ready(function() {
+	
+	$('#denominacionProductoValor').on('change', function () {	
+	    var valor = $(this).val();
+	    var nombreSelect = $('select[name="idLsDenominacion"] option:selected').text();
+	    document.getElementById("idStringLsDenominaCadena").value = nombreSelect;
+	});
+	
+	
+	//agregar producto
+	$(document).on('submit', '#formAgregrarProductoCadena', function (e) {
+	   	 e.preventDefault();
+	        var data = $(this).serialize();
+	        var mensajeRespuesta = "";
+	        // AJAX.
+	        $.ajax({
+	            type: 'POST',
+	            url: '/Segplan/'+'agregarMetaProductoCadenaValor',
+	            data: data,
+	            beforeSend: function () {
+	                Swal.fire({
+	                    title: 'Cargando...',
+	                    position: 'top',
+	                    allowOutsideClick: () => !Swal.isLoading(),
+	                    onBeforeOpen: () => {
+	                        Swal.showLoading();
+	                    }
+	                });
+	            },
+	            success: function (data) {
+	                Swal.close();
+	                mensajeRespuesta = data.msgRespuesta;
+	                $("#crearProductosModal").modal('hide');
+	              
+                     $('.'+'hijoProducto'+data.idProducto).remove();
+	            	 var contenido = "";
+	            	 contenido += '<ul id="menuBase1" class="hijoProducto'+data.idProducto+'"><li class="resProducto' + data.idProducto + '">';
+	            	 contenido += '<span class="tituloArb despliega" id="producto-'+data.idProducto+'" onclick="funcionArbolProducto('+data.idProducto+')"><img src="css/img/arbol-azul.png" class="flechas-despliegueBP">&nbsp;&nbsp;Producto MGA</span><br>';
+	            	 contenido += '<span class="titulo2">'+data.stringLsDenominacion+'</span><div class="hr-gris">';
+	            	 contenido += '</li></ul>';
+	        		 $('.'+'hijoMeta'+data.idProyMetaPlan).append(contenido);
+	       		 
+	            },
+	            error: function () {
+	                Swal.close();
+                },         
+	            complete: function (data) {
+	                        Swal.close();
+	                        Swal.fire({
+	    	 			        title:"¡Información!",
+	    	 				    text: mensajeRespuesta,
+	    	 			        icon: "warning",
+	    	 			        confirmButtonText: 'Aceptar',
+	    	 			        allowOutsideClick: () => false
+	    	 		       }).then((result) => {
+		    	 				  if (result.value) {
+		    	 					crearTablaProducto(idMetaPlanAux);
+			    					  }
+			    					})
+	                    }
+	             });
+	        return false;
+		});
+	
+
+	 $('.btnCrearProductoCadena').click(function () {
+		 
+		 let denominacion = document.getElementById("denominacionProductoValor").value;
+		 let magnitud = document.getElementById("magnitudProductoCadena").value;
+		 magnitud = magnitud.replace(/\./g, '')
+		 let variables = $('.requiredAsociarMeta');
+		   var contador = variables.length;
+		   for (var i = 0; i < variables.length; i++) {
+	   	 		if($(variables[i]).val()=='' || $(variables[i]).val()==undefined){
+	   	 			$(variables[i]).next().find('.select2-selection').addClass('requerido');
+	   	 			
+	   	 			contador = contador-1;
+	   	 		}else{
+	   	 			$(variables[i]).next().find('.select2-selection').removeClass('requerido');
+	   	 		}
+	   	 	}
+		 if (denominacion === "" && magnitud === ""){
+			 $("#denominacionProductoValor").next().find('.select2-selection').addClass('requerido');
+			 $("#magnitudProductoCadena").addClass('requerido');
+			 Swal.fire({
+			        title: 'Información',
+			        text: 'Existen campos obligatorios que no se han registrado',
+			        confirmButtonText: 'Aceptar',
+			        allowOutsideClick: () => false
+			    })
+			    return false;
+		 }  
+		 if ( denominacion === "" && magnitud != ""){
+			 $("#denominacionProductoValor").next().find('.select2-selection').addClass('requerido');
+			 $("#magnitudProductoCadena").removeClass('requerido');
+			   Swal.fire({
+			        title: 'Información',
+			        text: 'Existen campos obligatorios que no se han registrado',
+			        confirmButtonText: 'Aceptar',
+			        allowOutsideClick: () => false
+			    })
+			    return false;
+		   }
+		 if(magnitud === "" && denominacion != ""){
+			 $("#magnitudProductoCadena").addClass('requerido');
+			 $("#denominacionProductoValor").next().find('.select2-selection').removeClass('requerido');
+			 Swal.fire({
+			        title: 'Información',
+			        text: 'Existen campos obligatorios que no se han registrado',
+			        confirmButtonText: 'Aceptar',
+			        allowOutsideClick: () => false
+			    })
+			    return false;
+		 }
+		 
+		 if (magnitud != "" && denominacion != ""){
+			 $("#denominacionProductoValor").next().find('.select2-selection').removeClass('requerido');
+			 $("#magnitudProductoCadena").removeClass('requerido');
+			 $("#magnitudProductoCadena").val(magnitud);
+			 return true;
+		 }
+		 
+	 });
+});
+</script>
+</html>

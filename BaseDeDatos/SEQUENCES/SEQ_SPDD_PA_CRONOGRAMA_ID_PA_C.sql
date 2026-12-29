@@ -1,0 +1,5 @@
+--------------------------------------------------------
+--  DDL for Sequence SEQ_SPDD_PA_CRONOGRAMA_ID_PA_C
+--------------------------------------------------------
+
+   CREATE SEQUENCE  "SPDD"."SEQ_SPDD_PA_CRONOGRAMA_ID_PA_C"  MINVALUE 1 MAXVALUE 9999999999999999999999999999 INCREMENT BY 1 START WITH 15104 NOCACHE  NOORDER  NOCYCLE  NOKEEP  NOSCALE  GLOBAL

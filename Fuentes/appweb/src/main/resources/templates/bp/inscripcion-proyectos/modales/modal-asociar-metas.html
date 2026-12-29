@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+</head>
+
+<body>
+	<div class="modal fade" id="asociarMetasModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle"
+		aria-hidden="true">
+		<div class="modal-dialog modal-dialog-centered" role="document">
+			<div class="modal-content">
+				<div class="modal-header bg2">
+					<div class="row">
+						<div class="col-sm-4">
+							<img id="logo-segPlan" src="/Segplan/css/img/icono-seg.png">
+						</div>
+						<div class="col-sm-8">
+							<span id="tituloAsociarMeta" class="titulo" style="font-size: 20px; margin-left: 5px;">Crear metas plan
+								desarrollo</span>
+						</div>
+					</div>
+
+
+					<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+						<span aria-hidden="true">&times;</span>
+					</button>
+				</div>
+				<div class="modal-body">
+					<div class="form-container2">
+						<form id="formAgregarMetaProductoCadena" method="post">
+							<input type="hidden" id="idEspecificoAgregarMetaPlan" name="idProyObjEspecif">
+							<input type="hidden" id="complementoMetaPlan" name="complementoMetaProducto">
+							<input type="hidden" id="idProyectoMetaPlan" name="idProyMetaPlan">
+							<input type="hidden" id="idsProyectoIndicador" name="idsProyInvIndConcatenados">
+							<div class="col-lg-12 col-md-15">
+								<div class="form-group">
+									<div class="texto">
+										<label for="tematica">Metas plan de desarrollo: *</label>
+									</div>
+									<select style="width: 100% !important"
+										class="form-control js-example-basic-single requiredAsociarMeta"
+										id="idObjetivoMetaCadena" name="idMetaProducto">
+										<option value="">Seleccione una opción</option>
+									</select>
+								</div>
+							</div>
+
+							<div class="col-lg-12 col-md-15">
+								<div class="form-group">
+									<div class="texto">
+										<label for="tematica">Indicadores meta plan de desarrollo: *</label>
+									</div>
+									<select style="width: 100% !important"
+										class="form-control js-example-basic-single requiredAsociarMeta"
+										id="idIndicadorMetaCadena" multiple="multiple">
+
+									</select>
+								</div>
+							</div>
+							<input type="hidden" id="idIndicadoresCadenaConcatena"
+								name="idsMetaProductoIndicadorConcatenados">
+							<br>
+							<div class="col-md-12">
+								<div class="hr"></div>
+							</div>
+							<br>
+							<div class="float-right">
+								<a href="#" data-dismiss="modal" aria-label="Close"
+									id="cancelar">Cancelar</a><span>&nbsp;&nbsp;</span>
+
+								<button type="submit" class="btnAsociarMetas" name="save" id="boton-modal">
+									<img src="css/img/icono-guardar.png" class="guardar" alt="Icono guardar">Guardar
+								</button>
+							</div>
+						</form>
+
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+</body>
+<script type="text/javascript">
+	$(document).ready(function () {
+		//agregar meta plan
+		$(document).on('submit', '#formAgregarMetaProductoCadena', function (e) {
+			e.preventDefault();
+			var data = $(this).serialize();
+			var mensajeRespuesta = "";
+			var codigoRespuesta = "";
+			// AJAX.
+			$.ajax({
+				type: 'POST',
+				url: '/Segplan/' + 'agregarMetaPlanCadenaValor',
+				data: data,
+				beforeSend: function () {
+					Swal.fire({
+						title: 'Cargando...',
+						position: 'top',
+						allowOutsideClick: () => !Swal.isLoading(),
+						onBeforeOpen: () => {
+							Swal.showLoading();
+						}
+					});
+				},
+				success: function (data) {
+					Swal.close();
+					mensajeRespuesta = data.msgRespuesta;
+					codigoRespuesta = data.codigoRespuesta;
+
+					$('.' + 'hijoMeta' + data.idProyMetaPlan).remove();
+					let concatena = data.stringLsVerboMetaProducto+", "+data.magnitudMetaProducto+", "+data.stringLsUnidadMedidaMetaProducto+", "+data.complementoMetaProducto;
+					var contenido = "";
+					contenido += '<ul id="menuBase1" class="hijoMeta' + data.idProyMetaPlan + '"><li class="resMeta' + data.idProyMetaPlan + '">';
+					contenido += '<span class="tituloArb despliega" id="meta-'+data.idProyMetaPlan+'" onclick="funcionArbolMeta(' + data.idProyMetaPlan + ')"><img src="css/img/arbol-azul.png" class="flechas-despliegueBP">&nbsp;&nbsp;Meta plan de desarrollo</span><br>';
+					contenido += '<span class="titulo2">' + data.complementoMetaProducto + '</span><div class="hr-gris">';
+					contenido += '</li></ul>';
+					$('.' + 'padre' + data.idProyObjEspecif).append(contenido);
+				},
+				error: function () {
+					Swal.close();
+				},
+				complete: function () {
+					Swal.close();
+
+					Swal.fire({
+						title: "¡Información!",
+						text: mensajeRespuesta,
+						icon: "warning",
+						confirmButtonText: 'Aceptar',
+						allowOutsideClick: () => false
+					}).then((result) => {
+						if (result.value) {
+							if(codigoRespuesta === 201){
+								Swal.fire({
+									title: "¡Información!",
+									text: "Recuerde verificar el producto que va a asociar a la Meta Plan de Desarrollo",
+									icon: "warning",
+									confirmButtonText: 'Aceptar',
+									allowOutsideClick: () => false
+								}).then((result) => {
+									if (result.value) {
+										$("#asociarMetasModal").modal('hide');
+										crearTablaMetaPlan(especificoBandera);
+									}
+								})
+							}else{
+								$("#asociarMetasModal").modal('hide');
+								crearTablaMetaPlan(especificoBandera);
+							}
+						}
+					})
+				}
+			});
+			return false;
+		});
+
+		$('.btnAsociarMetas').click(function () {
+
+			let metas = document.getElementById("idObjetivoMetaCadena").value;
+			let indicadores = document.getElementById("idIndicadorMetaCadena").value;
+			let variables = $('.requiredAsociarMeta');
+			var contador = variables.length;
+			for (var i = 0; i < variables.length; i++) {
+				if ($(variables[i]).val() == '' || $(variables[i]).val() == undefined) {
+					$(variables[i]).next().find('.select2-selection').addClass('requerido');
+
+					contador = contador - 1;
+				} else {
+					$(variables[i]).next().find('.select2-selection').removeClass('requerido');
+				}
+			}
+			console.log(metas)
+			console.log(indicadores)
+			if (metas === "" || indicadores === "") {
+				Swal.fire({
+					title: 'Información',
+					text: 'Existen campos obligatorios que no se han registrado',
+					confirmButtonText: 'Aceptar',
+					allowOutsideClick: () => false
+				})
+				return false;
+			}
+		});
+	});
+
+</script>
+
+</html>

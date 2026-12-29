@@ -1,0 +1,18 @@
+--------------------------------------------------------
+--  DDL for Trigger TRG_SPDD_BP_PROY_INV_LINEA_ID_
+--------------------------------------------------------
+
+  CREATE OR REPLACE NONEDITIONABLE TRIGGER "SPDD"."TRG_SPDD_BP_PROY_INV_LINEA_ID_" 
+	BEFORE INSERT 
+	ON SPDD."SPDD_BP_PROY_INV_LINEA" 
+	FOR EACH ROW 
+	BEGIN 
+		SELECT SPDD."SEQ_SPDD_BP_PROY_INV_LINEA_ID_".NEXTVAL 
+		INTO :NEW."ID_PROY_LINEA" 
+		FROM DUAL; 
+	END;
+
+
+
+
+ALTER TRIGGER "SPDD"."TRG_SPDD_BP_PROY_INV_LINEA_ID_" ENABLE

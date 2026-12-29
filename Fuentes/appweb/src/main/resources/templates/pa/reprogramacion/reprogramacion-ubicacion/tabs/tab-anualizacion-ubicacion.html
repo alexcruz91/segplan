@@ -1,0 +1,1511 @@
+<meta charset="UTF-8">
+<div class="form-group">
+	<br>
+	<div class="texto-programacion">
+		<label>Anualización </label>
+	</div>
+	<br>
+	<div class="table-responsive" style="overflow: hidden" id="">
+		<table class="table-striped dtabla-hover-aux-tablas-dtabla"
+			id="idTablaAnualizacionUbicaciones" style="width: 174%">
+			<thead>
+				<tr>
+					<th></th>
+					<th class="color-head text-left" >Vigencia<br></th>
+					<th class="color-head text-nowrap" >Magnitud<br></th>
+					<th class="color-head text-nowrap">Recursos<br></th>
+				</tr>
+			</thead>
+			<tbody id="idTablaAnualizacionUbicacionesBody">
+			</tbody>
+			<tfoot>
+				<tr id="trDinamicoAnualizacionUbicacion">
+					<td></td>
+					<td class="total-anualizacion-ubicacion text-nowrap">Total</td>
+					<td class="total-anualizacion-ubicacion text-nowrap"
+						id="totalMagnitud">0</td>
+					<td class="total-anualizacion-ubicacion text-nowrap"
+						id="totalRecursos">0</td>
+				</tr>
+				<tr>
+					<td></td>
+					<td class="total-anualizacion-ubicacion" style="word-break: break-word;text-align: inherit;">Total magnitud distribuida en las ubicaciones de inversión:</td>
+					<td class="total-anualizacion-ubicacion" id="idTotalMagnitudDistribuida">0</td>
+					<td class="total-anualizacion-ubicacion"></td>
+				</tr>
+			</tfoot>
+		</table>
+	</div>
+	<br> <br>
+	<div class="texto-programacion">
+		<label>Desagregación</label>
+	</div>
+	<div align="right">
+		<button type="button" id="idBotonAgregarDesagregacion"
+			class="boton-agregar mb-2" data-toggle="modal"
+			onclick="agregarDesagregacion()" disabled>
+			<img src="css/img/icono-agregar.png" class="agregar"
+				alt="Icono agregar" style="width: 25px;"> Agregar
+		</button>
+
+		<button type="button" id="idBotonEditarDesagregacion"
+			class="boton-editar-eliminar-anualizacion-ubicacion"
+			onclick="editarDesagregacion()" data-toggle="modal" disabled>
+			<img src="css/img/icono-1-azul.png" class="editar-eliminar"
+				style="width: 25px;">
+		</button>
+
+		<button type="button" id="idBotonEliminarDesagreegacion"
+			class="boton-editar-eliminar-anualizacion-ubicacion"
+			onclick="eliminarDesagregacionUbicacion()" disabled>
+			<img src="css/img/icono-eliminar.png" class="editar-eliminar"
+				style="width: 25px;">
+		</button>
+	</div>
+
+	<div class="table-responsive" style="overflow: hidden" id="">
+		<table class="table-striped" id="idTablaDesagregacionUbicaciones" style="width: 174%">
+			<thead>
+				<tr>
+					<th class="color-head">Vigencia<br></th>
+					<th class="color-head">Magnitud<br></th>
+					<th class="color-head">Recursos<br></th>
+				</tr>
+			</thead>
+			<tbody id="idTablaDesagregacionUbicacionesBody">
+			</tbody>
+			<tfoot>
+				<tr id="footTableComponentes">
+					<td class="total-anualizacion-ubicacion">Total</td>
+					<td class="total-anualizacion-ubicacion"
+						id="totalMagnitudDesagregacion">0,00</td>
+					<td class="total-anualizacion-ubicacion"></td>
+				</tr>
+				<tr id="footTableComponentes">
+					<td class="total-anualizacion-ubicacion" style="word-break: break-word;text-align: inherit;">Total Recursos distribuido por Ubicaciones del Proy. Vigencia actual:</td>
+					<td class="total-anualizacion-ubicacion"></td>
+					<td class="total-anualizacion-ubicacion"
+						id="totalRecursosDistribuidoPorProyecto">$0,00</td>
+				</tr>
+				<tr id="footTableComponentes">
+					<td class="total-anualizacion-ubicacion" style="word-break: break-word;text-align: inherit;">Total Recursos distribuido por Ubicaciones del Proy, Reservas:</td>
+					<td class="total-anualizacion-ubicacion"></td>
+					<td class="total-anualizacion-ubicacion"
+						id="totalRecursosDistribuidoReservas">$0,00</td>
+				</tr>
+			</tfoot>
+		</table>
+	</div>
+</div>
+<script>
+
+    let globalVigencia;
+    let globalIdDesagrega;
+    let globalVigOrigen;
+    let globalIdPaUbicacion;
+    let globalMagnitud;
+    let globalRecurso;
+    let idDesagregacionEliminar;
+    let idUbicacion;
+    let idPaUbicacion;
+    let vigOrigen;
+    let idDesagregacion;
+    let vigencia;
+    var contenidoTabla;
+    let sumGlobalMagnitudesEditar;
+    let sumGlobalMagnitudesAgregar;
+    let sumGlobalRecursosEditar;
+    let sumGlobalRecursosAgregar;
+    let magnitudModal;
+    let recursoModal;
+    let arregloGlobal;
+    var i;
+
+    //Variables extras
+    let mapTotalDesagregacion = new Map();
+    let magnitudDesagregacionGlobal;
+    let recursosDesagregacionGlobal;
+    let vigenciaOrigenGlobal;
+    let idDesagregaGlobal;
+    let idPaUbicacionGlobal;
+    let idTipoAnuPoblacionGlobal;
+
+    //arranca la aplicación
+
+    $(document).ready(function () {
+
+		$("#magnitudEditDesagregacion2").keypress(function(e) {
+			if(!this.value.includes(",") && e.key != ","){
+				let lengthOriginal = this.value.replace(",","").replace(/\./g,"").replace(",","").length;
+				if(lengthOriginal >= 20){
+					e.preventDefault();
+				}
+			}
+			var length = this.value.replace(",","").replace(/\./g,"").replace(",","").length;
+			if (length > 22) {
+				e.preventDefault();
+			}
+		});
+		$("#recursosEditDesagregacion2").keypress(function(e) {
+			if(!this.value.includes(",") && e.key != ","){
+				let lengthOriginal = this.value.replace(",","").replace(/\./g,"").replace("$","").length;
+				if(lengthOriginal >= 20){
+					e.preventDefault();
+				}
+			}
+			var length = this.value.replace(",","").replace(/\./g,"").replace("$","").length;
+			if (length > 22) {
+				e.preventDefault();
+			}
+		});
+
+		$("#magnitudEditDesagregacion").keypress(function(e) {
+			if(!this.value.includes(",") && e.key != ","){
+				let lengthOriginal = this.value.replace(",","").replace(/\./g,"").replace(",","").length;
+				if(lengthOriginal >= 20){
+					e.preventDefault();
+				}
+			}
+			var length = this.value.replace(",","").replace(/\./g,"").replace(",","").length;
+			if (length > 22) {
+				e.preventDefault();
+			}
+		});
+		$("#recursosEditDesagregacion").keypress(function(e) {
+			if(!this.value.includes(",") && e.key != ","){
+				let lengthOriginal = this.value.replace(",","").replace(/\./g,"").replace("$","").length;
+				if(lengthOriginal >= 20){
+					e.preventDefault();
+				}
+			}
+			var length = this.value.replace(",","").replace(/\./g,"").replace("$","").length;
+			if (length > 22) {
+				e.preventDefault();
+			}
+		});
+
+		$("#recursosAgregarDesagregacion").keypress(function(e) {
+			if(!this.value.includes(",") && e.key != ","){
+				let lengthOriginal = this.value.replace(",","").replace(/\./g,"").replace("$","").length;
+				if(lengthOriginal >= 20){
+					e.preventDefault();
+				}
+			}
+			var length = this.value.replace(",","").replace(/\./g,"").replace("$","").length;
+			if (length > 22) {
+				e.preventDefault();
+			}
+		});
+		$("#magnitudAgregarDesagregacion").keypress(function(e) {
+			if(!this.value.includes(",") && e.key != ","){
+				let lengthOriginal = this.value.replace(",","").replace(/\./g,"").replace(",","").length;
+				if(lengthOriginal >= 20){
+					e.preventDefault();
+				}
+			}
+			var length = this.value.replace(",","").replace(/\./g,"").replace(",","").length;
+			if (length > 22) {
+				e.preventDefault();
+			}
+		});
+		$("#recursosAgregarDesagregacion2").keypress(function(e) {
+			if(!this.value.includes(",") && e.key != ","){
+				let lengthOriginal = this.value.replace(",","").replace(/\./g,"").replace("$","").length;
+				if(lengthOriginal >= 20){
+					e.preventDefault();
+				}
+			}
+			var length = this.value.replace(",","").replace(/\./g,"").replace("$","").length;
+			if (length > 22) {
+				e.preventDefault();
+			}
+		});
+		$("#magnitudAgregarDesagregacion2").keypress(function(e) {
+			if(!this.value.includes(",") && e.key != ","){
+				let lengthOriginal = this.value.replace(",","").replace(/\./g,"").replace(",","").length;
+				if(lengthOriginal >= 20){
+					e.preventDefault();
+				}
+			}
+			var length = this.value.replace(",","").replace(/\./g,"").replace(",","").length;
+			if (length > 22) {
+				e.preventDefault();
+			}
+		});
+
+
+        $("#select_anio_programacion").on("select2:select", function (e) {
+            vigOrigen = $(this).val();
+        });
+        construirTablaAnualizacion();
+        construirTablaDesagregacion();
+
+    });
+
+    function cargarTablaAnualizacion(idPaUbicacion, idLsTipoProgr) {
+        //console.log("ubicacion "+idPaUbicacion);
+        let vigenciaOrigen = $('#select_anio_programacion').val();
+        $.ajax({
+            type: "POST",
+            url: "/Segplan/obtener-todos-pa-act-ubi-desagrega-anua-por-id-pa-ubicacion-y-vig-origen",
+            data: { idPaUbicacion: idPaUbicacion, vigOrigen: vigenciaOrigen, tipoPlanAccion: 'PA_AFS_PLANIFICACION_REPROGRAMACION', idPlanAperturaAnterior: idPlanAperturaAnterior},
+            beforeSend: function () {
+                Swal.fire({
+                    title: 'Cargando...',
+                    allowOutsideClick: () => !Swal.isLoading(),
+                    onBeforeOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+            },
+            success: function (response) {
+				tieneFinanciamientoReservas = response.booleanGeneral;
+                Swal.close();
+                let contenido = "";
+                console.log(response);
+                let aux;
+                let sumatoriaMagnitud = new Big("0");
+                let sumatoriaRecursos = new Big("0");
+                for (let index = 0; index < GLOBAL_ANIOS_VIGENCIA_PDD.length; index++) {
+                    aux = false;
+                    response.lstObjectsDTO.forEach(element => {
+                        if (element.vigencia == GLOBAL_ANIOS_VIGENCIA_PDD[index]) {
+                            aux = true;
+							let recursos = "";
+							let magnitud = "";
+							if(element.recursos == null){
+								recursos = ""
+							}else{
+								recursos = formatBigDecimalBigJs(element.recursos.toString())
+							}
+							if(element.magnitud == null){
+								magnitud = ""
+							}else{
+								magnitud = formatBigDecimalBigJsV3(element.magnitud.toString()).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+							}
+                            contenido += '<tr>';
+                            contenido += '<td>' + element.idDesagrega + '</td>';
+                            contenido += '<td class="derechaPresupuesto">' + element.vigencia + '</td>';
+							contenido += '<td class="derechaPresupuesto">' + magnitud + '</td>';
+							contenido += '<td class="derechaPresupuesto">' + recursos  + '</td>';
+                            contenido += '</tr>';
+							if(element.magnitud != null){
+								sumatoriaMagnitud =sumatoriaMagnitud.add(new Big(element.magnitud));
+							}
+							if(element.recursos != null){
+								sumatoriaRecursos =sumatoriaRecursos.add(new Big(element.recursos));
+							}
+                        }
+                    });
+                    if (!aux) {
+                        contenido += '<tr>';
+                        contenido += '<td></td>';
+                        contenido += '<td class="derechaPresupuesto">' + GLOBAL_ANIOS_VIGENCIA_PDD[index] + '</td>';
+                        contenido += '<td class="derechaPresupuesto"></td>';
+                        contenido += '<td class="derechaPresupuesto"></td>';
+                        contenido += '</tr>';
+                    }
+                }
+                document.getElementById("totalMagnitud").innerHTML = formatBigDecimalBigJsV3(sumatoriaMagnitud.toFixed(2));
+                document.getElementById("totalRecursos").innerHTML = formatBigDecimalBigJs(sumatoriaRecursos.toFixed(2));
+                $('#idTablaAnualizacionUbicaciones').DataTable().clear().destroy();
+                $('#idTablaAnualizacionUbicacionesBody').append(contenido);
+                construirTablaAnualizacion();
+				GLOBAL_ANUALIZACION_ACTIVIDAD = idLsTipoProgr;
+				obtenerTotalMagnitudDistribuida();
+                if (tipoAnualizacionActividad != idLsTipoProgr) {
+					document.getElementById("totalMagnitud").innerHTML = "";
+					document.getElementById("totalRecursos").innerHTML = formatBigDecimalBigJs(sumatoriaRecursos.toString());
+                    document.getElementById('idTotalMagnitudAgregarDesagregacionUbicacion').style.display = 'none';
+                    document.getElementById('idTotalMagnitudAgregarDesagregacionUbicacionEdit').style.display = 'none';
+                } else {
+					document.getElementById("totalMagnitud").innerHTML = formatBigDecimalBigJsV3(sumatoriaMagnitud.toString()).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+					document.getElementById("totalRecursos").innerHTML = formatBigDecimalBigJs(sumatoriaRecursos.toString());
+                    document.getElementById('idTotalMagnitudAgregarDesagregacionUbicacion').style.display = 'block';
+                    document.getElementById('idTotalMagnitudAgregarDesagregacionUbicacionEdit').style.display = 'block';
+                }
+                if (esProducto) {
+                    $('#recursosAgregarDesagregacion').attr('readonly', true);
+                    $('#recursosEditDesagregacion').attr('readonly', true);
+                } else {
+                    $('#recursosAgregarDesagregacion').attr('readonly', false);
+                    $('#recursosEditDesagregacion').attr('readonly', false);
+                }
+                if (esRecurso) {
+                    $('#magnitudAgregarDesagregacion').attr('readonly', true);
+                    $('#magnitudEditDesagregacion').attr('readonly', true);
+                } else {
+                    $('#magnitudAgregarDesagregacion').attr('readonly', false);
+                    $('#magnitudEditDesagregacion').attr('readonly', false);
+                }
+				if(esAlcaldia){
+					$('#magnitudAgregarDesagregacion').attr('readonly', true);
+					$('#magnitudEditDesagregacion').attr('readonly', true);
+					$('#recursosAgregarDesagregacion').attr('readonly', false);
+					$('#recursosEditDesagregacion').attr('readonly', false);
+					$('#magnitudAgregarDesagregacion').val('');
+					$('#magnitudEditDesagregacion').val('');
+					$('#recursosAgregarDesagregacion').val('');
+					$('#recursosEditDesagregacion').val('');
+				}
+            }
+        });
+    }
+
+    function construirTablaAnualizacion() {
+        $('#idTablaAnualizacionUbicaciones thead th').each(function () {
+            var title_1 = $(this).text();
+            $(this).html('<div class="form-group" id="centrado2">' + '<label for="th" class="blanco">' + title_1 + '</label>' + '<div class="centrado">' + '<input class="form-control filter" id="nombre1" type="text"   placeholder="&#xf0b0; Filtrar ' + title_1 + '" />' + '</div>' + '</div>');
+        });
+        let tablaEntidades = $("#idTablaAnualizacionUbicaciones").DataTable({
+            "orderCellsTop": true,
+            "order": [1, 'asc'],
+            "columnDefs": [
+                { "orderable": false, "targets": 0 },
+                {
+                    "targets": [0],
+                    "visible": false,
+                    "searchable": false
+                },
+				{ "width": "20%", "targets": [1] },
+				{ "width": "40%", "targets": [2,3] }
+            ],
+            "processing": true,
+            "ordering": true,
+            "destroy": true,
+            "language": {
+                "info": '<div class="formato">_END_ de _TOTAL_ registros</div>',
+                "infoEmpty": '<div class="formato">0 de 0.</div>',
+                "infoFiltered": "(filtrados de un total de _MAX_ registros)",
+                "zeroRecords": "No se han encontrado coincidencias.",
+                "responsive": true,
+                "paginate": {
+                    "first": '<img src="css/img/icono-flecha-doble-izquierda.png" class="flecha-paginador">',
+                    "last": '<img src="css/img/icono-flecha-doble-derecha.png" class="flecha-paginador">',
+                    "next": '<img src="css/img/icono-flecha-derecha.png" class="flecha-paginador">',
+                    "previous": '<img src="css/img/icono-flecha-izquierda.png" class="flecha-paginador">'
+                },
+                "lengthMenu": "_MENU_",
+            },
+            "lengthMenu": [[5, 10, 25, 50, -1],
+            [ 5, 10, 25, 50, "Todos" ] ],
+            "pageLength": 5,
+            "pagingType": "full_numbers",
+            "dom": "<'row'<'col-sm-5 col-md-7'>>" +
+                "<'row'<'col-sm-8 col-md-7'tr>>" +
+                "<'row'<'col-sm-7 col-md-1'><'col-sm-2 col-md-2'l><'col-sm-1 col-md-3'i><'col-sm-1 col-md-4'p>>",
+        });
+        $('div.dataTables_length select').addClass("formato-2");
+        verTablaDesagregacion("#idTablaAnualizacionUbicaciones tbody", tablaEntidades);
+        tablaEntidades.columns().every(function () {
+            var that = this;
+            $('input', this.header()).on('keyup change clear', function () {
+                if (that.search() !== this.value) {
+                    that
+                        .search(this.value)
+                        .draw();
+                }
+            });
+        });
+        $('.filter').on('click', function (e) {
+            e.stopPropagation();
+        });
+    }
+
+    //función que se encarga de inicializar la tabla de desagregación
+    function construirTablaDesagregacion() {
+        $('#idTablaDesagregacionUbicaciones thead th').each(function () {
+            var title_1 = $(this).text();
+            $(this).html('<div class="form-group" id="centrado2">' + '<label for="th" class="blanco">' + title_1 + '</label>' + '<div class="centrado">' + '<input class="form-control filter" id="nombre1" type="text"   placeholder="&#xf0b0; Filtrar ' + title_1 + '" />' + '</div>' + '</div>');
+        });
+        let tablaEntidades = $("#idTablaDesagregacionUbicaciones").DataTable({
+            "orderCellsTop": true,
+            "order": [0, 'asc'],
+			"columnDefs": [
+				{ "width": "10%", "targets": [0,1,2] },
+			],
+            "processing": true,
+            "ordering": true,
+            "destroy": true,
+            "language": {
+                "info": '<div class="formato">_END_ de _TOTAL_ registros</div>',
+                "infoEmpty": '<div class="formato">0 de 0.</div>',
+                "infoFiltered": "(filtrados de un total de _MAX_ registros)",
+                "zeroRecords": "No se han encontrado coincidencias.",
+                "responsive": true,
+                "paginate": {
+                    "first": '<img src="css/img/icono-flecha-doble-izquierda.png" class="flecha-paginador">',
+                    "last": '<img src="css/img/icono-flecha-doble-derecha.png" class="flecha-paginador">',
+                    "next": '<img src="css/img/icono-flecha-derecha.png" class="flecha-paginador">',
+                    "previous": '<img src="css/img/icono-flecha-izquierda.png" class="flecha-paginador">'
+                },
+                "lengthMenu": "_MENU_",
+            },
+            "lengthMenu": [[5, 10, 25, 50, -1],
+            [ 5, 10, 25, 50, "Todos" ] ],
+            "pageLength": 5,
+            "pagingType": "full_numbers",
+            "dom": "<'row'<'col-sm-5 col-md-7'>>" +
+                "<'row'<'col-sm-8 col-md-7'tr>>" +
+                "<'row'<'col-sm-7 col-md-1'><'col-sm-2 col-md-2'l><'col-sm-1 col-md-3'i><'col-sm-1 col-md-4'p>>",
+        });
+        $('div.dataTables_length select').addClass("formato-2");
+        tablaEntidades.columns().every(function () {
+            var that = this;
+            $('input', this.header()).on('keyup change clear', function () {
+                if (that.search() !== this.value) {
+                    that
+                        .search(this.value)
+                        .draw();
+                }
+            });
+        });
+        $('.filter').on('click', function (e) {
+            e.stopPropagation();
+        });
+    }
+
+
+    function verTablaDesagregacion(tbody, table) {
+        $(tbody).off("click").on("click", 'tr', function () {
+            var data = table.row(this).data();
+            let position = table.row(this)[0];
+			var dataAnterior = null;
+            if(position > 0){
+				dataAnterior = table.rows().data()[position-1]
+			}
+            $.when(data).done(function (datos) {
+				let anioAnterior = GLOBAL_ANIO_VIGENTE - 1;
+
+
+				$("#magnitudEditDesagregacion").val("");
+				$("#recursosEditDesagregacion").val("");
+				$("#magnitudEditDesagregacion2").val("");
+				$("#recursosEditDesagregacion2").val("");
+				$("#magnitudAgregarDesagregacion").val("");
+				$("#recursosAgregarDesagregacion").val("");
+				$("#magnitudAgregarDesagregacion2").val("");
+				$("#recursosAgregarDesagregacion2").val("");
+
+				$("#vigenciaEditDesagregacion2").val(data[1]);
+				$("#magnitudEditDesagregacion2").val(data[2]);
+				$("#recursosEditDesagregacion2").val(data[3]);
+                document.getElementById("totalMagnitudDesagregacion").innerHTML = "";
+                document.getElementById("totalRecursosDistribuidoPorProyecto").innerHTML = "";
+				$("#magnitudEditDesagregacion").prop('disabled', false);
+				$("#recursosEditDesagregacion").prop('disabled', false);
+				$("#magnitudEditDesagregacion2").prop('disabled', false);
+				$("#recursosEditDesagregacion2").prop('disabled', false);
+				$("#magnitudAgregarDesagregacion").prop('disabled', false);
+				$("#recursosAgregarDesagregacion").prop('disabled', false);
+				$("#magnitudAgregarDesagregacion2").prop('disabled', false);
+				$("#recursosAgregarDesagregacion2").prop('disabled', false);
+                if (data[0] != "") {
+                    cargarTablaDesagregacion(data[0]);
+					if (arregloGlobal.length == 2) {
+						if (arregloGlobal[0].magnitudString != null)
+							$("#magnitudEditDesagregacion").val(arregloGlobal[0].magnitudString);
+						else
+							$("#magnitudEditDesagregacion").val("");
+
+						if (arregloGlobal[1].magnitudString != null)
+							$("#magnitudEditDesagregacion2").val(arregloGlobal[1].magnitudString);
+						else
+							$("#magnitudEditDesagregacion2").val("");
+
+						if (arregloGlobal[0].recursos != null && arregloGlobal[0].recursos != "null")
+							$("#recursosEditDesagregacion").val(formatBigDecimalBigJs(arregloGlobal[0].recursos.toString()));
+						else
+							$("#recursosEditDesagregacion").val("");
+
+						if (arregloGlobal[1].recursos != null && arregloGlobal[1].recursos != "null")
+							$("#recursosEditDesagregacion2").val(formatBigDecimalBigJs(arregloGlobal[1].recursos.toString()));
+						else
+							$("#recursosEditDesagregacion2").val("");
+					} else {
+						// $("#magnitudEditDesagregacion").val(arregloGlobal[0].magnitudString);
+						// $("#recursosEditDesagregacion").val(formatBigDecimalBigJs(arregloGlobal[0].recursos.toString()));
+					}
+					// if(dataAnterior !== null){
+					// 	$("#vigenciaEditDesagregacion").val(dataAnterior[1]);
+					// 	$("#magnitudEditDesagregacion").val(dataAnterior[2]);
+					// 	$("#recursosEditDesagregacion").val(dataAnterior[3]);
+					// 	$("#vigenciaAgregarDesagregacion").val(dataAnterior[1]);
+					// 	$("#magnitudAgregarDesagregacion").val(dataAnterior[2]);
+					// 	$("#recursosAgregarDesagregacion").val(dataAnterior[3]);
+					// }
+                    obtenerTotalRecursosDistribuidoReservas();
+                    idDesagregaGlobal = data[0];
+                    if (data[1] == GLOBAL_ANIO_VIGENTE) {
+                        $("#editarDesagregacionVigenciaSeleccionada").val(data[1]);
+                        $("#vigenciaEditDesagregacion").css('display', 'block');
+                        $("#magnitudEditDesagregacion").css('display', 'block');
+                        $("#recursosEditDesagregacion").css('display', 'block');
+                        $("#vigenciaEditDesagregacion").val(anioAnterior)
+                        $("#vigenciaEditDesagregacion2").val(GLOBAL_ANIO_VIGENTE)
+                        $("#idBotonAgregarDesagregacion").prop("disabled", true);
+                        $("#idBotonEditarDesagregacion").prop("disabled", false);
+                        $("#idBotonEliminarDesagreegacion").prop("disabled", false);
+						if(GLOBAL_vigencia_futura && anioAnterior < GLOBAL_ANIO_VIGENTE){
+							$("#magnitudEditDesagregacion").prop('disabled', 'true');
+							$("#recursosEditDesagregacion").prop('disabled', 'true');
+						}else{
+							$("#magnitudEditDesagregacion").prop('disabled', false);
+							$("#recursosEditDesagregacion").prop('disabled', false);
+						}
+                    } else {
+                        if (!(esAdmin && GLOBAL_tipoPlanAccion=='PA_AFS_PLANIFICACION_REPROGRAMACION')&&data[1] < GLOBAL_ANIO_VIGENTE) {
+                            $("#idBotonAgregarDesagregacion").prop("disabled", true);
+                            $("#idBotonEditarDesagregacion").prop("disabled", true);
+                            $("#idBotonEliminarDesagreegacion").prop("disabled", true);
+                        } else if(esAdmin && GLOBAL_tipoPlanAccion=='PA_AFS_PLANIFICACION_REPROGRAMACION'&&data[1] < GLOBAL_ANIO_VIGENTE-1){
+							$("#idBotonAgregarDesagregacion").prop("disabled", true);
+							$("#idBotonEditarDesagregacion").prop("disabled", true);
+							$("#idBotonEliminarDesagreegacion").prop("disabled", true);
+						} else {
+                            $("#idBotonAgregarDesagregacion").prop("disabled", true);
+                            $("#idBotonEditarDesagregacion").prop("disabled", false);
+                            if(!(esAdmin && GLOBAL_tipoPlanAccion=='PA_AFS_PLANIFICACION_REPROGRAMACION')){
+								$("#idBotonEliminarDesagreegacion").prop("disabled", false);
+							}
+                            $("#vigenciaEditDesagregacion").css('display', 'block');
+                            $("#magnitudEditDesagregacion").css('display', 'block');
+                            $("#recursosEditDesagregacion").css('display', 'block');
+                            $("#vigenciaEditDesagregacion2").val(data[1]);
+                            $("#vigenciaEditDesagregacion").val(data[1]-1);
+                            $("#editarDesagregacionVigenciaSeleccionada").val(data[1]);
+							$("#magnitudEditDesagregacion").prop('disabled', false);
+							$("#recursosEditDesagregacion").prop('disabled', false);
+                        }
+                    }
+                } else {
+					// if(dataAnterior !== null){
+					// 	$("#vigenciaEditDesagregacion").val(dataAnterior[1]);
+					// 	$("#magnitudEditDesagregacion").val(dataAnterior[2]);
+					// 	$("#recursosEditDesagregacion").val(dataAnterior[3]);
+					// 	$("#vigenciaAgregarDesagregacion").val(dataAnterior[1]);
+					// 	$("#magnitudAgregarDesagregacion").val(dataAnterior[2]);
+					// 	$("#recursosAgregarDesagregacion").val(dataAnterior[3]);
+					// }
+                    if (data[1] == GLOBAL_ANIO_VIGENTE) {
+                        $("#agregarDesagregacionVigenciaSeleccionada").val(data[1]);
+                        $("#vigenciaAgregarDesagregacion").css('display', 'block');
+                        $("#magnitudAgregarDesagregacion").css('display', 'block');
+                        $("#recursosAgregarDesagregacion").css('display', 'block');
+                        $("#vigenciaAgregarDesagregacion").val(anioAnterior)
+                        $("#vigenciaAgregarDesagregacion2").val(GLOBAL_ANIO_VIGENTE)
+                        $("#idBotonAgregarDesagregacion").prop("disabled", false);
+                        $("#idBotonEditarDesagregacion").prop("disabled", true);
+                        $("#idBotonEliminarDesagreegacion").prop("disabled", true);
+                        if(GLOBAL_vigencia_futura && anioAnterior < GLOBAL_ANIO_VIGENTE){
+							$("#magnitudAgregarDesagregacion").prop('disabled', 'true');
+							$("#recursosAgregarDesagregacion").prop('disabled', 'true');
+						}else{
+							$("#magnitudAgregarDesagregacion").prop('disabled', false);
+							$("#recursosAgregarDesagregacion").prop('disabled', false);
+						}
+						if (data[1] <= GLOBAL_ANIO_VIGENTE && $('#idTipoProgramacionActividad').val() == TIPO_PROGRAMACION_VIGENCIA_POSTERIOR) {
+							$("#idBotonAgregarDesagregacion").prop("disabled", true);
+						}
+                    } else {
+                        if (data[1] < GLOBAL_ANIO_VIGENTE) {
+                            $("#idBotonAgregarDesagregacion").prop("disabled", true);
+                            $("#idBotonEditarDesagregacion").prop("disabled", true);
+                            $("#idBotonEliminarDesagreegacion").prop("disabled", true);
+                        } else {
+                            $("#idBotonAgregarDesagregacion").prop("disabled", false);
+                            $("#idBotonEditarDesagregacion").prop("disabled", true);
+                            $("#idBotonEliminarDesagreegacion").prop("disabled", true);
+                            $("#vigenciaAgregarDesagregacion").css('display', 'block');
+                            $("#magnitudAgregarDesagregacion").css('display', 'block');
+                            $("#recursosAgregarDesagregacion").css('display', 'block');
+                            $("#vigenciaAgregarDesagregacion2").val(data[1]);
+							$("#vigenciaAgregarDesagregacion").val(data[1]-1);
+                            $("#agregarDesagregacionVigenciaSeleccionada").val(data[1]);
+							$("#magnitudAgregarDesagregacion").prop('disabled', false);
+							$("#recursosAgregarDesagregacion").prop('disabled', false);
+                        }
+                    }
+                    idDesagregaGlobal = -1;
+                    $('#idTablaDesagregacionUbicaciones').DataTable().clear().destroy();
+                    construirTablaDesagregacion();
+					if ($("#vigenciaAgregarDesagregacion2").val() <= (data[1]-1)) {
+						$("#magnitudAgregarDesagregacion2").prop('disabled', true);
+						$("#recursosAgregarDesagregacion2").prop('disabled', true);
+					}
+					if ($("#vigenciaAgregarDesagregacion").val() <= (data[1]-1)) {
+						$("#magnitudAgregarDesagregacion").prop('disabled', true);
+						$("#recursosAgregarDesagregacion").prop('disabled', true);
+						$("#magnitudAgregarDesagregacion2").prop('disabled', false);
+						$("#recursosAgregarDesagregacion2").prop('disabled', false);
+						if($('#idTipoProgramacionActividad').val() == TIPO_PROGRAMACION_GESTION_RECURSOS){
+							$("#magnitudAgregarDesagregacion2").prop('disabled', true);
+						}else if($('#idTipoProgramacionActividad').val() == TIPO_PROGRAMACION_GESTION_PRODUCTOS){
+							$("#recursosAgregarDesagregacion2").prop('disabled', true);
+						}
+					}
+                }
+                if($("#vigenciaAgregarDesagregacion").val()===""){
+					$("#magnitudAgregarDesagregacion").prop('disabled', true);
+					$("#recursosAgregarDesagregacion").prop('disabled', true);
+				}
+				if($("#vigenciaAgregarDesagregacion2").val()===""){
+					$("#magnitudAgregarDesagregacion2").prop('disabled', true);
+					$("#recursosAgregarDesagregacion2").prop('disabled', true);
+				}
+				if($("#vigenciaEditDesagregacion").val()===""){
+					$("#magnitudEditDesagregacion").prop('disabled', true);
+					$("#recursosEditDesagregacion").prop('disabled', true);
+				}
+				if($("#vigenciaEditDesagregacion2").val()===""){
+					$("#magnitudEditDesagregacion2").prop('disabled', true);
+					$("#recursosEditDesagregacion2").prop('disabled', true);
+				}
+
+				if ($("#vigenciaEditDesagregacion2").val() <= (data[1]-1)) {
+					$("#magnitudEditDesagregacion2").prop('disabled', true);
+					$("#recursosEditDesagregacion2").prop('disabled', true);
+				}
+				if ($("#vigenciaEditDesagregacion").val() <= (data[1]-1)) {
+					$("#magnitudEditDesagregacion").prop('disabled', true);
+					$("#recursosEditDesagregacion").prop('disabled', true);
+				}
+				if($("#vigenciaEditDesagregacion").val() == anioAnterior && $("#vigenciaEditDesagregacion").val() >= GLOBAL_PRIMER_ANIO_VIGENCIA){
+					$("#magnitudEditDesagregacion").prop('disabled', false);
+					$("#recursosEditDesagregacion").prop('disabled', false);
+				}
+				if($("#vigenciaAgregarDesagregacion").val() == anioAnterior && $("#vigenciaAgregarDesagregacion").val() >= GLOBAL_PRIMER_ANIO_VIGENCIA){
+					$("#magnitudAgregarDesagregacion").prop('disabled', false);
+					$("#recursosAgregarDesagregacion").prop('disabled', false);
+					if($('#idTipoProgramacionActividad').val() == TIPO_PROGRAMACION_GESTION_RECURSOS){ //Si es igual a gestion de producto inhabilita la magnitud de la vigencia anterior
+						$("#magnitudAgregarDesagregacion").prop('disabled', true);
+						$("#magnitudEditDesagregacion").prop('disabled', true);
+					}
+				}
+				if($('#idTipoProgramacionActividad').val() == TIPO_PROGRAMACION_EJECUCION_RESERVAS
+						&& (($("#vigenciaEditDesagregacion2").val() == GLOBAL_ANIO_VIGENTE && data[0] != "") || ($("#vigenciaAgregarDesagregacion2").val() == GLOBAL_ANIO_VIGENTE && data[0] == ""))){
+					$("#magnitudEditDesagregacion2").prop('disabled', true);
+					$("#recursosEditDesagregacion2").prop('disabled', true);
+					$("#magnitudAgregarDesagregacion2").prop('disabled', true);
+					$("#recursosAgregarDesagregacion2").prop('disabled', true);
+					$("#magnitudAgregarDesagregacion").prop('disabled', true);
+					$("#magnitudEditDesagregacion").prop('disabled', true);
+				}
+
+				if($('#idTipoProgramacionActividad').val() == TIPO_PROGRAMACION_ENTREGA_PRODUCTO
+						&& (($("#vigenciaEditDesagregacion2").val() == GLOBAL_ANIO_VIGENTE && data[0] != "") || ($("#vigenciaAgregarDesagregacion2").val() == GLOBAL_ANIO_VIGENTE && data[0] == ""))){
+					$("#magnitudEditDesagregacion2").prop('disabled', true);
+					$("#recursosEditDesagregacion2").prop('disabled', true);
+					$("#magnitudAgregarDesagregacion2").prop('disabled', true);
+					$("#recursosAgregarDesagregacion2").prop('disabled', true);
+					$("#recursosAgregarDesagregacion").prop('disabled', true);
+					$("#recursosEditDesagregacion").prop('disabled', true);
+				}
+
+				if($('#idTipoProgramacionActividad').val() == TIPO_PROGRAMACION_GESTION_PRODUCTOS
+						&& (($("#vigenciaEditDesagregacion2").val() == GLOBAL_ANIO_VIGENTE && data[0] != "") || ($("#vigenciaAgregarDesagregacion2").val() == GLOBAL_ANIO_VIGENTE && data[0] == ""))){
+					$("#recursosEditDesagregacion2").prop('disabled', true);
+					$("#recursosAgregarDesagregacion2").prop('disabled', true);
+					$("#recursosAgregarDesagregacion").prop('disabled', true);
+					$("#recursosEditDesagregacion").prop('disabled', true);
+					$("#magnitudEditDesagregacion2").prop('disabled', false);
+					$("#magnitudAgregarDesagregacion2").prop('disabled', false);
+					$("#magnitudAgregarDesagregacion").prop('disabled', false);
+					$("#magnitudEditDesagregacion").prop('disabled', false);
+				}
+
+				if($('#idTipoProgramacionActividad').val() == TIPO_PROGRAMACION_GESTION_RECURSOS
+						&& (($("#vigenciaEditDesagregacion2").val() == GLOBAL_ANIO_VIGENTE && data[0] != "") || ($("#vigenciaAgregarDesagregacion2").val() == GLOBAL_ANIO_VIGENTE && data[0] == ""))){
+					$("#magnitudEditDesagregacion2").prop('disabled', true);
+					$("#magnitudAgregarDesagregacion2").prop('disabled', true);
+					$("#magnitudAgregarDesagregacion").prop('disabled', true);
+					$("#magnitudEditDesagregacion").prop('disabled', true);
+					$("#recursosEditDesagregacion2").prop('disabled', false);
+					$("#recursosAgregarDesagregacion2").prop('disabled', false);
+					$("#recursosAgregarDesagregacion").prop('disabled', false);
+					$("#recursosEditDesagregacion").prop('disabled', false);
+				}
+
+				if($('#idTipoProgramacionActividad').val() == TIPO_PROGRAMACION_VIGENCIA_POSTERIOR
+						&& (($("#vigenciaEditDesagregacion2").val() == GLOBAL_ANIO_VIGENTE && data[0] != "") || ($("#vigenciaAgregarDesagregacion2").val() == GLOBAL_ANIO_VIGENTE && data[0] == ""))){
+					$("#magnitudEditDesagregacion2").prop('disabled', false);
+					$("#magnitudAgregarDesagregacion2").prop('disabled', false);
+					$("#magnitudAgregarDesagregacion").prop('disabled', true);
+					$("#magnitudEditDesagregacion").prop('disabled', true);
+					$("#recursosEditDesagregacion2").prop('disabled', false);
+					$("#recursosAgregarDesagregacion2").prop('disabled', false);
+					$("#recursosAgregarDesagregacion").prop('disabled', true);
+					$("#recursosEditDesagregacion").prop('disabled', true);
+				}
+
+				if(GLOBAL_ANIO_VIGENTE > GLOBAL_PRIMER_ANIO_VIGENCIA &&
+						(($("#vigenciaEditDesagregacion2").val() == GLOBAL_ANIO_VIGENTE && data[0] != "") || ($("#vigenciaAgregarDesagregacion2").val() == GLOBAL_ANIO_VIGENTE && data[0] == ""))){
+					if($('#idTipoProgramacionActividad').val() == TIPO_PROGRAMACION_EJECUCION_RESERVAS){ //Si es diferente a tipologia programado en vigencia posterior habilita los recursos de la vigencia anterior
+						$("#recursosAgregarDesagregacion").prop('disabled', false);
+						$("#recursosEditDesagregacion").prop('disabled', false);
+					}
+				}
+
+				if (parseInt($("#vigenciaAgregarDesagregacion").val()) < parseInt(GLOBAL_ANIO_VIGENTE) && parseInt(GLOBAL_PRIMER_ANIO_VIGENCIA) > parseInt($("#vigenciaAgregarDesagregacion").val()) ) {
+					$("#vigenciaAgregarDesagregacion").val("")
+					$("#magnitudAgregarDesagregacion").val("")
+					$("#recursosAgregarDesagregacion").val("")
+				}
+
+				if (parseInt($("#vigenciaEditDesagregacion").val()) < parseInt(GLOBAL_ANIO_VIGENTE) && parseInt(GLOBAL_PRIMER_ANIO_VIGENCIA) > parseInt($("#vigenciaEditDesagregacion").val()) ) {
+					$("#vigenciaEditDesagregacion").val("")
+					$("#magnitudEditDesagregacion").val("")
+					$("#recursosEditDesagregacion").val("")
+				}
+
+				if(idTipoAnuPoblacionGlobal != tipoAnualizacionActividad){ //Si la anualización de la actividad es diferente a suma
+					$("#magnitudAgregarDesagregacion").prop('disabled', true);
+					$("#magnitudEditDesagregacion").prop('disabled', true);
+				}
+
+
+				if($('#idTipoProgramacionActividad').val() == TIPO_PROGRAMACION_GESTION_RECURSOS){
+					$("#magnitudEditDesagregacion2").prop('disabled', true);
+					$("#magnitudAgregarDesagregacion2").prop('disabled', true);
+					$("#magnitudAgregarDesagregacion").prop('disabled', true);
+					$("#magnitudEditDesagregacion").prop('disabled', true);
+				}
+				if($('#idTipoProgramacionActividad').val() == TIPO_PROGRAMACION_GESTION_PRODUCTOS){
+					$("#recursosEditDesagregacion2").prop('disabled', true);
+					$("#recursosAgregarDesagregacion2").prop('disabled', true);
+					$("#recursosAgregarDesagregacion").prop('disabled', true);
+					$("#recursosEditDesagregacion").prop('disabled', true);
+				}
+
+				if(esAlcaldia){
+					$("#recursosAgregarDesagregacion").prop('disabled', true);
+					$("#recursosEditDesagregacion").prop('disabled', true);
+					$("#magnitudAgregarDesagregacion").prop('disabled', true);
+					$("#magnitudEditDesagregacion").prop('disabled', true);
+					$("#recursosAgregarDesagregacion").val('');
+					$("#recursosEditDesagregacion").val('');
+					$("#magnitudAgregarDesagregacion").val('');
+					$("#magnitudEditDesagregacion").val('');
+				}
+
+			});
+            $(tbody).children().removeClass('seleccionada-fila-aux-taba-dtabla');
+            $(this).addClass('seleccionada-fila-aux-taba-dtabla');
+        })
+    }
+
+    function cargarTablaDesagregacion(idDesagrega) {
+        $.ajax({
+            type: "GET",
+			async: false,
+            url: "/Segplan/obtener-todos-pa-act-ubi-desagregacion-por-id-desagrega/".concat(idDesagrega)+"/"+idPlanAperturaAnterior,
+            beforeSend: function () {
+                Swal.fire({
+                    title: 'Cargando...',
+                    allowOutsideClick: () => !Swal.isLoading(),
+                    onBeforeOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+            },
+            success: function (response) {
+                Swal.close();
+                arregloGlobal = response.lstObjectsDTO;
+
+                let contenido = "";
+                let suma = new Big("0");
+                response.lstObjectsDTO.forEach(element => {
+
+                    if (element.magnitud != null) {
+                        const magni = element.magnitud.toString();
+                        if (magni != "" && magni != "null") {
+							let magni2 = magni.replace(/\./g,",");
+                            let auxSuma = validarCampoMonedaBigJs(magni2)[1];
+                            suma = suma.add(auxSuma);
+                        }
+                    }
+
+                    contenido += '<tr>';
+                    contenido += '<td class="derechaPresupuesto">' + element.vigencia + '</td>';
+                    if (element.magnitud != null && element.magnitud != "null") {
+                        contenido += '<td class="derechaPresupuesto">' + formatBigDecimalBigJsV3(element.magnitud.toString()).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + '</td>';
+
+                    }
+                    else {
+                        contenido += '<td class="derechaPresupuesto"></td>';
+
+                    }
+                    if (element.recursos != null && element.recursos != "null")
+                        contenido += '<td class="derechaPresupuesto">' + formatBigDecimalBigJs(element.recursos.toString()) + '</td>';
+                    else
+                        contenido += '<td class="derechaPresupuesto"></td>';
+                    contenido += '</tr>';
+                });
+                document.getElementById("totalMagnitudDesagregacion").innerHTML = formatBigDecimalBigJsV3(suma.valueOf()).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+                $('#idTablaDesagregacionUbicaciones').DataTable().clear().destroy();
+                $('#idTablaDesagregacionUbicacionesBody').append(contenido);
+                construirTablaDesagregacion();
+                obtenerTotalRecursosDistribuidoPorProyecto();
+            }
+        });
+    }
+
+	function totalModal(e) {
+		let num = e.value;
+		if (num != "" && num != "$" && num.replace("$","").replace(/\./g,"").replace(",","").length > 20)
+			e.preventDefault();
+		return false;
+		// let suma = new Big("0");
+		// let recursos = $('.recursoRe');
+		// for (var i = 0; i < recursos.length; i++) {
+		//     if (recursos[i] != null) {
+		//         const element = $(recursos[i]).val();
+		//         if (element != "") {
+		//             let auxSuma = validarCampoMonedaBigJs(element)[1];
+		//             suma = suma.add(auxSuma);
+		//         }
+		//     }
+		// }
+		let suma = new Big("0");
+		let recursos1 = $('#recursosAgregarDesagregacion').val();
+		let recursos2 = $('#recursosAgregarDesagregacion2').val();
+		let magnitud1 = $('#magnitudAgregarDesagregacion').val();
+		let magnitud2 = $('#magnitudAgregarDesagregacion2').val();
+		if($('#idTipoProgramacionActividad').val() == TIPO_PROGRAMACION_NORMAL){
+			suma = sumatoriaRecursosProgramacionNormal(magnitud1,magnitud2,recursos1,recursos2);
+		}else if($('#idTipoProgramacionActividad').val() == TIPO_PROGRAMACION_GESTION_RECURSOS){
+			suma = sumatoriaRecursosProgramacionGestionRecursos(recursos2);
+		}else{
+			suma = sumatoriaRecursosProgramacionOtras(recursos1, recursos2);
+		}
+		if(suma != null){
+			$("#idTotalRecursoAgregarDesagregacionUbicacion").val(formatBigDecimalBigJs(suma.toFixed(2)));
+		}else{
+			$("#idTotalRecursoAgregarDesagregacionUbicacion").val("");
+		}
+	}
+
+	function totalModalMagnitud(e) {
+		let suma = new Big("0");
+		let recursos1 = $('#recursosAgregarDesagregacion').val();
+		let recursos2 = $('#recursosAgregarDesagregacion2').val();
+		let magnitud1 = $('#magnitudAgregarDesagregacion').val();
+		let magnitud2 = $('#magnitudAgregarDesagregacion2').val();
+		if($('#idTipoProgramacionActividad').val() == TIPO_PROGRAMACION_NORMAL && tipoAnualizacionActividad == idTipoAnuPoblacionGlobal){
+			suma = sumatoriaMagnitudProgramacionNormal(magnitud1,magnitud2,recursos1,recursos2);
+		}else if(tipoAnualizacionActividad == idTipoAnuPoblacionGlobal){
+			suma = sumatoriaMagnitudProgramacionOtras(magnitud1, magnitud2);
+		}else{
+			suma = null;
+		}
+		if(suma != null){
+			$("#idTotalMagnitudAgregarDesagregacionUbicacion").val(formatBigDecimalBigJsV4SinSignoPesos(suma.toFixed(2)));
+		}else{
+			$("#idTotalMagnitudAgregarDesagregacionUbicacion").val("");
+		}
+	}
+
+    function totalModalEdit(e) {
+		// let num = e.value;
+		// // if (num != "" && num != "$" && num.replace("$","").replace(/\./g,"").replace(",","").length > 20)
+		// // 	return false;
+        // let suma = new Big("0");
+        // let recursos = $('.recursoReEdit');
+        // for (var i = 0; i < recursos.length; i++) {
+        //     if (recursos[i] != null) {
+        //         const element = $(recursos[i]).val();
+        //         if (element != "") {
+        //             let auxSuma = validarCampoMonedaBigJs(element)[1];
+        //             suma = suma.add(auxSuma);
+        //         }
+        //     }
+        // }
+		let suma = new Big("0");
+		let recursos1 = $('#recursosEditDesagregacion').val();
+		let recursos2 = $('#recursosEditDesagregacion2').val();
+		let magnitud1 = $('#magnitudEditDesagregacion').val();
+		let magnitud2 = $('#magnitudEditDesagregacion2').val();
+		if($('#idTipoProgramacionActividad').val() == TIPO_PROGRAMACION_NORMAL){
+			suma = sumatoriaRecursosProgramacionNormal(magnitud1,magnitud2,recursos1,recursos2);
+		}else if($('#idTipoProgramacionActividad').val() == TIPO_PROGRAMACION_GESTION_RECURSOS){
+			suma = sumatoriaRecursosProgramacionGestionRecursos(recursos2);
+		}else{
+			suma = sumatoriaRecursosProgramacionOtras(recursos1, recursos2);
+		}
+        if(suma != null){
+			$("#idTotalRecursoEditDesagregacionUbicacion").val(formatBigDecimalBigJs(suma.toFixed(2)));
+		}else{
+			$("#idTotalRecursoEditDesagregacionUbicacion").val("");
+		}
+    }
+
+	function totalModalEdit() {
+		// let suma = new Big("0");
+		// let recursos = $('.recursoReEdit');
+		// for (var i = 0; i < recursos.length; i++) {
+		// 	if (recursos[i] != null) {
+		// 		const element = $(recursos[i]).val();
+		// 		if (element != "") {
+		// 			let auxSuma = validarCampoMonedaBigJs(element)[1];
+		// 			suma = suma.add(auxSuma);
+		// 		}
+		// 	}
+		// }
+		let suma = new Big("0");
+		let recursos1 = $('#recursosEditDesagregacion').val();
+		let recursos2 = $('#recursosEditDesagregacion2').val();
+		let magnitud1 = $('#magnitudEditDesagregacion').val();
+		let magnitud2 = $('#magnitudEditDesagregacion2').val();
+		if($('#idTipoProgramacionActividad').val() == TIPO_PROGRAMACION_NORMAL){
+			suma = sumatoriaRecursosProgramacionNormal(magnitud1,magnitud2,recursos1,recursos2);
+		}else if($('#idTipoProgramacionActividad').val() == TIPO_PROGRAMACION_GESTION_RECURSOS){
+			suma = sumatoriaRecursosProgramacionGestionRecursos(recursos2);
+		}else{
+			suma = sumatoriaRecursosProgramacionOtras(recursos1, recursos2);
+		}
+		if(suma != null){
+			$("#idTotalRecursoEditDesagregacionUbicacion").val(formatBigDecimalBigJs(suma.toFixed(2)));
+		}else{
+			$("#idTotalRecursoEditDesagregacionUbicacion").val("");
+		}
+	}
+
+	function totalModalEditMagnitud() {
+		let suma = new Big("0");
+		let recursos1 = $('#recursosEditDesagregacion').val();
+		let recursos2 = $('#recursosEditDesagregacion2').val();
+		let magnitud1 = $('#magnitudEditDesagregacion').val();
+		let magnitud2 = $('#magnitudEditDesagregacion2').val();
+		if($('#idTipoProgramacionActividad').val() == TIPO_PROGRAMACION_NORMAL && tipoAnualizacionActividad == idTipoAnuPoblacionGlobal){
+			suma = sumatoriaMagnitudProgramacionNormal(magnitud1,magnitud2,recursos1,recursos2);
+		}else if(tipoAnualizacionActividad == idTipoAnuPoblacionGlobal){
+			suma = sumatoriaMagnitudProgramacionOtras(magnitud1, magnitud2);
+		}else{
+			suma = null;
+		}
+		if(suma != null){
+			$("#idTotalMagnitudAgregarDesagregacionUbicacionEdit").val(formatBigDecimalBigJsV4SinSignoPesos(suma.toFixed(2)));
+		}else{
+			$("#idTotalMagnitudAgregarDesagregacionUbicacionEdit").val("");
+		}
+	}
+
+	function totalModalEditMagnitud(e) {
+		let suma = new Big("0");
+		let recursos1 = $('#recursosEditDesagregacion').val();
+		let recursos2 = $('#recursosEditDesagregacion2').val();
+		let magnitud1 = $('#magnitudEditDesagregacion').val();
+		let magnitud2 = $('#magnitudEditDesagregacion2').val();
+		if($('#idTipoProgramacionActividad').val() == TIPO_PROGRAMACION_NORMAL && tipoAnualizacionActividad == idTipoAnuPoblacionGlobal){
+			suma = sumatoriaMagnitudProgramacionNormal(magnitud1,magnitud2,recursos1,recursos2);
+		}else if(tipoAnualizacionActividad == idTipoAnuPoblacionGlobal){
+			suma = sumatoriaMagnitudProgramacionOtras(magnitud1, magnitud2);
+		}else{
+			suma = null;
+		}
+		if(suma != null){
+			$("#idTotalMagnitudAgregarDesagregacionUbicacionEdit").val(formatBigDecimalBigJsV4SinSignoPesos(suma.toFixed(2)));
+		}else{
+			$("#idTotalMagnitudAgregarDesagregacionUbicacionEdit").val("");
+		}
+	}
+
+	function sumatoriaMagnitudProgramacionNormal(magnitud1,magnitud2,recursos1,recursos2){
+		let suma = new Big("0");
+		if((magnitud1 != "" || recursos1 != "") && (magnitud2 != "" || recursos2 != "")){
+			if(magnitud1 != ""){
+				suma = suma.add(magnitud1.replace(/\./g, "").replace(",",".").replace('$',''));
+			}
+			if(magnitud2 != ""){
+				suma = suma.add(magnitud2.replace(/\./g, "").replace(",",".").replace('$',''));
+			}
+		}else if((magnitud1 != "" || recursos1 != "") && magnitud2 == "" && recursos2 == ""){
+			if(magnitud1 != ""){
+				suma = suma.add(magnitud1.replace(/\./g, "").replace(",",".").replace('$',''));
+			}
+		}else if(magnitud1 == "" && recursos1 != "" && (magnitud2 != "" || recursos2 != "")){
+			if(magnitud2 != ""){
+				suma = suma.add(magnitud2.replace(/\./g, "").replace(",",".").replace('$',''));
+			}
+		}else if(magnitud1 == "" && recursos1 == "" && (magnitud2 != "" || recursos2 != "")){
+			if(magnitud2 != ""){
+				suma = suma.add(magnitud2.replace(/\./g, "").replace(",",".").replace('$',''));
+			}
+		}
+		if(magnitud1 == "" && magnitud2 == ""){
+			suma = null;
+		}
+		return suma;
+	}
+
+	function sumatoriaRecursosProgramacionNormal(magnitud1,magnitud2,recursos1,recursos2){
+		let suma = new Big("0");
+		if((magnitud1 != "" || recursos1 != "") && (magnitud2 != "" || recursos2 != "")){
+			if(recursos2 != ""){
+				suma = suma.add(recursos2.replace(/\./g, "").replace(",",".").replace('$',''));
+			}
+		}else if(magnitud1 == "" && recursos1 != "" && (magnitud2 != "" || recursos2 != "")){
+			if(recursos2 != ""){
+				suma = suma.add(recursos2.replace(/\./g, "").replace(",",".").replace('$',''));
+			}
+		}else if(magnitud1 == "" && recursos1 == "" && (magnitud2 != "" || recursos2 != "")){
+			if(recursos2 != ""){
+				suma = suma.add(recursos2.replace(/\./g, "").replace(",",".").replace('$',''));
+			}
+		}
+		if(recursos1 == "" && recursos2 == ""){
+			suma = null;
+		}
+		return suma;
+	}
+
+	function sumatoriaRecursosProgramacionOtras(recursos1,recursos2){
+		let suma = new Big("0");
+		if(recursos2 != ""){
+			suma = suma.add(recursos2.replace(/\./g, "").replace(",",".").replace('$',''));
+		}
+		if(recursos1 != ""){
+			suma = suma.add(recursos1.replace(/\./g, "").replace(",",".").replace('$',''));
+		}
+		if(recursos1 == "" && recursos2 == ""){
+			suma = null;
+		}
+		return suma;
+	}
+
+	function sumatoriaRecursosProgramacionGestionRecursos(recursos2){
+		let suma = new Big("0");
+		if(recursos2 != ""){
+			suma = suma.add(recursos2.replace(/\./g, "").replace(",",".").replace('$',''));
+		}else{
+			suma = null;
+		}
+		return suma;
+	}
+
+	function sumatoriaMagnitudProgramacionOtras(magnitud1,magnitud2){
+		let suma = new Big("0");
+		if(magnitud2 != ""){
+			suma = suma.add(magnitud2.replace(/\./g, "").replace(",",".").replace('$',''));
+		}
+		if(magnitud1 != ""){
+			suma = suma.add(magnitud1.replace(/\./g, "").replace(",",".").replace('$',''));
+		}
+		if(magnitud2 == "" && magnitud1 == ""){
+			suma = null;
+		}
+		return suma;
+	}
+
+    function agregarDesagregacion() {
+		if((esAdmin || tienePermisosModificarDatos) && tieneGestionCrudHabilitada){
+			document.getElementById("idTotalRecursoAgregarDesagregacionUbicacion").value = "";
+			document.getElementById("idTotalMagnitudAgregarDesagregacionUbicacion").value = "";
+			// document.getElementById("magnitudAgregarDesagregacion").value = "";
+			document.getElementById("magnitudAgregarDesagregacion2").value = "";
+			// document.getElementById("recursosAgregarDesagregacion").value = "";
+			document.getElementById("recursosAgregarDesagregacion2").value = "";
+			$('#modalAgregarDesagregacionUbicacion').modal('show');
+		}else if(!esAdmin && !tienePermisosModificarDatos){
+			let mensaje = "No tiene permisos para modificar datos de la entidad seleccionada";
+
+			Swal.fire({
+				title: "¡Información!",
+				text: mensaje,
+				confirmButtonText: 'Aceptar',
+				allowOutsideClick: () => false
+			})
+		}else{
+			let mensaje = "La entidad ya se encuentra cerrada para gestionar información";
+			Swal.fire({
+				title: "¡Información!",
+				text: mensaje,
+				confirmButtonText: 'Aceptar',
+				allowOutsideClick: () => false
+			})
+		}
+    }
+
+    function editarDesagregacion() {
+
+		if((esAdmin || tienePermisosModificarDatos) && tieneGestionCrudHabilitada){
+			// if (arregloGlobal.length == 2) {
+			// 	if (arregloGlobal[0].magnitudString != null)
+			// 		$("#magnitudEditDesagregacion").val(arregloGlobal[0].magnitudString);
+			// 	else
+			// 		$("#magnitudEditDesagregacion").val("");
+			//
+			// 	if (arregloGlobal[1].magnitudString != null)
+			// 		$("#magnitudEditDesagregacion2").val(arregloGlobal[1].magnitudString);
+			// 	else
+			// 		$("#magnitudEditDesagregacion2").val("");
+			//
+			// 	if (arregloGlobal[0].recursos != null && arregloGlobal[0].recursos != "null")
+			// 		$("#recursosEditDesagregacion").val(formatBigDecimalBigJs(arregloGlobal[0].recursos.toString()));
+			// 	else
+			// 		$("#recursosEditDesagregacion").val("");
+			//
+			// 	if (arregloGlobal[1].recursos != null && arregloGlobal[1].recursos != "null")
+			// 		$("#recursosEditDesagregacion2").val(formatBigDecimalBigJs(arregloGlobal[1].recursos.toString()));
+			// 	else
+			// 		$("#recursosEditDesagregacion2").val("");
+			// } else {
+			// 	$("#magnitudEditDesagregacion").val(arregloGlobal[0].magnitudString);
+			// 	$("#recursosEditDesagregacion").val(formatBigDecimalBigJs(arregloGlobal[0].recursos.toString()));
+			// }
+
+			document.getElementById("idTotalRecursoAgregarDesagregacionUbicacion").value = "";
+			totalModalEdit();
+			totalModalEditMagnitud();
+			$('#modalEditarDesagregacionUbicacionReprogramacion').modal('show');
+		}else if(!esAdmin && !tienePermisosModificarDatos){
+			let mensaje = "No tiene permisos para modificar datos de la entidad seleccionada";
+			Swal.fire({
+				title: "¡Información!",
+				text: mensaje,
+				confirmButtonText: 'Aceptar',
+				allowOutsideClick: () => false
+			})
+		}else{
+			let mensaje = "La entidad ya se encuentra cerrada para gestionar información";
+			Swal.fire({
+				title: "¡Información!",
+				text: mensaje,
+				confirmButtonText: 'Aceptar',
+				allowOutsideClick: () => false
+			})
+		}
+    }
+
+    function btnGuardarMagnitudRecursoAgregar() {
+        let vigencia = $("#agregarDesagregacionVigenciaSeleccionada").val();
+        let vigencia1 = $('#vigenciaAgregarDesagregacion').val();
+        let vigencia2 = $('#vigenciaAgregarDesagregacion2').val();
+        let magnitud1 = $('#magnitudAgregarDesagregacion').val();
+        let magnitud2 = $('#magnitudAgregarDesagregacion2').val();
+        let recursos1 = $('#recursosAgregarDesagregacion').val();
+        let recursos2 = $('#recursosAgregarDesagregacion2').val();
+        let idPaUbicacion = GLOBAL_id_pa_ubicacion_seleccionada;
+        let vigOrigen = vigenciaOrigenGlobal;
+        recursos1 = validarCampoMonedaBigJs(recursos1)[1];
+        recursos2 = validarCampoMonedaBigJs(recursos2)[1];
+        magnitud1 = validarCampoMonedaBigJs(magnitud1)[1];
+        magnitud2 = validarCampoMonedaBigJs(magnitud2)[1];
+        let idPlanLocal = $('#select_plan-desarrollo_programacion_ubicacion').val().split(";")[0]
+
+        let promesa = $.ajax({
+            type: "POST",
+            url: "/Segplan/registrar-pa-act-ubi-desagregacion",
+            data: { idPlanLocal: idPlanLocal, vigencia: vigencia, idPaUbicacion: idPaUbicacion, vigOrigen: vigOrigen, vigencia1: vigencia1, vigencia2: vigencia2, magnitud1: magnitud1, magnitud2: magnitud2, recursos1: recursos1, recursos2: recursos2, idProyInv : GLOBAL_id_proyecto_inversion, tipoPlanAccion:GLOBAL_tipoPlanAccion },
+            beforeSend: function () {
+                Swal.fire({
+                    title: 'cargando...',
+                    allowOutsideClick: () => !Swal.isLoading(),
+                    onBeforeOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+            },
+            success: function (response) {
+            }
+        });
+        $.when(promesa).done(function (response) {
+			if (response.codigoRespuesta == 600) {
+				swal.fire({
+					title: '¡Información!',
+					text: response.msgRespuesta,
+					confirmButtonText: 'Aceptar',
+					allowOutsideClick: () => false
+				}).then((result) => {
+					window.location.href="/Segplan/home"
+				});
+			}
+            else if (response.codigoRespuesta == 200) {
+                swal.fire({
+                    title: '¡Información!',
+                    text: "Información registrada correctamente",
+                    confirmButtonText: 'Aceptar',
+                    allowOutsideClick: () => false
+                }).then((result) => {
+                    cargarTablaAnualizacion(idPaUbicacion, GLOBAL_ANUALIZACION_ACTIVIDAD);
+                    cargarTablaDesagregacion(idDesagregaGlobal);
+                    $("#idBotonEditarDesagregacion").prop("disabled", false);
+                    $("#idBotonEliminarDesagreegacion").prop("disabled", false);
+                    $("#idBotonAgregarDesagregacion").prop("disabled", true);
+                    $('#modalAgregarDesagregacionUbicacion').modal('hide');
+                });
+            } else {
+                Swal.fire({
+                    title: '¡Información!',
+                    text: 'Ha ocurrido un error al guardar la información',
+                    confirmButtonText: 'Aceptar',
+                    allowOutsideClick: () => false
+                });
+            }
+        });
+    }
+    function btnGuardarMagnitudRecursoEditar() {
+        let vigencia = $("#editarDesagregacionVigenciaSeleccionada").val();
+        let vigencia1 = $('#vigenciaEditDesagregacion').val();
+        let vigencia2 = $('#vigenciaEditDesagregacion2').val();
+        let magnitud1 = $('#magnitudEditDesagregacion').val();
+        let magnitud2 = $('#magnitudEditDesagregacion2').val();
+        let recursos1 = $('#recursosEditDesagregacion').val();
+        let recursos2 = $('#recursosEditDesagregacion2').val();
+        let idPaUbicacion = GLOBAL_id_pa_ubicacion_seleccionada;
+        let vigOrigen = vigenciaOrigenGlobal;
+        recursos1 = validarCampoMonedaBigJs(recursos1)[1];
+        recursos2 = validarCampoMonedaBigJs(recursos2)[1];
+        magnitud1 = validarCampoMonedaBigJs(magnitud1)[1];
+        magnitud2 = validarCampoMonedaBigJs(magnitud2)[1];
+        let idPlanLocal = $('#select_plan-desarrollo_programacion_ubicacion').val().split(";")[0];
+
+        let promesa = $.ajax({
+            type: "POST",
+            url: "/Segplan/modificar-pa-act-ubi-desagregacion",
+            data: { idPlanLocal: idPlanLocal,  idDesagrega: idDesagregaGlobal, vigencia1: vigencia1, vigencia2: vigencia2, magnitud1: magnitud1, magnitud2: magnitud2, recursos1: recursos1, recursos2: recursos2, idProyInv: GLOBAL_id_proyecto_inversion, tipoPlanAccion: GLOBAL_tipoPlanAccion, planificacionActual: planificacionActual, vigencia: vigOrigen },
+            beforeSend: function () {
+                Swal.fire({
+                    title: 'cargando...',
+                    allowOutsideClick: () => !Swal.isLoading(),
+                    onBeforeOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+            },
+            success: function (response) {
+            }
+        });
+        $.when(promesa).done(function (response) {
+			if(response.codigoRespuesta == 600){
+				Swal.fire({
+					title: '¡Información!',
+					text: response.msgRespuesta,
+					confirmButtonText: 'Aceptar',
+					allowOutsideClick: () => false
+				}).then((result) => {
+					if (result.value) {
+						window.location.href="/Segplan/home"
+					}
+				});
+			}else if(response.codigoRespuesta == 400){
+				Swal.fire({
+					title: '¡Información!',
+					text: response.msgRespuesta,
+					confirmButtonText: 'Aceptar',
+					allowOutsideClick: () => false
+				});
+			} else if (response.codigoRespuesta == 200) {
+                swal.fire({
+                    title: '¡Información!',
+                    text: "Información modificada correctamente",
+                    confirmButtonText: 'Aceptar',
+                    allowOutsideClick: () => false
+                }).then((result) => {
+                    cargarTablaAnualizacion(idPaUbicacion, GLOBAL_ANUALIZACION_ACTIVIDAD);
+                    cargarTablaDesagregacion(idDesagregaGlobal);
+                    $("#idBotonEditarDesagregacion").prop("disabled", false);
+                    $("#idBotonEliminarDesagreegacion").prop("disabled", false);
+                    $("#idBotonAgregarDesagregacion").prop("disabled", true);
+                    $('#modalEditarDesagregacionUbicacionReprogramacion').modal('hide');
+                });
+            } else {
+                Swal.fire({
+                    title: '¡Información!',
+                    text: 'Ha ocurrido un error al guardar la información',
+                    confirmButtonText: 'Aceptar',
+                    allowOutsideClick: () => false
+                });
+            }
+        });
+    }
+    function eliminarDesagregacionUbicacion() {
+
+		if((esAdmin || tienePermisosModificarDatos) && tieneGestionCrudHabilitada){Swal.fire({
+            title: '¡Advertencia!',
+            text: "¿Está seguro que desea eliminar este registro?",
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Aceptar',
+            cancelButtonText: 'Cancelar'
+        }).then((result) => {
+            if (result.value) {
+              let promise=  $.ajax({
+                    type: "GET",
+                    url: "/Segplan/eliminar-desagregacion-por-ubicacion/" + idDesagregaGlobal + "/" + GLOBAL_id_proyecto_inversion+"/"+ GLOBAL_tipoPlanAccion+"/"+$('#select_plan-desarrollo_programacion_ubicacion').val()+"/"+planificacionActual,
+                    beforeSend: function () {
+                        Swal.fire({
+                            title: 'Cargando...',
+                            allowOutsideClick: () => !Swal.isLoading(),
+                            onBeforeOpen: () => {
+                                Swal.showLoading();
+                            }
+                        });
+                    },
+                    success: function (response) {
+
+                    }
+                });
+          	$.when(promise).done(function (response) {
+				 Swal.close();
+				if (response.codigoRespuesta == 600) {
+					Swal.fire({
+						title: '¡Información!',
+						text: response.msgRespuesta,
+						confirmButtonText: 'Aceptar',
+						allowOutsideClick: () => false
+					}).then((result) => {
+						if (result.value) {
+							window.location.href="/Segplan/home"
+						}
+					});
+				}else if(response.codigoRespuesta == 500){
+					Swal.fire({
+						title: '¡Información!',
+						text: response.msgRespuesta,
+						confirmButtonText: 'Aceptar',
+						allowOutsideClick: () => false
+					})
+				}
+                 else if (response.codigoRespuesta == 200) {
+                       Swal.fire({
+                           title: '¡Información!',
+                           text: "Registro eliminado con exito",
+                           confirmButtonText: 'Aceptar',
+                           allowOutsideClick: () => false
+                       }).then((result) => {
+                         
+                           if (result.value) {
+                               idDesagregaGlobal = "";
+                               document.getElementById("totalMagnitudDesagregacion").innerHTML = "0,00";
+							   document.getElementById("totalRecursosDistribuidoPorProyecto").innerHTML = "";
+                               console.log("borro");
+                               $('#idTablaDesagregacionUbicaciones').DataTable().clear().destroy();
+                               $('#idTablaAnualizacionUbicaciones').DataTable().clear().destroy();
+
+									cargarTablaAnualizacion(GLOBAL_id_pa_ubicacion_seleccionada, GLOBAL_ANUALIZACION_ACTIVIDAD);
+									construirTablaDesagregacion();
+									$("#idBotonEliminarDesagreegacion").prop("disabled", true);
+									$("#idBotonEditarDesagregacion").prop("disabled", true);
+								}
+							});
+						} else {
+							Swal.fire({
+								title: '¡Información!',
+								text: "Ha ocurrido un error",
+								confirmButtonText: 'Aceptar',
+								allowOutsideClick: () => false
+							});
+						}
+					});
+				}
+			});
+		}else if(!esAdmin && !tienePermisosModificarDatos){
+			let mensaje = "No tiene permisos para modificar datos de la entidad seleccionada";
+			Swal.fire({
+				title: "¡Información!",
+				text: mensaje,
+				confirmButtonText: 'Aceptar',
+				allowOutsideClick: () => false
+			})
+		}else{
+			let mensaje = "La entidad ya se encuentra cerrada para gestionar información";
+			Swal.fire({
+				title: "¡Información!",
+				text: mensaje,
+				confirmButtonText: 'Aceptar',
+				allowOutsideClick: () => false
+			})
+		}
+    }
+
+    function obtenerTotalMagnitudDistribuida(idPaActividad) {
+        let promise = $.ajax({
+            type: "GET",
+            url: "/Segplan/obtener-total-magnitud-distribuida-ubicaciones-inversion-por-actividad/".concat(GLOBAL_id_pa_actividad_seleccionada)+"/"+idPlanAperturaAnterior,
+            beforeSend: function () {
+                Swal.fire({
+                    title: 'Cargando...',
+                    position: 'top',
+                    allowOutsideClick: () => !Swal.isLoading(),
+                    onBeforeOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+            },
+            success: function (response) {
+            }
+        });
+
+        $.when(promise).done(function (response) {
+            Swal.close();
+
+			if(tipoAnualizacionActividad == GLOBAL_ANUALIZACION_ACTIVIDAD){
+				if(response.auxtotalMagnitud){
+					document.getElementById("idTotalMagnitudDistribuida").innerHTML = formatBigDecimalBigJsV3(response.totalMagnitudDistribuida.toString()).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+					document.getElementById("idTotalMagnitudDistribuida").style.color = 'white';
+				} else{
+					document.getElementById("idTotalMagnitudDistribuida").innerHTML = formatBigDecimalBigJsV3(response.totalMagnitudDistribuida.toString()).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+					document.getElementById("idTotalMagnitudDistribuida").style.color = 'red';
+				}
+			}else{
+				document.getElementById("idTotalMagnitudDistribuida").innerHTML = "";
+			}
+
+        });
+    }
+
+    function obtenerTotalRecursosDistribuidoPorProyecto() {
+
+        let promise = $.ajax({
+            type: "GET",
+            url: "/Segplan/obtener-total-recursos-distribuido-por-proyecto/".concat(GLOBAL_id_proyecto_inversion) + "/".concat($('#select_anio_programacion').val()),
+            beforeSend: function () {
+                Swal.fire({
+                    title: 'Cargando...',
+                    position: 'top',
+                    allowOutsideClick: () => !Swal.isLoading(),
+                    onBeforeOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+            },
+            success: function (response) {
+            }
+        });
+
+        $.when(promise).done(function (response) {
+            Swal.close();
+
+            if (response.totalProyectoString != null)
+                document.getElementById("totalRecursosDistribuidoPorProyecto").innerHTML = formatBigDecimalBigJs(response.totalProyectoString.toString());
+        });
+    }
+
+
+    function obtenerTotalRecursosDistribuidoReservas() {
+        let promesa = $.ajax({
+            type: "GET",
+            url: "/Segplan/obtener-total-recursos-distribuido-reservas/".concat(GLOBAL_id_proyecto_inversion)+"/".concat($('#select_anio_programacion').val()),
+            beforeSend: function () {
+                Swal.fire({
+                    title: 'Cargando...',
+                    position: 'top',
+                    allowOutsideClick: () => !Swal.isLoading(),
+                    onBeforeOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+            },
+            error: function () {
+                Swal.close();
+            }
+        });
+        $.when(promesa).done(function (data) {
+            Swal.close();
+            document.getElementById("totalRecursosDistribuidoReservas").innerHTML = formatBigDecimalBigJs(data.totalProyecto.toString());
+        });
+    }
+
+</script>

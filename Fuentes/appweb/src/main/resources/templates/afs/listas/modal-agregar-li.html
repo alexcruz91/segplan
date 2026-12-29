@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<title>Agregar Linea de inversion</title>
+
+<meta charset="UTF-8">
+<meta name="viewport"
+	content="width=device-width, initial-scale=1, shrink-to-fit=no">
+</head>
+<div class="modal fade" id="agregarLineaInversionModal" tabindex="-1"
+	role="dialog" aria-labelledby="exampleModalCenterTitle"
+	aria-hidden="true">
+	<div class="modal-dialog modal-dialog-centered" role="document">
+		<div class="modal-content">
+			<div class="modal-header bg2">
+				<div class="row">
+					<div class="col-5 col-sm-3 col-md-5 col-lg-5">
+						<img id="logo-segPlan" th:src="@{/css/img/icono-seg.png}"
+							alt="icono segplan">
+					</div>
+					<div class="col-7 col-sm-3 col-md-7 col-lg-7">
+						<span class="titulo" style="font-size: 20px;">Crear línea de inversión</span>
+					</div>
+				</div>
+
+				<button type="button" class="close" data-dismiss="modal"
+					aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+			</div>
+			<div class="modal-body">
+				<div class="form-container2">
+					<form id="form" class="formLinea" th:object="${lineaInversion}"
+						th:action="@{crear_linea_inversion}" method="post">
+						<div class="col-lg-12 col-md-15">
+							<div class="form-group">
+								<div class="texto">
+									<label for="periodo">Descripción linea de inversión:*</label>
+								</div>
+								<input class="form-control required" name="descripcion"
+									id="descripcionLinea" type="text" maxlength="200">
+							</div>
+						</div>
+
+						<div class="col-lg-12 col-md-15">
+							<div class="form-group">
+								<div class="texto">
+									<label for="codigo_comp">Concepto:*</label>
+								</div>
+								<input class="form-control required" name="concepto"
+									id="conceptoLinea" type="text" maxlength="200">
+
+							</div>
+						</div>
+						<div class="col-lg-12 col-md-15">
+							<div class="form-group">
+								<div class="texto">
+									<label for="codigo_comp">Establecido mediante:*</label>
+								</div>
+								<input class="form-control required" name="establecido"
+									id="establecidoLinea" type="text" maxlength="50">
+
+							</div>
+						</div>
+						<div class="col-lg-12 col-md-15">
+							<div class="form-group">
+								<div class="texto">
+									<label for="codigo_comp">Fecha Incorporación:*</label>
+								</div>
+								<input class="form-control required" name="fecha"
+									id="fechaLinea" type="date">
+
+							</div>
+						</div>
+						<div class="col-lg-12 col-md-15">
+							<div class="form-group">
+								<div class="texto">
+									<label for="exampleFormControlSelect1">Sector:*</label>
+								</div>
+								<select style="width: 100% !important" multiple="multiple"
+									class="js-example-basic-single required"	id="idSectorMul">
+									<option th:each="sectores: ${sectores}"
+										th:value="${sectores.idArgumento}"
+										th:text="${sectores.resultado}"></option>
+								</select> 
+								<input type="hidden" id="concatena" name="sectorMultiple">
+							</div>
+						</div>
+
+						<div class="col-lg-12 col-md-15">
+							<div class="form-group">
+								<div class="texto">
+									<label for="resultado">Estado:</label>
+								</div>
+								<input type="checkbox" id="estado" checked="checked" disabled>
+								<label for="resultado">Activo</label>
+							</div>
+						</div>
+						<div class="col-md-12">
+							<div class="hr"></div>
+						</div>
+						<br>
+						<div class="float-right">
+							<a href="#" data-dismiss="modal" id="cancelar">Cancelar</a><span>&nbsp;&nbsp;</span>
+							<button type="submit" class="myFormButton" name="save"
+								id="boton-modal">
+								<img src="css/img/icono-guardar.png" class="guardar"
+									alt="Icono guardar">Guardar
+							</button>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+<script th:inline="javascript">
+var sectores ="";
+var resultado = "";
+var concatenar = "";
+$(document).ready(function() {
+
+		$.fn.modal.Constructor.prototype._enforceFocus = function() {};
+		$('.js-example-basic-single').select2({
+			  //minimumResultsForSearch: Infinity
+			 // dropdownParent: $('#agregarTerritorializacionModal'),
+				language: {
+
+				    noResults: function() {
+
+				      return "No hay resultado";        
+				    },
+				    searching: function() {
+
+				      return "Buscando..";
+				    }
+				  }
+			  
+			  
+		});
+	
+		
+		$('#idSectorMul').on('change', function () {	
+			   var valor = $(this).val();
+			   let aux = "";
+			   for (let i=0; i<valor.length; i++){
+				   aux += valor[i] + ";";
+			   }
+			   
+			   $("#concatena").val(aux)
+		});
+		
+	/*<![CDATA[*/
+	var sectores = /*[[${sectores}]]*/;		
+
+  
+$('.formLinea').submit(function(e){
+	
+	var variables = $('.required');
+	
+	let valor_sector= $('#concatena').val();
+	
+	if(valor_sector===""){
+		$('.multi-select div').addClass('requerido');
+	}else{
+		$('.multi-select div').removeClass('requerido');
+	}
+	
+	
+	var contador = variables.length;
+	for (var i = 0; i < variables.length; i++) {
+		if($(variables[i]).val()=='' || $(variables[i]).val()==undefined){
+			$(variables[i]).addClass('requerido');
+			$(variables[i]).next().find('.select2-selection').addClass('requerido');
+			contador = contador-1;
+		}else{
+			$(variables[i]).removeClass('requerido');
+			$(variables[i]).next().find('.select2-selection').removeClass('requerido');
+		}
+	}
+	if(contador!=variables.length){
+		e.preventDefault();
+		  Swal.fire({
+		        title: 'Información',
+		        text: "Existen campos obligatorios que no se han registrado",
+		        icon: 'warning',
+		        confirmButtonText: 'Aceptar',
+		        allowOutsideClick: () => false
+		    })
+	}
+	
+});
+  
+});
+/*]]>*/	
+   function verSectores(sector){
+	   if (sector.length == 0){
+		   concatenar = "";
+		   document.getElementById("concatena").value = concatenar;
+	   }
+	   console.log(sector);
+	   concatenar = "";
+	   for (var i = 0; i < sector.length; i++){
+		   auxi = sector[i];
+		   
+		   concatenar += auxi +";";
+		   document.getElementById("concatena").value = concatenar;
+	   }
+	 
+      
+   }
+</script>
+<script type="text/javascript" th:src="@{/js/dist/bundle.min.js}"></script>

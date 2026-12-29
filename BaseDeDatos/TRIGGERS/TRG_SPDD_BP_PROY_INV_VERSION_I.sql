@@ -1,0 +1,18 @@
+--------------------------------------------------------
+--  DDL for Trigger TRG_SPDD_BP_PROY_INV_VERSION_I
+--------------------------------------------------------
+
+  CREATE OR REPLACE NONEDITIONABLE TRIGGER "SPDD"."TRG_SPDD_BP_PROY_INV_VERSION_I" 
+	BEFORE INSERT 
+	ON SPDD."SPDD_BP_PROY_INV_VERSION" 
+	FOR EACH ROW 
+	BEGIN 
+		SELECT SPDD."SEQ_SPDD_BP_PROY_INV_VERSION_I".NEXTVAL 
+		INTO :NEW."ID_VERSION" 
+		FROM DUAL; 
+	END;
+
+
+
+
+ALTER TRIGGER "SPDD"."TRG_SPDD_BP_PROY_INV_VERSION_I" ENABLE

@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+	content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+<link th:href="@{/css/modal/select2.css}" rel="stylesheet">
+<!-- <script -->
+<!-- 	src="js/ext/select2.min.js"></script> -->
+<!--  <script>tinymce.init({selector:'#causa'});</script> -->
+<!--  <script>tinymce.init({selector:'#consecuencias'});</script> -->
+
+<script src="js/ext/tinymce.min.js"></script>
+<script src="js/ext/ckeditor/ckeditor.js"></script>
+
+<!-- <script src="https://cdn.tiny.cloud/1/no-api-key/tinymce/5/tinymce.min.js" referrerpolicy="origin"></script>
+<script src="https://cdn.ckeditor.com/4.14.1/standard/ckeditor.js"></script> -->
+
+</head>
+<body>
+<div class="col-lg-12 col-md-12">
+	<form action="" id="agregarReconocimientoProblematica" th:object="${pddProblematica}">
+	<div class="form-group">
+	<input type="hidden" id="idProblematicaRec" name="idProblematica">
+		<input type="hidden" id="idCompromisoRec" name="idCompromiso">
+		<input type="hidden" id="problematicaRec" name="problematica">
+
+		<input type="hidden" id="localizacion_id_attr" name="localizacion"> 
+		<input type="hidden" id="subLocalizacion_id_attr" name="subLocalizacion"> 
+		<input type="hidden" id="upzUpr_id_attr" name="upzUpr"> 
+		<div class="texto">
+			<label for="periodo">Descripción de las situaciones
+				problemáticas *</label>
+		</div>
+		<textarea class="form-control requeridoDescSituaProblem descripcionPrRecono" name="descripcion" id="descripcion" maxlength="2000"
+				  th:disabled="${planSeleccionado.version.equals('3') && esCoordinadorFormulacion != 1 ? 'true' : 'false'}"
+			 rows="2" placeholder="Longitud 2000"></textarea>
+	</div>
+</div>
+<div class="col-lg-12 col-md-12">
+	<div class="form-group">
+		<div class="texto">
+			<label for="periodo">Poblaciones y actores involucrados</label>
+		</div>
+		<button type="button" class="boton-agregar" id="agregarPoblacion"
+				th:disabled="${planSeleccionado.version.equals('3') && esCoordinadorFormulacion != 1 ? 'true' : 'false'}"
+			onclick="abrirPoblacion()">
+			<img src="css/img/icono-agregar.png" class="agregar"
+							alt="Icono agregar"> Agregar
+		</button>
+		<br> <br>
+		
+		<div class="table-responsive">
+			<table id="dtablaPoblacion" class="table-striped dtabla-hover-aux-tablas-dtabla" style="width: 175%">
+				<caption><div class="hr-2"></div></caption>
+				<thead>
+					<tr class="color">
+						<th  class="color-head">Poblaciones y actores<br></th>
+						<th  class="color-head text-nowrap">Acción</th>
+					</tr>
+				</thead>
+				<tbody>
+					
+
+				</tbody>
+			</table>
+		</div>
+	</div>
+</div>
+</body>
+<div class="col-lg-12 col-md-12">
+	<div class="form-group">
+		<div class="texto">
+			<label for="periodo">Localización del problema</label>
+		</div>
+	</div>
+	<div class="row">
+		<div class="col-lg-4 col-md-4">
+			<div class="form-group">
+				<div class="texto">
+					<label for="codigo_comp">Localización: *</label>
+				</div>
+				<select style="width: 100% !important"
+						th:disabled="${planSeleccionado.version.equals('3') && esCoordinadorFormulacion != 1 ? 'true' : 'false'}"
+				class="form-control js-example-basic-single" name="idLsLocalizacion" id="idLsLocalizacion">
+				<option value="">Seleccione Una opcion</option>
+				<option th:each="localizacion : ${localizacion}"
+				th:value="${localizacion.idArgumento}"
+				th:text="${localizacion.resultado}">
+			</select>
+			</div>
+		</div>
+		
+		<div class="col-lg-4 col-md-4">
+			<div class="form-group">
+				<div class="texto">
+					<label for="codigo_comp">Sublocalización: *</label>
+				</div>
+				<select style="width: 100% !important;" multiple="multiple"
+						th:disabled="${planSeleccionado.version.equals('3') && esCoordinadorFormulacion != 1 ? 'true' : 'false'}"
+				class="form-control js-example-basic-single"  id="idLsSublocalizacion">
+<!-- 				<option value="">Seleccione Una opcion</option> -->
+			</select>
+			<input type="hidden" id="localidadesStringConcatenadas" name="idLsSublocalizacionConcatenadas">
+			</div>
+		</div>
+		
+		<div class="col-lg-4 col-md-4">
+			<div class="form-group">
+				<div class="texto">
+					<label for="codigo_comp">UPZ/ UPR: *</label>
+				</div>
+				<select style="width: 100% !important" multiple="multiple"
+						th:disabled="${planSeleccionado.version.equals('3') && esCoordinadorFormulacion != 1 ? 'true' : 'false'}"
+				class="form-control js-example-basic-single " id="idLzUpzUpr">
+<!-- 				<option value="">Seleccione Una opcion</option> -->
+			</select>
+			<input type="hidden" id="upzuprStringConcatenadas" name="idLsSublocalizacionYIdLzLsUpzUprConcatenadas">
+			</div>
+		</div>
+	</div>
+</div>
+	<div class="col-lg-12 col-md-12">
+	<div class="form-group">
+		<div class="texto">
+			<label for="periodo">Causas que originan el problema *</label>
+		</div>
+		 <textarea id="causa"  placeholder="Longitud 2000" name="causas" maxlength="2000"
+				   th:disabled="${planSeleccionado.version.equals('3') && esCoordinadorFormulacion != 1 ? 'true' : 'false'}"></textarea>
+		</div>
+     </div>
+     
+	<br>
+	<div class="col-lg-12 col-md-12">
+	<div class="form-group">
+		<div class="texto">
+			<label for="periodo">Consecuencias o efectos que produce el problema *</label>
+		</div>
+		<textarea id="consecuencias"  placeholder="Longitud 2000" name="consecuencias"
+				  th:disabled="${planSeleccionado.version.equals('3') && esCoordinadorFormulacion != 1 ? 'true' : 'false'}"></textarea>
+		</div>
+     </div>
+		<div align="right">
+			<button type="submit"
+					th:disabled="${planSeleccionado.version.equals('3') && esCoordinadorFormulacion != 1 ? 'true' : 'false'}"
+					class="boton-regresar btnGuardarPG">
+				<img src="css/img/icono-guardar.png" class="guardar"
+					alt="Icono guardar">Guardar
+				</button>
+		<button id="boton_seguir_tab_reconocimientos_analisis-politica" class="boton-regresar" type="button" onclick="accionSeguirReconocimiento()">
+        <img src="css/img/continuar-over.png" class="volver" alt="Icono agregar">&nbsp;&nbsp; Seguir</button>
+		</div>
+	</form>
+
+	<div
+		th:include="ip/analisis-politica/modales/modal-agregar-poblacion.html"></div>
+		<div
+		th:include="ip/analisis-politica/modales/modal-editar-poblacion.html"></div>
+<script th:inline="javascript">
+$(document).ready(function() {
+	 
+	 $('.js-example-basic-single').select2({
+			minimumResultsForSearch : Infinity
+		});
+	 CKEDITOR.replace( 'causas');
+	 CKEDITOR.replace( 'consecuencias' );
+
+	 $("#idLzUpzUpr").change(function () {
+		 let valor = $(this).val();
+	
+		$("#upzUpr_id_attr").val($(this).children("option:selected").text()) 
+		
+		$("#upzuprStringConcatenadas").val("");
+		let upzUprConcatenadas = "";
+		valor.forEach(element => {
+			upzUprConcatenadas += element+";";
+		});
+		
+		$("#upzuprStringConcatenadas").val(upzUprConcatenadas);
+		
+	 });
+	
+	let campoSeleccionado="";
+	$('#idLsLocalizacion').change(function() {
+		var dato=($(this).val());
+		
+		$("#localizacion_id_attr").val($(this).children("option:selected").text());
+		campoSeleccionado="";
+		$('#idLsSublocalizacion').attr('disabled', true);	
+		$('#idLzUpzUpr').attr('disabled', true);
+		/*<![CDATA[*/
+		 var localizacion = /*[[${localizacion}]]*/;	
+		 var localidades = /*[[${localidades}]]*/;	
+		
+		 
+		 for (var i = 0; i < localizacion.length; i++) {
+			 var select = document.getElementById("idLsSublocalizacion");
+			 var select2 = document.getElementById("idLzUpzUpr");
+			 select.innerHTML = '<option value="" disabled>Seleccione una opcion</option>';
+			 select2.innerHTML = '<option value="" disabled>Seleccione una opcion</option>';
+			if(dato==localizacion[i].idArgumento && localizacion[i].idArgumento == localizacionLocal){
+				 for (var j = 0; j < localidades.length; j++) {
+					 let opcion = document.createElement('option')
+					
+	        		 opcion.value = localidades[j].idArgumento;
+	        		 opcion.text = localidades[j].resultado;
+	        	     select.add(opcion);
+					 
+				}
+				campoSeleccionado='Localidad';
+				$('#idLsSublocalizacion').attr('disabled', false);
+				$('#idLzUpzUpr').attr('disabled', false);
+			}else if(dato==localizacion[i].idArgumento && localizacion[i].idArgumento == localizacionDistrital){
+
+				campoSeleccionado='Distrital';
+				$('#idLzUpzUpr').next().find('.select2-selection').removeClass('requerido');
+				$('#idLsSublocalizacion').next().find('.select2-selection').removeClass('requerido');
+				$('#idLzUpzUpr')
+						.find('option')
+						.remove()
+						.end();
+				$('#idLsSublocalizacion')
+						.find('option')
+						.remove()
+						.end();
+				$('#idLsSublocalizacion').attr('disabled', true);
+				
+				$('#idLzUpzUpr').attr('disabled', true);
+
+
+			}
+		}
+		
+		
+	});
+	
+	$('#idLsSublocalizacion').change(function() {
+		var idLocalidad = $(this).val();
+	
+		$("#subLocalizacion_id_attr").val($(this).children("option:selected").text());
+	
+		let listSimpleTodosUpzUpr =  /*[[${listUpzUprTodos}]]*/;
+		
+		cargarUpzyUprPorLocalidad(idLocalidad, listSimpleTodosUpzUpr, arregloAuxiliarUpzUpr);
+
+		
+	})
+	 
+	/*]]>*/  
+	
+	function obtenerTerritorios(idLocalidad){
+		 var data = $(this).serialize();
+		 $.ajax({
+			
+			 type: 'GET',
+             url: '/Segplan/'+'obtener-territorios-localidad/'+idLocalidad,
+             data: data,
+             success: function (data) {
+           		for (var i = 0; i < data.lstObjectsDTO; i++) {
+           			var selectUpr = document.getElementById("upr");
+           			var selectUpz = document.getElementById("upz");
+           		 let opcion = document.createElement('option')
+           			if(data.lstObjectsDTO[i].idLsUpz==-1){
+           			
+           			opcion.value = localidades[j].idLsUpr;
+   	        		 opcion.text = localidades[j].nombreUpr;
+   	        		selectUpr.appendChild(opcion);
+           			}else{
+           				opcion.value = localidades[j].idLsUpz;
+      	        		 opcion.text = localidades[j].nombreUpz;
+      	        		selectUpz.appendChild(opcion);
+           			}
+				}
+             }
+		 });
+		 
+			
+	}
+	
+	// Acciones de guardar general de reconocimienos
+	$('.btnGuardarPG').click(function () { 
+
+		if (estadoPDD == idLsEstadoPlanFi || estadoPDD == idLsEstadoPlanVi) {
+
+Swal.fire({
+	title: 'Información',
+	text: 'El programa de gobierno se encuentra inactivo',
+	confirmButtonText: 'Aceptar',
+allowOutsideClick: () => false
+});
+
+return false;
+
+}
+				
+
+
+		let idCompromisoMOdalAGGProblematica=$('#idProblematica').val();
+				if(idCompromisoMOdalAGGProblematica==="" || idCompromisoMOdalAGGProblematica===undefined ){
+					Swal.fire({
+						        title: 'Información',
+						        text: 'Debe seleccionar primero una problemática',
+						        confirmButtonText: 'Aceptar',
+						        allowOutsideClick: () => false
+						    });
+
+							return false;
+
+				}else{
+					let select1 = $('#idLzUpzUpr').val();
+		let select2 = $('#idLsSublocalizacion').val();
+		let select3 = $('#idLsLocalizacion').val();
+
+		
+		let bandera2=true;
+
+		if(select3==="" || select3==0){
+						$('#idLsLocalizacion').next().find('.select2-selection').addClass('requerido');
+						bandera2=false;
+					}else{
+						$('#idLsLocalizacion').next().find('.select2-selection').removeClass('requerido');
+		}
+
+		if(campoSeleccionado!='Localidad'){
+			$('#idLzUpzUpr').next().find('.select2-selection').removeClass('requerido');
+			$('#idLsSublocalizacion').next().find('.select2-selection').removeClass('requerido');
+		}
+
+		if(campoSeleccionado==='Localidad'){
+
+		if(select1==="" || select1==0){
+						$('#idLzUpzUpr').next().find('.select2-selection').addClass('requerido');
+						bandera2=false;
+					}else{
+						$('#idLzUpzUpr').next().find('.select2-selection').removeClass('requerido');
+		}
+
+		if(select2==="" || select2==0){
+						$('#idLsSublocalizacion').next().find('.select2-selection').addClass('requerido');
+						bandera2=false;
+					}else{
+						$('#idLsSublocalizacion').next().find('.select2-selection').removeClass('requerido');
+		}
+
+		}
+
+
+		let campoCausas = CKEDITOR.instances['causa'].getData(data.causas);
+		let campoConcecuencia = CKEDITOR.instances['consecuencias'].getData(data.consecuencias);
+
+
+		let textoCampoCausas= $(campoCausas).text().length;
+		let textoCampoConcecuencia = $(campoConcecuencia).text().length;
+		if(textoCampoCausas===0 || campoCausas===undefined){
+			bandera2=false;
+		}
+		if(textoCampoConcecuencia===0 ||campoConcecuencia===undefined){
+			bandera2=false;
+		}
+		let variables = $('.requeridoDescSituaProblem');
+
+
+					var contador = variables.length;
+					for (var i = 0; i < variables.length; i++) {
+						if($(variables[i]).val()=='' || $(variables[i]).val()==undefined){
+							$(variables[i]).addClass('requerido');
+							contador = contador-1;
+						}else{
+							$(variables[i]).removeClass('requerido');
+						}
+					}
+					if(contador!=variables.length || !bandera2){
+						
+						  Swal.fire({
+						        title: 'Información',
+						        text: "Existen campos obligatorios que no se han registrado",
+						        confirmButtonText: 'Aceptar',
+						        allowOutsideClick: () => false
+						    })
+
+							return false;
+					}
+
+
+					if((textoCampoCausas>2000)||(textoCampoConcecuencia>2000)){
+
+						Swal.fire({
+						        title: 'Información',
+						        text: "Existen campos que excedieron la longitud permitida en base de datos",
+						        confirmButtonText: 'Aceptar',
+						        allowOutsideClick: () => false
+						    })
+
+							return false;
+					}
+				}
+
+		
+
+	});
+	
+
+
+});
+function abrirPoblacion(){
+	$("#descripcionAgregarActor").removeClass('requerido');
+	if (estadoPDD == idLsEstadoPlanFi || estadoPDD == idLsEstadoPlanVi) {
+
+Swal.fire({
+	title: 'Información',
+	text: 'El programa de gobierno se encuentra inactivo',
+	confirmButtonText: 'Aceptar',
+allowOutsideClick: () => false
+});
+
+return false;
+
+}
+	let idProblematicaModalAGG=$('#idProblematica2').val();
+	$('#descripcionAgregarActor').val("");
+	if(idProblematicaModalAGG==="" || idProblematicaModalAGG===undefined){
+
+		Swal.fire({
+				title: 'Información',
+				text: 'Debe seleccionar primero una problemática',
+				confirmButtonText: 'Aceptar',
+				allowOutsideClick: () => false
+				});
+
+	}else {
+		$('.descripcionAggPoblacion').removeClass('requerido');
+		$('#modalAbrirPoblacion2').modal('show');
+		$('#descripcionAGGP').val('');
+	
+	}
+
+}
+function editarCompromisoEspecifico(descripcion,idEspecifico){
+	if (estadoPDD == idLsEstadoPlanFi || estadoPDD == idLsEstadoPlanVi) {
+
+Swal.fire({
+	title: 'Información',
+	text: 'El programa de gobierno se encuentra inactivo',
+	confirmButtonText: 'Aceptar',
+allowOutsideClick: () => false
+});
+
+return false;
+
+}
+	$('#modalEditarEspecifico').modal('show');
+	 document.getElementById("descripcionEspecifico").value = descripcion;
+	 document.getElementById("compromisoIdEspecificoEditar").value = idEspecifico;
+	 
+}
+function eliminarCompromisoEspecifico(idEspecifico){
+
+	if (estadoPDD == idLsEstadoPlanFi || estadoPDD == idLsEstadoPlanVi) {
+
+	Swal.fire({
+		title: 'Información',
+		text: 'El programa de gobierno se encuentra inactivo',
+		confirmButtonText: 'Aceptar',
+	allowOutsideClick: () => false
+	});
+
+	return false;
+
+	}
+
+	Swal.fire({
+		  title: '¡Advertencia!',
+		  text: "¿Está seguro de eliminar este compromiso específico?",
+		  showCancelButton: true,
+		  confirmButtonColor: '#3085d6',
+		  cancelButtonColor: '#d33',
+		  confirmButtonText: 'Aceptar',
+		  cancelButtonText: 'Cancelar'
+		}).then((result) => {
+		  if (result.value) {
+			window.location = "eliminar-especifico/" + idEspecifico;  
+		  
+		  }
+		})
+}
+
+// accion de seguir al siguiente modal
+function accionSeguirReconocimiento(){
+	
+	$('#liReconocimiento').removeClass('is-active');
+	$('#liValoracion').addClass('is-active');
+	$('#tab01').hide();
+	$('#tab02').show();
+	
+}
+function cargarUpzyUprPorLocalidad(idLocalidad, listSimpleTodosUpzUpr, upzuprConcatenadas){
+	console.log(idLocalidad.length)
+	console.log("xander")
+	$("#localidadesStringConcatenadas").val("");
+	let localidadesConcatenadas = "";
+	
+	if (idLocalidad.length != 0){
+		idLocalidad.forEach(element => {
+			localidadesConcatenadas += element+",";
+		});
+	}else{
+		localidadesConcatenadas = "-1";
+	}
+
+	$("#localidadesStringConcatenadas").val(localidadesConcatenadas);
+	var data = $(this).serialize();
+	var peticion = $.ajax({
+		type: 'GET',
+		url: '/Segplan/' + 'listarUpzUprByIdSublocalizacion/' + localidadesConcatenadas,
+		data: data,
+		beforeSend: function () {
+			Swal.fire({
+				title: 'Cargando...',
+				position: 'top',
+				allowOutsideClick: () => !Swal.isLoading(),
+				onBeforeOpen: () => {
+					Swal.showLoading();
+				}
+			});
+		},
+		success: function (data) {
+			Swal.close();
+
+		},
+		error: function () {
+			Swal.close();
+		},
+		complete: function () {
+		}
+	});
+
+	$.when(peticion).done(function (data) {
+	
+	  let nombresGroup = [];
+	  let selectUprUpz = document.getElementById("idLzUpzUpr");
+	  let banderaAuxiliar = false;
+	  $("#idLzUpzUpr").empty();
+	  $("#upzuprStringConcatenadas").val("");
+	 
+	  for (var i = 0; i < idLocalidad.length; i++) {
+		  for (var j = 0; j < data.lstObjectsDTO.length; j++) {
+			if(data.lstObjectsDTO[j].idLsSublocalizacionDeProblematicaSublocal == idLocalidad[i]){
+				
+				if (!nombresGroup.includes(data.lstObjectsDTO[j].stringLsSublocalizacionDeProblematicaSublocal)){
+						nombresGroup.push(data.lstObjectsDTO[j].stringLsSublocalizacionDeProblematicaSublocal);
+						let optgroup  = document.createElement('optgroup');
+						optgroup.label = data.lstObjectsDTO[j].stringLsSublocalizacionDeProblematicaSublocal;
+						selectUprUpz.add(optgroup)
+ 					}
+				
+				let opcion = document.createElement('option');
+				opcion.value = data.lstObjectsDTO[j].idLsSublocalizacionDeProblematicaSublocal+"_"+data.lstObjectsDTO[j].idLsUprUpz;
+	        	opcion.text = data.lstObjectsDTO[j].stringLsUprUpz;
+	        	selectUprUpz.add(opcion);
+				
+	        	
+				
+			}
+	  }
+		
+		  if (i == (idLocalidad.length-1)){
+			  banderaAuxiliar = true;
+		  }  
+	  }
+	  
+	  if (upzuprConcatenadas.length != 0){
+		  if (banderaAuxiliar){
+				$("#idLzUpzUpr").val(upzuprConcatenadas).trigger('change');
+		  }
+	  }
+		
+	});
+}
+
+
+
+
+</script>
+</html>

@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<title>Asociar CRP</title>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+	<link rel="stylesheet" type="text/css" th:href="@{/css/modal/modal.css}" />
+</head>
+<div class="modal fade" id="modalAgregarSeguimiento" tabindex="-1" role="dialog"
+	aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+	<div class="modal-dialog modal-xl modal-dialog-centered" role="document">
+		<div class="modal-content">
+			<div style="height: auto;" class="modal-header bg2">
+
+					<div class="col-sm-10">
+						<img id="logo-segPlan" src="/Segplan/css/img/icono-seg.png">
+						<span class="titulo" id ="tituloUltimate" style="font-size: 20px;"></span>
+					</div>
+
+
+				<button id="" type="button" class="close m-0 p-0 pr-2 pt-3" data-dismiss="modal" aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+			</div>
+			<form id="formularioAgregarSeguimientoCronograma" method="post" style="margin-bottom: 20px ">
+				<div class="modal-body">
+					<div class="form-container2">
+						<div class="row">
+							<div id="mesesCronogramaSeguimiento" style="overflow-x: scroll"></div>
+						</div>
+						<div class="row">
+							<div class="col-12 col-md-6 d-flex align-items-end">
+								<div class="form-group w-100">
+									<label class="texto" for="selectGrupoEtarioModalAggPoblacionText">Hito: </label>
+									<input readonly="readonly" class="form-control inputGenerico w-100" id="idHitoModal"
+										type="text">
+								</div>
+							</div>
+							<div class="col-12 col-md-6">
+								<div class="form-group">
+									<label class="texto" for="inputTotalPersonasPorUbicacion">Logro?: </label>
+									<select class="form-control js-example-basic-single" style="width: 100%;" name=""
+										id="idSelectLogro">
+										<option value="">Seleccione una opción</option>
+										<option value="1">Si</option>
+										<option value="0">No</option>
+									</select>
+								</div>
+							</div>
+							<input type="hidden" class="form-control" id="idTarea" name="idTarea">
+							<input type="hidden" class="form-control" id="idFechaCorteModal" name="fechaCorte">
+							<input type="hidden" class="form-control" id="idVigencia" name="vigencia">
+							<input type="hidden" class="form-control" id="logro" name="logro">
+							<input type="hidden" class="form-control" id="num" name="num">
+							<input type="hidden" id="idValidacion" name="idValidacion">
+						</div>
+					</div>
+					<br>
+					<div class="hr"></div>
+					<br>
+					<div class="float-right">
+						<a id="cancelar" href="#" data-dismiss="modal">Cancelar</a><span>&nbsp;&nbsp;</span>
+						<button type="submit" class="myFormButton agregar" name="save" id="boton-modal" onclick="">
+							<img src="css/img/icono-guardar.png" class="guardar" alt="Icono guardar">&nbsp;&nbsp;Guardar
+						</button>
+					</div>
+				</div>
+			</form>
+		</div>
+	</div>
+</div>
+<script th:inline="javascript">
+
+	$(document).ready(function () {
+	//agregar seguimiento cronograma
+
+		$("#idSelectLogro").on("change", function (e) {
+			let valor = $(this).val();
+			$("#logro").val(valor);
+		});
+	
+		$(document).on('submit', '#formularioAgregarSeguimientoCronograma', function (e) {
+			e.preventDefault();
+			var data = $(this).serialize();
+			var mensajeRespuesta = "";
+			console.log("data1",data);
+			data=data.replace(/%2C/g,".");
+			console.log("data2",data);
+
+			let variablesseg = $('.valorseguimiento');
+
+			let num = 0;
+
+			for (var i = 0; i < variablesseg.length; i++) {
+				if ($(variablesseg[i]).val() == '' || $(variablesseg[i]).val() == undefined) {
+					num += 0;
+				}else{
+					num += parseFloat($(variablesseg[i]).val());
+				}
+			}
+           
+		        console.log("Entro1");
+		        console.log("Tiipo dato Num ",typeof num);
+     		    console.log("num", num);
+                
+       
+			    if((num <0 || (num>0 && num<100) || num > 100) && $("#idHitoModal").val()=="Si"){
+			    	Swal.fire({
+						title: '¡Información!',
+						text: "La información ingresada presenta inconsistencias. El valor total ingresado es diferente del 100% o el 0%",
+						confirmButtonText: 'Aceptar',
+						allowOutsideClick: () => false
+					});
+					return false;
+
+				    }else if(num>100 && $("#idHitoModal").val()!="Si"){
+					Swal.fire({
+						title: '¡Información!',
+						text: "El valor ingresado supera el 100%",
+						confirmButtonText: 'Aceptar',
+						allowOutsideClick: () => false
+					}).then((result) => {
+						if (result.value) {
+							if ($("#idHitoModal").val() == "Si") {
+								console.log("entro 1");
+								if (num == 100) {
+									console.log("pruebita", $("#idSelectLogro").val().trim());
+									if ($("#idSelectLogro").val() != "1") {
+										console.log("entro 2");
+										Swal.fire({
+											title: '¡Información!',
+											text: "La tarea marcada con Hito esta al 100% se debe seleccionar en Logro SI",
+											confirmButtonText: 'Aceptar',
+											allowOutsideClick: () => false
+										});
+										return false;
+									}
+								}else if(num == 0 && $("#idSelectLogro").val() != "0"){
+									Swal.fire({
+										title: '¡Información!',
+										text: "La tarea marcada con Hito esta al 0% se debe seleccionar en Logro NO",
+										confirmButtonText: 'Aceptar',
+										allowOutsideClick: () => false
+									});
+									return false;
+								}
+							}
+							let variables = $('.campoRequeridoTareaPrimerNivel');
+							var contador = variables.length;
+
+							for (var i = 0; i < variables.length; i++) {
+								if ($(variables[i]).val() == '' || $(variables[i]).val() == undefined) {
+									$(variables[i]).addClass('requerido');
+									$(variables[i]).next().find('.select2-selection').addClass('requerido');
+									contador = contador - 1;
+								} else {
+									$(variables[i]).next().find('.select2-selection').removeClass('requerido');
+									$(variables[i]).removeClass('requerido');
+								}
+							}
+
+							if (contador != variables.length) {
+								Swal.fire({
+									title: '¡Información!',
+									text: "Existen campos obligatorios que no se han registrado",
+									confirmButtonText: 'Aceptar',
+									allowOutsideClick: () => false
+								});
+								return false;
+
+							}
+
+
+							let peticion = $.ajax({
+								type: 'POST',
+								url: '/Segplan/registrar-pa-tarea-seg/',
+								data: data,
+								beforeSend: function () {
+									Swal.fire({
+										title: 'Cargando...',
+										position: 'top',
+										allowOutsideClick: () => !Swal.isLoading(),
+										onBeforeOpen: () => {
+											Swal.showLoading();
+										}
+									});
+								},
+								error: function () {
+									Swal.close();
+								}
+							});
+							$.when(peticion).done(function (data) {
+								Swal.close();
+								let idProyInversion = $("#select_proyecto_inversion").val().split(",")[0];
+								let vigencia = $('#select_anio').val();
+								MAPLOGROS[TAREAGLOBAL]=$('#idSelectLogro').val();
+								if ($("#idHitoModal").val()=="Si") {
+									console.log("entro 1" );
+									if(num <0 || (num>0 && num<100) || num > 100){
+										console.log("entro 2" );
+
+										Swal.fire({
+											title: '¡Información!',
+											text: "La información ingresada presenta inconsistencias. El valor total ingresado es diferente del 100% o el 0%",
+											confirmButtonText: 'Aceptar',
+											allowOutsideClick: () => false
+										}).then((result) => {
+											if (result.value) {
+												seguimientoCronograma(TAREAGLOBAL, PONDERACIONGLOBAL);
+												obtenerCronogramaSeguimientoTareas(idProyInversion, vigencia, IDLSNODESAGREGAGLOBAL, IDLSESTADOACTIVOGLOBAL);
+												$('#modalAgregarSeguimiento').modal('hide');
+
+											}
+										});
+
+									} else{
+										//	  agregarUltimate.disabled = true;
+										Swal.fire({
+											title: '¡Información!',
+											text: 'Información registrada correctamente',
+											confirmButtonText: 'Aceptar',
+											allowOutsideClick: () => false
+										}).then((result) => {
+											if (result.value) {
+												seguimientoCronograma(TAREAGLOBAL, PONDERACIONGLOBAL);
+												obtenerCronogramaSeguimientoTareas(idProyInversion, vigencia, IDLSNODESAGREGAGLOBAL, IDLSESTADOACTIVOGLOBAL);
+												$('#modalAgregarSeguimiento').modal('hide');
+											}
+										});
+
+
+									}
+								}else{
+
+
+									Swal.fire({
+										title: '¡Información!',
+										text: 'Información registrada correctamente',
+										confirmButtonText: 'Aceptar',
+										allowOutsideClick: () => false
+									}).then((result) => {
+										if (result.value) {
+											obtenerCronogramaSeguimientoTareas(idProyInversion, vigencia, IDLSNODESAGREGAGLOBAL, IDLSESTADOACTIVOGLOBAL);
+											seguimientoCronograma(TAREAGLOBAL, PONDERACIONGLOBAL);
+											$('#modalAgregarSeguimiento').modal('hide');
+										}
+									});
+
+								}
+							});
+						}
+					});
+				}else{
+						console.log("entro 1" );
+					if ($("#idHitoModal").val()=="Si") {
+						if(num==100){
+							console.log("pruebita",$("#idSelectLogro").val().trim());
+							if($("#idSelectLogro").val()!="1"){
+								console.log("entro 2" );
+								Swal.fire({
+									title: '¡Información!',
+									text: "La tarea marcada con Hito esta al 100% se debe seleccionar en Logro SI",
+									confirmButtonText: 'Aceptar',
+									allowOutsideClick: () => false
+								});
+								return false;
+							}
+						}else if(num == 0 && $("#idSelectLogro").val() != "0"){
+							Swal.fire({
+								title: '¡Información!',
+								text: "La tarea marcada con Hito esta al 0% se debe seleccionar en Logro NO",
+								confirmButtonText: 'Aceptar',
+								allowOutsideClick: () => false
+							});
+							return false;
+						}
+					}
+					let variables = $('.campoRequeridoTareaPrimerNivel');
+					var contador = variables.length;
+
+					for (var i = 0; i < variables.length; i++) {
+						if ($(variables[i]).val() == '' || $(variables[i]).val() == undefined) {
+							$(variables[i]).addClass('requerido');
+							$(variables[i]).next().find('.select2-selection').addClass('requerido');
+							contador = contador - 1;
+						} else {
+							$(variables[i]).next().find('.select2-selection').removeClass('requerido');
+							$(variables[i]).removeClass('requerido');
+						}
+					}
+
+					if (contador != variables.length) {
+						Swal.fire({
+							title: '¡Información!',
+							text: "Existen campos obligatorios que no se han registrado",
+							confirmButtonText: 'Aceptar',
+							allowOutsideClick: () => false
+						});
+						return false;
+
+					}
+
+
+					let peticion = $.ajax({
+						type: 'POST',
+						url: '/Segplan/registrar-pa-tarea-seg/',
+						data: data,
+						beforeSend: function () {
+							Swal.fire({
+								title: 'Cargando...',
+								position: 'top',
+								allowOutsideClick: () => !Swal.isLoading(),
+								onBeforeOpen: () => {
+									Swal.showLoading();
+								}
+							});
+						},
+						error: function () {
+							Swal.close();
+						}
+					});
+					$.when(peticion).done(function (data) {
+						Swal.close();
+						let idProyInversion = $("#select_proyecto_inversion").val().split(",")[0];
+						let vigencia = $('#select_anio').val();
+						MAPLOGROS[TAREAGLOBAL]=$('#idSelectLogro').val();
+						if ($("#idHitoModal").val()=="Si") {
+							console.log("entro 1" );
+							if(num <0 || (num>0 && num<100) || num > 100){
+								console.log("entro 2" );
+
+								Swal.fire({
+									title: '¡Información!',
+									text: "La información ingresada presenta inconsistencias. El valor total ingresado es diferente del 100% o el 0%",
+									confirmButtonText: 'Aceptar',
+									allowOutsideClick: () => false
+								}).then((result) => {
+									if (result.value) {
+										obtenerCronogramaSeguimientoTareas(idProyInversion, vigencia, IDLSNODESAGREGAGLOBAL, IDLSESTADOACTIVOGLOBAL);
+										seguimientoCronograma(TAREAGLOBAL, PONDERACIONGLOBAL);
+										$('#modalAgregarSeguimiento').modal('hide');
+
+									}
+								});
+
+							} else{
+								//	  agregarUltimate.disabled = true;
+								Swal.fire({
+									title: '¡Información!',
+									text: 'Información registrada correctamente',
+									confirmButtonText: 'Aceptar',
+									allowOutsideClick: () => false
+								}).then((result) => {
+									if (result.value) {
+										obtenerCronogramaSeguimientoTareas(idProyInversion, vigencia, IDLSNODESAGREGAGLOBAL, IDLSESTADOACTIVOGLOBAL);
+										seguimientoCronograma(TAREAGLOBAL, PONDERACIONGLOBAL);
+										$('#modalAgregarSeguimiento').modal('hide');
+									}
+								});
+
+
+							}
+						}else{
+
+
+							Swal.fire({
+								title: '¡Información!',
+								text: 'Información registrada correctamente',
+								confirmButtonText: 'Aceptar',
+								allowOutsideClick: () => false
+							}).then((result) => {
+								if (result.value) {
+									seguimientoCronograma(TAREAGLOBAL, PONDERACIONGLOBAL);
+									obtenerCronogramaSeguimientoTareas(idProyInversion, vigencia, IDLSNODESAGREGAGLOBAL, IDLSESTADOACTIVOGLOBAL);
+									$('#modalAgregarSeguimiento').modal('hide');
+								}
+							});
+
+						}
+					});
+				}
+
+// 			     if ($("#idHitoModal").val()=="Si") {
+// 			    	 console.log("entro 1" );
+// 				     if(num>0 && num<100){
+// 			    	console.log("entro 2" );
+// 			    	Swal.fire({
+// 						title: '¡Información!',
+// 						text: "La información ingresada presenta inconsistencias. El valor total ingresado es diferente del 100% o el 0%",
+// 						confirmButtonText: 'Aceptar',
+// 						allowOutsideClick: () => false
+// 					});
+// 					return false;
+// 				     } 
+// 			    }
+		});
+		
+	});
+	function construirMesesDinamicos(idTarea){
+		//$('#mesesCronogramaSeguimiento').remove();
+		let idPdd = $('#select_plan_desarrollo').val();
+		let tiploPlanAux = ($('#select_entidad').val()).split(",")[1];
+		let vigencia = $("#select_anio").val();
+		let tipoPlan = 0;
+		if (tiploPlanAux == ENTIDADALCALDIAGLOBAL)
+			tipoPlan = PLANIFICACIONLOCALGLOBAL;
+		else
+			tipoPlan = PLANIFICACIONDISTRITALGLOBAL;
+		let peticion = $.ajax({
+			type: 'POST',
+			url: "/Segplan/obtener-pa-tareas-seg-por-id-tarea-filtrados/" + idTarea + "/" + vigencia + "/" + idValidacionActual + "/" + idPlanAperturaAnterior,
+			data: {},
+			beforeSend: function () {
+				Swal.fire({
+					title: 'Cargando...',
+					position: 'top',
+					allowOutsideClick: () => !Swal.isLoading(),
+					onBeforeOpen: () => {
+						Swal.showLoading();
+					}
+				});
+			},
+			error: function () {
+				Swal.close();
+			}
+		});
+		$.when(peticion).done(function (data) {
+			Swal.close();
+			esTareaHitoConProgramacionVigente = false;
+			let meses = new Map();
+			meses.set(1, "Enero");
+			meses.set(2, "Febrero");
+			meses.set(3, "Marzo");
+			meses.set(4, "Abril");
+			meses.set(5, "Mayo");
+			meses.set(6, "Junio");
+			meses.set(7, "Julio");
+			meses.set(8, "Agosto");
+			meses.set(9, "Septiembre");
+			meses.set(10, "Octubre");
+			meses.set(11, "Noviembre");
+			meses.set(12, "Diciembre");
+			let contenido1 = '<div class="modal-seguimiento-cronograma" id="idColumnas">'+
+			'<div><div class="texto-archivo-plano mt-3 input-2" style="font-size:15px;"><label>Mes Ejecutado</label></div></div>';
+ 			let contenido2='<div><div class="texto-archivo-plano mt-2 input-2" style="font-size:15px;"><label>%Ejecutado*</label></div></div>';
+			let columnas = "100px";
+
+			let fechaCorte=$("#idFechaCorte").val() ;
+
+         	let separadores = '/';
+
+           let nMes = fechaCorte.split(separadores);
+
+            var mes3 =parseInt(nMes[1], 10);
+			// mes3 = mes3-1;
+
+            if(mes3>2){
+            var mes2 =mes3-1;
+            var mes1 = mes3-2;
+            }else if(mes3==2){
+            	 var mes2 =1;
+                 var mes1 = 12;
+                }else{
+                	 var mes2 =12;
+                     var mes1 = 11;
+                    }
+           
+        
+       		let mesesProgramadosHito = data.mesesProgramadosHito;
+            const esTareaHito = data.tareaHito;
+            if(esTareaHito && mesesProgramadosHito != null){
+				mesesProgramadosHito = mesesProgramadosHito.split(";");
+			}else if(!esTareaHito){
+				mesesProgramadosHito = "";
+				esTareaHitoConProgramacionVigente = true;
+			}else{
+				mesesProgramadosHito = "";
+				esTareaHitoConProgramacionVigente = false;
+			}
+			let html1 = new Map();
+			let html2 = new Map();
+			let contenido11;
+			let contenido21;
+			let contenido12;
+			let contenido22;
+			let contenido13;
+			let contenido23;
+			data.lstObjectsDTO.forEach(element => {
+				if(mes1==element.mes){
+					contenido11='<div><div class="texto-archivo-plano mt-2 input-2"><label>'+meses.get(element.mes)+'</label></div></div>';
+					html1.set(Number(element.mes),contenido11);
+				let ejecutadoMes1 = element.ejecutado==null?"":element.ejecutado;
+				if(esTareaHito && !mesesProgramadosHito.includes(""+element.mes)){
+					contenido21='<div><input readonly class="form-control valorseguimiento" id="'+meses.get(element.mes)+'input-generalidades" onkeyup="validarMagnitud(\''+meses.get(element.mes)+'input-generalidades\')" type="text" value="'+ejecutadoMes1+'"  name="ejecutado'+element.mes+'">'+
+							'<input type="hidden" class="form-control" value="'+element.mes+'" name="mes'+element.mes+'"></div>';
+				}else{
+					esTareaHitoConProgramacionVigente = true;
+					contenido21='<div><input class="form-control campoRequeridoTareaPrimerNivel valorseguimiento" id="'+meses.get(element.mes)+'input-generalidades" onkeyup="validarMagnitud(\''+meses.get(element.mes)+'input-generalidades\')" type="text" value="'+ejecutadoMes1+'"  name="ejecutado'+element.mes+'">'+
+							'<input type="hidden" class="form-control" value="'+element.mes+'" name="mes'+element.mes+'"></div>';
+				}
+					html2.set(Number(element.mes), contenido21);
+				columnas += " 100px";
+				mes1=0;
+				}
+				if(mes2==element.mes){
+					let ejecutadoMes2 = element.ejecutado==null?"":element.ejecutado;
+					contenido12='<div><div class="texto-archivo-plano mt-2 input-2"><label>'+meses.get(element.mes)+'</label></div></div>';
+					html1.set(Number(element.mes),contenido12);
+					if(esTareaHito && !mesesProgramadosHito.includes(""+element.mes)){
+						contenido22='<div><input readonly class="form-control valorseguimiento" id="'+meses.get(element.mes)+'input-generalidades" onkeyup="validarMagnitud(\''+meses.get(element.mes)+'input-generalidades\')" type="text" value="'+ejecutadoMes2+'"  name="ejecutado'+element.mes+'">'+
+								'<input type="hidden" class="form-control" value="'+element.mes+'" name="mes'+element.mes+'"></div>';
+					}else{
+						esTareaHitoConProgramacionVigente = true;
+						contenido22='<div><input class="form-control campoRequeridoTareaPrimerNivel valorseguimiento" id="'+meses.get(element.mes)+'input-generalidades" onkeyup="validarMagnitud(\''+meses.get(element.mes)+'input-generalidades\')" type="text" value="'+ejecutadoMes2+'"  name="ejecutado'+element.mes+'">'+
+								'<input type="hidden" class="form-control" value="'+element.mes+'" name="mes'+element.mes+'"></div>';
+					}
+					html2.set(Number(element.mes),contenido22);
+					columnas += " 100px";
+					mes2=0;
+					}
+				if(mes3==element.mes){
+					let ejecutadoMes3 = element.ejecutado==null?"":element.ejecutado;
+					contenido13='<div><div class="texto-archivo-plano mt-2 input-2"><label>'+meses.get(element.mes)+'</label></div></div>';
+					html1.set(Number(element.mes),contenido13);
+					if(esTareaHito && !mesesProgramadosHito.includes(""+element.mes)){
+						contenido23='<div><input readonly class="form-control valorseguimiento" id="'+meses.get(element.mes)+'input-generalidades" onkeyup="validarMagnitud(\''+meses.get(element.mes)+'input-generalidades\')" type="text" value="'+ejecutadoMes3+'"  name="ejecutado'+element.mes+'">'+
+								'<input type="hidden" class="form-control" value="'+element.mes+'" name="mes'+element.mes+'"></div>';
+					}else{
+						esTareaHitoConProgramacionVigente = true;
+						contenido23='<div><input class="form-control campoRequeridoTareaPrimerNivel valorseguimiento" id="'+meses.get(element.mes)+'input-generalidades" onkeyup="validarMagnitud(\''+meses.get(element.mes)+'input-generalidades\')" type="text" value="'+ejecutadoMes3+'"  name="ejecutado'+element.mes+'">'+
+								'<input type="hidden" class="form-control" value="'+element.mes+'" name="mes'+element.mes+'"></div>';
+					}
+					html2.set(Number(element.mes),contenido23);
+					columnas += " 100px";
+					mes3=0;
+					}
+			});
+
+
+				if(mes1!=0){
+
+					contenido11='<div><div class="texto-archivo-plano mt-2 input-2"><label>'+meses.get(mes1)+'</label></div></div>';
+					html1.set(Number(mes1),contenido11);
+					if(esTareaHito && !mesesProgramadosHito.includes(""+mes1)){
+						contenido21='<div><input readonly class="form-control valorseguimiento" id="'+meses.get(mes1)+'input-generalidades" onkeyup="validarMagnitud(\''+meses.get(mes1)+'input-generalidades\')" type="text"value="'+'"  name="ejecutado'+mes1+'">'+
+								'<input type="hidden" class="form-control" value="'+mes1+'" name="mes'+mes1+'"></div>';
+					}else{
+						esTareaHitoConProgramacionVigente = true;
+						contenido21='<div><input class="form-control campoRequeridoTareaPrimerNivel valorseguimiento" id="'+meses.get(mes1)+'input-generalidades" onkeyup="validarMagnitud(\''+meses.get(mes1)+'input-generalidades\')" type="text"value="'+'"  name="ejecutado'+mes1+'">'+
+								'<input type="hidden" class="form-control" value="'+mes1+'" name="mes'+mes1+'"></div>';
+					}
+					html2.set(Number(mes1),contenido21);
+					columnas += " 100px";
+					}
+                 if(mes2!=0){
+
+					contenido12='<div><div class="texto-archivo-plano mt-2 input-2"><label>'+meses.get(mes2)+'</label></div></div>';
+					 html1.set(Number(mes2),contenido12);
+					if(esTareaHito && !mesesProgramadosHito.includes(""+mes2)){
+						contenido22='<div><input readonly class="form-control valorseguimiento" id="'+meses.get(mes2)+'input-generalidades" onkeyup="validarMagnitud(\''+meses.get(mes2)+'input-generalidades\')" type="text"value="'+'"  name="ejecutado'+mes2+'">'+
+								'<input type="hidden" class="form-control" value="'+mes2+'" name="mes'+mes2+'"></div>';
+					}else{
+						esTareaHitoConProgramacionVigente = true;
+						contenido22='<div><input class="form-control campoRequeridoTareaPrimerNivel valorseguimiento" id="'+meses.get(mes2)+'input-generalidades" onkeyup="validarMagnitud(\''+meses.get(mes2)+'input-generalidades\')" type="text"value="'+'"  name="ejecutado'+mes2+'">'+
+								'<input type="hidden" class="form-control" value="'+mes2+'" name="mes'+mes2+'"></div>';
+					}
+					 html2.set(Number(mes2),contenido22);
+					columnas += " 100px";
+					}
+                 if(mes3!=0){
+
+	                contenido13='<div><div class="texto-archivo-plano mt-2 input-2"><label>'+meses.get(mes3)+'</label></div></div>';
+					 html1.set(Number(mes3),contenido13);
+	                if(esTareaHito && !mesesProgramadosHito.includes(""+mes3)){
+						contenido23='<div><input readonly class="form-control valorseguimiento" id="'+meses.get(mes3)+'input-generalidades" onkeyup="validarMagnitud(\''+meses.get(mes3)+'input-generalidades\')" type="text"value="'+'"  name="ejecutado'+mes3+'">'+
+								'<input type="hidden" class="form-control" value="'+mes3+'" name="mes'+mes3+'"></div>';
+					}else{
+						esTareaHitoConProgramacionVigente = true;
+						contenido23='<div><input class="form-control campoRequeridoTareaPrimerNivel valorseguimiento" id="'+meses.get(mes3)+'input-generalidades" onkeyup="validarMagnitud(\''+meses.get(mes3)+'input-generalidades\')" type="text"value="'+'"  name="ejecutado'+mes3+'">'+
+								'<input type="hidden" class="form-control" value="'+mes3+'" name="mes'+mes3+'"></div>';
+					}
+					 html2.set(Number(mes3),contenido23);
+	                 columnas += " 100px";
+	                  }
+
+			let arreglo = Array.from(html1.keys())
+			arreglo.sort(function(a, b){return a - b});
+			arreglo.forEach((val) => {
+				contenido1 += html1.get(val);
+				contenido2 += html2.get(val);
+			});
+
+			contenido2+='</div>';
+
+// 			data.lstObjectsDTO.forEach(element => {
+
+// 				contenido1+='<div><div class="texto-archivo-plano mt-2 input-2"><label>'+meses.get(element.mes)+'</label></div></div>';
+// 				contenido2+='<div><input class="form-control campoRequeridoTareaPrimerNivel id='+meses.get(element.mes)+'input-generalidades" type="text"value="'+element.ejecutado+'"  name="ejecutado'+element.mes+'">'+
+// 					'<input type="hidden" class="form-control" value="'+element.mes+'" name="mes'+element.mes+'"></div>';
+// 				columnas += " 100px";
+// 			});
+// 			contenido2+='</div>';
+			
+			//document.getElementById('#mesesCronogramaSeguimiento').innerHTML = contenido1+contenido2;
+			$("#mesesCronogramaSeguimiento").html(contenido1+contenido2);
+			
+			//$("#mesesCronogramaSeguimiento").load(contenido1+contenido2);
+			$('#idColumnas').css('grid-template-columns', columnas);
+			
+		});
+	}
+
+	function validarMagnitud(id) {
+		var valor = document.getElementById(id).value;
+		let aux = "";
+		if (valor.includes(',')) {
+			aux = valor.substring(0, valor.indexOf(','))
+			if (aux.length > 3) {
+				Swal.fire({
+					title: "¡Advertencia!",
+					text: "La longitud del campo supera lo establecido en base de datos (longitud entera = 3, longitud decimal = 2), intente nuevamente",
+					icon: "warning",
+					confirmButtonText: 'Aceptar',
+					allowOutsideClick: () => false
+				})
+				document.getElementById(id).value = "";
+			}else{
+				aux = valor.substring(valor.indexOf(',')+1);
+				if (aux.length > 2) {
+					Swal.fire({
+						title: "¡Advertencia!",
+						text: "La longitud del campo supera lo establecido en base de datos (longitud entera = 3, longitud decimal = 2), intente nuevamente",
+						icon: "warning",
+						confirmButtonText: 'Aceptar',
+						allowOutsideClick: () => false
+					})
+					document.getElementById(id).value = "";
+				}
+			}
+		} else {
+			if (valor.length > 3) {
+				Swal.fire({
+					title: "¡Advertencia!",
+					text: "La longitud del campo supera lo establecido en base de datos (longitud entera = 3, longitud decimal = 2), intente nuevamente",
+					icon: "warning",
+					confirmButtonText: 'Aceptar',
+					allowOutsideClick: () => false
+				})
+				document.getElementById(id).value = "";
+			}
+		}
+	}
+	
+		
+
+ 	$(".destroy").click(function(){
+ 	 	console.log("entro");
+ 		$("#modalAgregarSeguimiento").on('hidden', function () {
+ 		    $(this).data('modal', null);
+ 		});
+ 	
+ 	});
+</script>
+
+</html>

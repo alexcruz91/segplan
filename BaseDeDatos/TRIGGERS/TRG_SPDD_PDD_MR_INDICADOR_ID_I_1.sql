@@ -1,0 +1,18 @@
+--------------------------------------------------------
+--  DDL for Trigger TRG_SPDD_PDD_MR_INDICADOR_ID_I
+--------------------------------------------------------
+
+  CREATE OR REPLACE NONEDITIONABLE TRIGGER "SPDD"."TRG_SPDD_PDD_MR_INDICADOR_ID_I" 
+	BEFORE INSERT 
+	ON SPDD."SPDD_PDD_MR_INDICADOR" 
+	FOR EACH ROW 
+	BEGIN 
+		SELECT SPDD."SEQ_SPDD_PDD_MR_INDICADOR_ID_I".NEXTVAL 
+		INTO :NEW."ID_IND_MR" 
+		FROM DUAL; 
+	END;
+
+
+
+
+ALTER TRIGGER "SPDD"."TRG_SPDD_PDD_MR_INDICADOR_ID_I" ENABLE

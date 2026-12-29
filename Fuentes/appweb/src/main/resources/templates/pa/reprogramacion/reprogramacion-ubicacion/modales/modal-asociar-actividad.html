@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+<title></title>
+<meta charset="UTF-8">
+<meta name="viewport"
+	content="width=device-width, initial-scale=1, shrink-to-fit=no">
+</head>
+<!--modal-->
+<div class="modal fade" id="modalAsociarActividad" role="dialog"
+	aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+	<div class="modal-dialog modal-dialog-centered" role="document">
+		<div class="modal-content">
+			<div class="modal-header bg2">
+				<div class="row">
+					<div class="col-5 col-sm-5 col-md-5 col-lg-5">
+						<img id="logo-segPlan" th:src="@{/css/img/icono-seg.png}"
+							alt="icono seg">
+					</div>
+					<div class="col-7 col-sm-7 col-md-7 col-lg-7"
+						style="margin-top: 10px;">
+
+						<span class="tituloPresupuesto" style="margin-left: 10px;">Asociar
+							actividad</span>
+
+					</div>
+				</div>
+				<button type="button" class="close" data-dismiss="modal"
+					aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+			</div>
+			<div class="modal-body">
+				<div class="form-container2">
+					<form id="idFormularioAsociarActividad" method="post">
+						<div>
+							<div class="form-group">
+								<div class="texto">
+									<label>Actividad:*</label>
+								</div>
+								<input type="hidden" name="idPaActividad" id="idPaActividad">
+								<input type="hidden" name="idActividad" id="idActividad">
+								<input type="hidden" name="idProyInvPa" id="idProyInvPa">
+								<input type="hidden" name="tipoPlanAccion" id="idTipoPlanAgreAsocia">
+								<div>
+									 <select name="idActividad"
+										id="select_actividad_programacion"
+										style="width: 100% !important"
+										class="form-control js-example-basic-single requeridoAsociar">
+										<option value="">Seleccione una opción</option>
+									</select>
+								</div>
+
+							</div>
+						</div>
+
+
+						<div class="row">
+
+							<div class="col-md-6">
+								<div class="texto">
+									<label>Magnitud:*</label>
+								</div>
+								<input type="text"
+									class="form-control requeridoAsociar derechaPresupuesto inputGenerico"
+									id="idMagnitudAsociarActividad" readonly="readonly">
+							</div>
+
+							<div class="col-md-6">
+								<div class="texto">
+									<label>Tipo de programación:*</label>
+								</div>
+								<div>
+									<select id="select_tipo_de_programacion_asociar_actividad"
+										name="idLsTipoProgr" style="width: 100% !important"
+										class="form-control js-example-basic-single requeridoAsociar">
+										<option value="">Seleccione una opción</option>
+									</select>
+									<input type="hidden" id="idSelectTipoProgAux" name="idLsTipoProgr">
+								</div>
+							</div>
+
+							<div class=" col-md-6">
+								<div class="texto">
+									<label>Tipo de anualización:*</label>
+								</div>
+								<div>
+									<select id="select_tipo_de_anualizacion_asociar_actividad"
+										name="idLsTipoAnua" style="width: 100% !important"
+										class="form-control js-example-basic-single requeridoAsociar">
+										<option value="">Seleccione una opción</option>
+									</select>
+									<input type="hidden" name="idLsTipoAnua" id="idLsTipoAnuaInput">
+								</div>
+							</div>
+
+							<div class=" col-md-6">
+								<div class="texto">
+									<label>Población:*</label>
+								</div>
+								<div>
+									<select id="select_tipo_de_poblacion_asociar_actividad"
+										name="idLsPoblacion" style="width: 100% !important"
+										class="form-control js-example-basic-single requeridoAsociar">
+										<option value="">Seleccione una opción</option>
+									</select>
+									<input type="hidden" name="idLsPoblacion" id="idLsPoblacionInput">
+								</div>
+							</div>
+
+							<div class=" col-md-6">
+								<div class="texto">
+									<label>Estado de plan de acción:</label>
+								</div>
+								<select style="width: 100% !important "
+										id="selectEstadoPa"
+										class="form-control js-example-basic-single2 requeridoAsociar ">
+										<option value="">Seleccione una opción</option>
+										<option th:each=" estadoPa: ${listaEstadosPA}"
+												th:disabled="${!esAdmin && estadoPa.idArgumento == reglaFinalizadoCumplimiento ? 'true' : 'false'}"
+										th:value="${estadoPa.idArgumento}" th:text="${estadoPa.resultado}"></option>
+									</select>
+							</div>
+							<input type="hidden" name="idLsEstado" id="selectEstadoPaAux">
+							<div class=" col-md-6">
+								<div class="texto">
+									<label>Ponderación:*</label>
+								</div>
+								<input type="text" class="form-control  requeridoAsociar"
+									maxlength="7" data-type="currency2" style="text-align: right;"
+									id="idPonderacion" onkeyup="validarMagnitud('idPonderacion')">
+								<input type="hidden" name="ponderacion" id="auxPonderacion">
+							</div>
+
+							<br><br><br>
+							<div class="col-md-12">
+								<div class="hr"></div>
+							</div>
+							
+						</div>
+						<div class="contenidoAL1" style="display: none;">
+							<div class="texto-archivo-plano ">
+								<label>Sección alcaldía locales</label>
+							</div>
+
+							<div class=" col-md-12 ">
+								<div class="texto">
+									<label>Indicadores AL:*</label>
+								</div>
+								<div>
+									<input type="hidden" id="inputInd">
+									<select style="width: 100% !important" name="idProyInvInd"
+										id="idIndicadoresALAsociarActividad"
+										class="form-control js-example-basic-single ">
+										<option value="">Seleccione una opción</option>
+									</select>
+								</div>
+							</div>
+							<input type="hidden" id="idIndicadoresALAsociarActividadaux">
+
+							<div class=" col-md-12 ">
+								<div class="texto">
+									<label>Lineas de inversión:*</label>
+								</div>
+								<div style="width: 100%">
+									<input type="hidden" id="idProyLineaInput">
+									<select
+										id="select_tipo_de_linea_de_inversion_asociar_actividad"
+										style="width: 100% !important"
+										class="form-control js-example-basic-single2" name="idProyLinea">
+										<option value="">Seleccione una opción</option>
+									</select>
+								</div>
+							</div>
+
+							<div class="col-md-12 ">
+								<div class="texto">
+									<label>Sector:</label>
+								</div>
+								<input type="text" class="form-control   inputGenerico"
+									id="idSectorAsociarActividad" readonly>
+							</div>
+
+							<div class="col-md-12 ">
+								<div class="texto">
+									<label>Concepto inversión:</label>
+								</div>
+								<input type="text" class="form-control  inputGenerico"
+									id="idConceptoInversionAsociarActividad" readonly>
+							</div>
+
+							<div class=" col-md-12 ">
+								<div class="texto">
+									<label>Indicador PMR producto meta resultado:*</label>
+								</div>
+								<div>
+									<input type="hidden" id="inputPMRInput">
+									<select style="width: 100% !important" name="idProyPmr"
+										id="idSelectIndicadorPMRProductoMetaResultadoAsociarActividad"
+										class="form-control js-example-basic-single2 ">
+										<option value="">Seleccione una opción</option>
+									</select>
+								</div>
+							</div>
+
+							<br><br><br>
+							<div class="col-md-12 ">
+								<div class="hr"></div>
+							</div>
+						</div>
+
+						<div class="col-md-12 ">
+							<div class="texto">
+								<label> Observaciones: *</label>
+							</div>
+							<textarea class="form-control observacionesActividad  requeridoAsociar " id="idTxtPlan"
+								style="height: 100px;" name="observaciones" maxlength="1500"></textarea>
+						</div>
+						<div class="col-md-12 mt-2 justi" style="display: none;">
+							<div class="texto">
+								<label> Justificación: *</label>
+							</div>
+							<textarea class="form-control  disenioInput justificacionactividad" id="justificacion"
+								style="height: 100px;" name="justificacion" maxlength="500"></textarea>
+						</div>
+						<br class="">
+						<div class="col-md-12 ">
+							<div class="hr"></div>
+						</div>
+						<br class="">
+
+
+						<div class="float-right">
+							<a href="#" data-dismiss="modal" id="cancelar">Cancelar</a> <span>&nbsp;&nbsp;</span>
+
+							<button type="submit" class="myFormButton agregar" name="save"
+								id="boton-modal">
+								<img src="css/img/icono-guardar.png" class="guardar"
+									alt="Icono guardar">&nbsp;&nbsp;Guardar
+							</button>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+<script th:inline="javascript">
+	let bandera;
+
+	let arregloSectorYConceptoDeInversion = [];
+
+	$('#select_tipo_de_poblacion_asociar_actividad').on('change', function () {
+		let tipoPoblacionSelected = $("#select_tipo_de_poblacion_asociar_actividad").val();
+		let tipoPoblacionAux = $("#idLsPoblacionInput").val();
+		if(tipoPoblacionAux != tipoPoblacionSelected && reglaPoblacion == tipoPoblacionSelected){
+			tieneDatosGrupoEtario(tipoPoblacionAux);
+		}
+	});
+	
+	$(document).on('submit', '#idFormularioAsociarActividad', function (e) {
+		e.preventDefault();
+		let variables = $(".requeridoAsociar");
+		$('#idTipoPlanAgreAsocia').val(GLOBAL_tipoPlanAccion);
+		let validacion = true;
+		var ponde = document.getElementById("idPonderacion").value;
+		
+		let auxiliarPonde = ponde.replace('%',"").replace(/\,/g, ".");
+		var ponde2 = document.getElementById("idPonderacion").value;
+		let auxiliarPonde2 = ponde2.replace('%',"").replace(/\,/g, ".");
+		$('#auxPonderacion').val(auxiliarPonde2);
+		
+		for (var i = 0; i < variables.length; i++) {
+
+			if($(variables[i]).attr('id') == "select_tipo_de_programacion_asociar_actividad"
+				&& $('#idSelectTipoProgAux').val()==""){
+				$(variables[i]).addClass("requerido");
+				$(variables[i]).next().find(".select2-selection").addClass("requerido");
+				console.log($(variables[i]));
+				validacion = false;
+			}else if($(variables[i]).attr('id') == "selectEstadoPa"
+					&& $('#selectEstadoPaAux').val()==""){
+				$(variables[i]).addClass("requerido");
+				$(variables[i]).next().find(".select2-selection").addClass("requerido");
+				console.log($(variables[i]));
+				validacion = false;
+			}else if($(variables[i]).attr('id') != "select_tipo_de_programacion_asociar_actividad"
+						&& $(variables[i]).attr('id') != "selectEstadoPa") {
+				if ($(variables[i]).val() == '' || $(variables[i]).val() == undefined) {
+					$(variables[i]).addClass("requerido");
+					$(variables[i]).next().find(".select2-selection").addClass("requerido");
+					console.log($(variables[i]));
+					validacion = false;
+				} else {
+					$(variables[i]).removeClass("requerido");
+					$(variables[i]).next().find(".select2-selection").removeClass("requerido");
+				}
+			}
+		}
+		if($(".justi").attr('style') !== undefined && !$(".justi").attr('style').includes("display")
+			&& $(".justificacionactividad").val() === ""){
+			validacion = false;
+			$("#justificacion").addClass("requerido");
+		}
+		if (!validacion) {
+			Swal.fire({
+				title: "¡Información!",
+				text: "Existen campos obligatorios que no se han registrado",
+				confirmButtonText: 'Aceptar',
+				allowOutsideClick: () => false
+			})
+		} else {
+			let datos = $(this).serialize();
+			console.log("datos: "+datos);
+			let promesaActivididad = $.ajax({
+				type: "POST",
+				url: "/Segplan/guardar-pa-actividad-asociada-reprog",
+				data: datos,
+				beforeSend: function () {
+                                Swal.fire({
+                                title: 'Cargando...',
+                                position: 'top',
+                                allowOutsideClick: () => !Swal.isLoading(),
+                                onBeforeOpen: () => {
+                                Swal.showLoading();
+                                    }
+                                });
+                },
+				success: function (response) {
+					
+					
+						
+				
+				}
+			});
+			$.when(promesaActivididad).done(function (response){
+				Swal.close();
+				Swal.fire({
+							title: "¡Información!",
+							text: response.msgRespuesta,
+							confirmButtonText: 'Aceptar',
+							allowOutsideClick: () => false
+						}).then((result)=>{
+							if(result.value){
+								if(response.codigoRespuesta == 600){
+									window.location.href ="/Segplan/home"
+								} else if(response.codigoRespuesta == 200){
+									if(response.sumPonderacion != 100.0){
+										Swal.fire({
+											title: "¡Información!",
+											text: "La Ponderación Total de las actividades, es diferente al 100%",
+											confirmButtonText: 'Aceptar',
+											allowOutsideClick: () => false
+										}).then((result2)=>{
+											if(result2.value){
+											obtenerActividadesAsociadas($('#select_nombre_proyecto_programacion').val());
+											$('#modalAsociarActividad').modal('hide');
+											}
+											
+										})
+									}else{
+										obtenerActividadesAsociadas($('#select_nombre_proyecto_programacion').val());
+										$('#modalAsociarActividad').modal('hide');
+									}
+									
+								}
+								
+							}
+						})
+			})
+		}
+
+	});
+	$(document).ready(function () {
+		/*<![CDATA[*/
+		clasificacion = /*[[${clasificacion}]]*/;
+		TIPOLOGIACRECIENTE_GLOBAL = /*[[${tipologiaCreciente}]]*/;
+		TIPOLOGIADECRECIENTE_GLOBAL = /*[[${tipologiaDecreciente}]]*/;
+		/*]]>*/
+		bandera = clasificacion;
+		
+		cargarTiposDeAnualizacion();
+		cargarTiposDeProgramacion();
+		cargarTiposDePoblacion();
+
+		magnitudPorActividadSeleccionada();
+		
+		$('#selectEstadoPa').change(function () {
+			let valor = $(this).val();
+			$('#selectEstadoPaAux').val(valor);
+			if(valor == reglaSuspendida || valor == reglaFinalizadoNoContinua){
+				$('.justi').fadeIn();
+				$('#justificaciones').addClass('requeridoAsociar');
+				$('#justificaciones').val("");
+				$('#justificacion').val("");
+				$('#justificaciones').removeClass('requerido');
+			}else{
+				$('.justi').fadeOut();
+				$('#justificaciones').removeClass('requeridoAsociar');
+				$('#justificaciones').val("");
+				$('#justificacion').val("");
+				$('#justificaciones').removeClass('requerido');
+			}
+		})
+		
+		
+		
+	});
+
+	$('#select_tipo_de_programacion_asociar_actividad').change(function (e) {
+		let idTipoProgramacion = $(this).val();
+		let valorAnterior = $("#idSelectTipoProgAux").val();
+		let idPaActividad = $('#idPaActividad').val();
+		if(idTipoProgramacion != valorAnterior && idTipoProgramacion == TIPO_PROGRAMACION_VIGENCIA_POSTERIOR && idPaActividad != ""){
+			let promesa = $.ajax({
+				type: "GET",
+				url:"/Segplan/obtener-anualizaciones-vigactual-por-actividad/".concat(idPaActividad),
+				beforeSend: function () {
+					Swal.fire({
+						title: 'Cargando...',
+						position: 'top',
+						allowOutsideClick: () => !Swal.isLoading(),
+						onBeforeOpen: () => {
+							Swal.showLoading();
+						}
+					});
+				},
+			});
+			$.when(promesa).done(function (datos) {
+				Swal.close();
+				if(!datos.booleanGeneral){ //True si tiene registros
+					$("#idSelectTipoProgAux").val(idTipoProgramacion)
+				}else{
+					Swal.fire({
+						title: "¡Información!",
+						text: "Para cambiar el tipo de programación, se debe eliminar la asociación de la anualización de la vigencia actual o vigencias anteriores",
+						confirmButtonText: 'Aceptar',
+						allowOutsideClick: () => false
+					}).then((result)=>{
+						if(result.value){
+							$('#select_tipo_de_programacion_asociar_actividad').val(valorAnterior).trigger('change');
+						}
+					});
+				}
+			});
+		}else{
+			$("#idSelectTipoProgAux").val(idTipoProgramacion)
+		}
+
+	});
+
+	$('#select_tipo_de_anualizacion_asociar_actividad').on('change', function () {
+		let tipoAnualizacion = $("#select_tipo_de_anualizacion_asociar_actividad").val();
+		let tipoAnualizacionAnterior = $("#idLsTipoAnuaInput").val();
+		if (tipoAnualizacion == TIPOLOGIACRECIENTEGLOBAL || tipoAnualizacion == TIPOLOGIADECRECIENTEGLOBAL
+				&& tipoAnualizacion != tipoAnualizacionAnterior) {
+			tieneUbicacionesAsociadas($('#idPaActividad').val());
+		}
+	});
+
+	function tieneUbicacionesAsociadas(idPaActividad) {
+		if(idPaActividad == ""){
+			$("#idLsTipoAnuaInput").val($("#select_tipo_de_anualizacion_asociar_actividad").val())
+		}else{
+			let promesaProyecto = $.ajax({
+				type: "GET",
+				url: "/Segplan/consultarUbicacionesPorActividadAsociada/" + idPaActividad + "/" + idPlanAperturaAnterior,
+				beforeSend: function () {
+					Swal.fire({
+						title: 'Cargando...',
+						position: 'top',
+						allowOutsideClick: () => !Swal.isLoading(),
+						onBeforeOpen: () => {
+							Swal.showLoading();
+						}
+					});
+				},
+				success: function (response) {
+				}
+			});
+			$.when(promesaProyecto).done(function (datos) {
+				Swal.close();
+				if (datos.lstObjectsDTO != null && datos.lstObjectsDTO.length > 1) {
+					Swal.fire({
+						title: "¡Información!",
+						text: "No se puede cambiar el Tipo de anualización a creciente o decreciente porque la actividad ya tiene asociada una ubicación",
+						confirmButtonText: 'Aceptar',
+						allowOutsideClick: () => false
+					}).then((result)=>{
+						if(result.value){
+							$("#select_tipo_de_anualizacion_asociar_actividad").val($("#idLsTipoAnuaInput").val()).trigger("change")
+						}
+					});
+				}else{
+					$("#idLsTipoAnuaInput").val($("#select_tipo_de_anualizacion_asociar_actividad").val())
+				}
+			});
+		}
+	}
+
+	$('#select_actividad_programacion').change(function (e) { 
+		let idActividad = $(this).val();
+		if(idActividad!=""){
+			$('#idActividad').val(idActividad);
+		}
+		
+	});
+	function obtenerIndicadores(idProyMetaPlan) {
+		let promesa = $.ajax({
+				type: "GET",
+				url:"/Segplan/obtener-lista-indicadores-al-por-actividad/".concat(idProyMetaPlan),
+				beforeSend: function () {
+				Swal.fire({
+					title: 'Cargando...',
+					position: 'top',
+					allowOutsideClick: () => !Swal.isLoading(),
+					onBeforeOpen: () => {
+						Swal.showLoading();
+					}
+				});
+			},
+			});
+			$.when(promesa).done(function (datos) {
+				Swal.close();
+				console.log("indicadores",datos);
+				$('#idIndicadoresALAsociarActividad').empty()
+				$('#idIndicadoresALAsociarActividad').append(new Option("Seleccione una opción",""));
+				 datos.lstObjectsDTO.forEach(element =>{
+					if(element.idMetaProdInd!=null){
+						$('#idIndicadoresALAsociarActividad').append(new Option(element.idMetaProdInd+'-'+element.nombreIndicador,element.idProyInvInd));
+					}else{
+						$('#idIndicadoresALAsociarActividad').append(new Option(element.nombreIndicador,element.idProyInvInd));
+					}
+					
+				 })
+				$('#idIndicadoresALAsociarActividad').val($('#idIndicadoresALAsociarActividadaux').val()).trigger('change');
+			  });
+	}
+	function cargarTiposDeAnualizacion() {
+		$.ajax({
+			type: "GET",
+			url: "/Segplan/obtener-tipos-de-anualizacion",
+			success: function (response) {
+				llenarSelectTiposDeAnualizacion(response);
+			}
+		});
+	}
+	function cargarTiposDeProgramacion() {
+		$.ajax({
+			type: "GET",
+			url: "/Segplan/obtener-tipos-de-programacion",
+			success: function (response) {
+				llenarSelectTiposDeProgramacion(response);
+			}
+		});
+	}
+	function cargarTiposDePoblacion() {
+		$.ajax({
+			type: "GET",
+			url: "/Segplan/obtener-tipos-de-poblacion",
+			success: function (response) {
+				llenarSelectTiposDePoblacion(response);
+			}
+		});
+	}
+	function llenarSelectTiposDeAnualizacion(response) {
+		if (response.lstObjectsDTO != undefined || response.lstObjectsDTO != null) {
+
+			for (let i = 0; i < response.lstObjectsDTO.length; i++) {
+				if(clasificiacionALEntidad == clasificiacionAL
+						&& (response.lstObjectsDTO[i].idArgumento==TIPOLOGIACRECIENTE_GLOBAL
+								|| response.lstObjectsDTO[i].idArgumento==TIPOLOGIADECRECIENTE_GLOBAL)){
+					$("#select_tipo_de_anualizacion_asociar_actividad").append('<option disabled value="' + response.lstObjectsDTO[i].idArgumento + '" >' + response.lstObjectsDTO[i].resultado + '</option>');
+				}else{
+					$("#select_tipo_de_anualizacion_asociar_actividad").append('<option value="' + response.lstObjectsDTO[i].idArgumento + '" >' + response.lstObjectsDTO[i].resultado + '</option>');
+				}
+			}
+		}
+	}
+
+	function llenarSelectTiposDeProgramacion(response) {
+		if (response.lstObjectsDTO != undefined || response.lstObjectsDTO != null) {
+
+			for (let i = 0; i < response.lstObjectsDTO.length; i++) {
+
+				if (esAdmin && (response.lstObjectsDTO[i].idArgumento==gestionRecursos || response.lstObjectsDTO[i].idArgumento==gestionProductos)) {
+					$("#select_tipo_de_programacion_asociar_actividad").append('<option value="' + response.lstObjectsDTO[i].idArgumento + '" >' + response.lstObjectsDTO[i].resultado + '</option>');
+				}else if (!esAdmin && (response.lstObjectsDTO[i].idArgumento == gestionRecursos || response.lstObjectsDTO[i].idArgumento==gestionProductos)){
+					$("#select_tipo_de_programacion_asociar_actividad").append('<option disabled value="' + response.lstObjectsDTO[i].idArgumento + '" >' + response.lstObjectsDTO[i].resultado + '</option>');
+				}else{
+					$("#select_tipo_de_programacion_asociar_actividad").append('<option value="' + response.lstObjectsDTO[i].idArgumento + '" >' + response.lstObjectsDTO[i].resultado + '</option>');
+				}
+
+			}
+		}
+	}
+
+	function llenarSelectTiposDePoblacion(response) {
+		if (response.lstObjectsDTO != undefined || response.lstObjectsDTO != null) {
+
+			for (let i = 0; i < response.lstObjectsDTO.length; i++) {
+				$("#select_tipo_de_poblacion_asociar_actividad").append('<option value="' + response.lstObjectsDTO[i].idArgumento + '" >' + response.lstObjectsDTO[i].resultado + '</option>');
+			}
+		}
+	}
+
+	function listarActividadesPorProyectodeInversion(idProyecto) {
+		$.ajax({
+			type: "GET",
+			url: "/Segplan/obtener-actividades-por-proyecto-de-inversion/".concat(idProyecto),
+			success: function (response) {
+				llenarSelectActividades(response)
+			}
+		});
+	}
+
+	function llenarSelectActividades(response) {
+		if (response.lstObjectsDTO != undefined || response.lstObjectsDTO != null) {
+			$("#select_actividad_programacion").append(new Option("Seleccione una opción",""));
+			for (let i = 0; i < response.lstObjectsDTO.length; i++) {
+				 let concatena = response.lstObjectsDTO[i].consecutivo+' '+response.lstObjectsDTO[i].proceso+", "+response.lstObjectsDTO[i].magnitud+", "+response.lstObjectsDTO[i].stringLsUnidadMedida+", "+response.lstObjectsDTO[i].descripcion;
+				$("#select_actividad_programacion").append('<option value="' + response.lstObjectsDTO[i].idActividad + '" >' + concatena + '</option>');
+			}
+		}
+	}
+
+	function consultarLineasDeInversionPorIdProyInversion(idProyectoDeInversion) {
+
+		
+
+		$.ajax({
+			type: "GET",
+			url: "/Segplan/obtener-todos-linea-inversion-por-id-proy-inversion/".concat(idProyectoDeInversion),
+			success: function (response) {
+				
+				llenarSelectLineasDeInversion(response)
+			}
+		});
+	}
+
+	function llenarSelectLineasDeInversion(response) {
+		$("#select_tipo_de_linea_de_inversion_asociar_actividad").append(new Option("Seleccione una opción",""));
+		if (response.lstObjectsDTO != undefined || response.lstObjectsDTO != null) {
+			for (let i = 0; i < response.lstObjectsDTO.length; i++) {
+				$("#select_tipo_de_linea_de_inversion_asociar_actividad").append('<option value="' + response.lstObjectsDTO[i].idProyLinea + '" >' + response.lstObjectsDTO[i].stringLineaInversion + ' - ' + response.lstObjectsDTO[i].stringLsSectorLineaInversion + ' - ' + response.lstObjectsDTO[i].conceptoLineaInversion + '</option>');
+				arregloSectorYConceptoDeInversion.push(response.lstObjectsDTO[i]);
+			}
+		}
+	}
+
+
+	
+
+	
+
+	function ponerObligatoriedadCamposAL() {
+		let variables = $("input.ocultar");
+		for (var i = 0; i < variables.length; i++) {
+			$(variables[i]).addClass("requeridoAsociar");
+			$(variables[i]).next().find(".select2-selection").addClass("requeridoAsociar");
+
+		}
+	}
+
+	function magnitudPorActividadSeleccionada() {
+		$('#select_actividad_programacion').on('change', function () {
+
+			var idActividad = $(this).val();
+
+			if (idActividad != "" && idActividad != null && idActividad != undefined) {
+				$.ajax({
+					type: "GET",
+					url: "/Segplan/obtener-bp-proy-inv-actividad-por-id/" + idActividad,
+					success: function (response) {
+						
+						let magnitud = response.magnitud.toFixed(2);
+						magnitud = magnitud.toString();
+						magnitud = magnitud.replace(".",",");
+						obtenerIndicadores(response.idProyMetaPlan);
+						$('#idMagnitudAsociarActividad').val(magnitud);
+						
+					}
+				});
+			} else {
+				document.getElementById('idMagnitudAsociarActividad').value = "";
+			}
+		});
+	}
+
+	
+		$('#select_tipo_de_linea_de_inversion_asociar_actividad').change( function () {
+			var idLineaInversion = $(this).val();
+			if(idLineaInversion!=""){
+				arregloSectorYConceptoDeInversion.forEach(element => {
+				if (element.idProyLinea == idLineaInversion) {
+					$('#idSectorAsociarActividad').val(element.stringLsSectorLineaInversion);
+					$('#idConceptoInversionAsociarActividad').val(element.conceptoLineaInversion);
+					
+				}
+			});
+			}else{
+				$('#idSectorAsociarActividad').val("");
+				$('#idConceptoInversionAsociarActividad').val("");
+					
+			}
+			
+		});
+	
+
+	
+
+	function obtenerListaIndicadorPMRProductoMetaResultado(idProyInv) {
+
+		
+		
+
+		let promesaPmr = $.ajax({
+			type: "GET",
+			url: "/Segplan/obtener-lista-indicador-pmr-producto-meta-resultado/".concat(idProyInv),
+			success: function (response) {
+				
+				
+			}
+		});
+		$.when(promesaPmr).done(function (response) {
+			console.log("responsePMR",response);
+		
+			
+
+				cantidadPmrLista = response.lstObjectsDTO.length;
+				$('#idSelectIndicadorPMRProductoMetaResultadoAsociarActividad').empty();
+				
+				if(response.lstObjectsDTO.length>0 && esAlcaldia){
+					$("#idSelectIndicadorPMRProductoMetaResultadoAsociarActividad").append('<option value="">Seleccione una opción</option>');
+					response.lstObjectsDTO.forEach(element => {
+						
+					$("#idSelectIndicadorPMRProductoMetaResultadoAsociarActividad").append(new Option(element.nombreIndicador,element.idProyPmr));
+					});
+					$('#idSelectIndicadorPMRProductoMetaResultadoAsociarActividad').addClass('requeridoAsociar');
+					$('#idSelectIndicadorPMRProductoMetaResultadoAsociarActividad').attr('disabled',true);
+					$("#idSelectIndicadorPMRProductoMetaResultadoAsociarActividad").append('<option value="-1" >No aplica</option>');
+				}else{
+					
+					
+					$("#idSelectIndicadorPMRProductoMetaResultadoAsociarActividad").append('<option value="" >No aplica</option>');
+				
+					$('#idSelectIndicadorPMRProductoMetaResultadoAsociarActividad').attr('disabled',true);
+					
+					
+					$('#idSelectIndicadorPMRProductoMetaResultadoAsociarActividad').removeClass('requeridoAsociar');
+				}
+		  })
+	}
+
+	function tieneDatosGrupoEtario(tipoPoblacionAux) {
+		p2 = $('#idPaActividad').val();
+		console.log("p2: "+p2);
+		if(p2 !== "" && p2 !== null && p2 !== undefined){
+			$.ajax({
+				type: "GET",
+				url: "/Segplan/obtener-grupo-etario-por-actividad/"+p2,
+				beforeSend: function () {
+					Swal.fire({
+						title: 'Cargando...',
+						allowOutsideClick: () => !Swal.isLoading(),
+						onBeforeOpen: () => {
+							Swal.showLoading();
+						}
+					});
+				},
+				success: function (response) {
+					Swal.close();
+					console.log('Respuesta para validar si tiene grupo etario' + JSON.stringify(response.lstObjectsDTO));
+					response.lstObjectsDTO.forEach(element => {
+						if(element!==undefined){
+							Swal.fire({
+								title: "¡Información!",
+								text: "No se puede cambiar de población directa a indirecta cuando tiene información asociada",
+								confirmButtonText: 'Aceptar',
+								allowOutsideClick: () => false
+							}).then((result)=>{
+								if(result.value){
+									$("#select_tipo_de_poblacion_asociar_actividad").val(tipoPoblacionAux).trigger('change');
+								}
+							});
+						}
+					});
+				}
+			});
+		}
+	}
+
+	
+
+</script>
+

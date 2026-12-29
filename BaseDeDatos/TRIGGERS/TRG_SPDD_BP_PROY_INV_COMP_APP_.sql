@@ -1,0 +1,18 @@
+--------------------------------------------------------
+--  DDL for Trigger TRG_SPDD_BP_PROY_INV_COMP_APP_
+--------------------------------------------------------
+
+  CREATE OR REPLACE NONEDITIONABLE TRIGGER "SPDD"."TRG_SPDD_BP_PROY_INV_COMP_APP_" 
+	BEFORE INSERT 
+	ON SPDD."SPDD_BP_PROY_INV_COMP_APP" 
+	FOR EACH ROW 
+	BEGIN 
+		SELECT SPDD."SEQ_SPDD_BP_PROY_INV_COMP_APP_".NEXTVAL 
+		INTO :NEW."ID_COMP_APP" 
+		FROM DUAL; 
+	END;
+
+
+
+
+ALTER TRIGGER "SPDD"."TRG_SPDD_BP_PROY_INV_COMP_APP_" ENABLE

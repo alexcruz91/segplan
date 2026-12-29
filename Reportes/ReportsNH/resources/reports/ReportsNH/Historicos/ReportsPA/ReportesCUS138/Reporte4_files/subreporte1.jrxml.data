@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.20.0.final using JasperReports Library version 6.4.3  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="subreporte1" pageWidth="460" pageHeight="842" columnWidth="420" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="7b93a748-5284-4e56-a04b-3e1dcbc710b0">
+	<property name="com.jaspersoft.studio.unit." value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.pageHeight" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.pageWidth" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.topMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.bottomMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.leftMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.rightMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.columnWidth" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.columnSpacing" value="pixel"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="New Data Adapter "/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w1" value="279"/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w2" value="714"/>
+	<property name="ireport.jasperserver.url" value="http://10.5.49.3:8081/jasperserver/"/>
+	<property name="ireport.jasperserver.user" value="jasperadmin"/>
+	<property name="ireport.jasperserver.report.resource" value="/reports/ReportsNH/Historicos/ReportsPA/ReportesCUS138/Reporte4_files/subreporte1.jrxml"/>
+	<property name="ireport.jasperserver.reportUnit" value="/reports/ReportsNH/Historicos/ReportsPA/ReportesCUS138/Reporte4"/>
+	<parameter name="VIGENCIA" class="java.lang.Long"/>
+	<parameter name="ID_PA_INDICADOR" class="java.math.BigDecimal"/>
+	<parameter name="PLAN_APERTURA_ANTERIOR" class="java.lang.Long"/>
+	<queryString>
+		<![CDATA[SELECT DISTINCT
+ 	SPDD_PA_INDICADOR_HIS.ID_PA_INDICADOR,
+ 	SPDD_PDD_INDICADOR.ID_INDICADOR,
+ 	SPDD_PDD_MP_INDICADOR.ID_META_PROD_IND
+	|| ' '
+	||	SPDD_PDD_INDICADOR.NOMBRE indicador,
+ 	SPDD_PA_IND_SEGUIMIENTO_HIS.MAGNITUD magnitudEjecutada,
+ 	FN_PROGRAMADO_PA_INDICADOR(SPDD_PA_INDICADOR_HIS.ID_PA_INDICADOR,SPDD_PA_INDICADOR_HIS.VIGENCIA) programadoPA,
+ 	SPDD_PDD.ID_PLAN_DESARROLLO
+ 	FROM SPDD_PA_INDICADOR_HIS
+     INNER JOIN SPDD_PDD_MP_INDICADOR_ENTIDAD
+     ON SPDD_PA_INDICADOR_HIS.ID_MP_IND_ENTIDAD = SPDD_PDD_MP_INDICADOR_ENTIDAD.ID_MP_IND_ENTIDAD
+     INNER JOIN SPDD_PA_IND_SEGUIMIENTO_HIS
+     ON SPDD_PA_INDICADOR_HIS.ID_PA_INDICADOR = SPDD_PA_IND_SEGUIMIENTO_HIS.ID_PA_INDICADOR AND SPDD_PA_INDICADOR_HIS.VERSION = SPDD_PA_IND_SEGUIMIENTO_HIS.VERSION_INDICADOR 
+     INNER JOIN SPDD_ENTIDAD
+     ON SPDD_PDD_MP_INDICADOR_ENTIDAD.CODIGO_ENTIDAD = SPDD_ENTIDAD.CODIGO_ENTIDAD
+     INNER JOIN SPDD_PDD_MP_INDICADOR
+     ON SPDD_PDD_MP_INDICADOR_ENTIDAD.ID_META_PROD_IND = SPDD_PDD_MP_INDICADOR.ID_META_PROD_IND
+     INNER JOIN SPDD_PDD_INDICADOR
+     ON SPDD_PDD_MP_INDICADOR.ID_INDICADOR = SPDD_PDD_INDICADOR.ID_INDICADOR
+     INNER JOIN SPDD_PDD_META_PRODUCTO
+     ON SPDD_PDD_MP_INDICADOR.ID_META_PRODUCTO = SPDD_PDD_META_PRODUCTO.ID_META_PRODUCTO
+     INNER JOIN SPDD_PDD_META_RESULTADO
+     ON SPDD_PDD_META_PRODUCTO.ID_META_RESULTADO = SPDD_PDD_META_RESULTADO.ID_META_RESULTADO
+     INNER JOIN SPDD_PDD_NIVEL_ATRIBUTO
+     ON SPDD_PDD_META_RESULTADO.ID_PROY_ESTRATEGICO = SPDD_PDD_NIVEL_ATRIBUTO.ID_ATRIBUTO
+     INNER JOIN SPDD_PDD_NIVEL
+     ON SPDD_PDD_NIVEL_ATRIBUTO.ID_PDD_NIVEL = SPDD_PDD_NIVEL.ID_PDD_NIVEL
+     INNER JOIN SPDD_PDD
+     ON SPDD_PDD_NIVEL.ID_PLAN_DESARROLLO = SPDD_PDD.ID_PLAN_DESARROLLO
+ 	WHERE SPDD_PA_INDICADOR_HIS.VIGENCIA =$P{VIGENCIA}
+ 	AND SPDD_PA_INDICADOR_HIS.ID_LS_ESTADO_PA  = (SELECT W.VALOR FROM SPDD_REGLA_NEGOCIO_LS W WHERE W.LLAVE = 'INDICADOR_ESTADO_PA_VIG')
+ 	AND SPDD_PA_INDICADOR_HIS.ID_PA_INDICADOR = $P{ID_PA_INDICADOR}
+ 	 AND SPDD_PA_INDICADOR_HIS.ID_LS_TIPO_ANUALIZA IN (SELECT VALOR FROM SPDD_REGLA_NEGOCIO_LS ls WHERE  ls.LLAVE='MP_ENT_ANUAL_CRECI')
+ 	 AND SPDD_PA_IND_SEGUIMIENTO_HIS.MAGNITUD < SPDD_PDD_INDICADOR.MAGNITUD_LB
+ 	 AND SPDD_PA_IND_SEGUIMIENTO_HIS.VERSION = $P{PLAN_APERTURA_ANTERIOR}
+ 	 AND SPDD_PA_IND_SEGUIMIENTO.VERSION_INDICADOR_SEG = (SELECT max(is1.VERSION_INDICADOR_SEG) FROM SPDD_PA_IND_SEGUIMIENTO is1 
+ 		WHERE is1.ID_PA_INDICADOR = SPDD_PA_IND_SEGUIMIENTO.ID_PA_INDICADOR AND is1.VERSION=SPDD_PA_IND_SEGUIMIENTO.VERSION)]]>
+	</queryString>
+	<field name="ID_PA_INDICADOR" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="ID_PA_INDICADOR"/>
+		<property name="com.jaspersoft.studio.field.label" value="ID_PA_INDICADOR"/>
+	</field>
+	<field name="ID_INDICADOR" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="ID_INDICADOR"/>
+		<property name="com.jaspersoft.studio.field.label" value="ID_INDICADOR"/>
+	</field>
+	<field name="INDICADOR" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="INDICADOR"/>
+		<property name="com.jaspersoft.studio.field.label" value="INDICADOR"/>
+	</field>
+	<field name="MAGNITUDEJECUTADA" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="MAGNITUDEJECUTADA"/>
+		<property name="com.jaspersoft.studio.field.label" value="MAGNITUDEJECUTADA"/>
+	</field>
+	<field name="PROGRAMADOPA" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="PROGRAMADOPA"/>
+		<property name="com.jaspersoft.studio.field.label" value="PROGRAMADOPA"/>
+	</field>
+	<field name="ID_PLAN_DESARROLLO" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="ID_PLAN_DESARROLLO"/>
+		<property name="com.jaspersoft.studio.field.label" value="ID_PLAN_DESARROLLO"/>
+	</field>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<columnHeader>
+		<band height="50">
+			<staticText>
+				<reportElement x="0" y="0" width="460" height="20" uuid="cb348d43-f002-44f2-832f-33618fe3d40e"/>
+				<box>
+					<pen lineWidth="1.0" lineStyle="Solid" lineColor="#4494CD"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<text><![CDATA[Seguimiento Magnitud Ejecutada]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="0" y="20" width="240" height="30" uuid="5733bf5f-9da0-419a-9e8c-ebe8a46cdb98"/>
+				<box>
+					<pen lineWidth="1.0" lineStyle="Solid" lineColor="#4494CD"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<text><![CDATA[Código + Indicador]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="240" y="20" width="110" height="30" uuid="200ec8b6-7cad-4305-bca2-b67028723c91"/>
+				<box>
+					<pen lineWidth="1.0" lineStyle="Solid" lineColor="#4494CD"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<text><![CDATA[Programado Plan de Acción]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="350" y="20" width="110" height="30" uuid="d7ba703c-9921-4c5d-b084-bcb2342584e3"/>
+				<box>
+					<pen lineWidth="1.0" lineStyle="Solid" lineColor="#4494CD"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<text><![CDATA[Magnitud Ejecutada]]></text>
+			</staticText>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="20" splitType="Stretch">
+			<textField>
+				<reportElement mode="Opaque" x="0" y="0" width="240" height="20" forecolor="#000000" backcolor="#FFFFFF" uuid="6230e3e2-4fa7-40c7-beb2-d845d92352aa"/>
+				<box>
+					<pen lineWidth="1.0" lineStyle="Solid" lineColor="#4494CD"/>
+				</box>
+				<textElement textAlignment="Justified" verticalAlignment="Middle" rotation="None" markup="none">
+					<font fontName="SansSerif" size="8" isBold="false" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfEncoding="Cp1252" isPdfEmbedded="false"/>
+					<paragraph lineSpacing="Single" leftIndent="5" rightIndent="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{INDICADOR}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement mode="Opaque" x="240" y="0" width="110" height="20" forecolor="#000000" backcolor="#FFFFFF" uuid="342116d6-a9c9-4b87-8778-dd7965d0cde9"/>
+				<box>
+					<pen lineWidth="1.0" lineStyle="Solid" lineColor="#4494CD"/>
+				</box>
+				<textElement textAlignment="Justified" verticalAlignment="Middle" rotation="None" markup="none">
+					<font fontName="SansSerif" size="8" isBold="false" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfEncoding="Cp1252" isPdfEmbedded="false"/>
+					<paragraph lineSpacing="Single" leftIndent="5" rightIndent="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{PROGRAMADOPA}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement mode="Opaque" x="350" y="0" width="110" height="20" forecolor="#000000" backcolor="#FFFFFF" uuid="48bbc30f-7bad-4a8e-b006-5946fcbcc36c"/>
+				<box>
+					<pen lineWidth="1.0" lineStyle="Solid" lineColor="#4494CD"/>
+				</box>
+				<textElement textAlignment="Justified" verticalAlignment="Middle" rotation="None" markup="none">
+					<font fontName="SansSerif" size="8" isBold="false" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfEncoding="Cp1252" isPdfEmbedded="false"/>
+					<paragraph lineSpacing="Single" leftIndent="5" rightIndent="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{MAGNITUDEJECUTADA}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

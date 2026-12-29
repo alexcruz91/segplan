@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+	content="width=device-width, initial-scale=1, shrink-to-fit=no">
+</head>
+<body>
+	<form id="formEditarProyectoInscripcion" method="post">
+		<input type="hidden" id="idProyInvEdit" name="idProyInversion">
+		<input type="hidden" id="codigoEntiDistriEdit" name="codigoEntidad">
+		<input type="hidden" id="idLsSectorAlLocalEdit" name="idLsSectorAl">
+		<div class="row mt-2">
+			<div class="col-sm-12">
+				<div class="texto-archivo-plano ">Código proyecto:</div>
+			</div>
+		</div>
+		<div class="row mt-2">
+			<div class="col-sm-6">
+				<input type="text" class="form-control" readonly="readonly"
+					id="codigoProyectoInscripcionEdit" name="codigoProyecto">
+			</div>
+		</div>
+		<div class="row mt-2">
+			<div class="col-sm-12">
+				<div class="texto-archivo-plano ">Nombre del proyecto:*</div>
+			</div>
+		</div>
+		<div class="row mt-2">
+			<div class="col-sm-12">
+				<textarea class="form-control requiredInscripcionEdit" cols="3"
+					placeholder="máximo 500 caracteres"
+					id="nombreProyectoInscripcionEdit" name="nombreProyecto"></textarea>
+			</div>
+		</div>
+		<div class="row mt-2">
+			<div class="col-sm-12">
+				<div class="texto-archivo-plano ">Código BPIN:</div>
+			</div>
+		</div>
+		<div class="row mt-2">
+
+			<div class="col-sm-6">
+				<input type="text" class="form-control inputGenerico"
+					id="bpinInscripcionEdit" name="codigoBpin">
+			</div>
+		</div>
+		<div class="row mt-2">
+			<div class="col-sm-6">
+				<div class="form-group">
+					<div class="texto">
+						<div class="texto-archivo-plano ">Tipo de proyecto:*</div>
+					</div>
+					<select style="width: 100% !important" multiple="multiple"
+						class="js-example-basic-single"
+						id="tipoProyEditInscripcion" name="valorBanderaTipo">
+						<option th:each="lista : ${listTipoProyecto}"
+							th:value="${lista.argumento}" th:text="${lista.resultado}" />
+					</select> <input type="hidden" class="requiredInscripcionEdit" id="tipoProyConcatenado" name="idsTipoProy">
+				</div>
+			</div>
+			<div class="col-sm-6">
+				<div class="texto-archivo-plano ">Etapa:*</div>
+
+				<select style="width: 100% !important"
+					class="form-control select-Etapa requiredInscripcionEdit"
+					id="etapaInscripcionEdit" name="idLsEtapa">
+					<option value="">Selecccione una opción</option>
+					<option th:each="lista : ${listEtapaProyecto}"
+						th:value="${lista.idArgumento}" th:text="${lista.resultado}" />
+				</select>
+			</div>
+		</div>
+		<div class="row mt-3" style="display: none" id="seccionNombrePoaiEdit">
+			<div class="col-sm-12">
+				<div class="texto-archivo-plano " >Nombre del proyecto de POAI:</div>
+				<textarea class="form-control" cols="3" name="nombrePoai"
+					id="nombreProyectoInscripcionEditar"
+					placeholder="máximo 500 caracteres"></textarea>
+			</div>
+		</div>
+		<input type="hidden" value="0" name="bloqueo"> <br> <br>
+		<div class="float-right">
+			<a th:href="@{/consultar-proyecto-entidad/1}" id="cancelar">Cancelar</a><span>&nbsp;&nbsp;</span>
+			<button class="botonEditarInscripcion" type="submit" id="boton-modal">
+				<img src="css/img/icono-guardar.png" class="guardar"
+					alt="Icono guardar">&nbsp;&nbsp;Guardar
+			</button>
+			
+			<button class="botonEditarInscripcion" type="submit" id="boton-modal">
+				<img src="css/img/icono-guardar.png" class="guardar"
+					alt="Icono guardar">&nbsp;&nbsp;Guardar y Enviar
+			</button>
+			
+			
+		</div>
+	</form>
+</body>
+<script th:inline="javascript">
+var auxParada2 = true;
+$(document).ready(function() {
+	/*<![CDATA[*/
+	var tipoProyecto = /*[[${listTipoProyecto}]]*/;	
+	console.log(tipoProyecto)
+	var editar = /*[[${editar}]]*/;
+	/*]]>*/	
+	
+	
+	$.fn.modal.Constructor.prototype._enforceFocus = function() {};
+	$('.select-Etapa').select2({
+		language : {
+
+			noResults : function() {
+
+				return "No hay resultado";
+			},
+			searching : function() {
+
+				return "Buscando..";
+			}
+		}
+	});
+	
+	$('#tipoProyEditInscripcion').on('change', function () {
+	    var valor = $(this).val();
+	    
+	    let valor2 = valor.filter(x => x.includes('APP'));
+
+	    if (valor2.length >0 && auxParada2 == true){
+	    	 for (var j=0; j<tipoProyecto.length; j++){
+		    		if (tipoProyecto[j].argumento === valor2[0]){
+		    			var array = [tipoProyecto[j].argumento];
+		    			auxParada2 = false;
+		    			$('#tipoProyEditInscripcion').val(array).trigger('change');
+		    			concatenarProyectos(array, tipoProyecto);
+		    		}
+	    	}
+	    }else {
+		    	concatenarProyectos(valor, tipoProyecto);
+ 		    }
+	    auxParada2 = true;	
+	});
+	
+	
+	if(editar == "1"){
+	$('#nombreProyectoInscripcionEdit').change(function() {
+		var nombre = $(this).val();
+		document.getElementById("nombreProyGeneral").value = nombre;
+	});
+	$('#bpinInscripcionEdit').change(function() {
+		var nombre = $(this).val();
+		document.getElementById("nombreBpinGeneral").value = nombre;
+	});
+	$('#tipoSectorAlLocal').change(function() {
+		var id = $(this).val();
+		document.getElementById("idLsSectorAlLocalEdit").value = id;
+	});
+
+	 $('.botonEditarInscripcion').click(function () {
+		 let variables = $('.requiredInscripcionEdit');
+		   var contador = variables.length;
+		   for (var i = 0; i < variables.length; i++) {
+	   	 		if($(variables[i]).val()=='' || $(variables[i]).val()==undefined){
+	   	 		     $(variables[i]).addClass('requerido');
+	   	 	    	 $(variables[i]).next().find('.select2-selection').addClass('requerido');
+	   	 			
+	   	 			contador = contador-1;
+	   	 		}else{
+	   	 			$(variables[i]).removeClass('requerido');
+	   	 		    $(variables[i]).next().find('.select2-selection').removeClass('requerido');
+	   	 		}
+	   	 	}
+		 var nombre = document.getElementById("nombreProyectoInscripcionEdit").value;
+		 var tipo = document.getElementById("tipoProyConcatenado").value;
+		 var etapa = document.getElementById("etapaInscripcionEdit").value;
+		 if (nombre === "" || tipo === "" || etapa === ""){
+			 Swal.fire({
+			        title:"¡Advertencia!",
+				    text: "Existen campos obligatorios que no se han registrado",
+			        icon: "warning",
+			        confirmButtonText: 'Aceptar',
+			        allowOutsideClick: () => false
+		   })
+		    return false;
+		 }
+	  });
+	
+
+	//llenar lista tipo Proyecto
+	
+	$(document).on('submit', '#formEditarProyectoInscripcion', function (e) {
+		
+	   	 e.preventDefault();
+	        var data = $(this).serialize();
+	        var mensajeRespuesta = "";
+	        // AJAX.
+	        $.ajax({
+	            type: 'POST',
+	            url: '/Segplan/'+'editarIdentificacionProyecto',
+	            data: data,
+	            beforeSend: function () {
+	                Swal.fire({
+	                    title: 'Cargando...',
+	                    position: 'top',
+	                    allowOutsideClick: () => !Swal.isLoading(),
+	                    onBeforeOpen: () => {
+	                        Swal.showLoading();
+	                    }
+	                });
+	            },
+	            success: function (data) {
+	                Swal.close();
+	                mensajeRespuesta = data.msgRespuesta;
+	      
+	            },
+	            error: function () {
+	                Swal.close();
+                 },         
+	            complete: function () {
+	                        Swal.close();
+	                      
+	                        Swal.fire({
+	    	 			        title:"¡Información!",
+	    	 				    text: mensajeRespuesta,
+	    	 			        icon: "warning",
+	    	 			        confirmButtonText: 'Aceptar',
+	    	 			        allowOutsideClick: () => false
+	    	 		       }).then((result) => {
+		    	 				  if (result.value) {
+		    	 						$('#idTab001').removeClass('is-active');
+		    	 					    $('#idTab002').addClass('is-active');
+		    	 					    $('#tab01').hide();
+		    	 					    $('#tab02').show();
+		    	 					    $("#idTab002").trigger("click");
+				    			}
+				    			})
+	                    }
+	             });
+	        return false;
+		});
+	}
+	
+});
+function concatenarProyectos(valor,tipoProyecto){
+	    var concatenar = "";
+	    document.getElementById("tipoProyConcatenado").value = concatenar;
+	    for (var i=0; i< valor.length; i++){
+	    	for (var j = 0; j < tipoProyecto.length; j++){
+	            if (tipoProyecto[j].argumento === valor[i]){
+	  		       concatenar += tipoProyecto[j].idArgumento +";";
+	  		       document.getElementById("tipoProyConcatenado").value = concatenar;
+	            }    		
+	     }
+	    }
+    
+}
+</script>
+<script type="text/javascript" th:src="@{/js/dist/bundle.min.js}"></script>
+</html>

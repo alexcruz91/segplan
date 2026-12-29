@@ -1,0 +1,5 @@
+--------------------------------------------------------
+--  DDL for Index I1935ID_GEO_UBIC_A
+--------------------------------------------------------
+
+  CREATE INDEX "SPDD"."I1935ID_GEO_UBIC_A" ON "SPDD"."A93" ("ID_GEO_UBIC_PL") PCTFREE 10 INITRANS 4 MAXTRANS 255 COMPUTE STATISTICS NOLOGGING  STORAGE( INITIAL 65536 NEXT 1048576 MAXEXTENTS 2147483645) TABLESPACE "USERS"

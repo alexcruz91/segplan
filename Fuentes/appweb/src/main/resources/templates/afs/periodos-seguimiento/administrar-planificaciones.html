@@ -1,0 +1,692 @@
+<!DOCTYPE html> 
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<meta charset="UTF-8">
+
+<head th:include="/header :: headFragment">
+<meta name="viewport"
+	content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<title id="pageTitle">Administrar planificaciones</title>
+</head>
+<link rel="stylesheet" type="text/css" th:href="@{/css/pa/programacion.css}">
+<link th:href="@{/css/modal/select2.css}" rel="stylesheet">
+<link rel="stylesheet" type="text/css" th:href="@{/css/afs/listas.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/ip/arbol-ce.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/ip/modal.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/modal/modal.css}">
+<link rel="stylesheet" type="text/css"
+    th:href="@{/css/filtros/yadcf-programa-gobierno.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/filtros/yadcf-consultar-todos.css}">
+<script
+	src="js/ext/select2.min.js"></script>
+	<script type="text/javascript" th:src="@{/js/src/metodos-validacion-moneda.js}"></script>
+<link rel="stylesheet" th:href="@{/css/ext/jquery-ui.min.css}" />
+<body>
+
+	<header th:replace="/home:: header"></header>
+
+	<nav aria-label="breadcrumb">
+		<ul class="breadcrumb" id="migas">
+			<li class="breadcrumb-item"><em class="fa fa-home">&nbsp;&nbsp;|&nbsp;&nbsp;</em>Administración funcional</li>
+			<li class="breadcrumb-item " aria-current="page">Periodos de seguimiento</li>
+			<li class="breadcrumb-item active" aria-current="page" id="act">Administrar planificaciones</li>
+		</ul>
+	</nav>
+	<br>
+	
+	<div class="form-container3">
+				
+		<div class="abs-center m">
+			<span>Planificación plan de acción</span><br>
+		</div>
+		<div class="hr-1"></div>	
+		
+		<div class="row mt-2">
+				<div class="col-sm-1">
+						<div class="float-left mr-2">
+							<button class="boton-agregar mt-1" type="button" data-toggle="modal" id="btnAgregarPlanificacion"
+								onclick="agregarNuevaPlanificacion()"><img src="css/img/icono-agregar.png" class="agregar"
+									alt="Icono agregar">Agregar
+							</button>
+						</div>
+				</div>
+		</div>
+		<br>
+			
+		<div class="table-responsive">
+				<div class="col-sm-12">
+					
+							<table class="table-striped dtabla-hover-aux-tablas-dtabla"
+								id="tablaPlanificacionPA" style="width: 100%">
+					<caption>
+						<div class="hr-2"></div>
+					</caption>
+				<thead>
+			
+					<tr>
+					
+						<th class="color-head text-nowrap">Vigencia<br></th>
+						<th class="color-head text-nowrap">Plan de desarrollo<br></th>
+						<th class="color-head text-nowrap">Tipo de plan<br></th>
+						<th class="color-head text-nowrap">Tipo proceso<br></th>
+						<th class="color-head text-nowrap">Fecha de reporte<br></th>
+						<th class="color-head text-nowrap"><div class="subir">Acciones</div>
+						<br></th>
+					</tr>
+				</thead>
+				<tbody>
+			</tbody>
+
+		</table>
+	</div>
+</div>
+	
+	<br><br>
+		</div>
+		<br>
+		<br>
+		
+		<div
+	th:include="afs/periodos-seguimiento/modales/modal-agregar-nueva-planificacion.html"></div>
+	<footer th:replace="/home:: footer"></footer>
+</body>
+	<script th:inline="javascript">
+	let valorProcesoModificar = "";
+	let validacionAgregarModificar = 0;
+	let tienePermisosCrearPlanificacion = false;
+	let tienePermisosModificarPlanificacion = false;
+	let pddVigenteReal = "";
+	let valorSelectPDD = "";
+// function estadoValidacionEntidades(){
+// 	var checkbox =document.getElementById("idCheckTareaPrimerNivel");
+	
+// 		this.window.open("/Segplan/estado-validacion", "_blank");
+// 		this.close();
+
+// 	}
+	function agregarNuevaPlanificacion(){
+		
+		validacionAgregarModificar = 0;
+		document.getElementById("titulo-planificacion").innerHTML = "Nueva Planificación";
+		limpiarRequeridoYCampos();
+		obtenerConsecutivo();
+		limpiarSelect('select_tipoProceso')
+		$('#select_tipoProceso').attr('disabled',false);
+		$('#select_planDesarollo').attr('disabled',false);
+		$('#select_tipo').attr('disabled',false);
+		// $("#select_tipoProceso").empty();
+		// 				let newOption = new Option("Seleccione una opción", "", false, false);
+		// 				$("#select_tipoProceso").append(newOption);
+		$('#modalAgregarNuevaPlanificacion').modal('show');
+		$("#select_planDesarollo option").each(function()
+		{
+			if($(this).val()==pddVigenteReal.idPlanDesarrollo || $(this).val() == ""){
+				$(this).attr("disabled",false);
+			}else{
+				$(this).attr("disabled",true);
+			}
+		});
+	}
+
+	
+	
+	  $(document).ready(function () {
+
+	        $.fn.modal.Constructor.prototype._enforceFocus = function () { };
+	        $('.js-example-basic-single').select2({
+	            //minimumResultsForSearch: Infinity
+	            //dropdownParent : $('#editarEquipamientoModal'),
+	            language: {
+
+	                noResults: function () {
+
+	                    return "No hay resultado";
+	                },
+	                searching: function () {
+
+	                    return "Buscando..";
+	                }
+	            }
+
+	        });
+
+		  /*<![CDATA[*/
+		  	tienePermisosCrearPlanificacion = /*[[${tienePermisosCrearPlanificacion}]]*/;
+		  	tienePermisosModificarPlanificacion = /*[[${tienePermisosModificarPlanificacion}]]*/;
+            pddVigenteReal = /*[[${pddVigenteReal}]]*/;
+		  /*]]>*/
+
+			tablaPlanificacionPaRende();
+			llamadoSubmits();
+
+			if(tienePermisosCrearPlanificacion){
+				$('#btnAgregarPlanificacion').attr('disabled',false);
+			}else{
+				$('#btnAgregarPlanificacion').attr('disabled',true);
+			}
+		});
+
+
+		//Aqui da inicio al cargado de la tabla por filtrado de back
+		let tablePlanificacionPlanDeAccion;
+		function tablaPlanificacionPaRende() {
+		
+		
+		'use strict';
+		tablePlanificacionPlanDeAccion = $('#tablaPlanificacionPA').DataTable({
+			"destroy": true,
+			"order": [ 4, 'desc' ],
+			"colReorder": true,
+			"processing": true,
+			"serverSide": true,
+			"lengthChange": true,
+			"searching": true,
+			"ordering": true,
+			"info": true,
+			"autoWidth": true,
+			"lengthMenu": [[5, 10, 25, 50, -1], [ 5, 10, 25, 50, "Todos" ] ],
+			"pageLength": 5,
+
+			"language": {
+				"processing" : 'Cargando...',
+				"info": '<div class="formato">_END_ de _TOTAL_ registros</div>',
+				"infoEmpty": '<div class="formato">0 de 0.</div>',
+				"infoFiltered": "(filtrados de un total de _MAX_ registros)",
+				"zeroRecords": "No se han encontrado coincidencias.",
+				"responsive": true,
+				"paginate": {
+					"first": '<img src="css/img/icono-flecha-doble-izquierda.png" class="flecha-paginador">',
+					"last": '<img src="css/img/icono-flecha-doble-derecha.png" class="flecha-paginador">',
+					"next": '<img src="css/img/icono-flecha-derecha.png" class="flecha-paginador">',
+					"previous": '<img src="css/img/icono-flecha-izquierda.png" class="flecha-paginador">'
+				},
+				"lengthMenu": "_MENU_",
+			},
+			"pagingType": "full_numbers",
+			"dom": "<'row'<'col-sm-5 col-md-12'>>" +
+				"<'row'<'col-sm-8 col-md-12'tr>>" +
+				"<'row'<'col-sm-8 col-md-6'><'col-sm-2 col-md-1'l><'col-sm-1 col-md-2'i><'col-sm-1 col-md-3'p>>",
+			"ajax": {
+				"url": "/Segplan/administrar-planificaciones-tabla-planificacion",
+				"type": "POST"
+			},
+			"columns": [
+				{ data: "vigencia",
+				  className: "derechaPresupuesto" 
+				},
+				{ data: "nombrePlanDesarrollo" },
+				{ data: "resultadoLsTipoPlan" },
+				{ data: "resultadoLsProceso" },
+				{ data: "fechaReporte" },
+				{
+					"render": function (param1,param2,row) {
+
+				let proceso = row.idLsProceso;
+						if(proceso !== procesoSeguimiento){
+							if(tienePermisosModificarPlanificacion){
+								return `<div class="centrar-acciones">
+									<button id="idEditarNuevaPlanificacion" class="boton-editar-eliminar-anualizacion-ubicacion claseeditarplanificacion">
+										<img src="css/img/icono-1-azul.png" class="editar" alt="Icono editar">
+									</button>
+									<button id="btnAperturaCierre" type="submit" class="candado-planificacion claseCandado">
+										<img src="css/img/candado-abierto.png" class="icono-candado" alt="Icono candado-abierto">
+									</button>
+								</div>`
+							}else{
+								return `<div class="centrar-acciones">
+									<button id="idEditarNuevaPlanificacion" disabled class="boton-editar-eliminar-anualizacion-ubicacion claseeditarplanificacion">
+										<img src="css/img/icono-1-azul.png" class="editar" alt="Icono editar">
+									</button>
+									<button id="btnAperturaCierre" disabled type="submit" class="candado-planificacion claseCandado">
+										<img src="css/img/candado-abierto.png" class="icono-candado" alt="Icono candado-abierto">
+									</button>
+								</div>`
+							}
+						}else{
+							if(tienePermisosModificarPlanificacion){
+								return `<div class="centrar-acciones">
+									<button id="idEditarNuevaPlanificacion" class="boton-editar-eliminar-anualizacion-ubicacion claseeditarplanificacion">
+										<img src="css/img/icono-1-azul.png" class="editar" alt="Icono editar">
+									</button>
+										<button id="btnvalidacion" type="submit" class="ver claseCheck">
+											<input type="checkbox" class="check" id="idCheckTareaPrimerNivel">
+										</button>
+								</div>`
+							}else{
+								return `<div class="centrar-acciones">
+									<button id="idEditarNuevaPlanificacion" disabled class="boton-editar-eliminar-anualizacion-ubicacion claseeditarplanificacion">
+										<img src="css/img/icono-1-azul.png" class="editar" alt="Icono editar">
+									</button>
+										<button id="btnvalidacion" disabled type="submit" class="ver claseCheck">
+											<input type="checkbox" disabled class="check" id="idCheckTareaPrimerNivel">
+										</button>
+								</div>`
+							}
+						}
+							
+					}, "orderable": false, className: "icon centrarIconosTablas"
+				}
+			],
+
+		});
+
+		yadcf.init(tablePlanificacionPlanDeAccion, [{
+			column_number: 0,
+			filter_type: "text",
+			filter_reset_button_text: false,
+			filter_delay: 500
+		}, {
+			column_number: 1,
+			filter_type: "text",
+			filter_reset_button_text: false,
+			filter_delay: 500
+		}, {
+			column_number: 2,
+			filter_type: "text",
+			filter_reset_button_text: false,
+			filter_delay: 500
+		}, {
+			column_number: 3,
+			filter_type: "text",
+			filter_reset_button_text: false,
+			filter_delay: 500
+		}, {
+			column_number: 4,
+			filter_type : "date",
+			filter_reset_button_text : "X",
+			filter_reset_button_date : true,
+			filter_delay : 500,
+		}
+		]);
+
+		 $('div.dataTables_length select').addClass("formato-2");
+
+			$('.yadcf-filter-date').attr('readonly', true);
+
+		// // permite accion de seleccion
+		// //seleccionarMetaProducto("#dtablaMetaProducto tbody", tableMetaProducto);
+		 // permite accion de editar una planificacion
+		 editarPlanificacion("#tablaPlanificacionPA tbody", tablePlanificacionPlanDeAccion);
+		 //permite la seleccion del check o del candado para pasar a los cus siguientes
+		 datosPlanificacioncheck("#tablaPlanificacionPA tbody", tablePlanificacionPlanDeAccion);
+		
+		//  $('#dtablaMetaProducto tbody').on('mouseover','tr',function(){
+	 	//  	    $(this).find('.icon').find('.edit').find('.edita').attr("src","css/img/editar-rollover.png");
+	 	//  	    $(this).find('.icon').find('.delete').find('.elimina').attr("src","css/img/eliminar-rollover.png");
+	 	//  });
+	 	//  $('#dtablaMetaProducto tbody').on('mouseleave','tr',function(){
+	 	//  	    $(this).find('.icon').find('.edit').find('.edita').attr("src","css/img/icono-1-azul.png") ;
+	 	//  	    $(this).find('.icon').find('.delete').find('.elimina').attr("src","css/img/icono-eliminar.png");
+	 	//  });
+                $("#tablaPlanificacionPA_wrapper").css("width","99%");
+	}
+
+
+	function datosPlanificacioncheck(tbody, table){
+		$(tbody).on(
+			"click",
+			"button.claseCheck",
+			function (e) {
+				e.stopPropagation();
+				
+				var data = table.row($(this).parents("tr")).data();
+				console.log(data);
+				//window.open("/Segplan/estado-validacion/"+data.idPlanificacion, "_blank");
+				window.location.href = "/Segplan/estado-validacion/"+data.idPlanificacion+"/"+data.idLsTipoPlan+"/"+data.pertenecePlanVigente;
+
+			});
+
+			$(tbody).on(
+			"click",
+			"button.claseCandado",
+			function (e) {
+				e.stopPropagation();
+				
+				var data = table.row($(this).parents("tr")).data();
+				console.log(data);
+				//window.open("/Segplan/estado-apertura-cierre/"+data.idPlanificacion, "_blank");
+				window.location.href = "/Segplan/estado-apertura-cierre/"+data.idPlanificacion+"/"+data.idLsTipoPlan+"/"+data.pertenecePlanVigente;
+
+			});
+
+	}
+
+	function llamadoSubmits(){
+
+	
+		$(document).on('submit', '#formAgregarPlanificacion', function (e) {
+				e.preventDefault();
+				let validadorFinal = validadorCamposRequeridos();
+				let validadorHora = validadorHoraTotalSubmit();
+				let variableMirar = $("#select_planDesarollo").val()
+				validadorSelectsPlanificacion();
+				if(!validarVigenciaYFechaReporte()){
+					Swal.fire({
+						title: "¡Información!",
+						text: "Debe coincidir el año de fecha reporte con el año vigencia",
+						confirmButtonText: 'Aceptar',
+						allowOutsideClick: () => false
+					});
+				}else if(validadorFinal && validadorHora){
+					let data = $(this).serialize();
+					var datos = $('.camposObligatoriosPlanificacion');
+					for (var i = 0; i < datos.length; i++) {
+						$(datos[i]).removeClass('requerido');
+					}
+
+					$('#select_planDesarollo').next().find('.select2-selection').removeClass('requerido');
+					$('#select_tipo').next().find('.select2-selection').removeClass('requerido');
+					$('#select_tipoProceso').next().find('.select2-selection').removeClass('requerido');
+					$('#select_vigencia').next().find('.select2-selection').removeClass('requerido');
+					$('#select_tipoSeguimiento').next().find('.select2-selection').removeClass('requerido');
+					$.ajax({
+						type: "POST",
+						url: "/Segplan/registrar_planificacion",
+						data: data,
+						beforeSend: function () {
+							Swal.fire({
+								title: 'Cargando...',
+								position: 'top',
+								allowOutsideClick: () => !Swal.isLoading(),
+								onBeforeOpen: () => {
+									Swal.showLoading();
+								}
+							});
+						}, success: function (response) {
+							Swal.close();
+							if (response.codigoRespuesta === 200) {
+
+								Swal.fire({
+									title: "¡Información!",
+									text: response.msgRespuesta,
+									confirmButtonText: 'Aceptar',
+									allowOutsideClick: () => false
+								});
+
+								$('#modalAgregarNuevaPlanificacion').modal('hide');
+								$('#tablaPlanificacionPA').DataTable().clear();
+								$('#tablaPlanificacionPA').empty();
+								tablaPlanificacionPaRende();
+							} else {
+								if(response.camposErrorPlanificacion != null){
+									response.camposErrorPlanificacion.forEach(element => {
+										$('#'+element).addClass('requerido');
+									});
+								}
+								Swal.fire({
+									title: "¡Información!",
+									text: response.msgRespuesta,
+									confirmButtonText: 'Aceptar',
+									allowOutsideClick: () => false
+								});
+
+							}
+						}
+					});
+			}else{
+				Swal.fire({
+					title: "¡Información!",
+					text: "Existen campos obligatorios que no se han registrado",
+					confirmButtonText: 'Aceptar',
+					allowOutsideClick: () => false
+				});
+			}
+			});
+	}
+
+	function editarPlanificacion(tbody, table) {
+		$(tbody).on(
+			"click",
+			"button.claseeditarplanificacion ",
+			function (e) {
+				e.stopPropagation();
+				$("#select_planDesarollo option").each(function()
+				{
+					$(this).attr("disabled",false);
+				});
+				var data = table.row($(this).parents("tr")).data();
+				console.log(data);
+				console.log("Aqui seteo los campos en el modal")
+				limpiarRequeridoYCampos();
+				validacionAgregarModificar = 1;
+				$('#idPlanificacion').val(data.idPlanificacion);
+				$('#select_planDesarollo').val(data.idPlanDesarrollo).trigger('change');
+				$('#select_tipo').val(data.idLsTipoPlan).trigger('change');
+				$('#select_tipoProceso').val(data.idLsProceso).trigger('change');
+				valorProcesoModificar = data.idLsProceso
+				$('#fechaReporte').val(setSplitFecha(data.fechaReporte));		
+				$('#select_vigencia').val(data.vigencia).trigger('change');
+
+				$('#idConsecutivo').val(data.consecutivo);
+				$('#fechaDeInicioEAL').val(setSplitFecha(data.fechaInicioEal));
+				$('#horaInicialEAL').val(data.horaInicioEal);
+				$('#fechaFinalEAL').val(setSplitFecha(data.fechaFinalEal));
+				$('#horaFinalEal').val(data.horaFinalEal);
+				$('#alertaMedia').val(data.alMediaEal);
+				$('#alertaAlta').val(data.alAltaEal);
+
+				$('#fechaDeInicioSDP').val(setSplitFecha(data.fechaInicioSdp));
+				$('#horaInicialSDP').val(data.horaInicioSdp);
+				$('#fechaFinalSDP').val(setSplitFecha(data.fechaFinalSdp));
+				$('#horaFinalSDP').val(data.horaFinalSdp);
+
+				if(data.fechaInicioN2 != null){
+					$('#fechaDeInicioN2').val(setSplitFecha(data.fechaInicioN2));
+					$('#horaInicialN2').val(data.horaInicioN2);
+					$('#fechaFinalN2').val(setSplitFecha(data.fechaFinN2));
+					$('#horaFinalN2').val(data.horaFinN2);
+					$('#alertaMediaN2').val(data.alMediaN2);
+					$('#alertaAltaN2').val(data.alAltaN2);
+				}
+				$('#limiteDevoEntidadMin').val(data.limiteDevolucion);
+				$('#idlimiteDevoEntidadMin2').val(data.limiteDevolucion);
+
+				$('#select_tipoSeguimiento').val(data.idLsTipoSeguimiento).trigger('change');
+
+				$('#idObservaciones').val(data.observaciones);
+				$('#idDescripcion').val(data.descripcion);
+
+				valorSelectPDD = data.idPlanDesarrollo;
+				valorSelectPDDAux = data.idPlanDesarrollo;
+				valorSelectTipoPlan = $('#select_tipo').val();
+				valorSelectTipoProceso = $('#select_tipoProceso').val();
+				valorFechaReporte = $('#fechaReporte').val();
+				valorVigencia = $('#select_vigencia').val();
+				valorFechaInicialEAL = $('#fechaDeInicioEAL').val();
+				valorHoraInicialEAL = $('#horaInicialEAL').val();
+				valorFechaFinalEAL = $('#horaFinalEal').val();
+				valorFechaInicioSDP = $('#fechaDeInicioSDP').val();
+				valorHoraInicioSDP = $('#horaInicialSDP').val();
+				valorFechaFinalSDP = $('#fechaFinalSDP').val();
+				valorFechaInicioN2 = $('#fechaDeInicioN2').val();
+				valorHoraInicioN2 = $('#horaInicialN2').val();
+				valorFechaFinalN2 = $('#fechaFinalN2').val();
+
+				if(valorProcesoModificar == procesoProgramacion){
+					$('#select_tipoProceso').attr('disabled',true);
+					$('#select_planDesarollo').attr('disabled',true);
+					$('#select_tipo').attr('disabled',true);
+				}else{
+					$('#select_tipoProceso').attr('disabled',false);
+					$('#select_planDesarollo').attr('disabled',false);
+					$('#select_tipo').attr('disabled',false);
+				}
+				document.getElementById("titulo-planificacion").innerHTML = "Editar Planificación";
+				if(data.pertenecePlanVigente){
+					$('.agregarPlanificacion').attr('disabled',false);
+				}else{
+					$('.agregarPlanificacion').attr('disabled',true);
+				}
+				$('#modalAgregarNuevaPlanificacion').modal('show');
+				validadorOrdenCampos2();
+
+			});
+	}
+
+
+
+	function validadorCamposRequeridos(){
+		var datos = $('.camposObligatoriosPlanificacion');
+			 var bandera = true;
+			 for (var i = 0; i < datos.length; i++) {
+				if($(datos[i]).val()=='' || $(datos[i]).val()==undefined){
+					$(datos[i]).addClass('requerido');
+					bandera=false;
+				}else{
+					$(datos[i]).removeClass('requerido');
+				}
+			}
+			return bandera;
+	}
+
+	function validadorSelectsPlanificacion(){
+		let selected_plan_pdd = $('#select_planDesarollo').val();
+		let selected_tipo_planifica = $('#select_tipo').val();
+		let selected_tipo_proceso = $('#select_tipoProceso').val();
+		let selected_vigencia = $('#select_vigencia').val();
+		let selected_tipo_seguimiento = $('#select_tipoSeguimiento').val();
+
+		if (selected_plan_pdd=='' && $('#select_planDesarollo').hasClass('camposObligatoriosPlanificacion')) {
+			$('#select_planDesarollo').next().find('.select2-selection').addClass('requerido');
+			
+		}else{
+			$('#select_planDesarollo').next().find('.select2-selection').removeClass('requerido');
+		}
+
+		if (selected_tipo_planifica=='' && $('#select_tipo').hasClass('camposObligatoriosPlanificacion')) {
+			$('#select_tipo').next().find('.select2-selection').addClass('requerido');
+			
+		}else{
+			$('#select_tipo').next().find('.select2-selection').removeClass('requerido');
+		}
+
+		if (selected_tipo_proceso=='' && $('#select_tipoProceso').hasClass('camposObligatoriosPlanificacion')) {
+			$('#select_tipoProceso').next().find('.select2-selection').addClass('requerido');
+			
+		}else{
+			$('#select_tipoProceso').next().find('.select2-selection').removeClass('requerido');
+		}
+
+		if (selected_vigencia=='' && $('#select_vigencia').hasClass('camposObligatoriosPlanificacion')) {
+			$('#select_vigencia').next().find('.select2-selection').addClass('requerido');
+			
+		}else{
+			$('#select_vigencia').next().find('.select2-selection').removeClass('requerido');
+		}
+
+		if (selected_tipo_seguimiento=='' && $('#select_tipoSeguimiento').hasClass('camposObligatoriosPlanificacion')) {
+			$('#select_tipoSeguimiento').next().find('.select2-selection').addClass('requerido');
+			
+		}else{
+			$('#select_tipoSeguimiento').next().find('.select2-selection').removeClass('requerido');
+		}
+
+	}
+
+	function limpiarRequeridoYCampos() {
+
+		valorSelectPDD = "";
+		valorSelectPDDAux = "";
+		valorSelectTipoPlan = "";
+		valorSelectTipoProceso = "";
+		valorFechaReporte = "";
+		valorVigencia = "";
+		valorFechaInicialEAL = "";
+		valorHoraInicialEAL = "";
+		valorFechaFinalEAL = "";
+		valorFechaInicioSDP = "";
+		valorHoraInicioSDP = "";
+		valorFechaFinalSDP = "";
+		valorFechaInicioN2 = "";
+		valorHoraInicioN2 = "";
+		valorFechaFinalN2 = "";
+
+		var datos = $('.camposObligatoriosPlanificacion');
+			 for (var i = 0; i < datos.length; i++) {
+					$(datos[i]).removeClass('requerido');
+			}
+		
+		$('#select_planDesarollo').next().find('.select2-selection').removeClass('requerido');
+		$('#select_tipo').next().find('.select2-selection').removeClass('requerido');
+		$('#select_tipoProceso').next().find('.select2-selection').removeClass('requerido');
+		$('#select_vigencia').next().find('.select2-selection').removeClass('requerido');
+		$('#select_tipoSeguimiento').next().find('.select2-selection').removeClass('requerido');
+
+//------------------------------------------------------------------------------------
+		$('#idPlanificacion').val("");
+		$('#select_planDesarollo').val("").trigger('change');
+		$('#select_tipo').val("").trigger('change');
+		$('#select_tipoProceso').val("").trigger('change');
+		$('#fechaReporte').val("");
+		$('#select_vigencia').val("").trigger('change');
+		$('#idConsecutivo').val("");
+
+		$('#fechaDeInicioEAL').val("");
+		$('#horaInicialEAL').val("");
+		$('#fechaFinalEAL').val("");
+		$('#horaFinalEal').val("");
+		$('#alertaMedia').val("");
+		$('#alertaAlta').val("");
+
+		$('#fechaDeInicioSDP').val("");
+		$('#horaInicialSDP').val("");
+		$('#fechaFinalSDP').val("");
+		$('#horaFinalSDP').val("");
+
+		$('#fechaDeInicioN2').val("");
+		$('#horaInicialN2').val("");
+		$('#fechaFinalN2').val("");
+		$('#horaFinalN2').val("");
+		$('#alertaMediaN2').val("");
+		$('#alertaAltaN2').val("");
+		$('#limiteDevoEntidadMin').val("");
+
+		$('#select_tipoSeguimiento').val("").trigger('change');
+
+		$('#idObservaciones').val("");
+		$('#idDescripcion').val("");
+		
+	}
+
+	function setSplitFecha(fecha) {
+		let fechaFinal = "";
+		let aregloFecha;
+		if(fecha != null && fecha != ""){
+			arregloFecha = fecha.split("/");
+			fechaFinal = arregloFecha[2] + "-" + arregloFecha[1] + "-" + arregloFecha[0];
+		}
+		return fechaFinal;
+
+	}
+
+	function obtenerConsecutivo(){
+		$.ajax({
+             type: 'GET',
+             url: '/Segplan/'+'obtener-consecutivo-planificacion',
+             beforeSend: function () {
+                 Swal.fire({
+                     title: 'Cargando...',
+                     position: 'top',
+                     allowOutsideClick: () => !Swal.isLoading(),
+                     onBeforeOpen: () => {
+                         Swal.showLoading();
+                     }
+                 });
+             },
+
+             success: function (data) {
+				 Swal.close();
+				 $('#idConsecutivo').val(data.consecutivo); 
+             }
+            });
+	}
+
+	function limpiarSelect(idSelect) {
+	$(idSelect).empty();
+	let select = document.getElementById(idSelect);
+	select.innerHTML = '<option value="">Seleccione una opcion</option>'
+	}
+
+	</script>
+	<script type="text/javascript" th:src="@{/js/src/jquery.dataTables.yadcf.js}"></script>
+</body>
+</html>

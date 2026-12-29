@@ -1,0 +1,1147 @@
+	<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+	content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<link rel="stylesheet" type="text/css"
+	th:href="@{/css/pa/programacion.css}">
+</head>
+<body>
+
+	<div>
+		<div class="texto-archivo-plano mt-3">
+			<label>Cronograma de tareas (Desagregadas y cuyos estado NO
+				sea congelado)</label>
+		</div>
+		<div class="table-responsive" style="overflow: hidden">
+			<div class="row md-3">
+				<div class="col-sm-12">
+
+					<table class="table-striped dtabla-hover-aux-tablas-dtabla"
+						id="dtablaCronogramaTareas" style="width: 174%">
+						<caption>
+							<div class="hr-2"></div>
+						</caption>
+						<thead>
+							<tr>
+
+								<th  class="color-head text-nowrap">Código<br></th>
+								<th  class="color-head text-nowrap">Descripción<br></th>
+								<th  class="color-head text-nowrap">Ponderación<br></th>
+								<th  class="color-head text-nowrap">Estado<br></th>
+								<th  class="color-head text-nowrap">Hito<br></th>
+								<th  class="color-head text-nowrap">idTarea<br></th>
+							</tr>
+						</thead>
+						<tbody>
+						</tbody>
+
+					</table>
+				</div>
+			</div>
+		</div>
+	</div>
+
+
+
+
+	<div>
+		<div class="col-sm-0">
+			<div class="texto-archivo-plano mt-3">
+				<label>Programación Cronograma de Tareas</label>
+			</div>
+		</div>
+
+
+
+		<div class="col-sm-0">
+			<div class="float-left mr-2">
+				<button th:if="${autorizadoEditar}" class="boton-agregar mt-1" type="button" id="btnModalAgregarCronograma"
+					onclick="agregarCronogramaDeTareas()" disabled="disabled">
+					<img src="css/img/icono-agregar.png" class="agregar"
+						alt="Icono agregar">Agregar
+				</button>
+			</div>
+		</div>
+
+
+		<br>
+		<br>
+		<br>
+
+		<div class="table-responsive">
+			<div class="row md-3">
+				<div class="col-sm-12">
+
+					<table class="table-striped dtabla-hover-aux-tablas-dtabla"
+						id="dtablaProgramaCronograma" style="width: 200%">
+						<caption>
+							<div class="hr-2"></div>
+						</caption>
+						<thead>
+							<tr>
+								<th class="color-head text-nowrap">Vigencia<br></th>
+								<th class="color-head text-nowrap">Enero<br></th>
+								<th class="color-head text-nowrap">Febrero<br></th>
+								<th class="color-head text-nowrap">Marzo<br></th>
+								<th class="color-head text-nowrap">Abril<br></th>
+								<th class="color-head text-nowrap">Mayo<br></th>
+								<th class="color-head text-nowrap">Junio<br></th>
+								<th class="color-head text-nowrap">Julio<br></th>
+								<th class="color-head text-nowrap">Agosto<br></th>
+								<th class="color-head text-nowrap">Septiembre<br></th>
+								<th class="color-head text-nowrap">Octubre<br></th>
+								<th class="color-head text-nowrap">Noviembre<br></th>
+								<th class="color-head text-nowrap">Diciembre<br></th>
+								<th class="color-head text-nowrap">Subtotal<br></th>
+								<th class="color-head"><button th:if="${autorizadoEditar}" disabled="disabled"
+										href="" type="button" id="buttonEditarMP" 
+										 class="edit btnEditarCronograma" onclick="editarCronogramaDeTareas()">
+										<img src="css/img/icono-1-azul.png" class="editar">
+									</button><br></th>
+							</tr>
+						</thead>
+						<tbody>
+						</tbody>
+						<tfoot>
+							<tr class="total" id="footTablaTotalesTd">
+								<td colspan="13"><div class="total_2">Total</div></td>
+     							<td id="contaAsigna">0</td>
+								<td colspan="1"></td>
+							</tr>
+						</tfoot>
+
+					</table>
+				</div>
+			</div>
+		</div>
+	</div>
+	<br>
+	<div
+		th:include="pa/programacion/programacion-cronograma/componentes/modales/modal-programacion-cronograma-de-tareas.html"></div>
+		<div
+		th:include="pa/programacion/programacion-cronograma/componentes/modales/modal-programacion-cronograma-de-tareas-editar.html"></div>
+
+</body>
+<script th:inline="javascript">
+
+let total = 0;
+let stringValoresVigencia1;
+let stringValoresVigencia2;
+let stringValoresVigencia3;
+let stringValoresVigencia4;
+let stringValoresVigencia5;
+let stringTotal;
+let idPlanVariableGlobal;
+let vigenciaVariableGlobal;
+let VIGENCIA_FECHA_MES;
+let VIGENCIA_FECHA_ANIO;
+    function editarCronogramaDeTareas(){
+
+		if((esAdmin || tienePermisosModificarDatos) && tieneGestionCrudHabilitada){
+			if (idLsEstadoPlanGlobal == idLsEstadoPddVi || idLsEstadoPlanGlobal == idLsEstadoPdlVi ){
+				$("#idTotalEdit").val("");
+				$("#cronogramaInputsEdit").empty()
+				let contenido = "";
+				contenido += '<div class="modal-programacion-cronograma">'+
+						'<div><div class="texto-archivo-plano mt-2 input-2"><label>Vigencia</label></div></div>'+
+						'<div><div class="texto-archivo-plano mt-2 input-2"><label>Enero</label></div></div>'+
+						'<div><div class="texto-archivo-plano mt-2 input-2"><label>Febrero</label></div></div>'+
+						'<div><div class="texto-archivo-plano mt-2 input-2"><label>Marzo</label></div></div>'+
+						'<div><div class="texto-archivo-plano mt-2 input-2"><label>Abril</label></div></div>'+
+						'<div><div class="texto-archivo-plano mt-2 input-2"><label>Mayo</label></div></div>'+
+						'<div><div class="texto-archivo-plano mt-2 input-2"><label>Junio</label></div></div>'+
+						'<div><div class="texto-archivo-plano mt-2 input-2"><label>Julio</label></div></div>'+
+						'<div><div class="texto-archivo-plano mt-2 input-2"><label>Agosto</label></div></div>'+
+						'<div><div class="texto-archivo-plano mt-2 input-2"><label>Septiembre</label></div></div>'+
+						'<div><div class="texto-archivo-plano mt-2 input-2"><label>Octubre</label></div></div>'+
+						'<div><div class="texto-archivo-plano mt-2 input-2"><label>Noviembre</label></div></div>'+
+						'<div><div class="texto-archivo-plano mt-2 input-2"><label>Diciembre</label></div></div>'+
+						'<div><div class="texto-archivo-plano mt-2 input-2"><label>Subtotal</label></div></div>';
+
+				for (var i = 0; i < vigencia.length; i++) {
+					let anio = vigencia[i];
+					contenido += `<div><input style="text-align: right;" class="form-control input-generalidades" type="text" id="vigencia${i}" value="${anio}" disabled></div>`;
+
+					let f1 = new Date(anio, 12, 31);
+					let f2 = new Date(VIGENCIA_FECHA_ANIO, VIGENCIA_FECHA_MES, 01);
+					if (f1 < f2){
+						contenido += `<div><input style="text-align: right;" disabled class="form-control input-generalidades requiredCronograma mesE${i}" onkeyup="validarPondeEdit('1${i}', '${i}')" type="text" id="1${i}"></div>`;
+					}else{
+						contenido += `<div><input style="text-align: right;" class="form-control input-generalidades requiredCronograma mesE${i}" onkeyup="validarPondeEdit('1${i}', '${i}')" type="text" id="1${i}"></div>`;
+					}
+
+					let f3 = new Date(anio, 02, 01);
+					let f4 = new Date(VIGENCIA_FECHA_ANIO, VIGENCIA_FECHA_MES, 01);
+					if (f1 < f4){
+						contenido += `<div><input style="text-align: right;" disabled class="form-control input-generalidades requiredCronograma mesE${i}" onkeyup="validarPondeEdit('2${i}', '${i}')" type="text" id="2${i}"></div>`;
+					}else{
+						contenido += `<div><input style="text-align: right;" class="form-control input-generalidades requiredCronograma mesE${i}" onkeyup="validarPondeEdit('2${i}', '${i}')" type="text" id="2${i}"></div>`;
+					}
+
+					let f5 = new Date(anio, 03, 01);
+					let f6 = new Date(VIGENCIA_FECHA_ANIO, VIGENCIA_FECHA_MES, 01);
+					if (f1 < f6){
+						contenido += `<div><input style="text-align: right;" disabled class="form-control input-generalidades requiredCronograma mesE${i}" onkeyup="validarPondeEdit('3${i}' , '${i}')" type="text" id="3${i}"></div>`;
+					}else{
+						contenido += `<div><input style="text-align: right;" class="form-control input-generalidades requiredCronograma mesE${i}" onkeyup="validarPondeEdit('3${i}' , '${i}')" type="text" id="3${i}"></div>`;
+					}
+
+					let f7 = new Date(anio, 04, 01);
+					let f8 = new Date(VIGENCIA_FECHA_ANIO, VIGENCIA_FECHA_MES, 01);
+					if (f1 < f8){
+						contenido += `<div><input style="text-align: right;" disabled class="form-control input-generalidades requiredCronograma mesE${i}" onkeyup="validarPondeEdit('4${i}', '${i}')" type="text" id="4${i}"></div>`;
+					}else{
+						contenido += `<div><input style="text-align: right;" class="form-control input-generalidades requiredCronograma mesE${i}" onkeyup="validarPondeEdit('4${i}', '${i}')" type="text" id="4${i}"></div>`;
+					}
+
+					let f9 = new Date(anio, 05, 01);
+					let f10 = new Date(VIGENCIA_FECHA_ANIO, VIGENCIA_FECHA_MES, 01);
+					if (f1 < f10){
+						contenido += `<div><input style="text-align: right;" disabled class="form-control input-generalidades requiredCronograma mesE${i}" onkeyup="validarPondeEdit('5${i}', '${i}')" type="text" id="5${i}"></div>`;
+					}else{
+						contenido += `<div><input style="text-align: right;" class="form-control input-generalidades requiredCronograma mesE${i}" onkeyup="validarPondeEdit('5${i}', '${i}')" type="text" id="5${i}"></div>`;
+					}
+
+					let f11 = new Date(anio, 06, 01);
+					let f12 = new Date(VIGENCIA_FECHA_ANIO, VIGENCIA_FECHA_MES, 01);
+					if (f1 < f12){
+						contenido += `<div><input style="text-align: right;" disabled class="form-control input-generalidades requiredCronograma mesE${i}" onkeyup="validarPondeEdit('6${i}', '${i}')" type="text" id="6${i}"></div>`;
+					}else{
+						contenido += `<div><input style="text-align: right;" class="form-control input-generalidades requiredCronograma mesE${i}" onkeyup="validarPondeEdit('6${i}', '${i}')" type="text" id="6${i}"></div>`
+					}
+
+					let f13 = new Date(anio, 07, 01);
+					let f14 = new Date(VIGENCIA_FECHA_ANIO, VIGENCIA_FECHA_MES, 01);
+					if (f1 < f14){
+						contenido += `<div><input style="text-align: right;" disabled class="form-control input-generalidades requiredCronograma mesE${i}" onkeyup="validarPondeEdit('7${i}', '${i}')" type="text" id="7${i}"></div>`;
+					} else{
+						contenido += `<div><input style="text-align: right;" class="form-control input-generalidades requiredCronograma mesE${i}" onkeyup="validarPondeEdit('7${i}', '${i}')" type="text" id="7${i}"></div>`;
+					}
+
+
+					let f15 = new Date(anio, 08, 01);
+					let f16 = new Date(VIGENCIA_FECHA_ANIO, VIGENCIA_FECHA_MES, 01);
+					if (f1 < f16){
+						contenido += `<div><input style="text-align: right;" disabled class="form-control input-generalidades requiredCronograma mesE${i}" onkeyup="validarPondeEdit('8${i}', '${i}')" type="text" id="8${i}"></div>`;
+					}else{
+						contenido += `<div><input style="text-align: right;" class="form-control input-generalidades requiredCronograma mesE${i}" onkeyup="validarPondeEdit('8${i}', '${i}')" type="text" id="8${i}"></div>`;
+					}
+
+					let f17 = new Date(anio, 09, 01);
+					let f18 = new Date(VIGENCIA_FECHA_ANIO, VIGENCIA_FECHA_MES, 01);
+					if (f1 < f18){
+						contenido += `<div><input style="text-align: right;" disabled class="form-control input-generalidades requiredCronograma mesE${i}" onkeyup="validarPondeEdit('9${i}', '${i}')" type="text" id="9${i}"></div>`;
+					} else{
+						contenido += `<div><input style="text-align: right;" class="form-control input-generalidades requiredCronograma mesE${i}" onkeyup="validarPondeEdit('9${i}', '${i}')" type="text" id="9${i}"></div>`;
+					}
+
+					let f19 = new Date(anio, 10, 01);
+					let f20 = new Date(VIGENCIA_FECHA_ANIO, VIGENCIA_FECHA_MES, 01);
+					if (f1 < f20){
+						contenido += `<div><input style="text-align: right;" disabled class="form-control input-generalidades requiredCronograma mesE${i}" onkeyup="validarPondeEdit('10${i}', '${i}')" type="text" id="10${i}"></div>`;
+					} else{
+						contenido += `<div><input style="text-align: right;" class="form-control input-generalidades requiredCronograma mesE${i}" onkeyup="validarPondeEdit('10${i}', '${i}')" type="text" id="10${i}"></div>`;
+					}
+
+					let f21 = new Date(anio, 11, 01);
+					let f22 = new Date(VIGENCIA_FECHA_ANIO, VIGENCIA_FECHA_MES, 01);
+					if (f1 < f22){
+						contenido += `<div><input style="text-align: right;" disabled class="form-control input-generalidades requiredCronograma mesE${i}" onkeyup="validarPondeEdit('11${i}', '${i}')" type="text" id="11${i}"></div>`;
+					}else{
+						contenido += `<div><input style="text-align: right;" class="form-control input-generalidades requiredCronograma mesE${i}" onkeyup="validarPondeEdit('11${i}', '${i}')" type="text" id="11${i}"></div>`;
+					}
+
+					let f23 = new Date(anio, 12, 01);
+					let f24 = new Date(VIGENCIA_FECHA_ANIO, VIGENCIA_FECHA_MES, 01);
+					if (f1 < f24){
+						contenido += `<div><input style="text-align: right;" disabled class="form-control input-generalidades requiredCronograma mesE${i}" onkeyup="validarPondeEdit('12${i}', '${i}')" type="text" id="12${i}"></div>`;
+					} else{
+						contenido += `<div><input style="text-align: right;" class="form-control input-generalidades requiredCronograma mesE${i}" onkeyup="validarPondeEdit('12${i}', '${i}')" type="text" id="12${i}"></div>`;
+					}
+					contenido += `<div><input style="text-align: right;" class="form-control input-generalidades" type="text" id="subtotalE${i}" disabled></div>`;
+
+				}
+
+				contenido += '<div></div>'+
+						'<div></div>'+
+						'<div></div>'+
+						'<div></div>'+
+						'<div></div>'+
+						'<div></div>'+
+						'<div></div>'+
+						'<div></div>'+
+						'<div></div>'+
+						'<div></div>'+
+						'<div></div>'+
+						'<div></div>'+
+						'<div class="texto-archivo-plano mt-2 input-2">'+
+						'<label>Total: </label></div>'+
+						'<div><input style="text-align: right;" class="form-control input-generalidades" type="text" id="totalE"  disabled></div></div>';
+
+
+
+				$("#cronogramaInputsEdit").append(contenido);
+				agregarEventosInputsFormatoMonedaBigJsV2('requiredCronograma');
+				console.log(stringValoresVigencia1);
+				if (stringValoresVigencia1 != null){
+					let arreglo = stringValoresVigencia1.split(';');
+					for (var i = 1; i < arreglo.length; i++) {
+						$("#"+i+"0").val(arreglo[i]);
+						if (i == (arreglo.length -1)){
+							$("#subtotalE0").val(arreglo[i]);
+						}
+						if($("#hitoProgramacion").val()==='true' && (arreglo[i] === null || arreglo[i] === "")){
+							$("#"+i+"0").addClass('deshabilitarHito');
+						}
+					}
+				}
+				if (stringValoresVigencia2 != null){
+					let arreglo = stringValoresVigencia2.split(';');
+					for (var i = 1; i < arreglo.length; i++) {
+						$("#"+i+"1").val(arreglo[i]);
+						if (i == (arreglo.length -1)){
+							$("#subtotalE1").val(arreglo[i]);
+						}
+						if($("#hitoProgramacion").val()==='true' && (arreglo[i] === null || arreglo[i] === "")){
+							$("#"+i+"1").addClass('deshabilitarHito');
+						}
+					}
+
+				}
+				if (stringValoresVigencia3 != null){
+					let arreglo = stringValoresVigencia3.split(';');
+					for (var i = 1; i < arreglo.length; i++) {
+						$("#"+i+"2").val(arreglo[i]);
+						if (i == (arreglo.length -1)){
+							$("#subtotalE2").val(arreglo[i]);
+						}
+						if($("#hitoProgramacion").val()==='true' && (arreglo[i] === null || arreglo[i] === "")){
+							$("#"+i+"2").addClass('deshabilitarHito');
+						}
+					}
+				}
+				if (stringValoresVigencia4 != null){
+					let arreglo = stringValoresVigencia4.split(';');
+					for (var i = 1; i < arreglo.length; i++) {
+						$("#"+i+"3").val(arreglo[i]);
+						if (i == (arreglo.length -1)){
+							$("#subtotalE3").val(arreglo[i]);
+						}
+						if($("#hitoProgramacion").val()==='true' && (arreglo[i] === null || arreglo[i] === "")){
+							$("#"+i+"3").addClass('deshabilitarHito');
+						}
+					}
+				}
+				console.log("1: "+stringValoresVigencia1);
+				console.log("2: "+stringValoresVigencia2);
+				console.log("3: "+stringValoresVigencia3);
+				console.log("4: "+stringValoresVigencia4);
+				console.log("5: "+stringValoresVigencia5);
+				if (stringValoresVigencia5 != null){
+					let arreglo = stringValoresVigencia5.split(';');
+					for (var i = 1; i < arreglo.length; i++) {
+						$("#"+i+"4").val(arreglo[i]);
+						if (i == (arreglo.length -1)){
+							$("#subtotalE4").val(arreglo[i]);
+						}
+						if($("#hitoProgramacion").val()==='true' && (arreglo[i] === null || arreglo[i] === "")){
+							$("#"+i+"4").addClass('deshabilitarHito');
+						}
+					}
+				}
+
+				if (stringTotal != "100,00"){
+					$("#totalE").addClass('rojo');
+				}else{
+					$("#totalE").removeClass('rojo');
+				}
+				$("#totalE").val(stringTotal+"%");
+
+				if(($("#totalE").val() == "" || parseFloat($("#totalE").val()) <= 0) && $("#hitoProgramacion").val()==='true'){
+					$('.agregarProgramacionCronograma').attr('disabled',true);
+				}else{
+					$('.agregarProgramacionCronograma').attr('disabled',false);
+				}
+
+
+				$('#modalProgramacionCronogramaTareasEdit').modal('show');
+			}
+		}else if(!esAdmin && !tienePermisosModificarDatos){
+			let mensaje = "No tiene permisos para modificar datos de la entidad seleccionada";
+			Swal.fire({
+				title: "¡Información!",
+				text: mensaje,
+				confirmButtonText: 'Aceptar',
+				allowOutsideClick: () => false
+			})
+		}else{
+			let mensaje = "La entidad ya se encuentra cerrada para gestionar información";
+			Swal.fire({
+				title: "¡Información!",
+				text: mensaje,
+				confirmButtonText: 'Aceptar',
+				allowOutsideClick: () => false
+			})
+		}
+    	
+    	
+    } 
+	function agregarCronogramaDeTareas(){
+		if((esAdmin || tienePermisosModificarDatos) && tieneGestionCrudHabilitada){
+			if (idLsEstadoPlanGlobal == idLsEstadoPddVi || idLsEstadoPlanGlobal == idLsEstadoPdlVi ){
+				$("#idTotal").val("");
+				$("#cronogramaInputs").empty()
+				let contenido = "";
+				contenido += '<div class="modal-programacion-cronograma">'+
+						'<div><div class="texto-archivo-plano mt-2 input-2"><label>Vigencia</label></div></div>'+
+						'<div><div class="texto-archivo-plano mt-2 input-2"><label>Enero</label></div></div>'+
+						'<div><div class="texto-archivo-plano mt-2 input-2"><label>Febrero</label></div></div>'+
+						'<div><div class="texto-archivo-plano mt-2 input-2"><label>Marzo</label></div></div>'+
+						'<div><div class="texto-archivo-plano mt-2 input-2"><label>Abril</label></div></div>'+
+						'<div><div class="texto-archivo-plano mt-2 input-2"><label>Mayo</label></div></div>'+
+						'<div><div class="texto-archivo-plano mt-2 input-2"><label>Junio</label></div></div>'+
+						'<div><div class="texto-archivo-plano mt-2 input-2"><label>Julio</label></div></div>'+
+						'<div><div class="texto-archivo-plano mt-2 input-2"><label>Agosto</label></div></div>'+
+						'<div><div class="texto-archivo-plano mt-2 input-2"><label>Septiembre</label></div></div>'+
+						'<div><div class="texto-archivo-plano mt-2 input-2"><label>Octubre</label></div></div>'+
+						'<div><div class="texto-archivo-plano mt-2 input-2"><label>Noviembre</label></div></div>'+
+						'<div><div class="texto-archivo-plano mt-2 input-2"><label>Diciembre</label></div></div>'+
+						'<div><div class="texto-archivo-plano mt-2 input-2"><label>Subtotal</label></div></div>';
+
+				for (var i = 0; i < vigencia.length; i++) {
+					let anio = vigencia[i];
+					contenido += `<div><input style="text-align: right;" class="form-control input-generalidades" type="text" id="vigencia${i}" value="${anio}" disabled></div>`;
+
+					let f1 = new Date(anio, 12, 31);
+					let f2 = new Date(VIGENCIA_FECHA_ANIO, VIGENCIA_FECHA_MES, 01);
+					if (f1 < f2){
+						contenido += `<div><input style="text-align: right;" disabled class="form-control input-generalidades requiredCronograma mes${i}" onkeyup="validarPonde('enero${i}', '${i}')" type="text" id="enero${i}"></div>`;
+					}else{
+						contenido += `<div><input style="text-align: right;" class="form-control input-generalidades requiredCronograma mes${i}" onkeyup="validarPonde('enero${i}', '${i}')" type="text" id="enero${i}"></div>`;
+					}
+
+					let f3 = new Date(anio, 02, 01);
+					let f4 = new Date(VIGENCIA_FECHA_ANIO, VIGENCIA_FECHA_MES, 01);
+					if (f1<f4){
+						contenido += `<div><input style="text-align: right;" disabled class="form-control input-generalidades requiredCronograma mes${i}" onkeyup="validarPonde('febrero${i}', '${i}')" type="text" id="febrero${i}"></div>`;
+					}else{
+						contenido += `<div><input style="text-align: right;" class="form-control input-generalidades requiredCronograma mes${i}" onkeyup="validarPonde('febrero${i}', '${i}')" type="text" id="febrero${i}"></div>`;
+					}
+
+					let f5 = new Date(anio, 03, 01);
+					let f6 = new Date(VIGENCIA_FECHA_ANIO, VIGENCIA_FECHA_MES, 01);
+					if (f1<f6){
+						contenido +=  `<div><input style="text-align: right;" disabled class="form-control input-generalidades requiredCronograma mes${i}" onkeyup="validarPonde('marzo${i}' , '${i}')" type="text" id="marzo${i}"></div>`;
+					}	else{
+						contenido += `<div><input style="text-align: right;" class="form-control input-generalidades requiredCronograma mes${i}" onkeyup="validarPonde('marzo${i}' , '${i}')" type="text" id="marzo${i}"></div>`;
+					}
+
+					let f7 = new Date(anio, 04, 01);
+					let f8 = new Date(VIGENCIA_FECHA_ANIO, VIGENCIA_FECHA_MES, 01);
+					if (f1 < f8){
+						contenido +=  `<div><input style="text-align: right;" disabled class="form-control input-generalidades requiredCronograma mes${i}" onkeyup="validarPonde('abril${i}', '${i}')" type="text" id="abril${i}"></div>`;
+					}	else{
+						contenido += `<div><input style="text-align: right;" class="form-control input-generalidades requiredCronograma mes${i}" onkeyup="validarPonde('abril${i}', '${i}')" type="text" id="abril${i}"></div>`;
+					}
+
+					let f9 = new Date(anio, 05, 01);
+					let f10 = new Date(VIGENCIA_FECHA_ANIO, VIGENCIA_FECHA_MES, 01);
+					if (f1 < f10){
+						contenido +=  `<div><input style="text-align: right;" disabled class="form-control input-generalidades requiredCronograma mes${i}" onkeyup="validarPonde('mayo${i}', '${i}')" type="text" id="mayo${i}"></div>`;
+					}	else{
+						contenido += `<div><input style="text-align: right;" class="form-control input-generalidades requiredCronograma mes${i}" onkeyup="validarPonde('mayo${i}', '${i}')" type="text" id="mayo${i}"></div>`;
+					}
+
+					let f11 = new Date(anio, 06, 01);
+					let f12 = new Date(VIGENCIA_FECHA_ANIO, VIGENCIA_FECHA_MES, 01);
+					if (f1 < f12){
+						contenido +=  `<div><input style="text-align: right;" disabled class="form-control input-generalidades requiredCronograma mes${i}" onkeyup="validarPonde('junio${i}', '${i}')" type="text" id="junio${i}"></div>`;
+					}	else{
+						contenido += `<div><input style="text-align: right;" class="form-control input-generalidades requiredCronograma mes${i}" onkeyup="validarPonde('junio${i}', '${i}')" type="text" id="junio${i}"></div>`;
+					}
+
+					let f13 = new Date(anio, 07, 01);
+					let f14 = new Date(VIGENCIA_FECHA_ANIO, VIGENCIA_FECHA_MES, 01);
+					if (f1 < f14){
+						contenido +=  `<div><input style="text-align: right;" disabled class="form-control input-generalidades requiredCronograma mes${i}" onkeyup="validarPonde('julio${i}', '${i}')" type="text" id="julio${i}"></div>`;
+					}	else{
+						contenido += `<div><input style="text-align: right;" class="form-control input-generalidades requiredCronograma mes${i}" onkeyup="validarPonde('julio${i}', '${i}')" type="text" id="julio${i}"></div>`;
+					}
+
+					let f15 = new Date(anio, 08, 01);
+					let f16 = new Date(VIGENCIA_FECHA_ANIO, VIGENCIA_FECHA_MES, 01);
+					if (f1 < f16){
+						contenido +=  `<div><input style="text-align: right;" disabled class="form-control input-generalidades requiredCronograma mes${i}" onkeyup="validarPonde('agosto${i}', '${i}')" type="text" id="agosto${i}"></div>`;
+					}	else{
+						contenido += `<div><input style="text-align: right;" class="form-control input-generalidades requiredCronograma mes${i}" onkeyup="validarPonde('agosto${i}', '${i}')" type="text" id="agosto${i}"></div>`;
+					}
+
+					let f17 = new Date(anio, 09, 01);
+					let f18 = new Date(VIGENCIA_FECHA_ANIO, VIGENCIA_FECHA_MES, 01);
+					if (f1 < f18){
+						contenido +=  `<div><input style="text-align: right;" disabled class="form-control input-generalidades requiredCronograma mes${i}" onkeyup="validarPonde('septiembre${i}', '${i}')" type="text" id="septiembre${i}"></div>`;
+					}	else{
+						contenido += `<div><input style="text-align: right;" class="form-control input-generalidades requiredCronograma mes${i}" onkeyup="validarPonde('septiembre${i}', '${i}')" type="text" id="septiembre${i}"></div>`;
+					}
+
+					let f19 = new Date(anio, 10, 01);
+					let f20 = new Date(VIGENCIA_FECHA_ANIO, VIGENCIA_FECHA_MES, 01);
+					if (f1 < f20){
+						contenido +=  `<div><input style="text-align: right;" disabled class="form-control input-generalidades requiredCronograma mes${i}" onkeyup="validarPonde('octubre${i}', '${i}')" type="text" id="octubre${i}"></div>`;
+					}	else{
+						contenido += `<div><input style="text-align: right;" class="form-control input-generalidades requiredCronograma mes${i}" onkeyup="validarPonde('octubre${i}', '${i}')" type="text" id="octubre${i}"></div>`;
+					}
+
+					let f21 = new Date(anio, 11, 01);
+					let f22 = new Date(VIGENCIA_FECHA_ANIO, VIGENCIA_FECHA_MES, 01);
+					if (f1 < f22){
+						contenido +=  `<div><input style="text-align: right;" disabled class="form-control input-generalidades requiredCronograma mes${i}" onkeyup="validarPonde('noviembre${i}', '${i}')" type="text" id="noviembre${i}"></div>`;
+					}	else{
+						contenido += `<div><input style="text-align: right;" class="form-control input-generalidades requiredCronograma mes${i}" onkeyup="validarPonde('noviembre${i}', '${i}')" type="text" id="noviembre${i}"></div>`;
+					}
+
+
+					let f23 = new Date(anio, 12, 01);
+					let f24 = new Date(VIGENCIA_FECHA_ANIO, VIGENCIA_FECHA_MES, 01);
+					if (f1 < f24){
+						contenido +=  `<div><input style="text-align: right;" disabled class="form-control input-generalidades requiredCronograma mes${i}" onkeyup="validarPonde('diciembre${i}', '${i}')" type="text" id="diciembre${i}"></div>`;
+					}	else{
+						contenido += `<div><input style="text-align: right;" class="form-control input-generalidades requiredCronograma mes${i}" onkeyup="validarPonde('diciembre${i}', '${i}')" type="text" id="diciembre${i}"></div>`;
+					}
+
+					contenido += `<div><input style="text-align: right;" class="form-control input-generalidades" type="text" id="subtotal${i}" disabled></div>`;
+
+
+				}
+
+				contenido += '<div></div>'+
+						'<div></div>'+
+						'<div></div>'+
+						'<div></div>'+
+						'<div></div>'+
+						'<div></div>'+
+						'<div></div>'+
+						'<div></div>'+
+						'<div></div>'+
+						'<div></div>'+
+						'<div></div>'+
+						'<div></div>'+
+						'<div class="texto-archivo-plano mt-2 input-2">'+
+						'<label>Total: </label></div>'+
+						'<div><input style="text-align: right;" class="form-control input-generalidades" type="text" id="total" name="total" disabled></div></div>';
+
+
+
+				$("#cronogramaInputs").append(contenido);
+				agregarEventosInputsFormatoMonedaBigJsV2('requiredCronograma');
+				$('.agregarProgramacionCronograma').attr('disabled',true);
+				$('#modalProgramacionCronogramaTareas').modal('show');
+			}
+		}else if(!esAdmin && !tienePermisosModificarDatos){
+			let mensaje = "No tiene permisos para modificar datos de la entidad seleccionada";
+			Swal.fire({
+				title: "¡Información!",
+				text: mensaje,
+				confirmButtonText: 'Aceptar',
+				allowOutsideClick: () => false
+			})
+		}else{
+			let mensaje = "La entidad ya se encuentra cerrada para gestionar información";
+			Swal.fire({
+				title: "¡Información!",
+				text: mensaje,
+				confirmButtonText: 'Aceptar',
+				allowOutsideClick: () => false
+			})
+		}
+		
+		
+	}
+	
+	
+
+    $(document).ready(function () {
+    	 
+		let idLsDesagrega =/*[[${idLsDesagrega}]]*/;
+		let idLsEstadoActivo =/*[[${idLsEstadoActivo}]]*/;
+		let idLsNoDesagrega =/*[[${idLsNoDesagrega}]]*/;
+	
+		$('#tab-periodicidad').click(function (e) {
+    		    if (idPlanVariableGlobal != "" || vigenciaVariableGlobal != ""){
+    		    consultarCronogramaTareas(idPlanVariableGlobal, vigenciaVariableGlobal, idLsNoDesagrega, idLsEstadoActivo);
+    		    }
+    		  });
+		
+        $.fn.modal.Constructor.prototype._enforceFocus = function () { };
+        $('.js-example-basic-single').select2({
+            //minimumResultsForSearch: Infinity
+            //dropdownParent : $('#editarEquipamientoModal'),
+            language: {
+
+                noResults: function () {
+
+                    return "No hay resultado";
+                },
+                searching: function () {
+
+                    return "Buscando..";
+                }
+            }
+
+        });
+        
+        $("#select_proyecto_inversion").on('change', function () {
+        	let idPlan = $(this).val();
+        	let vigencia = $("#select_anio").val();
+        	idPlanVariableGlobal = idPlan;
+        	vigenciaVariableGlobal = vigencia;
+        	if (idPlan != "" && vigencia != ""){
+        	consultarCronogramaTareas(idPlan, vigencia, idLsNoDesagrega, idLsEstadoActivo);
+        	}
+        });
+
+
+    });
+function consultarCronogramaTareas(idPlan, vigencia, idLsNoDesagrega, idLsEstadoActivo){
+	$('#dtablaCronogramaTareas').DataTable().clear().destroy();
+	var data = $(this).serialize();
+	var peticion = $.ajax({
+		type: 'GET',
+		url: '/Segplan/' + 'consultarCronogramaTareasPa/' + idPlan +'/' + vigencia + '/' + idLsNoDesagrega + '/' + idLsEstadoActivo + '/' + idPlanAperturaAnterior,
+		data: data,
+		beforeSend: function () {
+			Swal.fire({
+				title: 'Cargando...',
+				position: 'top',
+				allowOutsideClick: () => !Swal.isLoading(),
+				onBeforeOpen: () => {
+					Swal.showLoading();
+				}
+			});
+		},
+		success: function (data) {
+			Swal.close();
+			
+		},
+		error: function () {
+			Swal.close();
+		},
+		complete: function () {
+		}
+	});
+
+	$.when(peticion).done(function (data) {
+		
+		for (var i = 0; i < data.lstObjectsDTO.length; i++) {
+			var contenido1 = "";
+			contenido1 += '<tr>';
+			contenido1 += '<td class="derechaPresupuesto" >' + data.lstObjectsDTO[i].stringCodigo + '</td>';
+			contenido1 += '<td>' + data.lstObjectsDTO[i].descripcion + '</td>';
+			
+			
+			if (data.lstObjectsDTO[i].ponderacion != null){
+				let pondeAux = data.lstObjectsDTO[i].ponderacion.toString().replace(".", ",");
+				if (pondeAux != null && pondeAux.indexOf(",") > -1 && pondeAux.split(',')[1].toString().length == 1) {
+					pondeAux = pondeAux + '0';
+			                } else if (pondeAux == null) {
+			                	pondeAux = "";
+			                }else if(pondeAux != null && pondeAux.split(',').length == 1){
+			                	pondeAux = pondeAux+',00';
+			                }
+				contenido1 += '<td class="derechaPresupuesto" style="text-align:right">' + pondeAux + '</td>';
+			}else{
+				contenido1 += '<td class="derechaPresupuesto" ></td>';
+			}
+		
+			contenido1 += '<td>' + data.lstObjectsDTO[i].nombreEstadoTarea + '</td>';
+			
+			if (data.lstObjectsDTO[i].hito == 1){
+				contenido1 += '<td><div style="text-align:center"><i id="check1" class="fa fa-check fa-lg"></i></div></td>';	
+			}else{
+				contenido1 += '<td></td>';
+			}
+			contenido1 += '<td>' + data.lstObjectsDTO[i].idTarea + '</td>';
+			contenido1 += '</tr>';
+			$('#dtablaCronogramaTareas').append(contenido1);
+		}
+ 		inicializarDatatableCronogramaTareas();
+	})
+}
+
+function inicializarDatatableCronogramaTareas() {
+	
+	$('#dtablaCronogramaTareas thead th').each(function () {
+		var title_1 = $(this).text();
+        if (title_1 != 'Hito'){
+		$(this).html('<div class="form-group" id="centrado2">' + '<label for="th" class="blanco">' + title_1 + '</label>' + '<div class="centrado">' + '<input class="form-control filter" id="nombre1" type="text"   placeholder="&#xf0b0; Filtrar ' + title_1 + '" />' + '</div>' + '</div>');
+        }
+
+	});
+	var tableCronogramaTareas = $('#dtablaCronogramaTareas').DataTable({
+		"orderCellsTop": true,
+		"order": [0, 'desc'],
+		"processing": true,
+		"ordering": true,
+		"destroy": true,
+			"columnDefs": [
+	            {
+	                "targets": [5],
+	                "visible": false,
+	                "searchable": false
+	            }
+	        ],
+		"language": {
+			"info": '<div class="formato">_END_ de _TOTAL_ registros</div>',
+			"infoEmpty": '<div class="formato">0 de 0.</div>',
+			"infoFiltered": "(filtrados de un total de _MAX_ registros)",
+			"zeroRecords": "No se han encontrado coincidencias.",
+			"responsive": true,
+			"paginate": {
+				"first": '<img src="css/img/icono-flecha-doble-izquierda.png" class="flecha-paginador">',
+				"last": '<img src="css/img/icono-flecha-doble-derecha.png" class="flecha-paginador">',
+				"next": '<img src="css/img/icono-flecha-derecha.png" class="flecha-paginador">',
+				"previous": '<img src="css/img/icono-flecha-izquierda.png" class="flecha-paginador">'
+			},
+			"lengthMenu": "_MENU_",
+		},
+
+		"lengthMenu": [[5, 10, 25, 50, -1],
+		[ 5, 10, 25, 50, "Todos" ] ],
+		"pageLength": 5,
+		"pagingType": "full_numbers",
+		"dom": "<'row'<'col-sm-5 col-md-7'>>" +
+			"<'row'<'col-sm-8 col-md-7'tr>>" +
+			"<'row'<'col-sm-7 col-md-5'><'col-sm-2 col-md-2'l><'col-sm-1 col-md-2'i><'col-sm-1 col-md-3'p>>",
+
+	});
+	$('div.dataTables_length select').addClass("formato-2");
+	tableCronogramaTareas.columns().every(function () {
+		var that = this;
+
+		$('input', this.header()).on('keyup change clear', function () {
+			if (that.search() !== this.value) {
+				that
+					.search(this.value)
+					.draw();
+			}
+		});
+	});
+
+	$('.filter').on('click', function (e) {
+		e.stopPropagation();
+	});
+	
+	seleccionarRegistro("#dtablaCronogramaTareas tbody", tableCronogramaTareas);
+}
+function seleccionarRegistro(tbody, table) {
+
+    $(tbody).on("click", 'tr', function () {
+        var data = table.row(this).data();
+        $.when(data).done(function (datos) {
+            if (data != undefined) {
+               console.log(data)
+               $("#idTarea").val(data[5]);
+               $("#idTareaEdit").val(data[5]);
+               $("#hitoProgramacion").val(data[4]!=null && data[4]!="");
+               consultarProgramacionCronograma(data[5]);
+            } else {
+            }
+        });
+        $(tbody).children().removeClass('seleccionada-fila-aux-taba-dtabla');
+        $(this).addClass('seleccionada-fila-aux-taba-dtabla');
+    })
+}
+function consultarProgramacionCronograma(idTarea){
+	$('#dtablaProgramaCronograma').DataTable().clear().destroy();
+	var data = $(this).serialize();
+	var peticion = $.ajax({
+		type: 'GET',
+		url: '/Segplan/' + 'consultarProgramaCronogramaTareasPa/' + idTarea + "/" + idPlanAperturaAnterior,
+		data: data,
+		beforeSend: function () {
+			Swal.fire({
+				title: 'Cargando...',
+				position: 'top',
+				allowOutsideClick: () => !Swal.isLoading(),
+				onBeforeOpen: () => {
+					Swal.showLoading();
+				}
+			});
+		},
+		success: function (data) {
+			Swal.close();
+
+		},
+		error: function () {
+			Swal.close();
+		},
+		complete: function () {
+		}
+	});
+
+	$.when(peticion).done(function (data) {
+		stringValoresVigencia1 = data.valoresVigencia1;
+		stringValoresVigencia2 = data.valoresVigencia2;
+		stringValoresVigencia3 = data.valoresVigencia3;
+		stringValoresVigencia4 = data.valoresVigencia4;
+		stringValoresVigencia5 = data.valoresVigencia5;
+		
+		if (data.valoresVigencia1 == null && data.valoresVigencia2 == null && data.valoresVigencia3 == null
+		    && data.valoresVigencia4 == null && data.valoresVigencia5 == null  ){
+			$("#btnModalAgregarCronograma").attr('disabled', false);
+			$(".btnEditarCronograma").attr('disabled', true);
+		}else {
+			$("#btnModalAgregarCronograma").attr('disabled', true);
+			$(".btnEditarCronograma").attr('disabled', false);
+		}
+		
+		if (data.valoresVigencia1 != null){
+			let arreglo = data.valoresVigencia1.split(';');
+			let contenido1 = "";
+			contenido1 += '<tr>';
+			for (var i = 0; i < arreglo.length; i++) {		
+			if (i == (arreglo.length -1)){
+				contenido1 += '<td class="derechaPresupuesto">' + arreglo[i] + ' %</td>';
+			}else{
+				contenido1 += '<td class="derechaPresupuesto">' + arreglo[i] + '</td>';
+			}	
+	
+			}
+			contenido1 += '<td></td>';
+			contenido1 += '</tr>';
+			$('#dtablaProgramaCronograma').append(contenido1);
+			
+		}
+		
+        if (data.valoresVigencia2 != null){
+        	let arreglo = data.valoresVigencia2.split(';');
+			let contenido1 = "";
+			contenido1 += '<tr>';
+			for (var i = 0; i < arreglo.length; i++) {		
+				if (i == (arreglo.length -1)){
+					contenido1 += '<td class="derechaPresupuesto">' + arreglo[i] + ' %</td>';
+				}else{
+					contenido1 += '<td class="derechaPresupuesto">' + arreglo[i] + '</td>';
+				}	
+			}
+			contenido1 += '<td></td>';
+			contenido1 += '</tr>';
+			$('#dtablaProgramaCronograma').append(contenido1);
+		}
+        if (data.valoresVigencia3 != null){
+        	let arreglo = data.valoresVigencia3.split(';');
+			let contenido1 = "";
+			contenido1 += '<tr>';
+			for (var i = 0; i < arreglo.length; i++) {		
+				if (i == (arreglo.length -1)){
+					contenido1 += '<td class="derechaPresupuesto">' + arreglo[i] + ' %</td>';
+				}else{
+					contenido1 += '<td class="derechaPresupuesto">' + arreglo[i] + '</td>';
+				}	
+			}
+			contenido1 += '<td></td>';
+			contenido1 += '</tr>';
+			$('#dtablaProgramaCronograma').append(contenido1);
+        }
+        if (data.valoresVigencia4 != null){
+        	let arreglo = data.valoresVigencia4.split(';');
+			let contenido1 = "";
+			contenido1 += '<tr>';
+			for (var i = 0; i < arreglo.length; i++) {		
+				if (i == (arreglo.length -1)){
+					contenido1 += '<td class="derechaPresupuesto">' + arreglo[i] + ' %</td>';
+				}else{
+					contenido1 += '<td class="derechaPresupuesto">' + arreglo[i] + '</td>';
+				}	
+			}
+			contenido1 += '<td></td>';
+			contenido1 += '</tr>';
+			$('#dtablaProgramaCronograma').append(contenido1);
+        }
+        if (data.valoresVigencia5 != null){
+        	let arreglo = data.valoresVigencia5.split(';');
+			let contenido1 = "";
+			contenido1 += '<tr>';
+			for (var i = 0; i < arreglo.length; i++) {		
+				if (i == (arreglo.length -1)){
+					contenido1 += '<td class="derechaPresupuesto">' + arreglo[i] + ' %</td>';
+				}else{
+					contenido1 += '<td class="derechaPresupuesto">' + arreglo[i] + '</td>';
+				}	
+			}
+			contenido1 += '<td></td>';
+			contenido1 += '</tr>';
+			$('#dtablaProgramaCronograma').append(contenido1);
+        }
+        
+        if (data.stringTotal != "" || data.stringTotal != null){
+        	if (data.stringTotal != "100,00"){
+        		let valor =  data.stringTotal.toString()+"%";
+        		document.getElementById("contaAsigna").innerHTML = '<div style="color:#ff0000">'+valor+'</div>';
+        	}else{
+        		document.getElementById("contaAsigna").innerHTML = data.stringTotal.toString()+"%";
+        	}
+        
+        }
+        stringTotal = data.stringTotal;
+        if (data.stringTotal != "100,00"){
+        	  Swal.fire({
+      	        title:"¡Información!",
+      		    text: "El total no debe ser diferente al 100%",
+      	        confirmButtonText: 'Aceptar',
+      	        allowOutsideClick: () => false
+             })
+        }
+   
+      
+ 		inicializarDatatableProgramaCronogramaTareas();
+	})
+}
+function inicializarDatatableProgramaCronogramaTareas(){
+    let auxiliar = 0;
+	$('#dtablaProgramaCronograma thead th').each(function () {
+		var title_1 = $(this).text();
+        auxiliar++;
+  
+        if (auxiliar != 15){
+		$(this).html('<div class="form-group" id="centrado2">' + '<label for="th" class="blanco">' + title_1 + '</label>' + '<div class="centrado">' + '<input class="form-control filter" id="nombre1" type="text"   placeholder="&#xf0b0; Filtrar ' + title_1 + '" />' + '</div>' + '</div>');
+        }
+
+	});
+	var tableProgramaCronogramaTareas = $('#dtablaProgramaCronograma').DataTable({
+		"orderCellsTop": true,
+		"order": [0, 'asc'],
+		"processing": true,
+		"ordering": true,
+		"destroy": true,	
+		"columnDefs": [
+            { "orderable": false, "targets": 14 }
+        ],
+		"language": {
+			"info": '<div class="formato">_END_ de _TOTAL_ registros</div>',
+			"infoEmpty": '<div class="formato">0 de 0.</div>',
+			"infoFiltered": "(filtrados de un total de _MAX_ registros)",
+			"zeroRecords": "No se han encontrado coincidencias.",
+			"responsive": true,
+			"paginate": {
+				"first": '<img src="css/img/icono-flecha-doble-izquierda.png" class="flecha-paginador">',
+				"last": '<img src="css/img/icono-flecha-doble-derecha.png" class="flecha-paginador">',
+				"next": '<img src="css/img/icono-flecha-derecha.png" class="flecha-paginador">',
+				"previous": '<img src="css/img/icono-flecha-izquierda.png" class="flecha-paginador">'
+			},
+			"lengthMenu": "_MENU_",
+		},
+
+		"lengthMenu": [[5, 10, 25, 50, -1],
+		[ 5, 10, 25, 50, "Todos" ] ],
+		"pageLength": 5,
+		"pagingType": "full_numbers",
+		"dom": "<'row'<'col-sm-5 col-md-7'>>" +
+			"<'row'<'col-sm-8 col-md-7'tr>>" +
+			"<'row'<'col-sm-7 col-md-5'><'col-sm-2 col-md-2'l><'col-sm-1 col-md-2'i><'col-sm-1 col-md-3'p>>",
+
+	});
+	$('div.dataTables_length select').addClass("formato-2");
+	tableProgramaCronogramaTareas.columns().every(function () {
+		var that = this;
+
+		$('input', this.header()).on('keyup change clear', function () {
+			if (that.search() !== this.value) {
+				that
+					.search(this.value)
+					.draw();
+			}
+		});
+	});
+
+	$('.filter').on('click', function (e) {
+		e.stopPropagation();
+	});
+}
+function validarPonde(id, ide){
+	 var valor = document.getElementById(id).value;
+	 let aux = "";
+	 if (valor.includes(',')){
+		aux = valor.substr(0, valor.indexOf(','))
+		if (aux.length >3){
+			 Swal.fire({
+			        title:"¡Advertencia!",
+				    text: "La longitud del campo supera lo establecido en base de datos (longitud entera = 3, longitud decimal = 2), intente nuevamente",
+			        icon: "warning",
+			        confirmButtonText: 'Aceptar',
+			        allowOutsideClick: () => false
+		   }) 
+		   document.getElementById(id).value = "";
+		}
+	}else{
+		if (valor.length > 3){
+		 Swal.fire({
+		        title:"¡Advertencia!",
+			    text: "La longitud del campo supera lo establecido en base de datos (longitud entera = 3, longitud decimal = 2), intente nuevamente",
+		        icon: "warning",
+		        confirmButtonText: 'Aceptar',
+		        allowOutsideClick: () => false
+	   }) 
+	   document.getElementById(id).value = "";	
+		}
+	}
+	 
+	 let variables = $('.mes'+ide);
+		let valor2 = 0;
+		let aux2 = 0;
+		
+		for (var i = 0; i < variables.length; i++) {
+			
+			aux2 = parseFloat($(variables[i]).val().replace(',','.'));
+			if (!isNaN(aux2)){
+				valor2 += aux2;
+			}
+
+		}
+		$("#subtotal"+ide).val(valor2.toFixed(2).toString().replace('.',','));
+		total += valor2.toFixed(2);
+
+		let subtotal = 0;
+		let valor3= 0;
+		for (var i = 0; i < vigencia.length; i++) {
+			subtotal = parseFloat($("#subtotal"+i).val().replace(',','.'));
+			if (!isNaN(subtotal)){
+				valor3 += subtotal;
+			}
+		}
+        if (valor3.toFixed(2) != 100.00) {
+        	$("#total").addClass('rojo');
+        }else{
+        	$("#total").removeClass('rojo');
+        }
+		$("#total").val(valor3.toFixed(2).toString().replace('.',',') +"%");
+	if ($("#hitoProgramacion").val()==='true' && valor !== "") {
+		$("[id != '"+id+"']").addClass('deshabilitarHito');
+	} else if ($("#hitoProgramacion").val()==='true' && valor === "") {
+		$("[id != '"+id+"']").removeClass('deshabilitarHito');
+	}
+
+	if(($("#total").val() == "" || parseFloat($("#total").val()) <= 0) && $("#hitoProgramacion").val()==='true'){
+		$('.agregarProgramacionCronograma').attr('disabled', true);
+	}else{
+		$('.agregarProgramacionCronograma').attr('disabled', false);
+	}
+}
+function validarPondeEdit(id, ide){
+
+	 var valor = document.getElementById(id).value;
+	 let aux = "";
+	 if (valor.includes(',')){
+		aux = valor.substr(0, valor.indexOf(','))
+		if (aux.length >3){
+			 Swal.fire({
+			        title:"¡Advertencia!",
+				    text: "La longitud del campo supera lo establecido en base de datos (longitud entera = 3, longitud decimal = 2), intente nuevamente",
+			        icon: "warning",
+			        confirmButtonText: 'Aceptar',
+			        allowOutsideClick: () => false
+		   }) 
+		   document.getElementById(id).value = "";
+		}
+	}else{
+		if (valor.length > 3){
+		 Swal.fire({
+		        title:"¡Advertencia!",
+			    text: "La longitud del campo supera lo establecido en base de datos (longitud entera = 3, longitud decimal = 2), intente nuevamente",
+		        icon: "warning",
+		        confirmButtonText: 'Aceptar',
+		        allowOutsideClick: () => false
+	   }) 
+	   document.getElementById(id).value = "";	
+		}
+	}
+	 
+	 let variables = $('.mesE'+ide);
+		let valor2 = 0;
+		let aux2 = 0;
+		
+		for (var i = 0; i < variables.length; i++) {
+			
+			aux2 = parseFloat($(variables[i]).val().replace(',','.'));
+			if (!isNaN(aux2)){
+				valor2 += aux2;
+			}
+
+		}
+		$("#subtotalE"+ide).val(valor2.toFixed(2).toString().replace('.',','));
+		total += valor2.toFixed(2);
+
+		let subtotal = 0;
+		let valor3= 0;
+		for (var i = 0; i < vigencia.length; i++) {
+			subtotal = parseFloat($("#subtotalE"+i).val().replace(',','.'));
+			if (!isNaN(subtotal)){
+				valor3 += subtotal;
+			}
+		}
+       if (valor3.toFixed(2) != 100.00) {
+       	$("#totalE").addClass('rojo');
+       }else{
+       	$("#totalE").removeClass('rojo');
+       }
+		$("#totalE").val(valor3.toFixed(2).toString().replace('.',',') +"%");
+	if ($("#hitoProgramacion").val()==='true' && valor !== "") {
+		$("[id != '"+id+"']").addClass('deshabilitarHito');
+	} else if ($("#hitoProgramacion").val()==='true' && valor === "") {
+		$("[id != '"+id+"']").removeClass('deshabilitarHito');
+	}
+
+	if(($("#totalE").val() == "" || parseFloat($("#totalE").val()) <= 0) && $("#hitoProgramacion").val()==='true'){
+		$('.agregarProgramacionCronograma').attr('disabled', true);
+	}else{
+		$('.agregarProgramacionCronograma').attr('disabled', false);
+	}
+}
+function consultarVigenciaCronograma(idPdd, esAlcaldia){
+	var data = $(this).serialize();
+	let vigencia = $("#select_anio").val();
+	var peticion = $.ajax({
+		type: 'GET',
+		url: '/Segplan/' + 'obtener-vigencia-programacion-cronograma/' + idPdd + "/" + esAlcaldia+"/"+vigencia,
+		data: data,
+		beforeSend: function () {
+			Swal.fire({
+				title: 'Cargando...',
+				position: 'top',
+				allowOutsideClick: () => !Swal.isLoading(),
+				onBeforeOpen: () => {
+					Swal.showLoading();
+				}
+			});
+		},
+		success: function (data) {
+			// Swal.close();
+
+		},
+		error: function () {
+			// Swal.close();
+		},
+		complete: function () {
+		}
+	});
+
+	$.when(peticion).done(function (data) {
+		console.log("99")
+		if (data.fechaInicioEal != null){
+			VIGENCIA_FECHA_MES = data.fechaInicioEal.split('/')[1];
+			VIGENCIA_FECHA_ANIO = data.fechaInicioEal.split('/')[2];
+			console.log(data.fechaInicioEal)
+		}else{
+			VIGENCIA_FECHA_MES = "";
+			VIGENCIA_FECHA_ANIO = "";
+		}
+		
+
+	});
+}
+
+</script>
+<script type="text/javascript" th:src="@{/js/src/metodos-validacion-moneda.js}"></script>
+</html>

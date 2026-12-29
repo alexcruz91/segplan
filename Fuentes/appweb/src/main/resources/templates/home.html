@@ -1,0 +1,1042 @@
+﻿<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+	<title>Home</title>
+	<link rel="stylesheet" type="text/css" th:href="@{/css/bootstrap/bootstrap.min.css}">
+	<link rel="stylesheet" type="text/css" th:href="@{/css/bootstrap/bootstrap.css}">
+	<link rel="stylesheet" type="text/css" th:href="@{/css/afs/home.css}">
+	<link rel="stylesheet" type="text/css" th:href="@{/css/afs/cambiar-contrasenia.css}">
+	<link rel="stylesheet" th:href="@{/css/bootstrap/sweetalert2.css}">
+	<script src="js/ext/jquery-3.5.1.js"></script>
+	<script src="js/src/stomp.js"></script>
+	<script src="js/src/menu.js"></script>
+	<script src="js/src/sockjs-0.3.4.js"></script>
+	<script type="text/javascript" th:src="@{/js/src/myjs.js}"></script>
+	<script type="text/javascript" th:src="@{/js/src/sweetalert2.js}"></script>
+	<script src="js/ext/popper.min.js"
+		integrity="sha384-UO2eT0CpHqdSJQ6hJty5KVphtPhzWj9WO1clHTMGa3JDZwrnQq4sF86dIHNDz0W1"
+		crossorigin="anonymous"></script>
+
+
+</head>
+
+<body>
+	<header th:fragment="header">
+
+
+		<input type="hidden" id="usuarioSesion" name="usuarioSesion" th:value="${usuarioSesion}"> <input type="hidden"
+			id="socket" name="socket" th:value="${@environment.getProperty('socket.url')}">
+
+
+
+		<nav class="navbar navbar-expand-md navbar-dark  color-fondo-2">
+			<div class="row col-12 col-sm-12 col-md-12 col-lg-12">
+				<div class="col-12 col-sm-12 col-md-12 col-lg-12">
+					<div class="row">
+						<div class="col-3 col-sm-3 col-md-1 col-lg-1">
+							<a class="navbar-brand" th:href="@{/home}"> <img id="logo-alcaldia"
+									th:src="@{/css/img/logo-alcaldia-bogota.png}" class="img-responsive"
+									alt="logo alcaldia"></a>
+						</div>
+
+						<div class="col-1 col-sm-1 col-md-1 col-lg-1">
+							<a class="navbar-nav margenBarra1"><span class="barra"></span></a>
+						</div>
+
+						<div class="col-5 col-sm-5 col-md-5 col-lg-5">
+							<a class="navbar-nav margen"><img id="logo-segplan" th:src="@{/css/img/icono-seg.png}"
+									class="img-responsive" alt="logoSegplan"></a>
+						</div>
+
+
+						<div class="col-1 col-sm-1 col-md-1 col-lg-1 mt-3">
+							<button class="navbar-toggler tooogle" type="button" data-toggle="collapse"
+								data-target="#navbarNavDropdown1" aria-controls="navbarNavDropdown1"
+								aria-expanded="false" aria-label="Toggle navigation">
+								<span class="navbar-toggler-icon toogle"></span>
+							</button>
+						</div>
+
+
+
+						<div class="collapse navbar-collapse col-4 col-sm-5 col-md-4 col-lg-4" id="navbarNavDropdown1">
+							<ul class="navbar-nav">
+
+								<li class="nav-item"><a th:href="@{/consultar_buzon_todos}"><img id="campana"
+											th:src="@{/css/img/icono-campana.png}" class="img-responsive"
+											alt="notificaciones"> </a>
+									<hr class="barra-notificaciones">
+									</hr>
+									<div class="mensajeria">Mensajería</div>
+									<div class="notificaciones-texto">y notificaciones</div>
+								</li>
+
+								<li class="nav-item">
+									<div id="notificaciones" class="color-azul"></div>
+									<hr class="barra-mensajes">
+									</hr>
+									<div class="notifica">Notificaciones</div>
+									<div class="no-leida">no leídas</div>
+								</li>
+
+								<li class="nav-item">
+									<div class="barra-2"></div>
+								</li>
+								<li class="nav-item">
+									<div class="nameUsuario">
+										<div class="dropdown">
+
+											<span style="cursor: pointer;" class="menu-title"
+												th:text="${nombreUsuarioSesion}" data-toggle="dropdown"></span>
+											<div class="dropdown-menu">
+
+												<a th:if="${codigoEntidadUsuario!='Interno'}"
+													class="dropdown-item contrasesion" data-toggle="modal"
+													id="btnCambiarContraDrop">Cambiar contraseña</a> <a
+													class="dropdown-item contrasesion"
+													th:href="@{/cerrar-sesion}">Cerrar sesión</a>
+
+											</div>
+
+										</div>
+									</div>
+
+								</li>
+							</ul>
+						</div>
+					</div>
+				</div>
+			</div>
+		</nav>
+
+		<nav class="navbar navbar-expand-md navbar-dark bg-home">
+
+			<a class="navbar-brand" href="#"></a>
+			<button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNavDropdown"
+				aria-controls="navbarNavDropdown" aria-expanded="false" aria-label="Toggle navigation">
+				<span class="navbar-toggler-icon"></span>
+			</button>
+
+			<div class="collapse navbar-collapse" id="navbarNavDropdown">
+
+
+				<ul id="respMenu" class="ace-responsive-menu nav navbar-nav " data-menu-style="horizontal">
+
+					<li class="dropdown drop-menu"><a href="javascript:;" class="nivel1" data-toggle="dropdown">
+							<div class="item-drop administracion">
+								<img th:src="@{/css/img/administracion-funcional.png}" aria-hidden="true" class="afs"
+									alt="icono afs">
+
+								<div class="planeacion">Administración Funcional</div>
+							</div>
+						</a>
+						<ul class="dropdown-menu ">
+
+
+							<li class="dropdown-submenu menu1"><a class="test sub-menu" data-toggle="collapse"
+									href="#multiCollapseExample1">
+									Usuarios y funcionalidades</a>
+
+								<ul class="collapse multi-collapse nivel2" id="multiCollapseExample1">
+									<a th:href="@{/admin-usuario}">
+										<li class="nivel2">Administración
+											de usuarios</li>
+										<hr class="separador2">
+									</a>
+
+								</ul>
+								<hr class="separador">
+							</li>
+							<li class="dropdown-submenu menu2"><a class="test sub-menu" tabindex="-1"
+									data-toggle="collapse" href="#multiCollapseExample2">Entidades, tablas, parámetros
+									y consecutivos </a>
+
+								<ul class="collapse multi-collapse" id="multiCollapseExample2">
+									<a th:href="@{/consultar-ent}">
+										<li class="item-menu">Administrar entidades alcaldías
+											locales
+											<hr class="separador2">
+										</li>
+									</a>
+									<a th:href="@{/consultar-parametro}">
+										<li>Parámetros</li>
+										<hr class="separador2">
+									</a>
+									<a th:href="@{/consultar-ls}">
+										<li>Listas simples</li>
+										<hr class="separador2">
+									</a>
+									<a th:href="@{/consultar_lista_compuesta}">
+										<li>Listas compuestas</li>
+										<hr class="separador2">
+									</a>
+									<a th:href="@{/consultar-consecutivo}">
+										<li>Consecutivos</li>
+										<hr class="separador2">
+									</a>
+								</ul>
+								<hr class="separador">
+							</li>
+							<li class="dropdown-submenu menu3"><a class="test sub-menu" tabindex="-1"
+									data-toggle="collapse" href="#multiCollapseExample3">Presupuesto </a>
+								<ul class="collapse multi-collapse" id="multiCollapseExample3">
+									<a th:href="@{/consultar-info-pre}">
+										<li>Administración presupuestal</li>
+										<hr class="separador2">
+									</a>
+									<a th:href="@{/cuota-global}">
+										<li>Cuotas global</li>
+										<hr class="separador2">
+									</a>
+									<a th:href="@{/cuota-poai}">
+										<li>Cuotas POAI</li>
+										<hr class="separador2">
+									</a>
+								</ul>
+								<hr class="separador">
+							</li>
+							<li class="dropdown-submenu menu4"><a class="test sub-menu" tabindex="-1"
+									data-toggle="collapse" href="#multiCollapseExample4">Periodos de seguimiento </a>
+								<ul class="collapse multi-collapse" id="multiCollapseExample4">
+									<a th:href="@{/administrar-planificaciones}">
+										<li>Administrar planificaciones</li>
+										<hr class="separador2">
+									</a>
+								</ul>
+								<hr class="separador">
+							</li>
+							<li class="dropdown-submenu menu5"><a class="test sub-menu" tabindex="-1"
+									data-toggle="collapse" href="#multiCollapseExample5">Cargue y gestión de
+									información </a>
+								<ul class="collapse multi-collapse" id="multiCollapseExample5">
+									<a th:href="@{/consultar-archivos}">
+										<li>Carga de
+											archivos planos</li>
+										<hr class="separador2">
+									</a>
+									<a th:href="@{/consultar_estado_servicio}">
+										<li>Consulta
+											de servicios web</li>
+										<hr class="separador2">
+									</a>
+								</ul>
+								<hr class="separador">
+							</li>
+							<li class="dropdown-submenu menu5"><a class="test sub-menu" tabindex="-1"
+									data-toggle="collapse" href="#multiCollapseExample6">Mensajería y notificaciones</a>
+								<ul class="collapse multi-collapse" id="multiCollapseExample6">
+									<a th:href="@{/consultar_buzon_todos}">
+										<li>Administrar
+											notificaciones</li>
+										<hr class="separador2">
+									</a>
+									<a th:href="@{/consultar_plantilla_notificacion}">
+										<li>Plantillas
+											de notificaciones</li>
+										<hr class="separador2">
+									</a>
+								</ul>
+							</li>
+
+
+						</ul>
+					</li>
+					<li class="dropdown instrument drop-menu"><a href="javascript:;" class="nivel1"
+							data-toggle="dropdown">
+							<div class="item-drop instrumento">
+								<img th:src="@{/css/img/instrumentos-de-planeacion.png}" aria-hidden="true" class="ip"
+									alt="ip">
+
+								<div class="instrumentos">Instrumentos de planeación</div>
+							</div>
+						</a>
+
+						<ul class="dropdown-menu">
+							<li class="dropdown-submenu menu1"><a class="test sub-menu" data-toggle="collapse"
+									href="#multiCollapseExample7">Formulación
+									plan de desarrollo </a>
+								<ul class="collapse multi-collapse" id="multiCollapseExample7">
+
+									<a th:href="@{/consultar-compromisos}">
+										<li>Programas
+											de gobierno</li>
+										<hr class="separador2">
+									</a>
+									<a th:href="@{/consultar-politica}">
+										<li>Análisis de
+											política</li>
+										<hr class="separador2">
+									</a>
+									<a th:href="@{/ver-programas-formulacion}">
+										<li>Proyecto
+											de formulación plan de desarrollo</li>
+										<hr class="separador2">
+									</a>
+
+									<a th:href="@{/ver-programas-formulacion-estructura}">
+										<li>Formulación
+											de la estructura del plan de desarrollo</li>
+										<hr class="separador2">
+									</a>
+									<a th:href="@{/ver-techos-hacienda}">
+										<li>Techos
+											presupuestales</li>
+										<hr class="separador2">
+									</a>
+									<a th:href="@{/consultar-justificaciones}">
+										<li>Justificaciones
+											ajustes concejo</li>
+										<hr class="separador2">
+									</a>
+									<a th:href="@{/consultar-cierre-versiones}">
+										<li>Cierre
+											de versiones</li>
+										<hr class="separador2">
+									</a>
+									
+
+								</ul>
+								<hr class="separador">
+							</li>
+
+							<li class="dropdown-submenu"><a class="test sub-menu" data-toggle="collapse"
+									href="#multiCollapseExample8">Estructura
+									plan de desarrollo </a>
+								<ul class="collapse multi-collapse" id="multiCollapseExample8">
+
+									<a th:href="@{/estructura-pdd/1}">
+										<li>Estructura plan
+											de desarrollo</li>
+										<hr class="separador2">
+									</a>
+									<a th:href="@{/estructura-pdd/2}">
+										<li>Componentes de
+											la estructura PDD</li>
+										<hr class="separador2">
+									</a>
+									<a th:href="@{/estructura-pdl}">
+										<li>Estructura plan de
+											desarrollo local</li>
+										<hr class="separador2">
+									</a>
+									<a th:href="@{/consultar-estructura-pdl}">
+										<li>Componentes
+											de la estructura PDL</li>
+										<hr class="separador2">
+									</a>
+									<a th:href="@{/ver-planes-plurianual-inversiones}">
+										<li>Plan
+											plurianual de inversiones</li>
+										<hr class="separador2">
+									</a>
+									<a th:href="@{/ver-temas-transversales}">
+										<li>Temas
+											transversales</li>
+										<hr class="separador2">
+									</a>
+									<a th:href="@{/ver-seguimiento-programas}">
+										<li>Seguimiento
+											de programas</li>
+										<hr class="separador2">
+									</a>
+									<a th:href="@{/consultar-armonizacion-presupuestal}">
+										<li>Armonización
+											presupuestal</li>
+										<hr class="separador2">
+									</a>
+								</ul>
+								<hr class="separador">
+							</li>
+							<li class="dropdown-submenu"><a class="test sub-menu" data-toggle="collapse"
+									href="#multiCollapseExample20">Plan
+									de ordenamiento territorial </a>
+								<ul class="collapse multi-collapse" id="multiCollapseExample20">
+									<a th:href="@{/consultar-estructura-pot-ip}">
+										<li>Creación de la
+											estructura POT</li>
+										<hr class="separador2">
+									</a>
+
+
+								</ul>
+
+
+
+
+							</li>
+
+
+						</ul>
+					</li>
+
+
+
+					<li class="dropdown banco drop-menu"><a href="javascript:;" class="nivel1" data-toggle="dropdown">
+							<div class="item-drop bancos">
+								<img th:src="@{/css/img/banco-distrital.png}" aria-hidden="true" class="bp" alt="bp">
+								<div class="instrumentos">Banco distrital de programas y
+									proyectos</div>
+							</div>
+						</a>
+						<ul class="dropdown-menu ">
+							<li class="dropdown-submenu"><a class="test sub-menu" tabindex="-1" data-toggle="collapse"
+									href="#multiCollapseExample10">Iniciativas ciudadanas </a>
+								<ul class="collapse multi-collapse" id="multiCollapseExample10">
+									<a th:href="@{/consultar-iniciativa-ciudadana}">
+										<li>Iniciativa
+											ciudadana
+											<hr class="separador2">
+										</li>
+									</a>
+								</ul>
+								<hr class="separador">
+							</li>
+							<li class="dropdown-submenu"><a class="test sub-menu" tabindex="-1" data-toggle="collapse"
+									href="#multiCollapseExample11">Ficha EBI </a>
+								<ul class="collapse multi-collapse" id="multiCollapseExample11">
+									<a th:href="@{/consultar-proyecto-entidad/1}">
+										<li>Inscripción
+											de proyectos
+											<hr class="separador2">
+										</li>
+									</a>
+									<a th:href="@{/consultar-proyectos-registro}">
+										<li>Registro
+											de proyectos
+											<hr class="separador2">
+										</li>
+									</a>
+									<a th:href="@{/consultar-proyecto-entidad/3}">
+										<li>Actualización
+											de proyectos
+											<hr class="separador2">
+										</li>
+									</a>
+									<a th:href="@{/consultar-versionamiento}">
+										<li>Versionamiento
+											<hr class="separador2">
+										</li>
+									</a>
+								</ul>
+							</li>
+						</ul>
+					</li>
+					<li class="dropdown plan drop-menu"><a href="javascript:;" class="nivel1" data-toggle="dropdown">
+
+							<div class="item-drop planes">
+								<img th:src="@{/css/img/plan-de-accion.png}" aria-hidden="true" class="accion"
+									alt="plan accion">
+
+								<div class="instrumentos">Plan de acción</div>
+
+							</div>
+
+						</a>
+						<ul class="dropdown-menu">
+
+							<li class="dropdown-submenu"><a class="test sub-menu" tabindex="-1" data-toggle="collapse"
+									href="#multiCollapseExample14">Programación </a>
+								<ul class="collapse multi-collapse" id="multiCollapseExample14">
+									<a th:href="@{/programacion-ubicacion}">
+										<li>Ubicación de la inversión
+											<hr class="separador2">
+										</li>
+									</a>
+									<a th:href="@{/programacion-indicadores}">
+										<li>indicadores
+											<hr class="separador2">
+										</li>
+									</a>
+									<a th:href="@{/programacion-cronograma}">
+										<li>Cronograma de tareas
+											<hr class="separador2">
+										</li>
+									</a>
+									<a th:href="@{/programacion-inconsistencias}">
+										<li>Inconsistencias
+											<hr class="separador2">
+										</li>
+									</a>
+									<a th:href="@{/programacion-abrir-cerrar}">
+										<li>Abrir/cerrar
+											<hr class="separador2">
+										</li>
+									</a>
+									<a th:href="@{/programacion-cargue-masivo}">
+										<li>Cargue masivo
+											<hr class="separador2">
+										</li>
+									</a>
+								</ul>
+								<hr class="separador">
+							</li>
+							<li class="dropdown-submenu"><a class="test sub-menu" tabindex="-1" data-toggle="collapse"
+									href="#multiCollapseExample16">Reprogramación </a>
+								<ul class="collapse multi-collapse" id="multiCollapseExample16">
+									<a th:href="@{/reprogramacion-actualizacion-ubicacion/1}">
+										<li>Ubicación de la inversión
+											<hr class="separador2">
+										</li>
+									</a>
+
+									<a th:href="@{/reprogramacion-actualizacion-cronograma/1}">
+										<li>Cronograma de tareas
+										<hr class="separador2">
+										</li>
+									</a>
+
+									<a th:href="@{/reprogramacion-actualizacion-indicadores/1}">
+										<li>indicadores
+
+											<hr class="separador2">
+										</li>
+									</a>
+									<a th:href="@{/reprogramacion-inconsistencias}">
+										<li>Inconsistencias
+											<hr class="separador2">
+										</li>
+									</a>
+									<a th:href="@{/reprogramacion-abrir-cerrar}">
+										<li>Abrir/cerrar
+											<hr class="separador2">
+										</li>
+									</a>
+									<a th:href="@{/reprogramacion-cargue-masivo}">
+										<li>Cargue masivo
+											<hr class="separador2">
+										</li>
+									</a>
+								</ul>
+								<hr class="separador">
+							</li>
+							<li class="dropdown-submenu"><a class="test sub-menu" tabindex="-1" data-toggle="collapse"
+									href="#multiCollapseExample17">Actualización </a>
+								<ul class="collapse multi-collapse" id="multiCollapseExample17">
+									<a th:href="@{/reprogramacion-actualizacion-ubicacion/2}">
+										<li>Ubicación de la inversión
+											<hr class="separador2">
+										</li>
+									</a>
+									<a th:href="@{/reprogramacion-actualizacion-cronograma/2}">
+										<li>Cronograma de tareas
+											<hr class="separador2">
+										</li>
+									</a>
+									<a th:href="@{/reprogramacion-actualizacion-indicadores/2}">
+										<li>indicadores
+
+											<hr class="separador2">
+										</li>
+									</a>
+									<a th:href="@{/actualizacion-inconsistencias}">
+										<li>Inconsistencias
+											<hr class="separador2">
+										</li>
+									</a>
+									<a th:href="@{/actualizacion-abrir-cerrar}">
+										<li>Abrir/cerrar
+											<hr class="separador2">
+										</li>
+
+									</a>
+								</ul>
+								<hr class="separador">
+							</li>
+							<li class="dropdown-submenu"><a class="test sub-menu" tabindex="-1" data-toggle="collapse"
+									href="#multiCollapseExample18">Seguimiento </a>
+								<ul class="collapse multi-collapse" id="multiCollapseExample18">
+									<a th:href="@{/seguimiento-ubicacion}">
+										<li>Ubicación de la inversión
+											<hr class="separador2">
+										</li>
+									</a>
+
+									<a th:href="@{/seguimiento-indicadores}">
+										<li>Indicadores	
+											<hr class="separador2">
+										</li>
+									</a>
+										
+
+									<a th:href="@{/seguimiento-cronograma}">
+										<li>Cronograma de tareas
+
+											<hr class="separador2">
+										</li>
+									</a>
+									<a th:href="@{/seguimiento-inconsistencias}">
+										<li>Inconsistencias
+											<hr class="separador2">
+										</li>
+									</a>
+									<a th:href="@{/seguimiento-cargue-masivo}">
+										<li>Cargue masivo
+											<hr class="separador2">
+										</li>
+									</a>
+
+								</ul>
+								<hr class="separador">
+							</li>
+							<li class="dropdown-submenu"><a class="test sub-menu" tabindex="-1" data-toggle="collapse"
+									href="#multiCollapseExample15">POAI</a>
+								<ul class="collapse multi-collapse" id="multiCollapseExample15">
+									<a th:href="@{/poai}">
+										<li>POAI
+											<hr class="separador2">
+										</li>
+									</a>
+									<a th:href="@{/poai-inconsistencias}">
+										<li>Inconsistencias
+											<hr class="separador2">
+										</li>
+									</a>
+								</ul>
+
+					
+						</ul>
+					</li>
+
+
+
+
+
+					<li class="dropdown reporte drop-menu"><a href="javascript:;" class="nivel1" data-toggle="dropdown">
+
+							<div class="item-drop reportes">
+								<img th:src="@{/css/img/reportes.png}" aria-hidden="true" class="rp" alt="reportes">
+								<div class="instrumentos">Reportes</div>
+
+							</div>
+						</a>
+						<ul class="dropdown-menu">
+							<li class="dropdown-submenu"><a class="test sub-menu" tabindex="-1" data-toggle="collapse"
+									href="#multiCollapseExample12">Banco distrital de programas
+									y proyectos </a>
+								<ul class="collapse multi-collapse" id="multiCollapseExample12">
+									<a th:href="@{/reporte-proyecto-especifico}">
+										<li>Proyecto
+											especifico
+											<hr class="separador2">
+										</li>
+									</a>
+									<a th:href="@{/reporte-ficha-ebi}">
+										<li>Proyectos Ficha
+											EBI
+											<hr class="separador2">
+										</li>
+									</a>
+									<a th:href="@{/reporte-proyecto-registrado}">
+										<li>Estado
+											de los proyectos
+											<hr class="separador2">
+										</li>
+									</a>
+									<a th:href="@{/reporte-iniciativas-ciudadanas}">
+										<li>Iniciativas
+											ciudadanas
+											<hr class="separador2">
+										</li>
+									</a>
+								</ul>
+								<hr class="separador">
+							</li>
+							<li class="dropdown-submenu"><a class="test sub-menu" data-toggle="collapse"
+									href="#multiCollapseExample13">Instrumentos de Planeación</a>
+								<ul style="height: 200px;overflow: scroll" class="collapse multi-collapse"
+									id="multiCollapseExample13">
+									<a th:href="@{/estructura_plan_desarrollo}">
+										<li>Estructura Plan de Desarrollo
+											<hr class="separador2">
+										</li>
+									</a>
+
+									<a th:href="@{/estructura_pot}">
+										<li>Estructura del POT</li>
+										<hr class="separador2">
+									</a>
+
+									<a th:href="@{/programa_ejecucion_pot}">
+										<li>Programa de Ejecución del POT
+											<hr class="separador2">
+										</li>
+									</a>
+
+									<a th:href="@{/estructura_pdd_estructura_pot}">
+										<li>Estructura PDD - Estructura POT</li>
+										<hr class="separador2">
+									</a>
+
+									<a th:href="@{/politica-publica}">
+										<li>Estructura PDD - Política Pública
+										</li>
+										<hr class="separador2">
+									</a>
+
+
+									<a th:href="@{/avance_indicadores_meta_resultado}">
+										<li>Avance - Indicadores Meta Resultado</li>
+										<hr class="separador2">
+									</a>
+
+									<a th:href="@{/estructura-plan-desarrollo-local}">
+										<li>Estructura Plan de Desarrollo Local</li>
+										<hr class="separador2">
+									</a>
+
+									<a th:href="@{/metas-plan-de-desarrollo-local-y-sus-indicadores}">
+										<li>Metas Plan de Desarrollo Local y sus Indicadores</li>
+										<hr class="separador2">
+									</a>
+
+									<a th:href="@{/ponderacion-pdl}">
+										<li>Ponderación PDL</li>
+										<hr class="separador2">
+									</a>
+
+									<a th:href="@{/ppi_4anos_alcaldia_local}">
+										<li>Plan plurianual de inversión para los 4 años por cada Alcaldía local</li>
+										<hr class="separador2">
+									</a>
+
+									<a th:href="@{/linea_inversion_alcaldia_local}">
+										<li>Línea de inversión por Alcaldía Local</li>
+										<hr class="separador2">
+									</a>
+
+									<a th:href="@{/indicador_pmr_alcaldia_local}">
+										<li>Indicador PMR por Alcaldía Local</li>
+										<hr class="separador2">
+									</a>
+									<a th:href="@{/metar_producto_pdd_indicadores}">
+										<li>Metas Resultado - Producto - Plan de Desarrollo y sus Indicadores</li>
+										<hr class="separador2">
+									</a>
+
+									<a 	th:href="@{/ponderacion_estructura_pdd}">
+										<li>Ponderación Estructura Plan de Desarrollo</li>
+										<hr class="separador2">
+									</a>
+
+									<a 	th:href="@{/plan_plurianual_inversiones}">
+										<li>Plan plurianual de inversiones</li>
+										<hr class="separador2">
+									</a>
+ 
+									<a th:href="@{/amortizacion_presupuestal}">
+										<li>Armonización Presupuestal</li>
+										<hr class="separador2">
+									</a>
+
+									<a  th:href="@{/temas_transversales}">
+										<li>Temas transversales</li>
+										<hr class="separador2">
+									</a>
+									<a  th:href="@{/seguimiento_programas}">
+										<li>Seguimiento programas</li>
+										<hr class="separador2">
+									</a>
+									<a  th:href="@{/proyectos_recursos_sgr}">
+										<li>Proyectos con recursos SGR</li>
+										<hr class="separador2">
+									</a>
+									<a th:href="@{/hoja_vida_indicadores_pdd}">
+										<li>Hoja de vida indicadores PDD</li>
+										<hr class="separador2">
+									</a>
+									<a th:href="@{/informes_avance_pdl}">
+										<li>Informes de avance PDL</li>
+										<hr class="separador2">
+									</a>
+									<a th:href="@{/informes_avance_pdd}">
+										<li>Informes de avance PDD</li>
+										<hr class="separador2">
+									</a>
+										<a th:href="@{/resultados_recurso_global}">
+											<li>Formulación - Resultados Recurso Global</li>
+											<hr class="separador2">
+										</a>
+										<a th:href="@{/resultados_recurso_sector_nivel}">
+											<li>Formulación - Resultados Recursos por Sector y Nivel</li>
+											<hr class="separador2"></a>
+										<a th:href="@{/resultados_recurso_sector}">
+											<li>Formulación - Resultado recursos por Sector</li>
+											<hr class="separador2"></a>
+										</a>
+										<a th:href="@{/balanceo_estructura_pdd}">
+											<li>Balanceo Estructura Plan de Desarrollo</li>
+											<hr class="separador2"></a>
+										</a>
+								</ul>
+								<hr class="separador">
+							</li>
+
+							<!-- Fernando Manjarres Reportes PA Corpodesarrollo -->
+							<li class="dropdown-submenu">
+								<a class="test sub-menu" data-toggle="collapse" href="#multiCollapseReposPA">Plan de acción</a>
+								<ul style="height: 200px;overflow: scroll" class="collapse multi-collapse" id="multiCollapseReposPA">
+									<a th:href="@{/reportes_pa_ci}">
+										<li>Componente de Inversión</li>
+										<hr class="separador2">
+									</a>
+									<a th:href="@{/reportes_pa_cg}">
+										<li>Componente de Gestión</li>
+										<hr class="separador2">
+									</a>
+									<a th:href="@{/reportes_pa_ui}">
+										<li>Ubicación de la Inversión</li>
+										<hr class="separador2">
+									</a>
+									<a th:href="@{/reportes_pa_ct}">
+										<li>Cronograma de Tareas</li>
+										<hr class="separador2">
+									</a>
+									<a th:href="@{/reportes_pa_poai}">
+										<li>POAI</li>
+										<hr class="separador2">
+									</a>
+									<a th:href="@{/reportes_pa_ia}">
+										<li>Inconsistencias y Alertas</li>
+										<hr class="separador2">
+									</a>
+									<a th:href="@{/reportes_pa_crp}">
+										<li>CRP AL</li>
+										<hr class="separador2">
+									</a>
+								</ul>
+							</li>
+
+						</ul>
+					</li>
+					<!--Queda pendiente imagen del menú-->
+					<li class="dropdown reporte drop-menu">
+						<a id="enlaceManualUsuario" th:href="${urlManualUsuario}" target="_blank" class="nivel1">
+							<div class="item-drop manualusuario">
+								<img th:src="@{/css/img/manual-de-usuario.png}" aria-hidden="true" class="manualu" alt="manualusuario">
+							<div class="instrumentos">Manual de Usuario</div>
+							</div>
+						</a>
+					</li>
+	
+				</ul>
+			</div>
+		</nav>
+	</header>
+
+	<section>
+		<div class="row">
+			<div class="col-12 col-sm-12 col-md-9 col-lg-9">
+				<div class="container home">
+
+					<img id="logo-bogota" th:src="@{/css/img/imagen-bogota.png}" class="img-responsive"
+						alt="logo bogota">
+
+					<div class="texto-encima">
+						<span>Bienvenido</span><br>
+					</div>
+
+					<div class="hr-home"></div>
+
+					<br>
+					<div class="container home-2">
+
+						<p class="texto-home">
+
+							Sistema de información de <strong><em>"Seguimiento al plan
+							de desarrollo distrital"</em></strong> comprende varios módulos que le ayudarán a obtener la
+							información que usted necesita de manera ágil, en esta dirección tenemos como función la
+							coordinación del seguimiento al Plan de Acción de los Planes de Desarrollo Distritales, con
+							el fin de monitorear los avances de las metas producto e indicadores con el fin de
+							cuantificar los logros en cuanto a los compromisos plasmados en cada Plan de Desarrollo.
+
+						</p>
+
+					</div>
+
+
+				</div>
+			</div>
+			<div class="col-12-col-sm-12 col-md-3 col-lg-3">
+				<div class="twiter">
+					<a class="twitter-timeline" data-width="300" data-height="515" data-theme="dark"
+						href="https://twitter.com/planeacionbog?ref_src=twsrc%5Etfw">Tweets
+						by planeacionbog</a>
+					<script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
+				</div>
+			</div>
+		</div>
+	</section>
+	<br>
+
+	<footer th:fragment="footer">
+		<div class="color-fondo-3">
+			<div class="row col-12 col-sm-12 col-md-11 col-lg-11">
+				<div class="col-0 col-sm-0 col-md-2 col-lg-2"></div>
+
+				<div class="col-12 col-sm-12 col-md-9 col-lg-9">
+					<div class="text-footer">Secretaría Distrital de Planeación |
+						Seguimiento al plan de desarrollo distrital SEGPLAN | 2019 todos
+						los derechos reservados</div>
+				</div>
+				<div class="col-4 col-sm-4 col-md-1 col-lg-1">
+					<span class="text-footer">Versión 97.0.0.0</span>
+                    <span class="text-footer">deploy 0.3.4</span>
+				</div>
+			</div>
+		</div>
+
+		<script th:inline="javascript">
+			var prohibido;
+			var mensajePermisos;
+			var mensajePermisosNew;
+			var mensajeCambioContra;
+			var tienePermisosCambiarPassword;
+			var urlManualUsuario;
+			var urlManualUsuarioPA;
+			var urlManualUsuarioIP;
+			var urlManualUsuarioBP;
+			var urlManualUsuarioAFS;
+			$(document).ready(function () {
+				/*<![CDATA[*/
+				prohibido = /*[[${prohibido}]]*/;
+				mensajePermisos = /*[[${messagePermisos}]]*/;
+				mensajePermisosNew = /*[[${messagePermisosNew}]]*/;
+				mensajeCambioContra = /*[[${mensaje}]]*/;
+				tienePermisosCambiarPassword = /*[[${tienePermisosCambiarPassword}]]*/;
+				urlManualUsuario = /*[[${urlManualUsuario}]]*/;
+				urlManualUsuarioPA = /*[[${urlManualUsuarioPA}]]*/;
+				urlManualUsuarioIP = /*[[${urlManualUsuarioIP}]]*/;
+				urlManualUsuarioBP = /*[[${urlManualUsuarioBP}]]*/;
+				urlManualUsuarioAFS = /*[[${urlManualUsuarioAFS}]]*/;
+
+				setearEnlaceManualUsuario();
+
+
+				if (prohibido == 1) {
+
+					Swal.fire({
+						title: 'Información',
+						text: '¡Lo sentimos!, No tiene permisos para acceder a esta pagina',
+						icon: 'warning',
+						confirmButtonText: 'Aceptar',
+						allowOutsideClick: () => false
+					})
+				}
+				if (mensajePermisos != null) {
+
+					Swal.fire({
+						title: 'Información',
+						text: mensajePermisos,
+						icon: 'warning',
+						confirmButtonText: 'Aceptar',
+						allowOutsideClick: () => false
+					})
+				}else if (mensajePermisosNew != null) {
+
+					setTimeout(function () {
+						Swal.fire({
+							title: 'Información',
+							text: mensajePermisosNew,
+							icon: 'warning',
+							confirmButtonText: 'Aceptar',
+							allowOutsideClick: () => false
+						})
+					}, 4000)
+				}
+
+				if (mensajeCambioContra != null) {
+					if (mensajeCambioContra === "Datos de ingreso incorrectos, por favor verificar e intentar nuevamente. Recuerde que al tercer intento se bloquea su usuario") {
+						Swal.fire({
+							title: 'Información',
+							text: 'Contraseña actual incorrecta',
+							icon: 'warning',
+							confirmButtonText: 'Aceptar',
+							allowOutsideClick: () => false
+						})
+					} else {
+						Swal.fire({
+							title: 'Información',
+							text: mensajeCambioContra,
+							icon: 'warning',
+							confirmButtonText: 'Aceptar',
+							allowOutsideClick: () => false
+						}).then(function(result) {
+							if (result.value) {
+								window.location = "cerrar-sesion";
+
+							}
+						})
+					}
+
+				}
+
+				/*]]>*/
+
+				$('#btnCambiarContraDrop').click(function () {
+
+					if(tienePermisosCambiarPassword){
+						$('.requerido').removeClass('requerido');
+						$('#rContra').val("");
+						$('#contraNueva').val("");
+						$('#contraAnt').val("");
+						$('#ModalCambiarContrasenia').modal('show')
+					}else{
+						Swal.fire({
+							title: 'Información',
+							text: 'No tiene permisos para ingresar a esta dirección',
+							confirmButtonText: 'Aceptar',
+							allowOutsideClick: () => false
+						})
+					}
+
+				});
+
+
+
+
+			});
+			function setearEnlaceManualUsuario(){
+				if($('#migas li:contains("Reportes")').html() != undefined){
+					if($('#migas li:contains("Instrumentos")').html() != undefined){
+						$('#enlaceManualUsuario').attr("href",urlManualUsuarioIP+"#Reporte_"+$('#migas li').eq(2).text().trim()
+								.replaceAll(" ","_"))
+					}else if($('#migas li:contains("Banco")').html() != undefined){
+						$('#enlaceManualUsuario').attr("href",urlManualUsuarioBP+"#Reporte_"+$('#migas li').eq(2).text().trim()
+								.replaceAll(" ","_"))
+					}else if($('#migas li:contains("Plan")').html() != undefined){
+						$('#enlaceManualUsuario').attr("href",urlManualUsuarioPA+"#Reportes_"+$('#migas li').eq(2).text().trim()
+								.replaceAll(" ","_"))
+					}
+				}else if($('#migas li:contains("Administración")').html() != undefined){
+					$('#enlaceManualUsuario').attr("href",urlManualUsuarioAFS+"#"+$('#migas li').eq(2).text().trim()
+							.replaceAll(" ","_"))
+				}else if($('#migas li:contains("Instrumentos")').html() != undefined){
+					$('#enlaceManualUsuario').attr("href",urlManualUsuarioIP+"#"+$('#migas li').eq(2).text().trim()
+							.replaceAll(" ","_"))
+				}else if($('#migas li:contains("Banco")').html() != undefined){
+					$('#enlaceManualUsuario').attr("href",urlManualUsuarioBP+"#"+$('#migas li').eq(2).text().trim()
+							.replaceAll(" ","_"))
+				}else if($('#migas li:contains("Plan")').html() != undefined){
+					if($('#migas li').length===2){
+						$('#enlaceManualUsuario').attr("href",urlManualUsuarioPA+"#"
+								+$('#migas li').eq(1).text().trim().replaceAll(" ","_"))
+					}else{
+						$('#enlaceManualUsuario').attr("href",urlManualUsuarioPA+"#"
+								+$('#migas li').eq(1).text().replaceAll(" ","_")+"_-_"+$('#migas li').eq(2).text().trim()
+										.replaceAll(" ","_"))
+					}
+				}else{
+					$('#enlaceManualUsuario').attr("href",urlManualUsuario)
+				}
+			}
+		</script>
+   
+	</footer>
+	 <div th:include="afs/autenticacion/modal-cambiar-contrasena.html"></div>
+</body>
+<script type="text/javascript" th:src="@{/js/nhspdd/home.js}"></script>
+<script type="text/javascript" th:src="@{/js/src/bootstrap.min.js}"></script>
+</html>

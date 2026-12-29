@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="utf-8">
+<meta name="viewport"
+	content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<link rel="stylesheet" type="text/css" th:href="@{/css/modal/modal.css}">
+
+<title>Insert title here</title>
+</head>
+<body>
+	<div class="modal fade" id="modalProgramacionCronogramaTareasEdit"
+		tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle"
+		aria-hidden="true">
+		<div class="modal-dialog modal-xl modal-dialog-centered"
+			role="document">
+			<div class="modal-content">
+				<div class="modal-header bg2 d-flex align-items-center">
+					<img class="m-0" id="logo-segPlan"
+						src="/Segplan/css/img/icono-seg.png"> <span type="button"
+						class="tituloEje m-0" id="idLabelModalAgregarCronogramaEdit">Programación cronograma de tareas</span>
+
+					<button type="button" class="close m-0" data-dismiss="modal"
+						aria-label="Close">
+						<span aria-hidden="true">×</span>
+					</button>
+				</div>
+
+				<div class="modal-body">
+					<form id="formEditarProgramacion" method="post">
+						<div class="form-container2">
+
+							<div id="cronogramaInputsEdit"></div>
+							<input type="hidden" id="valoresVigencia1Edit" name="valoresVigencia1">
+							<input type="hidden" id="valoresVigencia2Edit" name="valoresVigencia2">
+							<input type="hidden" id="valoresVigencia3Edit" name="valoresVigencia3">
+							<input type="hidden" id="valoresVigencia4Edit" name="valoresVigencia4">
+							<input type="hidden" id="valoresVigencia5Edit" name="valoresVigencia5">
+							<input type="hidden" id="idTotalEdit" name="total">
+							<input type="hidden" id="idTareaEdit" name="idTarea">
+							<input type="hidden" id="hitoProgramacion" name="hitoProgramacion">
+							<input type="hidden" id="idProyInveDITProg" name="idProyInv">
+							<input type="hidden" id="idPlanAccionEditProg" name="tipoPlanAccion">
+						</div>
+						<br>
+						<div class="float-right">
+							<a href="#" data-dismiss="modal" id="cancelar">Cancelar</a><span>&nbsp;&nbsp;</span>
+							<button class="editarCronograma agregarProgramacionCronograma" name="btnAgregarNivel1"
+								type="submit" id="boton-modal">
+								<img src="css/img/icono-guardar.png" class="guardar"
+									alt="Icono guardar">&nbsp;&nbsp;Guardar
+							</button>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+	</div>
+</body>
+<script th:inline="javascript">
+$(document).ready(function() {
+	//agregar programacion cronograma
+	$(document).on('submit', '#formEditarProgramacion', function (e) {
+		$('#idProyInveDITProg').val(GLOBAL_ID_PROY_INV);
+		$('#idPlanAccionEditProg').val('PA_AFS_PLANIFICACION_PROGRAMACION');
+		e.preventDefault();
+		let tieneDatos = true;
+		$('#formEditarProgramacion').serializeArray().reduce(function(obj, item) {
+			if(item.name=='total'){
+				if(item.value == "" || parseFloat(item.value) <= 0){
+					tieneDatos = false;
+				}
+			}
+		}, {});
+		if(!tieneDatos){
+			Swal.fire({
+				title: "¡Información!",
+				text: 'No se han ingresado datos',
+				confirmButtonText: 'Aceptar',
+				allowOutsideClick: () => false
+			});
+		}else{
+			var data = $(this).serialize();
+			var mensajeRespuesta = "";
+			var codigoRespuesta = 0;
+			// AJAX.
+			$.ajax({
+				type: 'POST',
+				url: '/Segplan/'+'modificarProgramaCronogramaTareasPa',
+				data: data,
+				beforeSend: function () {
+					Swal.fire({
+						title: 'Cargando...',
+						position: 'top',
+						allowOutsideClick: () => !Swal.isLoading(),
+						onBeforeOpen: () => {
+							Swal.showLoading();
+						}
+					});
+				},
+				success: function (data) {
+					Swal.close();
+					mensajeRespuesta = data.msgRespuesta;
+					codigoRespuesta = data.codigoRespuesta;
+					$("#modalProgramacionCronogramaTareasEdit").modal('hide');
+
+
+
+				},
+				error: function () {
+					Swal.close();
+				},
+				complete: function (data) {
+					Swal.close();
+					Swal.fire({
+						title:"¡Información!",
+						text: mensajeRespuesta,
+						icon: "warning",
+						confirmButtonText: 'Aceptar',
+						allowOutsideClick: () => false
+					}).then((result) => {
+						if (result.value) {
+							if(codigoRespuesta == 600){
+								window.location.href="/Segplan/home"
+							}else{
+								let idTarea = $("#idTareaEdit").val();
+								consultarProgramacionCronograma(idTarea);
+							}
+
+						}
+					})
+				}
+			});
+			return false;
+		}
+	});
+	
+	 $('.editarCronograma').click(function () {
+		 let campos1 = $(".mesE0");
+		 let campos2 = $(".mesE1");
+		 let campos3 = $(".mesE2");
+		 let campos4 = $(".mesE3");
+		 let campos5 = $(".mesE4");
+		 
+		 let valor1 = "";
+		 let valor2 = "";
+		 let valor3 = "";
+		 let valor4 = "";
+		 let valor5 = "";
+		  for (var i = 0; i < campos1.length; i++) {
+			  valor1 += $(campos1[i]).val().replace(',','.') +";";
+			  $("#valoresVigencia1Edit").val(valor1)
+		  }
+		  for (var i = 0; i < campos2.length; i++) {
+			  valor2 += $(campos2[i]).val().replace(',','.') +";";
+			  $("#valoresVigencia2Edit").val(valor2)
+		  }
+		  for (var i = 0; i < campos3.length; i++) {
+			  valor3 += $(campos3[i]).val().replace(',','.') +";";
+			  $("#valoresVigencia3Edit").val(valor3)
+		  }
+		  for (var i = 0; i < campos4.length; i++) {
+			  valor4 += $(campos4[i]).val().replace(',','.') +";";
+			  $("#valoresVigencia4Edit").val(valor4)
+		  }
+		  for (var i = 0; i < campos5.length; i++) {
+			  valor5 += $(campos5[i]).val().replace(',','.') +";";
+			  $("#valoresVigencia5Edit").val(valor5)
+		  }
+		  let total = $("#totalE").val().replace('%',"");
+		  $("#idTotalEdit").val(total.replace(",","."))
+		  if (total != "100,00"){
+			  Swal.fire({
+	      	        title:"¡Información!",
+	      		    text: "La información ingresada presenta inconsistencias.  El valor total ingresado es diferente del 100%",
+	      	        confirmButtonText: 'Aceptar',
+	      	        allowOutsideClick: () => false
+	             }).then((result) => {
+	 				  if (result.value) {
+	 					 $("#formEditarProgramacion").submit();
+	    					  }
+	    					})
+	             return false;
+		  }else{
+			  $("#formEditarProgramacion").submit();
+		  }
+	 });
+	 
+	
+});
+</script>
+</html>

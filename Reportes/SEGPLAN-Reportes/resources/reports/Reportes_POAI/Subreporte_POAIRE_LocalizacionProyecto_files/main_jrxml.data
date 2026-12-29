@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.17.0.final using JasperReports Library version 6.17.0-6d93193241dd8cc42629e188b94f9e0bc5722efd  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Blank_A4_2" pageWidth="300" pageHeight="300" whenNoDataType="AllSectionsNoDetail" columnWidth="300" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" whenResourceMissingType="Empty" uuid="b8751aec-6046-4d30-aea8-ae98494f3fb0">
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="SPDD"/>
+	<property name="ireport.jasperserver.url" value="http://10.8.14.46:8080/jasperserver/"/>
+	<property name="ireport.jasperserver.user" value="admin_reportes"/>
+	<property name="ireport.jasperserver.report.resource" value="/reports/Reportes_POAI/Subreporte_POAIRE_LocalizacionProyecto_files/main_jrxml"/>
+	<property name="ireport.jasperserver.reportUnit" value="/reports/Reportes_POAI/Subreporte_POAIRE_LocalizacionProyecto"/>
+	<property name="com.jaspersoft.studio.unit." value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.pageHeight" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.pageWidth" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.topMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.bottomMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.leftMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.rightMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.columnWidth" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.columnSpacing" value="pixel"/>
+	<property name="net.sf.jasperreports.export.xls.detect.cell.type" value="true"/>
+	<property name="net.sf.jasperreports.export.jxl.cell.complex.format" value="true"/>
+	<parameter name="ID_PDD" class="java.math.BigDecimal"/>
+	<parameter name="ANIO" class="java.math.BigDecimal"/>
+	<parameter name="ID_ENTIDAD" class="java.lang.String"/>
+	<parameter name="ID_PROYECTO" class="java.math.BigDecimal"/>
+	<parameter name="output" class="java.lang.String"/>
+	<queryString language="SQL">
+		<![CDATA[SELECT * FROM (
+	WITH localizacion AS (
+			SELECT DISTINCT poai_proyecto.ID_PROY_INVERSION, poai_actividad.ID_PA_POAI_V_ACT , geo_limit_view.COD_LIMIT  ||' - '||geo_limit_view.NOMBRE AS localizacion, poai_ubicacion.RECURSOS AS recursos_localizacion, poai_proyecto.CODIGO_ENTIDAD 
+			FROM SPDD_PA_POAI_V_ACTIVIDAD_HIS poai_actividad
+			INNER JOIN SPDD_PA_POAI_V_PROYECTO_HIS poai_proyecto
+				ON poai_proyecto.ID_PA_POAI_V_PROY = poai_actividad.ID_PA_POAI_V_PROY 
+			INNER JOIN SPDD_PA_POAI_V_UBICACION_HIS poai_ubicacion
+				ON poai_ubicacion.ID_PA_POAI_V_ACT = poai_actividad.ID_PA_POAI_V_ACT 
+			INNER JOIN SPDD_PA_ACT_UBICACION ubicacion
+				ON poai_ubicacion.ID_PA_UBICACION = ubicacion.ID_PA_UBICACION 
+			INNER JOIN SPDD_GEO_LIMIT geo_limit_view 
+				ON ubicacion.cod_limit = geo_limit_view.OBJECTID 
+			WHERE poai_proyecto.ID_PLAN_DESARROLLO = $P{ID_PDD}
+			AND poai_proyecto.VIGENCIA = $P{ANIO}
+			AND poai_proyecto.CODIGO_ENTIDAD = $P{ID_ENTIDAD}
+			AND poai_proyecto.ID_PROY_INVERSION = $P{ID_PROYECTO}
+			ORDER BY localizacion ASC)
+SELECT ID_PROY_INVERSION, LOCALIZACION, SUM(recursos_localizacion) AS recursos_localizacion
+	FROM localizacion
+	WHERE recursos_localizacion >0
+	GROUP BY ID_PROY_INVERSION, localizacion
+	ORDER BY recursos_localizacion DESC)]]>
+	</queryString>
+	<field name="ID_PROY_INVERSION" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="ID_PROY_INVERSION"/>
+		<property name="com.jaspersoft.studio.field.label" value="ID_PROY_INVERSION"/>
+	</field>
+	<field name="LOCALIZACION" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="LOCALIZACION"/>
+		<property name="com.jaspersoft.studio.field.label" value="LOCALIZACION"/>
+	</field>
+	<field name="RECURSOS_LOCALIZACION" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="RECURSOS_LOCALIZACION"/>
+		<property name="com.jaspersoft.studio.field.label" value="RECURSOS_LOCALIZACION"/>
+	</field>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<detail>
+		<band height="19" splitType="Stretch">
+			<textField textAdjust="StretchHeight">
+				<reportElement stretchType="ContainerHeight" x="0" y="0" width="199" height="19" uuid="2eaf897c-4267-41ee-af78-42521e282dc6">
+					<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<box>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<paragraph leftIndent="3"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{LOCALIZACION}==null? " ":$F{LOCALIZACION}]]></textFieldExpression>
+			</textField>
+			<textField textAdjust="StretchHeight" pattern="¤ #,##0.00;¤-#,##0.00">
+				<reportElement stretchType="ContainerHeight" x="199" y="0" width="101" height="19" uuid="0ad490ad-e237-482e-9a5e-4314120e600a">
+					<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
+					<property name="com.jaspersoft.studio.unit.rightIndent" value="px"/>
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					<property name="net.sf.jasperreports.export.xls.pattern" value="$ #,##0.00"/>
+				</reportElement>
+				<box>
+					<topPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<paragraph rightIndent="3"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{RECURSOS_LOCALIZACION}==null?"  ":
+($P{output}.contains("PDF"))?new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($F{RECURSOS_LOCALIZACION}):$F{RECURSOS_LOCALIZACION}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

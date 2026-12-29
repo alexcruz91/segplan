@@ -1,0 +1,5 @@
+--------------------------------------------------------
+--  DDL for Table KEYSET_745872
+--------------------------------------------------------
+
+  CREATE TABLE "SPDD"."KEYSET_745872" ("KEYSET_ID" NUMBER(*,0), "LONG_VAL" NUMBER(*,0), "STR_VAL" VARCHAR2(256 BYTE), "DBL_VAL" FLOAT(64), "DATE_VAL" DATE) SEGMENT CREATION DEFERRED PCTFREE 0 PCTUSED 40 INITRANS 4 MAXTRANS 255 NOCOMPRESS LOGGING TABLESPACE "SPDDDAT"

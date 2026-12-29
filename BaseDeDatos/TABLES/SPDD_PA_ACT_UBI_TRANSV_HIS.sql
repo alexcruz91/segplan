@@ -1,0 +1,19 @@
+--------------------------------------------------------
+--  DDL for Table SPDD_PA_ACT_UBI_TRANSV_HIS
+--------------------------------------------------------
+
+  CREATE TABLE "SPDD"."SPDD_PA_ACT_UBI_TRANSV_HIS" ("ID_UBI_TRANSV" NUMBER(10,0), "ID_PA_UBICACION" NUMBER(10,0), "ID_SUBTEMA" NUMBER(5,0), "VERSION" NUMBER(4,0), "ID_LS_ETAPA" NUMBER(5,0), "VERSION_UBI" NUMBER(4,0)) SEGMENT CREATION DEFERRED PCTFREE 10 PCTUSED 40 INITRANS 1 MAXTRANS 255 NOCOMPRESS LOGGING TABLESPACE "USERS" 
+
+   COMMENT ON COLUMN "SPDD"."SPDD_PA_ACT_UBI_TRANSV_HIS"."ID_UBI_TRANSV" IS 'Identificador de la tabla'
+   COMMENT ON COLUMN "SPDD"."SPDD_PA_ACT_UBI_TRANSV_HIS"."ID_PA_UBICACION" IS 'Identificador de la ubicacion a la cual se le agrega el subtema transversal'
+   COMMENT ON COLUMN "SPDD"."SPDD_PA_ACT_UBI_TRANSV_HIS"."ID_SUBTEMA" IS 'Identificador del subtema transversar asociado a la ubicacion.'
+   COMMENT ON COLUMN "SPDD"."SPDD_PA_ACT_UBI_TRANSV_HIS"."VERSION" IS 'ID del plan apertura asociado'
+   COMMENT ON COLUMN "SPDD"."SPDD_PA_ACT_UBI_TRANSV_HIS"."ID_LS_ETAPA" IS 'ID de la lista simple que indica el modulo en PA'
+   COMMENT ON COLUMN "SPDD"."SPDD_PA_ACT_UBI_TRANSV_HIS"."VERSION_UBI" IS 'Identificador de la ubicación histórica'
+   COMMENT ON TABLE "SPDD"."SPDD_PA_ACT_UBI_TRANSV_HIS"  IS 'Tabla donde se almacenan los sub temas transversales asociados a la ubicacion. (NHSPDD_PA_CUS020_UIN-Agregar Temas Transversales por Ubicacion)'
+  GRANT SELECT ON "SPDD"."SPDD_PA_ACT_UBI_TRANSV_HIS" TO "CON_BDG"
+  GRANT DELETE ON "SPDD"."SPDD_PA_ACT_UBI_TRANSV_HIS" TO "SPDD_ADMIN"
+  GRANT INSERT ON "SPDD"."SPDD_PA_ACT_UBI_TRANSV_HIS" TO "SPDD_ADMIN"
+  GRANT SELECT ON "SPDD"."SPDD_PA_ACT_UBI_TRANSV_HIS" TO "SPDD_ADMIN"
+  GRANT UPDATE ON "SPDD"."SPDD_PA_ACT_UBI_TRANSV_HIS" TO "SPDD_ADMIN"
+  GRANT SELECT ON "SPDD"."SPDD_PA_ACT_UBI_TRANSV_HIS" TO "SPDD_CONSULTA"

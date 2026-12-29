@@ -1,0 +1,17 @@
+--------------------------------------------------------
+--  DDL for Trigger TRG_SPDD_PA_ACT_UBI_SEG_COND_I
+--------------------------------------------------------
+
+  CREATE OR REPLACE NONEDITIONABLE TRIGGER "SPDD"."TRG_SPDD_PA_ACT_UBI_SEG_COND_I" 
+	BEFORE INSERT 
+	ON SPDD."SPDD_PA_ACT_UBI_SEG_COND" 
+	FOR EACH ROW 
+	BEGIN 
+		SELECT SPDD."SEQ_SPDD_PA_ACT_UBI_SEG_COND_I".NEXTVAL 
+		INTO :NEW."ID_SEG_COND" 
+		FROM DUAL; 
+	END;
+
+
+
+ALTER TRIGGER "SPDD"."TRG_SPDD_PA_ACT_UBI_SEG_COND_I" ENABLE

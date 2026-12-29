@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:include="/header :: headFragment">
+	<meta charset="UTF-8">
+	<title id="pageTitle">Consulta</title>
+</head>
+<link rel="stylesheet" type="text/css" th:href="@{/css/afs/listas.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/modal/modal.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/filtros/yadcf-consultar-todos.css}">
+<link rel="stylesheet" th:href="@{/css/ext/jquery-ui.min.css}" />
+<script type="text/javascript" th:src="@{/js/nhspdd/datatable-consultas.js}"></script>
+
+
+<body>
+	<header th:replace="/home:: header"></header>
+	<nav aria-label="breadcrumb">
+		<ul class="breadcrumb" id="migas">
+			<li class="breadcrumb-item"><em class="fa fa-home">&nbsp;&nbsp;|&nbsp;&nbsp;</em><a>Banco
+					distrital de programas y proyectos</a></li>
+			<li class="breadcrumb-item" aria-current="page">Ficha EBI</li>
+			<li class="breadcrumb-item active" aria-current="page" id="act">Consultar registro de proyecto</li>
+		</ul>
+	</nav>
+	<div class="form-container3">
+		<div class="abs-center">
+			<span>Registro de proyectos</span><br>
+		</div>
+		<div class="hr-1"></div>
+		<br>
+		<form th:action="@{/modificar-proyecto-registro}" method="post" id="formRegistroEditar">
+		<input type="hidden" name="idProyInversion" id="idProyInversionEditar">
+		</form>
+		<form th:action="@{/consultar-proyecto-registro}" method="post" id="formRegistroConsultar">
+		<input type="hidden" name="idProyInversion" id="idProyInversionConsultar">
+	    <input type="hidden" id="inputTipoAccion" name="tipoAccion">
+		</form>
+		<br>
+		<div class="table-responsive">
+			<table class="table-striped" id="table_proyectosInscritos" style="width: 280%">
+				<caption>
+					<div class="hr-2"></div>
+				</caption>
+				<thead>
+					<tr>
+						<th style="width: 10%;" class="color-head">idProyecto<br></th>
+						<th style="width: 10%;" class="color-head">Plan de desarrollo<br></th>
+						<th style="width: 7%;" class="color-head">Sector<br></th>
+						<th style="width: 10%;" class="color-head">Alcaldía local/entidad<br>
+						</th>
+						<th class="color-head">Código proyecto<br></th>
+						<th style="width: 10%;" class="color-head">Nombre proyecto<br></th>
+						<th style="width: 5%;" class="color-head">Versión<br></th>
+						<th style="width: 10%;" class="color-head">Fecha versión<br></th>
+						<th style="width: 8%;" class="color-head">Estado<br></th>
+						<th  class="color-head" >Fecha estado<br></th>
+						<th style="width: 8%;" class="color-head">Tipo de proyecto<br></th>
+						<th style="width: 6%;" class="color-head">Etapa actual<br></th>
+						<th id="idThAccionConsultarProyectoEntidad" style="width: 6%; white-space: nowrap;" class="color-head">Acción</th>
+					</tr>
+				</thead>
+				<tbody>
+				</tbody>
+			</table>
+		</div>
+	</div>
+	<br>
+	<br>
+	<footer th:replace="/home:: footer"></footer>
+		<div th:include="afs/autenticacion/modal-cambiar-contrasena.html"></div>
+</body>
+<script th:inline="javascript">
+var entidadUsuario = "";
+var esJefe = false;
+var esCertificadorpot=false;
+var esOperador=false;
+let idLsEstadoRegistrado;
+let codigoEntidadModificarDatos;
+let etapaOperacion;
+let etapaInversion;
+let etapaPreinversionFactibilidad;
+	$(document).ready(function () {
+
+		// $('#table_proyectosInscritos  thead th').each(function () {
+		// 	var title = $(this).text();
+		// 	if (title !== "Acción" && title !== "Sector" && title !== "Versión" && title !== "Estado" && $(this).attr('id') !== "idThAccionConsultarProyectoEntidad") {
+		// 		$(this).html('<div class="form-group" id="centrado2">' + '<label for="th" style="word-break: break-word; !important;">' + title + '</label>' + '<div class="centrado">' + '<input class="form-control filter" id="nombre1" type="text"  placeholder="&#xf0b0; Filtrar ' + title + '" />' + '</div>' + '</div>');
+		// 	}else if(title === "Sector" || title === "Versión" || title === "Estado"){
+		// 		$(this).html('<div class="form-group" id="centrado2">' + '<label for="th">' + title + '</label>' + '<div class="centrado">' + '<input class="form-control filter" id="nombre1" type="text"  placeholder="&#xf0b0; Filtrar ' + title + '" />' + '</div>' + '</div>');
+		// 	} else if(title === "Acción"){
+		// 		$(this).html('<div class="form-group" id="centrado2">' + '<label for="th">' + title + '</label>');
+		// 	}
+		// });
+
+
+		$.fn.dataTable.moment( 'DD/MM/YYYY' );
+		/*<![CDATA[*/
+		entidadUsuario = /*[[${entidadUsuario}]]*/;
+		var rolJefe = /*[[${rolJefe}]]*/;
+		var rolCertificaPot=/*[[${rolCertificadorPot}]]*/;
+		var rolOperador = /*[[${rolOperador}]]*/;
+		var roles = /*[[${rolDetalle}]]*/;
+		idLsEstadoRegistrado = /*[[${idLsEstadoRegistrado}]]*/;
+		idLsEntidadAdscrita = /*[[${idLsEntidadAdscrita}]]*/;
+		etapaOperacion = /*[[${etapaOperacion}]]*/;
+		etapaInversion = /*[[${etapaInversion}]]*/;
+		etapaPreinversionFactibilidad = /*[[${etapaPreinversionFactibilidad}]]*/;
+		codigoEntidadModificarDatos = /*[[${codigoEntidadModificarDatos}]]*/;
+
+		console.log(roles)
+		for (var i = 0; i < roles.length; i++) {
+			if(roles[i].authority.includes(rolJefe)){
+				esJefe = true;
+			}
+			if(roles[i].authority.includes(rolCertificaPot)){
+				esCertificadorpot = true;
+			}
+			if(roles[i].authority.includes(rolOperador)){
+				esOperador = true;
+			}
+		}
+		/*]]>*/
+		let $table_proyectosInscritos = $("#table_proyectosInscritos");
+		let dataTable_proyectosInscritos = crearDataTable($table_proyectosInscritos);
+		
+
+		function validarJsonValue(n) {
+			if (n === null || n === "" || n === undefined) {
+				return ""
+			} else {
+				return n
+			}
+		}
+
+		function crearDataTable($table) {
+			'use strict';
+			$.fn.DataTable.ext.pager.numbers_length = 5;
+			let dataTable = $table.DataTable({
+				"colReorder" : true,
+				"processing" : true,
+				"serverSide" : true,
+				"lengthChange" : true,
+				"searching" : true,
+				"ordering" : true,
+				"info" : true,
+				"destroy": true,
+				"autoWidth" : true,
+				language: {
+					processing : 'Cargando...',
+					info: '<div class="formato">_END_ de _TOTAL_ registros</div>',
+					infoEmpty: '<div class="formato">0 de 0.</div>',
+					infoFiltered: "(filtrados de un total de _MAX_ registros)",
+					zeroRecords: "No hay información para mostrar",
+					responsive: true,
+					
+					paginate: {
+						first:
+							'<img src="css/img/icono-flecha-doble-izquierda.png" class="flecha-paginador">',
+						last:
+							'<img src="css/img/icono-flecha-doble-derecha.png" class="flecha-paginador">',
+						next:
+							'<img src="css/img/icono-flecha-derecha.png" class="flecha-paginador">',
+						previous:
+							'<img src="css/img/icono-flecha-izquierda.png" class="flecha-paginador">',
+					},
+					lengthMenu: "_MENU_",
+				},
+				lengthMenu: [ [ 5, 10, 25, 50, -1 ],
+					[ 5, 10, 25, 50, "Todos" ] ],
+				pageLength: 5,
+				pagingType: "full_numbers",
+				dom:
+					"<'row'<'col-sm-5 col-md-7'>>" +
+					"<'row'<'col-sm-8 col-md-7'tr>>" +
+					"<'row'<'col-sm-8 col-md-6'><'col-sm-2 col-md-1'l><'col-sm-1 col-md-2'i><'col-sm-1 col-md-3'p>>",
+				"order": [ 7, 'desc' ],
+				ajax: {
+					"url" : "/Segplan/listaProyectosPorPagina/registro",
+					"type" : "POST"
+				},
+
+				"columns" : [
+					{
+						data: "idProyInversion"
+					},
+					{
+						data : "stringPlanDesarrolloDistrital", className: 'azul'
+					},
+					{
+						data : "stringSector", className: 'azul'
+					},
+					{
+						data: "codigoEntidad", className: 'azul', render: function (data, type, row) {
+							return row.codigoEntidad + " - " + row.nombreEntidad;
+						}
+					},
+					{
+						data : "codigoProyecto", className: 'azul derechaPresupuesto'
+					},
+					{
+						data : "nombreProyecto", className: 'azul'
+					},
+					{
+						data : "version", className: 'azul derechaPresupuesto'
+					},
+					{
+						data: "fechaVersion", className: 'azul'
+					},
+					{
+						data : "stringLsEstado", className: 'azul'
+					},
+					{
+						data : "fechaEstado", className: 'azul'
+					},
+					{
+						data : "stringstipoProy", className: 'azul'
+					},
+					{
+						data : "stringLsEtapa", className: 'azul'
+					},
+					{
+						"render" : function(data, type, row) {
+							let cadena;
+							if(row.pertenecePlanVigente && (esJefe || esCertificadorpot || esOperador)){
+								if(esCertificadorpot && row.idLsEstado != idLsEstadoRegistrado ){
+									cadena = `	<td>
+													<div class="contenedor-botones-acciones">
+														<button onclick="consultar(${row.idProyInversion})"  type="button" id="BtnDetallada" class="m-1 p-0 ver contenedor-botones-acciones__btn-accion">
+															<img src="css/img/icono-lupa.png" class="m-0 p-0 editar contenedor-botones-acciones__img">
+														</button>
+														<button type="button" id="BtnEditar" onclick="editar(${row.idProyInversion}, '${row.codigoEntidad}', ${row.idLsEtapa})"  class="m-1 p-0 edit contenedor-botones-acciones__btn-accion">
+															<img src="css/img/icono-1-azul.png" class="m-0 p-0 editar contenedor-botones-acciones__img">
+														</button>
+													</div>
+												</td>`;
+								}else if(row.idLsEstado == idLsEstadoRegistrado ||
+										($.type(codigoEntidadModificarDatos)=="string" && codigoEntidadModificarDatos.replace(";","") != row.codigoEntidad)
+										||
+										($.type(codigoEntidadModificarDatos)=="array" && $.inArray(row.codigoEntidad,codigoEntidadModificarDatos)<0)
+								)
+									cadena = `	<td>
+														<div class="contenedor-botones-acciones">
+															<button onclick="consultar(${row.idProyInversion})"  type="button" id="BtnDetallada" class="m-1 p-0 ver contenedor-botones-acciones__btn-accion">
+																<img src="css/img/icono-lupa.png" class="m-0 p-0 editar contenedor-botones-acciones__img">
+															</button>
+															<button type="button" id="BtnEditar" disabled onclick="editar(${row.idProyInversion}, '${row.codigoEntidad}', ${row.idLsEtapa})"  class="m-1 p-0 edit contenedor-botones-acciones__btn-accion">
+																<img src="css/img/icono-1-azul.png" class="m-0 p-0 editar contenedor-botones-acciones__img">
+															</button>
+														</div>
+													</td>`;
+								else
+									cadena = `<td>
+														<div class="contenedor-botones-acciones">
+															<button onclick="consultar(${row.idProyInversion})"  type="button" id="BtnDetallada" class="m-1 p-0 ver contenedor-botones-acciones__btn-accion">
+																<img src="css/img/icono-lupa.png" class="m-0 p-0 editar contenedor-botones-acciones__img">
+															</button>
+															<button type="button" id="BtnEditar" onclick="editar(${row.idProyInversion}, '${row.codigoEntidad}', ${row.idLsEtapa})"  class="m-1 p-0 edit contenedor-botones-acciones__btn-accion">
+																<img src="css/img/icono-1-azul.png" class="m-0 p-0 editar contenedor-botones-acciones__img">
+															</button>
+														</div>
+													</td>`;
+								return cadena;
+							}else{
+								cadena = `	<td>
+														<div class="contenedor-botones-acciones">
+															<button onclick="consultar(${row.idProyInversion})"  type="button" id="BtnDetallada" class="m-1 p-0 ver contenedor-botones-acciones__btn-accion">
+																<img src="css/img/icono-lupa.png" class="m-0 p-0 editar contenedor-botones-acciones__img">
+															</button>
+														<div>
+													</td></tr>`;
+								return cadena;
+							}
+
+						},  "orderable": false, className: "azul"
+					},
+
+				],
+				columnDefs: [
+					{"orderable": false, "targets": 12},
+					{ "width": "10%", "targets": [3] },
+					{ "width": "6%", "targets": [12] }
+				],
+			});
+			$('div.dataTables_length select').addClass("formato-2");
+			  $('#table_proyectosInscritos tbody').on('mouseover','tr',function(){
+			 	    $(this).find('.edit').find('.editar').attr("src","css/img/editar-rollover.png");
+			 	   $(this).find('.ver').find('.editar').attr("src","css/img/lupa-rollover.png");
+			 		});
+			 	    $('#table_proyectosInscritos tbody').on('mouseleave','tr',function(){
+			 	    $(this).find('.edit').find('.editar').attr("src","css/img/icono-1-azul.png") ;	
+			 	   $(this).find('.ver').find('.editar').attr("src","css/img/icono-lupa.png");
+			 		 });
+			// dataTable.columns().every(function () {
+			// 	var that = this;
+			//
+			// 	$('input', this.header()).on('keyup change clear', function () {
+			// 		if (that.search() !== this.value) {
+			// 			that
+			// 					.search(this.value)
+			// 					.draw();
+			// 		}
+			// 	});
+			// });
+
+			yadcf.init(dataTable, [ {
+					column_number : 0,
+					filter_type : "text",
+					filter_reset_button_text : false,
+					filter_delay : 500
+
+				} ,
+
+				{
+					column_number : 1,
+					filter_type : "text",
+					filter_reset_button_text : false,
+					filter_delay : 500
+
+				},
+				{
+					column_number : 2,
+					filter_type : "text",
+					filter_reset_button_text : false,
+					filter_delay : 500
+				},
+				{
+					column_number : 3,
+					filter_type : "text",
+					filter_reset_button_text : false,
+					filter_delay : 500
+				}, {
+					column_number : 4,
+					filter_type : "text",
+					filter_reset_button_text : false,
+					filter_delay : 500
+				}, {
+					column_number : 5,
+					filter_type : "text",
+					filter_reset_button_text : false,
+					filter_delay : 500
+				}, {
+					column_number : 6,
+					filter_type : "text",
+					filter_reset_button_text : false,
+					filter_delay : 500
+				}, {
+					column_number: 7,
+					filter_type: 'date',
+					filter_reset_button_text: "X",
+					filter_reset_button_date : true,
+					filter_delay : 500,
+				}, {
+					column_number : 8,
+					filter_type : "text",
+					filter_reset_button_text : false,
+					filter_delay : 500
+				}, {
+					column_number : 9,
+					filter_type : "date",
+					filter_reset_button_text : "X",
+					filter_reset_button_date : true,
+					filter_delay : 500
+				}, {
+					column_number : 10,
+					filter_type : "text",
+					filter_reset_button_text : false,
+					filter_delay : 500
+				},{
+					column_number : 11,
+					filter_type : "text",
+					filter_reset_button_text : false,
+					filter_delay : 500
+				}
+
+			]);
+			dataTable.column(0).visible(false);
+
+			$('.yadcf-filter-date').attr('readonly', true);
+			$("#dtabla_wrapper").css("width","99%");
+			  return dataTable;
+		}
+
+		function appendDatos(datos) {
+
+			// datos.forEach(element => {
+			//
+			// 	let $tr;
+			// 	$tr = `<tr>
+			// 			<td>${validarJsonValue(element.stringPlanDesarrolloDistrital)}</td>
+			// 			<td>${validarJsonValue(element.stringSector)}</td>
+			// 			<td>${validarJsonValue(element.codigoEntidad)} - ${validarJsonValue(element.nombreEntidad)}  </td>
+			// 			<td class="text-right">${validarJsonValue(element.codigoProyecto)}</td>
+			// 			<td>${validarJsonValue(element.nombreProyecto)}</td>
+			// 			<td class="text-right">${validarJsonValue(element.version)}</td>
+			// 			<td class="text-right">${validarJsonValue(element.fechaVersion)}</td>
+			// 			<td>${validarJsonValue(element.stringLsEstado)}</td>
+			// 			<td class="text-right">${validarJsonValue(element.fechaEstado)}</td>
+			// 			<td>${validarJsonValue(element.stringstipoProy)}</td>
+			// 			<td>${validarJsonValue(element.stringLsEtapa)}</td>
+			// 			`;
+			//
+			//
+			//
+			//
+			// 	$table_proyectosInscritos.append($tr);
+			// });
+			//dataTable_proyectosInscritos = crearDataTable($table_proyectosInscritos);
+		}
+	});
+	function editar(idProyectoInversion, codigoEntidad, idLsEtapa) {
+
+		if(idLsEtapa == etapaPreinversionFactibilidad || idLsEtapa == etapaOperacion || idLsEtapa == etapaInversion){
+			$('#idProyInversionEditar').val(idProyectoInversion);
+			$('#formRegistroEditar').submit();
+		}else{
+			Swal.fire({
+				title: '¡Información!',
+				text: "Para el registro del proyecto de inversión debe estar en etapa de preinversión-factibilidad, inversión u operación.",
+				confirmButtonText: 'Aceptar',
+				allowOutsideClick: () => false
+			});
+		}
+
+	}
+	function consultar(idProyectoInversion) {
+		$('#idProyInversionConsultar').val(idProyectoInversion);
+		$('#inputTipoAccion').val("consul");
+		$('#formRegistroConsultar').submit();
+	}
+</script>
+<script type="text/javascript"
+	src="js/ext/jquery-ui.min.js"></script>
+<script type="text/javascript" src="js/ext/moment.min.js"></script>
+<script type="text/javascript" src="js/ext/datetime-moment.js"></script>
+<script type="text/javascript"
+	th:src="@{/js/src/jquery.dataTables.yadcf.js}"></script>
+</html>

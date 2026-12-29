@@ -1,0 +1,5 @@
+--------------------------------------------------------
+--  DDL for Sequence SEQGEOLIMITTXOBJID
+--------------------------------------------------------
+
+   CREATE SEQUENCE  "SPDD"."SEQGEOLIMITTXOBJID"  MINVALUE 1 MAXVALUE 9999999999999999999999999999 INCREMENT BY 1 START WITH 3158 NOCACHE  NOORDER  NOCYCLE  NOKEEP  NOSCALE  GLOBAL

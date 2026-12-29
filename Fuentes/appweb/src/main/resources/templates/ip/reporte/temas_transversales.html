@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:include="/header :: headFragment">
+<meta charset="UTF-8">
+<title id="pageTitle">Temas Transversales</title>
+</head>
+<link rel="stylesheet" type="text/css" th:href="@{/css/afs/listas.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/modal/modal.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/ip/estructura-pdd.css}">
+<link th:href="@{/css/modal/select2.css}" rel="stylesheet">
+<script src="js/ext/select2.min.js"></script>
+
+<body>
+	<header th:replace="/home:: header"></header>
+	<nav aria-label="breadcrumb">
+		<ul class="breadcrumb" id="migas">
+			<li class="breadcrumb-item"><em class="fa fa-home">&nbsp;&nbsp;|&nbsp;&nbsp;</em><a>Instrumentos de Planeación</a></li>
+			<li class="breadcrumb-item" aria-current="page">Reportes</li>
+			<li class="breadcrumb-item active" aria-current="page" id="act">Temas Transversales</li>
+		</ul>
+	</nav>
+	<div class="form-container3">
+		<div class="abs-center" style="font-size:25px">
+            <span>Temas Transversales</span><br>
+            <div class="hr-1"></div>
+        </div>
+		<br> <br>
+			<div class="row mt-3">
+				<div class="col-sm-4">
+					<div class="texto-archivo-plano mt-2 input-2">
+						<label>PDD: <b style="color: grey">*</b></label>
+					</div>
+					<select id="select_pdd" style="width: 100% !important;" class="form-control js-example-basic-single">
+					</select>
+				</div>
+				<div class="col-sm-4">
+					<div class="texto-archivo-plano mt-2 input-2">
+						<label>Entidad:</label>
+					</div>
+					<select id="select_entidad" style="width: 100% !important;" class="form-control js-example-basic-single">						
+					</select>
+				</div>
+				<div class="col-sm-4">
+					<div class="texto-archivo-plano mt-2 input-2">
+						<label>Tema:</label>
+					</div>
+					<select id="select_tema" style="width: 100% !important;" class="form-control js-example-basic-single">						
+					</select>
+				</div>
+			</div>
+			<div class="row mt-3">
+				<div class="col-sm-4">
+					<div class="texto-archivo-plano mt-2 input-2">
+						<label>Subtema:</label>
+					</div>
+					<select id="select_subtema" style="width: 100% !important;" class="form-control js-example-basic-single">
+					</select>
+				</div>
+				<div class="col-sm-4">
+					<div class="texto-archivo-plano mt-2 input-2">
+						<label>Fecha Corte:</label>
+					</div>
+					<select id="select_fecha" style="width: 100% !important;" class="form-control js-example-basic-single">
+					</select>
+				</div>
+				<div class="col-sm-4">
+					<div class="texto-archivo-plano mt-2 input-2">
+						<label>Ubicación Geográfica:</label>
+					</div>
+					<select id="select_ubicacion" style="width: 100% !important;" class="form-control js-example-basic-single">
+					</select>
+				</div>
+			</div>
+		<br>
+		<div class="row containerButonReporteIP">
+			<div class="col-sm-12 ">
+				<button class="btnReporteIP mt-1" onclick="generarReportePDF('0')">PDF</button>
+				<button class="btnReporteIP mt-1" onclick="generarReporteExcel('1')">Excel</button>
+				<button class="btnReporteIP mt-1" onclick="generarReporteArchivoPlano('2')">Archivo Plano</button>
+			</div>
+		</div>
+
+		<br>
+		<br>
+<script th:inline="javascript">
+	let idPdd = 0;
+	let idEntidad = 0;
+	let idTema = 0;
+	let idSubtema = 0;
+	let fecha = 0;
+	let idUbicacion = 0;
+
+    
+	$(document).ready(function() {
+        $('.js-example-basic-single').select2({
+            language : {
+                noResults : function() {return "No hay resultado";},
+                searching : function() {return "Buscando..";}
+            }
+        });
+	    cargarPdd();
+	    $('#select_pdd').next().find('.select2-selection').removeClass('requerido');
+		$("#select_pdd").on('change', function () {
+            idEntidad = 0; idTema = 0; idSubtema = 0; fecha = 0; idUbicacion = 0;
+			$('#select_pdd').next().find('.select2-selection').removeClass('requerido');
+			idPdd = $(this).val();
+            cargarEntidad(idPdd);
+            cargarTema(idPdd);
+            cargarUbicacion(idPdd);
+			cargarFecha(idPdd, 0);
+		});
+		$("#select_entidad").on('change', function () {
+			idEntidad = $(this).val();
+			if(idPdd !== null && idEntidad !== null){
+				cargarFecha(idPdd,idEntidad);
+			}
+		});
+		$("#select_tema").on('change', function () {
+            idSubtema = 0;
+			idTema = $(this).val();
+            cargarSubtema(idTema); 
+		});
+		$("#select_subtema").on('change', function () {
+			idSubtema = $(this).val();
+		});
+		$("#select_fecha").on('change', function () {
+            $('#select_fecha').next().find('.select2-selection').removeClass('requerido');
+			fecha = $(this).val();
+		});
+		$("#select_ubicacion").on('change', function () {
+			idUbicacion = $(this).val();
+		});
+    });
+    
+    function cargarPdd(){
+        console.log("/Segplan/obtener-todos-pdd-pddactivo-reportes-ip");
+        $.ajax({
+            type: "GET",
+         	url: "/Segplan/obtener-todos-pdd-pddactivo-reportes-ip",
+			beforeSend: msgCargando(),
+            success: function (response) {
+				Swal.close();                
+                llenarSelectPdd(response)
+            }
+        });
+	}
+
+	function llenarSelectPdd(response){
+        let opt = '<option value="0">Seleccione una opción</option>';
+        for (let i = 0; i < response.lstObjectsDTO.length; i++) {
+            opt +='<option value="' + response.lstObjectsDTO[i].valor + '" >' + response.lstObjectsDTO[i].nombre + '</option>';
+        }
+        $("#select_pdd").html(opt);
+	}
+	
+    function cargarEntidad(pdd){        
+        console.log("/Segplan/obtener-entidadXpdd-reportes-ip/"+pdd);
+        $.ajax({
+            type: "GET",
+         	url: "/Segplan/obtener-entidadXpdd-reportes-ip/"+pdd,
+			beforeSend: msgCargando(),
+            success: function (response) {
+				Swal.close();                
+                llenarSelectEntidad(response);
+            }
+        });
+	}
+
+	function llenarSelectEntidad(response){
+        let opt = '<option value="0">Seleccione una opción</option><option value="0">Todos</option>';
+        for (let i = 0; i < response.lstObjectsDTO.length; i++) {
+            let sp = response.lstObjectsDTO[i].nombre.split(' - ');
+            opt+= '<option value="' + sp[0] + '" >' + response.lstObjectsDTO[i].nombre + '</option>'; 	        
+        }
+        $("#select_entidad").html(opt);
+	}
+
+    function cargarTema(pdd){
+        $("#select_subtema").html('');
+        console.log("/Segplan/obtener-temaXpdd-reportes-ip/"+pdd);
+        $.ajax({
+            type: "GET",
+         	url: "/Segplan/obtener-temaXpdd-reportes-ip/"+pdd,
+			beforeSend: msgCargando(),
+            success: function (response) {
+				Swal.close();                
+                llenarSelect(response, 'select_tema');
+            }
+        });
+	}
+
+    function cargarSubtema(tema){
+        let para = tema+'-'+idPdd;
+        console.log("/Segplan/obtener-subtemaXtema-reportes-ip/"+para);
+        $.ajax({
+            type: "GET",
+         	url: "/Segplan/obtener-subtemaXtema-reportes-ip/"+para,
+			beforeSend: msgCargando(),
+            success: function (response) {
+				Swal.close();                
+                llenarSelect(response, 'select_subtema');
+            }
+        }); 
+	}
+
+    function cargarFecha(pdd,idEntidad){
+        console.log("/Segplan/obtener-fechas-corte-seguimiento-por-pdd-codigoEntidad/"+pdd+"/"+idEntidad);
+        $.ajax({
+            type: "GET",
+         	url: "/Segplan/obtener-fechas-corte-seguimiento-por-pdd-codigoEntidad/"+pdd+"/"+idEntidad,
+			beforeSend: msgCargando(),
+            success: function (response) {
+				Swal.close();
+				llenarSelectFecha(response, 'select_fecha');
+            }
+        });
+	}
+
+    function cargarUbicacion(pdd){
+        console.log("/Segplan/obtener-ubicacionXpdd-reportes-ip/"+pdd);
+        $.ajax({
+            type: "GET",
+         	url: "/Segplan/obtener-ubicacionXpdd-reportes-ip/"+pdd,
+			beforeSend: msgCargando(),
+            success: function (response) {
+				Swal.close();
+				llenarSelectUbicacion(response, 'select_ubicacion');
+            }
+        });
+	}
+
+	function llenarSelect(response, xid){
+        let opt = '<option value="0">Seleccione una opción</option><option value="0">Todos</option>';
+        for (let i = 0; i < response.lstObjectsDTO.length; i++) {
+            opt+= '<option value="' + response.lstObjectsDTO[i].valor + '" >' + response.lstObjectsDTO[i].nombre + '</option>'; 	        
+        }
+        $("#"+xid).html(opt);
+	}
+
+	function llenarSelectUbicacion(response, xid){
+		let opt = '<option value="0">Seleccione una opción</option><option value="0">Todos</option>';
+		for (let i = 0; i < response.lstObjectsDTO.length; i++) {
+			opt+= '<option value="' + response.lstObjectsDTO[i].valor + '" >' + response.lstObjectsDTO[i].valor + "-" + response.lstObjectsDTO[i].nombre + '</option>';
+		}
+		$("#"+xid).html(opt);
+	}
+
+	function llenarSelectFecha(response, xid){
+		let opt = '<option value="0">Seleccione una opción</option>';
+		for (let i = 0; i < response.lstObjectsDTO.length; i++) {
+			opt+= '<option value="' + response.lstObjectsDTO[i].idPlanificacion + '" >' + response.lstObjectsDTO[i].fechaReporte + " ("+response.lstObjectsDTO[i].resultadoLsTipoPlan+")" + '</option>';
+		}
+		$("#"+xid).html(opt);
+	}
+
+
+	function generarReportePDF(tipoarchivo) {
+		if(idPdd !== 0){
+			$.ajax({
+				type: "POST",
+				url: "/Segplan/obtener_temas_transversales",
+				responseType: 'Content-Type',
+				beforeSend: msgCargando(),
+				data:{
+					idPdd: $('#select_pdd').val(),
+					codigoEntidad: $('#select_entidad').val(),
+					idTema: $('#select_tema').val(),
+					idSubtema: $('#select_subtema').val(),
+					fecha: $('#select_fecha').val(),
+					idUbicacion: $('#select_ubicacion').val(),
+					tipoDoc: tipoarchivo
+				},
+				success: function (response) {
+					Swal.close();
+					if (response.codigoRespuesta === 200) {
+						var arrrayBuffer = base64ToArrayBuffer(response.reporteEnBytes); //data is the base64 encoded string
+						function base64ToArrayBuffer(base64) {
+							var binaryString = window.atob(base64);
+							var binaryLen = binaryString.length;
+							var bytes = new Uint8Array(binaryLen);
+							for (var i = 0; i < binaryLen; i++) {
+								var ascii = binaryString.charCodeAt(i);
+								bytes[i] = ascii;
+							}
+							return bytes;
+						}
+						if(tipoarchivo === "0"){
+							var blob = new Blob([arrrayBuffer], {type: "application/pdf"});
+						}else if(tipoarchivo === "1"){
+							var blob = new Blob([arrrayBuffer], {type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+						}else if(tipoarchivo === "2"){
+							var blob = new Blob([arrrayBuffer], {type: "text/csv"});
+						}
+						var link = document.createElement('a');
+						link.href = window.URL.createObjectURL(blob);
+						link.download = response.nombrePlantilla;
+						link.click();
+					} else if(response.codigoRespuesta === 500) {
+						Swal.fire({
+							title: "¡Información!",
+							text: "No se encuentra información para los criterios de búsqueda ingresados",
+							confirmButtonText: 'Aceptar',
+							allowOutsideClick: () => false
+						});
+					}else{
+						Swal.fire({
+							title: '¡Información!',
+							text: 'Ha ocurrido un error!',
+							confirmButtonText: 'Aceptar',
+							allowOutsideClick: () => false
+						});
+					}
+				}
+			});
+        }else{
+            validarSeleccionPdd();
+        }
+	}
+
+	function generarReporteExcel(tipoarchivo) {
+		if(idPdd !== 0){
+			$.ajax({
+				type: "POST",
+				url: "/Segplan/obtener_temas_transversales",
+				responseType: 'Content-Type',
+				beforeSend: msgCargando(),
+				data:{
+					idPdd: $('#select_pdd').val(),
+					codigoEntidad: $('#select_entidad').val(),
+					idTema: $('#select_tema').val(),
+					idSubtema: $('#select_subtema').val(),
+					fecha: $('#select_fecha').val(),
+					idUbicacion: $('#select_ubicacion').val(),
+					tipoDoc: tipoarchivo
+				},
+				success: function (response) {
+					Swal.close();
+					if (response.codigoRespuesta === 200) {
+						var arrrayBuffer = base64ToArrayBuffer(response.reporteEnBytes); //data is the base64 encoded string
+						function base64ToArrayBuffer(base64) {
+							var binaryString = window.atob(base64);
+							var binaryLen = binaryString.length;
+							var bytes = new Uint8Array(binaryLen);
+							for (var i = 0; i < binaryLen; i++) {
+								var ascii = binaryString.charCodeAt(i);
+								bytes[i] = ascii;
+							}
+							return bytes;
+						}
+						if(tipoarchivo === "0"){
+							var blob = new Blob([arrrayBuffer], {type: "application/pdf"});
+						}else if(tipoarchivo === "1"){
+							var blob = new Blob([arrrayBuffer], {type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+						}else if(tipoarchivo === "2"){
+							var blob = new Blob([arrrayBuffer], {type: "text/csv"});
+						}
+						var link = document.createElement('a');
+						link.href = window.URL.createObjectURL(blob);
+						link.download = response.nombrePlantilla;
+						link.click();
+					} else if(response.codigoRespuesta === 500) {
+						Swal.fire({
+							title: "¡Información!",
+							text: "No se encuentra información para los criterios de búsqueda ingresados",
+							confirmButtonText: 'Aceptar',
+							allowOutsideClick: () => false
+						});
+					}else{
+						Swal.fire({
+							title: '¡Información!',
+							text: 'Ha ocurrido un error!',
+							confirmButtonText: 'Aceptar',
+							allowOutsideClick: () => false
+						});
+					}
+				}
+			});
+		}else{
+			validarSeleccionPdd();
+		}
+	}
+
+	function generarReporteArchivoPlano(tipoarchivo) {
+		if(idPdd !== 0){
+			$.ajax({
+				type: "POST",
+				url: "/Segplan/obtener_temas_transversales",
+				responseType: 'Content-Type',
+				beforeSend: msgCargando(),
+				data:{
+					idPdd: $('#select_pdd').val(),
+					codigoEntidad: $('#select_entidad').val(),
+					idTema: $('#select_tema').val(),
+					idSubtema: $('#select_subtema').val(),
+					fecha: $('#select_fecha').val(),
+					idUbicacion: $('#select_ubicacion').val(),
+					tipoDoc: tipoarchivo
+				},
+				success: function (response) {
+					Swal.close();
+					if (response.codigoRespuesta === 200) {
+						var arrrayBuffer = base64ToArrayBuffer(response.reporteEnBytes); //data is the base64 encoded string
+						function base64ToArrayBuffer(base64) {
+							var binaryString = window.atob(base64);
+							var binaryLen = binaryString.length;
+							var bytes = new Uint8Array(binaryLen);
+							for (var i = 0; i < binaryLen; i++) {
+								var ascii = binaryString.charCodeAt(i);
+								bytes[i] = ascii;
+							}
+							return bytes;
+						}
+						if(tipoarchivo === "0"){
+							var blob = new Blob([arrrayBuffer], {type: "application/pdf"});
+						}else if(tipoarchivo === "1"){
+							var blob = new Blob([arrrayBuffer], {type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+						}else if(tipoarchivo === "2"){
+							var blob = new Blob([arrrayBuffer], {type: "text/csv"});
+						}
+						var link = document.createElement('a');
+						link.href = window.URL.createObjectURL(blob);
+						link.download = response.nombrePlantilla;
+						link.click();
+					} else if(response.codigoRespuesta === 500) {
+						Swal.fire({
+							title: "¡Información!",
+							text: "No se encuentra información para los criterios de búsqueda ingresados",
+							confirmButtonText: 'Aceptar',
+							allowOutsideClick: () => false
+						});
+					}else{
+						Swal.fire({
+							title: '¡Información!',
+							text: 'Ha ocurrido un error!',
+							confirmButtonText: 'Aceptar',
+							allowOutsideClick: () => false
+						});
+					}
+				}
+			});
+		}else{
+			validarSeleccionPdd();
+		}
+	}
+
+	function validarSeleccionPdd() {
+        if (idPdd==0) {
+            $('#select_pdd').next().find('.select2-selection').addClass('requerido');
+        }
+        Swal.fire({
+            title: "¡Información!",
+            text: "Existen campos obligatorios que no se han registrado",
+            confirmButtonText: 'Aceptar',
+            allowOutsideClick: () => false
+        }); 
+    }
+
+
+    function msgCargando(){
+        Swal.fire({
+            title: 'Cargando...',
+            position: 'top',
+            allowOutsideClick: () => !Swal.isLoading(),
+            onBeforeOpen: () => { Swal.showLoading(); }
+        });
+    }
+
+</script>
+	</div>
+	<br/>
+	<footer th:replace="/home:: footer"></footer>
+</body>
+</html>

@@ -1,0 +1,17 @@
+--------------------------------------------------------
+--  DDL for Package PKG_SPDD_VISOR_CIUDADANO
+--------------------------------------------------------
+
+  CREATE OR REPLACE EDITIONABLE PACKAGE "SPDD"."PKG_SPDD_VISOR_CIUDADANO" 
+AS
+	
+    
+	
+	
+	
+
+	PROCEDURE ADD_AVANCE_RECURSO_PROY_VC(P_IDUBICACION NUMBER);
+
+END;
+  GRANT EXECUTE ON "SPDD"."PKG_SPDD_VISOR_CIUDADANO" TO "SPDD_ADMIN"
+  GRANT EXECUTE ON "SPDD"."PKG_SPDD_VISOR_CIUDADANO" TO "SPDD_CONSULTA"

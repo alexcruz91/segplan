@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<meta charset="UTF-8">
+
+<head th:include="/header :: headFragment">
+	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+	<title id="pageTitle">Administrar planificaciones</title>
+</head>
+<link rel="stylesheet" type="text/css" th:href="@{/css/pa/programacion.css}">
+<link th:href="@{/css/modal/select2.css}" rel="stylesheet">
+<link rel="stylesheet" type="text/css" th:href="@{/css/afs/listas.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/ip/arbol-ce.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/ip/modal.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/modal/modal.css}">
+<script src="js/ext/select2.min.js"></script>
+
+<body>
+
+	<header th:replace="/home:: header"></header>
+
+	<nav aria-label="breadcrumb">
+		<ul class="breadcrumb" id="migas">
+			<li class="breadcrumb-item"><em class="fa fa-home">&nbsp;&nbsp;|&nbsp;&nbsp;</em>Administración funcional
+			</li>
+			<li class="breadcrumb-item " aria-current="page">Periodos de seguimiento</li>
+			<li class="breadcrumb-item active" aria-current="page" id="act">Administrar planificaciones</li>
+		</ul>
+	</nav>
+	<br>
+
+	<div class="form-container3">
+
+		<div class="abs-center m">
+			<span>Planificación plan de acción</span><br>
+		</div>
+		<div class="hr-1"></div>
+
+		<div class="row mt-2">
+			<div class="col-sm-1">
+				<div class="float-left mr-2">
+					<button class="boton-agregar mt-1" id="btnAgregarEntidadSeg" type="button" data-toggle="modal" data-target="#modalAgregarEntidadAlcaldia"
+						onclick="limpiarSelectAgregarEntidad()"><img src="css/img/icono-agregar.png" class="agregar"
+							alt="Icono agregar">Agregar
+					</button>
+				</div>
+			</div>
+		</div>
+		<br>
+
+		<div class="table-responsive">
+			<div class="row md-3">
+				<div class="col-sm-12">
+
+					<table class="table-striped dtabla-hover-aux-tablas-dtabla" id="idTablaEstadoValidacion"
+						style="width: 175%">
+						<caption>
+							<div class="hr-2"></div>
+						</caption>
+						<thead>
+
+							<tr>
+
+								<th style="width: 1%" class="color-head text-nowrap">Codigo<br></th>
+								<th style="width: 5%" class="color-head text-nowrap">Entidad/Alcaldia Local<br></th>
+								<th style="width: 1%" class="color-head text-nowrap">Validado<br></th>
+								<th style="width: 1%" class="color-head text-nowrap">Fecha de validacion<br></th>
+								<th style="width: 1%" class="color-head text-nowrap">Observaciones<br></th>
+								<th style="width: 3%" class="color-head text-nowrap">Acción<br></th>
+							</tr>
+						</thead>
+						<tbody id="bodyEstadoDeValidacion">
+
+						</tbody>
+
+					</table>
+				</div>
+			</div>
+		</div>
+
+		<br>
+		<div class="float-right">
+			<a href="/Segplan/administrar-planificaciones">
+				<button type="button" class="boton-regresar">
+					<img src="css/img/volver-over.png" class="volver" alt="icono volver">
+					Volver
+				</button>
+			</a>
+		</div>
+		<br><br>
+	</div><br><br>
+	<footer th:replace="/home:: footer"></footer>
+
+	<div th:include="/afs/periodos-seguimiento/modales/modal-agregar-entidad-alcaldia.html"></div>
+	<div th:include="/afs/periodos-seguimiento/modales/modal-editar-estado-validacion.html">
+	</div>
+</body>
+<script th:inline="javascript">
+let idPlanificacionEV;
+let estadoValidado;
+let pertenecePlanVigente;
+	function editarEstadoValidacion(idValidacion,codigoEntidad,idPlanificacion, observaciones,validado) {
+
+		document.getElementById('idValidacion').value = idValidacion;
+		document.getElementById('idPlanificacion').value = idPlanificacion;
+		document.getElementById('codigoEntidad').value = codigoEntidad;
+		if(observaciones == "null"){
+		document.getElementById('idDescripcion').value = "";
+		}else{
+		document.getElementById('idDescripcion').value = observaciones;
+		}
+		
+		if(validado==1)
+		document.getElementById('idValidadoCheck').checked=true;
+		else
+		document.getElementById('idValidadoCheck').checked=false;
+
+		$('#modalEditarEstadoValidacion').modal('show');
+		$("#idDescripcion").removeClass('requerido');
+
+	}
+
+	function agregarEntidadAlcaldia() {
+		if(pertenecePlanVigente){
+			$('#modalAgregarEntidadAlcaldia').modal('show');
+		}
+
+	}
+
+	function estadoValidacion() {
+		var checkbox = document.getElementById("idCheckTareaPrimerNivel");
+
+		this.window.open("/Segplan/estado-validacion", "_blank");
+		this.close();
+
+	}
+
+
+	$(document).ready(function () {
+
+		/*<![CDATA[*/
+		idPlanificacionEV = /*[[${idPlanifi}]]*/;
+		pertenecePlanVigente = /*[[${pertenecePlanVigente}]]*/;
+		/*]]>*/
+		if(pertenecePlanVigente){
+			$('#btnAgregarEntidadSeg').attr("disabled",false);
+		}else{
+			$('#btnAgregarEntidadSeg').attr("disabled",true);
+		}
+		listarEstadosDeValidacion();
+
+		$.fn.modal.Constructor.prototype._enforceFocus = function () { };
+		$('.js-example-basic-single').select2({
+			//minimumResultsForSearch: Infinity
+			//dropdownParent : $('#editarEquipamientoModal'),
+			language: {
+
+				noResults: function () {
+
+					return "No hay resultado";
+				},
+				searching: function () {
+
+					return "Buscando..";
+				}
+			}
+
+		});
+
+	});
+
+	function listarEstadosDeValidacion() {
+	
+		let promesaTabla = $.ajax({
+            type: "GET",
+            url: "/Segplan/obtener_todos_pa_afs_plan_validacion_por_planificacion/"+idPlanificacionEV,
+            success: function (response) {
+                     
+            }
+        });
+		$.when(promesaTabla).done(function (response) {
+			renderizarDatos(response.lstObjectsDTO)
+            
+		  })
+	}
+	
+
+
+	function limpiarSelectAgregarEntidad(){
+		$('#select_EntidadAlcaldia').val("").trigger('change');
+		//le quitamos el rojo cada vez que abrimos el modal
+		$("#select_EntidadAlcaldia").next().find('.select2-selection').removeClass('requerido');
+	}
+
+	function limpiarAgregarEntidad(){
+		$("#select_EntidadAlcaldia").next().find('.select2-selection').removeClass('requerido');
+	}
+
+
+
+
+	function renderizarDatos(datos) {
+		let contenido;
+
+	datos.forEach(entidad => {
+	
+	contenido="";
+	contenido += '<tr id="'+entidad.idValidacion+'">';
+	contenido += '<td class="azul">'+entidad.codigoEntidad+'</td>'
+	contenido += '<td class="azul">'+entidad.nombreEntidad+'</td>'
+
+	if(entidad.validado ==0)
+		contenido += '<td class="azul">No</td>'
+	else if (entidad.validado ==1)
+		contenido += '<td class="azul">Si</td>'
+	else if (entidad.validado ==2)
+		contenido += '<td class="azul">Sin Validar</td>'
+
+	if(entidad.fecha == null)
+		contenido += '<td class="azul"></td>'
+	else	
+		contenido += '<td class="azul">'+entidad.fecha+'</td>'
+	
+	if(entidad.validado==2){
+		if(entidad.observaciones != null){
+			contenido += '<td class="azul">'+entidad.observaciones+'</td>'+
+
+					'<td>'+
+					'<div class="centrar-acciones">'+
+					'<a class="disabledvalidacion" id="idEditarNuevaPlanificacion" onclick="editarEstadoValidacion('+entidad.idValidacion+',\''+entidad.codigoEntidad+'\','+entidad.idPlanificacion+',\''+entidad.observaciones+'\','+entidad.validado+')">'+
+					'<img src="css/img/icono-1-azul.png" class="editar" alt="Icono editar">'+
+					'</a>'+
+					'</div>'+
+					'</td>'+
+					'</tr>'
+
+		}else{
+			contenido += '<td class="azul"> </td>'+
+
+					'<td>'+
+					'<div class="centrar-acciones">'+
+					'<a class="disabledvalidacion" id="idEditarNuevaPlanificacion" onclick="editarEstadoValidacion('+entidad.idValidacion+',\''+entidad.codigoEntidad+'\','+entidad.idPlanificacion+',\''+entidad.observaciones+'\','+entidad.validado+')">'+
+					'<img src="css/img/icono-1-azul.png" class="editar" alt="Icono editar">'+
+					'</a>'+
+					'</div>'+
+					'</td>'+
+					'</tr>'
+
+		}
+	}else{
+		if(entidad.observaciones != null){
+			contenido += '<td class="azul">'+entidad.observaciones+'</td>'+
+
+					'<td>'+
+					'<div class="centrar-acciones">'+
+					'<a id="idEditarNuevaPlanificacion" onclick="editarEstadoValidacion('+entidad.idValidacion+',\''+entidad.codigoEntidad+'\','+entidad.idPlanificacion+',\''+entidad.observaciones+'\','+entidad.validado+')">'+
+					'<img src="css/img/icono-1-azul.png" class="editar" alt="Icono editar">'+
+					'</a>'+
+					'</div>'+
+					'</td>'+
+					'</tr>'
+
+		}else{
+			contenido += '<td class="azul"> </td>'+
+
+					'<td>'+
+					'<div class="centrar-acciones">'+
+					'<a id="idEditarNuevaPlanificacion" onclick="editarEstadoValidacion('+entidad.idValidacion+',\''+entidad.codigoEntidad+'\','+entidad.idPlanificacion+',\''+entidad.observaciones+'\','+entidad.validado+')">'+
+					'<img src="css/img/icono-1-azul.png" class="editar" alt="Icono editar">'+
+					'</a>'+
+					'</div>'+
+					'</td>'+
+					'</tr>'
+
+		}
+	}
+
+	$('#bodyEstadoDeValidacion').append(contenido);
+});
+agregarFiltrosATabla();
+}
+
+
+	// function agregarFiltrosATabla() {
+
+	// 	let tablaEntidades = $("#idTablaEstadoValidacion");
+
+
+	// 	tablaEntidades.find('thead th div').each(function () {
+
+	// 		var title = $(this).text();
+			
+	// 		if (title !== "Acciones") {
+	// 			$(this).html(
+	// 				'<div class="form-group" id="centrado2">' +
+	// 				'<label for="th" class="blanco">' +
+	// 				title +
+	// 				"</label>" +
+	// 				'<div class="centrado">' +
+	// 				'<input class="form-control filter" id="nombre1" type="text"  placeholder="&#xf0b0; Filtrar ' +
+	// 				title +
+	// 				'" />' +
+	// 				"</div>" +
+	// 				"</div>"
+	// 			);
+	// 		}
+	// 		});
+
+
+	// 	 tablaEntidades = $('#idTablaEstadoValidacion').DataTable({
+	// 		"order": [],
+	// 		"columnDefs": [
+	// 			{ "orderable": false, "targets": -1 }
+	// 		],
+
+	// 		language: {
+	// 			info: '<div class="formato">_END_ de _TOTAL_ registros</div>',
+	// 			infoEmpty: '<div class="formato">0 de 0.</div>',
+	// 			infoFiltered: "(filtrados de un total de MAX registros)",
+	// 			zeroRecords: "No se han encontrado coincidencias.",
+	// 			responsive: true,
+	// 			paginate: {
+	// 				first: '<img src="css/img/icono-flecha-doble-izquierda.png" class="flecha-paginador">',
+	// 				last: '<img src="css/img/icono-flecha-doble-derecha.png" class="flecha-paginador">',
+	// 				next: '<img src="css/img/icono-flecha-derecha.png" class="flecha-paginador">',
+	// 				previous: '<img src="css/img/icono-flecha-izquierda.png" class="flecha-paginador">'
+	// 			},
+	// 			lengthMenu: "_MENU_",
+	// 		},
+	// 		lengthMenu: [[5, 10, 25, 50, -1],
+	// 			[ 5, 10, 25, 50, "Todos" ] ],
+	// 		pageLength: 5,
+	// 		pagingType: "full_numbers",
+	// 		dom:
+	// 			"<'row'<'col-sm-5 col-md-7'>>" +
+	// 			"<'row'<'col-sm-8 col-md-7'tr>>" +
+	// 			"<'row'<'col-sm-8 col-md-6'><'col-sm-2 col-md-1'l><'col-sm-1 col-md-2'i><'col-sm-1 col-md-3'p>>",
+
+
+	// 	});
+
+	// 	$('.filter').on('click', function (e) {
+	// 		e.stopPropagation();
+	// 	});
+	// 	$('div.dataTables_length select').addClass("formato-2");
+
+	// 	tablaEntidades.columns().every(function () {
+	// 		var that = this;
+
+	// 		$("input", this.header()).on("keyup change clear", function () {
+	// 			if (that.search() !== this.value) {
+	// 				that.search(this.value).draw();
+	// 			}
+	// 		});
+	// 	});
+
+	// }
+
+
+
+	function agregarFiltrosATabla(){
+
+		let tablaEntidades = $("#idTablaEstadoValidacion");
+
+
+		tablaEntidades.find('thead th').each(function () {
+		  var title = $(this).text();
+		  if (title !== "Acción") {
+			$(this).html(
+			  '<div class="form-group" id="centrado2">' +
+			  '<label for="th" class="blanco">' +
+			  title +
+			  "</label>" +
+			  '<div class="centrado">' +
+			  '<input class="form-control filter" id="nombre1" type="text"  placeholder="&#xf0b0; Filtrar ' +
+			  title +
+			  '" />' +
+			  "</div>" +
+			  "</div>"
+			);
+		  }
+		});
+
+		tablaEntidades = tablaEntidades.DataTable({
+		"orderCellsTop": true,
+		"order": [ 0, 'desc' ],
+		"columnDefs": [
+			{ "orderable": false, "targets":-1}
+		  ],
+		"processing" : true,
+		"ordering": true,
+		"destroy":true,
+		"language": {
+			"processing" : 'Cargando...',
+			"info": '<div class="formato">_END_ de _TOTAL_ registros</div>',
+			"infoEmpty": '<div class="formato">0 de 0.</div>',
+			"infoFiltered": '<div class="formato">(filtrados de un total de _MAX_ registros)</div>',
+			"zeroRecords": "No se han encontrado coincidencias.",
+			"responsive": true,
+			"paginate": {
+				"first": '<img src="css/img/icono-flecha-doble-izquierda.png" class="flecha-paginador">',
+				"last":  '<img src="css/img/icono-flecha-doble-derecha.png" class="flecha-paginador">',
+				"next": '<img src="css/img/icono-flecha-derecha.png" class="flecha-paginador">',
+				"previous":'<img src="css/img/icono-flecha-izquierda.png" class="flecha-paginador">'
+			},
+			"lengthMenu": "_MENU_",
+		},
+
+		"lengthMenu" : [ [ 5, 10, 25, 50, -1 ],
+			[ 5, 10, 25, 50, "Todos" ] ],
+		"pageLength": 5,
+		"pagingType": "full_numbers",
+		"dom": "<'row'<'col-sm-5 col-md-7'>>" +
+				"<'row'<'col-sm-8 col-md-7'tr>>" +
+				"<'row'<'col-sm-8 col-md-6'><'col-sm-2 col-md-1'l><'col-sm-1 col-md-2'i><'col-sm-1 col-md-3'p>>",
+
+	});
+	$('div.dataTables_length select').addClass("formato-2");
+	$.fn.DataTable.ext.pager.numbers_length = 5;
+
+	tablaEntidades.columns().every(function () {
+		var that = this;
+
+		$('input', this.header()).on('keyup change clear', function () {
+			if (that.search() !== this.value) {
+				that
+						.search(this.value)
+						.draw();
+			}
+		});
+	});
+	$('.filter').on('click', function (e) {
+		e.stopPropagation();
+	});
+
+}
+
+</script>
+<!-- 	<script type="text/javascript" th:src="@{/js/src/jquery.dataTables.yadcf.js}"></script>	 -->
+
+</html>

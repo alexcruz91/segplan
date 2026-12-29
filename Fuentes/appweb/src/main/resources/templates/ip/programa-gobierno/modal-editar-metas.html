@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+	content="width=device-width, initial-scale=1, shrink-to-fit=no">
+</head>
+
+<div class="modal fade" id="editarMetasModal" tabindex="-1" role="dialog"
+	aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+	<div class="modal-dialog modal-dialog-centered" role="document">
+		<div class="modal-content">
+			<div class="modal-header bg2">
+				<div class="row">
+					<div class="col-5 col-sm-3 col-md-5 col-lg-5">
+						<img id="logo-segPlan" th:src="@{/css/img/icono-seg.png}">
+					</div>
+					<div class="col-7 col-sm-3 col-md-7 col-lg-7">
+						<span class="tituloMeta" style="font-size: 20px;">Editar metas</span>
+					</div>
+				</div>
+				<button type="button" class="close" data-dismiss="modal"
+					aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+			</div>
+			<div class="modal-body">
+				<div class="form-container2">
+					<form id="formEditarMetas"  th:object="${metas}"
+						method="post" >
+						<div class="col-lg-12 col-md-15">
+							<div class="form-group">
+								<div class="texto">
+									<label for="codigo_comp">Compromiso específico:*</label>
+								</div>
+								<select class="form-control requiredEditarMeta" style="width: 100%;" id="idEspecificoCompro" name="idEspecifico">
+									<option value="">Seleccione una opción</option>
+									<option th:each="lista: ${compromisoEspecifico}" th:if="${compromisoEspecifico != null}"
+										th:value="${lista.idEspecifico}"
+										th:text="${lista.descripcion}"></option>
+								</select>
+								<input type="hidden" id="idMetaa" name="idMeta">
+							</div>
+						</div>
+						
+						<div class="col-lg-12 col-md-15">
+							<div class="form-group">
+								<div class="texto">
+									<label for="periodo">Meta:*</label>
+								</div>
+								<textarea class="form-control requiredEditarMeta" required="required" id="metaNombre"
+									name="meta" maxlength="300"></textarea>
+
+							</div>
+						</div>
+						<div class="col-lg-12 col-md-15">
+							<div class="form-group">
+								<div class="texto">
+									<label for="nombre_componente">Tipo de meta:*</label>
+								</div>
+								<select class="form-control requiredEditarMeta" style="width: 100%;" id="idTipoMetaLs"
+									name="idTipoMetaLs">
+									<option value="">Seleccione una opción</option>
+									<option th:each="meta: ${tipoMeta}" th:if="${tipoMeta != null}"
+										th:value="${meta.idArgumento}"
+										th:text="${meta.resultado}"></option>
+								</select>
+
+							</div>
+						</div>
+						<div class="col-lg-12 col-md-15">
+							<div class="form-group">
+								<div class="texto">
+									<label for="periodo">Magnitud:*</label>
+								</div>
+								<input class="form-control requiredEditarMeta"  id="magnitud" style="text-align: right;"
+									name="magnitud"  data-type="currencyMagnitud" onkeyup="validarMagnitudEdit('magnitud')">
+
+							</div>
+						</div>
+						<div class="col-md-12">
+							<div class="hr"></div>
+						</div>
+						<br>
+						<div align="right">
+							<a href="#" data-dismiss="modal" id="cancelar">Cancelar</a> <span>&nbsp;&nbsp;</span>
+							<button type="submit" class="myFormButton editarMetaButton" name="save"
+								id="btn-modal"><i class="fa fa-save" id="volver"></i>Guardar</button>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+<script type="text/javascript">
+$(document).ready(function() {
+	
+	
+
+	   
+	$('.editarMetaButton').click(function() {
+		let selectedValueText_compromiso_especifico = $("#idEspecificoCompro").val();
+		let selectedValueText_tipo_meta = $("#idTipoMetaLs").val();
+		// 
+		let campoMeta = $("#metaNombre").val();
+		let campoMagnitud = $("#magnitud").val().replaceAll('.','');
+		campoMagnitud = campoMagnitud.replace(',','.');
+		$("#magnitud").val(campoMagnitud);
+		let validacionFormulario = true;
+        
+
+
+		if(selectedValueText_compromiso_especifico === ""){
+			$("#idEspecificoCompro").next().find(".select2-selection").addClass("requerido");
+			validacionFormulario = false
+		}else{
+			$("#idEspecificoCompro").next().find(".select2-selection").removeClass("requerido");
+		}
+
+		if(selectedValueText_tipo_meta === ""){
+			$("#idTipoMetaLs").next().find(".select2-selection").addClass("requerido");
+			validacionFormulario = false
+
+		}else{
+			$("#idTipoMetaLs").next().find(".select2-selection").removeClass("requerido");
+		}
+
+		if(campoMeta === ""){
+			$("#metaNombre").addClass("requerido")
+			validacionFormulario = false
+		}else{
+			$("#metaNombre").removeClass("requerido")
+		}
+
+		if(campoMagnitud === ""){
+			$("#magnitud").addClass("requerido")
+			validacionFormulario = false
+		}else{
+			$("#magnitud").removeClass("requerido")
+		}
+
+		if(!validacionFormulario){
+			Swal.close();
+			Swal.fire({
+									title: 'Información',
+									text: "Existen campos obligatorios que no se han registrado",
+									confirmButtonText: 'Aceptar',
+									allowOutsideClick: () => false
+								});
+			return false;
+		}else{
+			return true
+		}
+	})
+	$(document).on('submit','#formEditarMetas',function(e){
+		e.preventDefault();
+		var data = $(this).serialize();
+		var promesa =$.ajax({
+			type: 'POST',
+			url: '/Segplan/' + 'editar-metas',
+			data: data,
+			beforeSend: function () {
+				Swal.fire({
+					title: 'Cargando...',
+					position: 'top',
+					allowOutsideClick: () => !Swal.isLoading(),
+					onBeforeOpen: () => {
+						Swal.showLoading();
+					}
+				});
+			},
+
+			success: function (data) {
+
+
+				cargarObras(estadoTo);
+
+				actualizarSelectMeta(false, data);
+				
+				mensajeRespuesta = data.msgRespuesta;
+				
+			},
+			error:
+				function () {
+					
+
+				},
+
+			complete: function () {
+				
+
+				
+
+			}
+		});
+		$.when (promesa).done(function (datos) {
+			$("#editarMetasModal").modal('hide');
+			Swal.close();
+			Swal.fire({
+				title: "¡Información!",
+				text: datos.msgRespuesta,
+				confirmButtonText: 'Aceptar',
+				allowOutsideClick: () => false
+			});
+			$('#dtablaMetas').DataTable().clear();
+            $('#dtablaMetas').empty();
+            cargarMetas(estadoTo);
+			
+		})
+	})
+})
+
+</script>

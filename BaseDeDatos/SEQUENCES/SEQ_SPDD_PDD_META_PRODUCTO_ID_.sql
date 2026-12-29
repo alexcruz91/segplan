@@ -1,0 +1,5 @@
+--------------------------------------------------------
+--  DDL for Sequence SEQ_SPDD_PDD_META_PRODUCTO_ID_
+--------------------------------------------------------
+
+   CREATE SEQUENCE  "SPDD"."SEQ_SPDD_PDD_META_PRODUCTO_ID_"  MINVALUE 3864 MAXVALUE 9999999999999999999999999999 INCREMENT BY 1 START WITH 3871 NOCACHE  NOORDER  NOCYCLE  NOKEEP  NOSCALE  GLOBAL

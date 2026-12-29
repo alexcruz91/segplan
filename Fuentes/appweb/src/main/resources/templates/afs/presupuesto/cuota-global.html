@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<meta charset="UTF-8">
+
+<head th:include="/header :: headFragment">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title id="pageTitle">Cuota global</title>
+</head>
+<link rel="stylesheet" type="text/css" th:href="@{/css/pa/programacion.css}">
+<link th:href="@{/css/modal/select2.css}" rel="stylesheet">
+<link rel="stylesheet" type="text/css" th:href="@{/css/afs/listas.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/ip/arbol-ce.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/ip/modal.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/modal/modal.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/filtros/yadcf-programa-gobierno.css}">
+<script src="js/ext/select2.min.js"></script>
+
+<body>
+
+    <header th:replace="/home:: header"></header>
+
+    <nav aria-label="breadcrumb">
+        <ul class="breadcrumb" id="migas">
+            <li class="breadcrumb-item"><em class="fa fa-home">&nbsp;&nbsp;|&nbsp;&nbsp;</em>Administración funcional
+            </li>
+            <li class="breadcrumb-item " aria-current="page">Presupuesto</li>
+            <li class="breadcrumb-item active" aria-current="page" id="act">Cuotas global</li>
+        </ul>
+    </nav>
+    <br>
+
+    <div class="form-container3">
+
+        <div class="abs-center m">
+            <span>Cuota global</span><br>
+        </div>
+        <div class="hr-1"></div>
+
+        <div class="row mt-2">
+            <div class="col-sm-1">
+                <div class="float-left mr-2">
+                    <button class="boton-agregar mt-1" type="button" onclick="agregarCuotaGlobal()" data-toggle="modal"><img src="css/img/icono-agregar.png" class="agregar" alt="Icono agregar">Agregar</button>
+                </div>
+            </div>
+        </div>
+        <br>
+
+        <div class="table-responsive">
+                <div class="col-sm-12">
+
+                    <table class="table-striped" id="idTablaCuotaGlobal" style="width: 100%">
+                        <caption>
+                            <div class="hr-2"></div>
+                        </caption>
+                        <thead>
+
+                            <tr>
+                                <th class="color-head text-nowrap">Plan de desarrollo<br></th>
+                                <th class="color-head text-nowrap">Vigencia<br></th>
+                                <th class="color-head text-nowrap">Estado<br></th>
+                                <th class="color-head text-nowrap">Acción</th>
+
+                            </tr>
+                        </thead>
+
+                        <tbody id="idBodyTablaCuotoGlobal">
+
+                        </tbody>
+
+                    </table>
+                </div>
+        </div>
+        <div th:include="afs/presupuesto/modales/modal-agregar-editar-cuota-global.html"></div>
+
+        <br><br>
+    </div><br><br>
+    <footer th:replace="/home:: footer"></footer>
+
+
+</body>
+<script th:inline="javascript">
+    
+    let idPaPOAI;
+    let valorSelectEstado;
+    let constFinalizado;
+    let constCerrado;
+    let estadoFinalizadoPlanDesarrollo;
+    let variables = $('.camposObligatoriosCuotaGlobal');
+    var contador = variables.length;
+ 
+
+    $(document).ready(function () {
+        
+        /*<![CDATA[*/
+        constFinalizado = /*[[${estadoFinalizadoPOAI}]]*/;
+        constCerrado = /*[[${estadoCerradoPOAI}]]*/;
+        estadoFinalizadoPlanDesarrollo = /*[[${estadoFinalizadoPlanDesarrollo}]]*/;
+        /*]]>*/
+        
+        obtenerCuotaGlobal();
+        
+        $.fn.modal.Constructor.prototype._enforceFocus = function () { };
+        $('.js-example-basic-single').select2({
+            //minimumResultsForSearch: Infinity
+            //dropdownParent : $('#editarEquipamientoModal'),
+            language: {
+
+                noResults: function () {
+
+                    return "No hay resultado";
+                },
+                searching: function () {
+
+                    return "Buscando..";
+                }
+            }
+
+        });
+       onChangeSelectEstado();
+       
+        $(document).on('submit', '#formularioCuotaGlobal', function (e) {
+            e.preventDefault();
+            var data = $(this).serialize();
+
+          
+            console.log('PRUEBA SUBMIT')
+            console.log(data);
+            let variables = $('.camposObligatoriosCuotaGlobal');
+            var contador = variables.length;
+           
+
+            for (var i = 0; i < variables.length; i++) {
+                if ($(variables[i]).val() == '' || $(variables[i]).val() == undefined) {
+                    $(variables[i]).addClass('requerido');
+                    $(variables[i]).next().find('.select2-selection').addClass('requerido');
+                    contador = contador - 1;
+                } else {
+                    $(variables[i]).next().find('.select2-selection').removeClass('requerido');
+                    $(variables[i]).removeClass('requerido');
+                }
+            }
+            if (contador != variables.length) {
+                Swal.fire({
+                    title: '¡Información!',
+                    text: "Existen campos obligatorios que no se han registrado",
+                    confirmButtonText: 'Aceptar',
+                    allowOutsideClick: () => false
+                });
+                return false;
+            }
+
+                let promesa = $.ajax({
+                   type: "POST",
+                   url: "/Segplan/agregar-cuota-global",
+                   data: data,
+                   beforeSend: function () {
+                       Swal.fire({
+                           title: 'cargando...',
+                           allowOutsideClick: () => !Swal.isLoading(),
+                           onBeforeOpen: () => {
+                               Swal.showLoading();
+                           }
+                       });
+                   },
+                   success: function (response) {
+
+                   }
+               });
+               $.when(promesa).done(function (data) {
+                   Swal.close();
+                   
+                   if(data.codigoRespuesta === 200){
+                       console.log("msj aagregar: ");
+                       console.log(data.msgRespuesta);
+                    Swal.fire({
+                        title: '¡Información!',
+                        text: data.msgRespuesta,
+                        confirmButtonText: 'Aceptar',
+                        allowOutsideClick: () => false
+                    }).then((result) => {
+                        if (result.value) {
+                            $("#modalAgregarEditarCuotaGlobal").modal('hide');
+                            $("#dTablaCuotoGlobal").DataTable().clear().destroy();
+                            $("#idBodyTablaCuotaGlobal tbody").empty();
+                            obtenerCuotaGlobal();
+                        }
+                    });
+                   
+
+                   }else{
+                    Swal.fire({
+                        title: '¡Información!',
+                        text: data.msgRespuesta,
+                        confirmButtonText: 'Aceptar',
+                        allowOutsideClick: () => false
+                    });
+                   }
+                 
+            });
+           
+        });
+    });
+
+    //Funcion que  permite agregar cuota Global
+    function agregarCuotaGlobal() {
+        $("#span_id").text("Agregar cuota global");
+        document.getElementById('idPaPOAI').value = "";
+        $('#select_Pdd').val("").trigger('change');
+        $('#select_Vigencia').val("").trigger('change');
+        $('#select_Estado').val("").trigger('change');
+        $("#select_Pdd").next().find('.select2-selection').removeClass('requerido');
+        $("#select_Vigencia").next().find('.select2-selection').removeClass('requerido');
+        $("#select_Estado").next().find('.select2-selection').removeClass('requerido');
+        $('#modalAgregarEditarCuotaGlobal').modal('show');
+        
+        $('#idLsEstadoPOAIGlobal').val("");
+        
+
+    }
+
+        //función que se encarga de renderizar los datos
+        function renderizarDatos(datos) {
+          
+            $("#idTablaCuotaGlobal").DataTable().destroy();
+            $("#idTablaCuotaGlobal tbody").empty();
+            datos.forEach(cuotaGlobal => {
+            
+                $('#idBodyTablaCuotoGlobal').append(
+                    `<tr id="${cuotaGlobal.idPaPOAI}">
+            <td style="width: 40%" class="azul">${cuotaGlobal.nombrePdd}</td>
+            <td style="width: 30%" align="right" class="azul">${cuotaGlobal.vigencia}</td>
+            <td class="azul">${cuotaGlobal.resultadoLsEstadoPOAI}</td>
+            <td style="width: 5%">
+                <div class="centrarItems m-2 p-0 contenedor-botones-acciones">
+                    <button   type="button" id="idEditarCuotasGlobalPoai-${cuotaGlobal.idPaPOAI}" onclick="editarCuotaGlobalPorId(${cuotaGlobal.idPaPOAI}, ${cuotaGlobal.idPlanDesarrollo}, ${cuotaGlobal.vigencia}, ${cuotaGlobal.idLsEstadoPOAI}, ${cuotaGlobal.idLsEstadoPlanDesarrollo})" style="margin-left: 10px;" class="btnAction deletepp btnEditarCuotasGlobalPOAIBloquear mr-sm-2 p-0 contenedor-botones-acciones__btn-accion">
+                        <img src="css/img/icono-1-azul.png" class="editar-pp m-0 p-0 contenedor-botones-acciones__img" >
+                    </button>
+                    <button   type="button" id="idEliminarCuotasGlobalPoai-${cuotaGlobal.idPaPOAI}" onclick="eliminarCuotaGlobalPorId(${cuotaGlobal.idPaPOAI}, ${cuotaGlobal.idLsEstadoPOAI}, ${cuotaGlobal.idLsEstadoPlanDesarrollo})" style="margin-left: 10px;" class="btnAction deletepp btnEliminarCuotasGlobalPOAIBloquear m-0 p-0 contenedor-botones-acciones__btn-accion">
+                        <img src="css/img/icono-eliminar.png" class="eliminar-pp m-0 p-0 contenedor-botones-acciones__img" />
+                    </button>
+                </div>
+              
+            </td>
+           
+        
+        </tr>`)
+            });
+
+            agregarFiltrosATabla();
+        }
+
+        //Función que permite obtener la cuota Global
+        function obtenerCuotaGlobal() {
+            console.log("Dentro a obtenerCUotaGlobal");
+            let promesa = $.ajax({
+                type: "POST",
+                url: "/Segplan/obtener_pa_afs_cuota_global",
+                beforeSend: function () {
+                    Swal.fire({
+                        title: 'Cargando...',
+                        position: 'top',
+                        allowOutsideClick: () => !Swal.isLoading(),
+                        onBeforeOpen: () => {
+                            Swal.showLoading();
+                        }
+                    });
+                },
+                success: function (response) {
+
+                }
+
+            });
+            $.when(promesa).done(function (datos) {
+                Swal.close();
+                renderizarDatos(datos.lstObjectsDTO);
+
+                $('#idTablaCuotoGlobal').DataTable().clear().destroy();
+                $('#idBodyTablaCuotoGlobal tbody').append(datos);
+               
+            });
+
+        }
+
+        //función que permite agregar filtros 
+        function agregarFiltrosATabla() {
+           
+            let tablaCuotaGlobal = $("#idTablaCuotaGlobal");
+            tablaCuotaGlobal.find('thead th').each(function () {
+                let title = $(this).text();
+                console.log("title")
+                console.log(title)
+                if (title != "Acción") {
+                    $(this).html(
+                        '<div class="form-group" id="centrado2">' +
+                        '<label for="th" class="blanco">' +
+                        title +
+                        "</label>" +
+                        '<div class="centrado">' +
+                        '<input class="form-control filter" id="nombre1" type="text"  placeholder="&#xf0b0; Filtrar ' +
+                        title +
+                        '" />' +
+                        "</div>" +
+                        "</div>"
+                    );
+                }
+            });
+
+            tablaCuotaGlobal = tablaCuotaGlobal.DataTable({
+                        columnDefs: [
+                {
+                    targets: [0],
+                    visible: false,
+                    searchable: false,
+                },
+                ],
+                "orderCellsTop": true,
+                "order": [0, 'desc'],
+                "columnDefs": [
+                    { "orderable": false, "targets": 3 }
+                ],
+                "processing": true,
+                "ordering": true,
+                "destroy": true,
+                "language": {
+                    "processing": 'Cargando...',
+                    "info": '<div class="formato">_END_de_TOTAL_ registros</div>',
+                    "infoEmpty": '<div class="formato">0 de 0.</div>',
+                    "infoFiltered": '<div class="formato">(filtrados de un total de _MAX_ registros)</div>',
+                    "zeroRecords": "No se han encontrado coincidencias.",
+                    "responsive": true,
+                    "paginate": {
+                        "first": '<img src="css/img/icono-flecha-doble-izquierda.png" class="flecha-paginador">',
+                        "last": '<img src="css/img/icono-flecha-doble-derecha.png" class="flecha-paginador">',
+                        "next": '<img src="css/img/icono-flecha-derecha.png" class="flecha-paginador">',
+                        "previous": '<img src="css/img/icono-flecha-izquierda.png" class="flecha-paginador">'
+                    },
+                    "lengthMenu": "_MENU_",
+                },
+
+                "lengthMenu": [[5, 10, 25, 50, -1],
+                [ 5, 10, 25, 50, "Todos" ] ],
+                "pageLength": 5,
+                "pagingType": "full_numbers",
+                "dom": "<'row'<'col-sm-5 col-md-12'>>" +
+                    "<'row'<'col-sm-8 col-md-12'tr>>" +
+                    "<'row'<'col-sm-8 col-md-6'><'col-sm-2 col-md-1'l><'col-sm-1 col-md-2'i><'col-sm-1 col-md-3'p>>",
+
+            });
+            $('div.dataTables_length select').addClass("formato-2");
+            $.fn.DataTable.ext.pager.numbers_length = 5;
+
+          //  accionSeleccionarTablaCuotaGlobal("#idBodyTablaCuotoGlobal",tablaCuotaGlobal);
+          
+
+            tablaCuotaGlobal.columns().every(function () {
+                var that = this;
+
+                $('input', this.header()).on('keyup change clear', function () {
+                    if (that.search() !== this.value) {
+                        that
+                            .search(this.value)
+                            .draw();
+                    }
+                });
+            });
+            $('.filter').on('click', function (e) {
+                e.stopPropagation();
+            });
+            $("#idTablaCuotaGlobal_wrapper").css("width","99%");
+        }
+
+    //función que permite eliminar cuota global por el id
+    function eliminarCuotaGlobalPorId(idPaPOAI, idLsEstadoPOAI, idLsEstadoPlanDesarrollo) {
+        if(estadoFinalizadoPlanDesarrollo == idLsEstadoPlanDesarrollo){
+            Swal.fire({
+                title: 'Información',
+                text: 'El plan de desarrollo seleccionada se encuentra finalizado',
+                confirmButtonText: 'Aceptar',
+                allowOutsideClick: () => false
+            })
+        }else{
+            Swal.fire({
+                title: '¡Advertencia!',
+                text: "¿Está seguro que desea eliminar este registro?",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'Aceptar',
+                cancelButtonText: 'Cancelar'
+            }).then((result) => {
+                if (result.value) {
+
+                    let promesa = $.ajax({
+                        url: '/Segplan/eliminar-cuota-global/'.concat(idPaPOAI),
+                        type: 'GET',
+
+                        beforeSend: function () {
+                            Swal.fire({
+                                title: 'Cargando...',
+                                allowOutsideClick: () => !Swal.isLoading(),
+                                onBeforeOpen: () => {
+                                    Swal.showLoading();
+                                }
+                            });
+                        }
+                    })
+                    $.when(promesa).done(function (datos) {
+                        Swal.fire({
+                            title: 'Información',
+                            text: datos.msgRespuesta,
+                            confirmButtonText: 'Aceptar',
+                            allowOutsideClick: () => false
+                        }).then((result) => {
+                            if (result.value) {
+                                $("#dTablaCuotoGlobal").DataTable().clear().destroy();
+                                $("#idBodyTablaCuotaGlobal tbody").empty();
+                                obtenerCuotaGlobal();
+
+                            }
+
+                        })
+                    })
+
+                }
+            })
+        }
+    }
+       
+        //funcion que se encarga de editar una cuota global
+    function editarCuotaGlobalPorId(idPaPOAI,idPdd,vigencia,idLsEstadoPOAI, idLsEstadoPlanDesarrollo){
+        if(estadoFinalizadoPlanDesarrollo == idLsEstadoPlanDesarrollo){
+            Swal.fire({
+                title: 'Información',
+                text: 'El plan de desarrollo seleccionada se encuentra finalizado',
+                confirmButtonText: 'Aceptar',
+                allowOutsideClick: () => false
+            })
+        }else{
+            $("#span_id").text("Editar cuota global");
+            console.log('entre a editar cuota global');
+
+
+            document.getElementById('idPaPOAI').value = idPaPOAI;
+            $('#select_Pdd').val(idPdd).trigger('change');
+            $('#select_Vigencia').val(vigencia).trigger('change');
+            $('#select_Estado').val(idLsEstadoPOAI).trigger('change');
+
+            $("#select_Pdd").next().find('.select2-selection').removeClass('requerido');
+            $("#select_Vigencia").next().find('.select2-selection').removeClass('requerido');
+            $("#select_Estado").next().find('.select2-selection').removeClass('requerido');
+
+
+            $('#idLsEstadoPOAIGlobal').val(idLsEstadoPOAI);
+
+            $('#modalAgregarEditarCuotaGlobal').modal('show');
+        }
+    }
+
+        //función que se encarga de desabilitar el estado finalizado
+        function onChangeSelectEstado(){
+            
+            $('#select_Estado').change(function() {
+                valorSelectEstado = $(this).val();
+                $('#idLsEstadoPOAIGlobal').val(valorSelectEstado);
+                if(valorSelectEstado == constFinalizado){
+                    $('#select_Estado').val();
+                    $('#select_Estado').attr('disabled',true);
+                    
+                }else {
+                    $('#select_Estado').attr('disabled',false);
+
+                }
+            });
+        }
+        
+
+</script>
+
+</html>

@@ -1,0 +1,18 @@
+--------------------------------------------------------
+--  DDL for Trigger TRG_SPDD_BP_PROY_INV_FINANCIA_
+--------------------------------------------------------
+
+  CREATE OR REPLACE NONEDITIONABLE TRIGGER "SPDD"."TRG_SPDD_BP_PROY_INV_FINANCIA_" 
+	BEFORE INSERT 
+	ON SPDD."SPDD_BP_PROY_INV_FINANCIA" 
+	FOR EACH ROW 
+	BEGIN 
+		SELECT SPDD."SEQ_SPDD_BP_PROY_INV_FINANCIA_".NEXTVAL 
+		INTO :NEW."ID_FUENTE" 
+		FROM DUAL; 
+	END;
+
+
+
+
+ALTER TRIGGER "SPDD"."TRG_SPDD_BP_PROY_INV_FINANCIA_" ENABLE

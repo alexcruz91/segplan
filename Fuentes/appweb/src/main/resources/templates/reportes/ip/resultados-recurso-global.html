@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:include="/header :: headFragment">
+	<meta charset="UTF-8">
+	<title id="pageTitle">Resultados Recurso Global</title>
+</head>
+<link rel="stylesheet" type="text/css"
+	th:href="@{/css/afs/archivo-plano.css}">
+<link th:href="@{/css/modal/select2.css}" rel="stylesheet">
+<link rel="stylesheet" type="text/css"
+    th:href="@{/css/ip/reportesip.css}">
+<link rel="stylesheet" type="text/css" 
+    th:href="@{/css/ip/estructura-pdd.css}">
+<script
+    src="js/ext/select2.min.js"></script>
+
+<body>
+	<header th:replace="/home:: header"></header>
+	<nav aria-label="breadcrumb">
+		<ul class="breadcrumb" id="migas">
+			<li class="breadcrumb-item"><em class="fa fa-home">&nbsp;&nbsp;|&nbsp;&nbsp;</em><a>Instrumentos de Planeación</a></li>
+			<li class="breadcrumb-item" aria-current="page">Reportes</li>
+			<li class="breadcrumb-item active" aria-current="page" id="act">Resultados Recurso Global</li>
+		</ul>
+	</nav>
+	<div class="mt-2">	</div>
+    <div class="form-container3">
+        <div class="abs-center" style="font-size:25px">
+            <span>Resultados Recurso Global</span><br>
+                 <div class="hr-1"></div>
+        </div>
+   		<br>
+        <br>
+            <div class="row mt-3">
+                <div class="col-sm-4">
+                    <div class="texto-archivo-plano mt-2 input-2">
+                        <label>Programa de Gobierno: <b style="color: black">*</b></label>
+                    </div>
+                    <select id="select_Programa_Gobierno_reporte" style="width: 100% !important;" 
+                 	   class="form-control js-example-basic-single" >
+                        <option value="">Seleccione una opción</option>
+                    </select>
+                </div>
+                <div class="col-sm-4">
+                    <div class="texto-archivo-plano mt-2 input-2">
+                        <label>Versión: </label>
+                    </div>
+                    <select id="select_version_reporte" style="width: 100% !important;" 
+                 	   class="form-control js-example-basic-single" >
+                        <option value="vacio">Seleccione una opción</option>
+                        <option value="1">Versión PDD 1-CTPD</option>
+					    <option value="2">Versión PDD 2-Radicada concejo Bogotá</option>
+					    <option value="3">Versión PDD 3-Ajuste y trabajo en CB</option>
+                    </select>
+                </div>
+                <div class="col-sm-4">
+                    <div class="texto-archivo-plano mt-2 input-2">
+                        <label>Nivel: </label>
+                    </div>
+                     <select id="select_nivel_reporte" style="width: 100% !important;" 
+                 	   class="form-control js-example-basic-single" >
+                        <option value="">Seleccione una opción</option>
+                    </select>
+                </div>
+            </div>
+            <div class="row mt-3">
+                <div class="col-sm-4">
+                    <div class="texto-archivo-plano mt-2 input-2">
+                        <label>Componentes:</label>
+                    </div>
+                    <select id="select_componentes_reporte" style="width: 100% !important;" 
+                 	   class="form-control js-example-basic-single" >
+                        <option value="">Seleccione una opción</option>
+                    </select>
+                </div>
+                <div class="col-sm-4">
+                    <div class="texto-archivo-plano mt-2 input-2">
+                        <label>Sector:</label>
+                    </div>
+                    <select id="select_sector_reporte" style="width: 100% !important;" 
+                 	   class="form-control js-example-basic-single" >
+                        <option value="vacio">Seleccione una opción</option>
+                    </select>
+                </div>
+            </div>
+        <br>
+        <div class="row containerButonReporteIP">
+            <div class="col-sm-12 ">
+                <button class="btnReporteIP mt-1" onclick = "generarPDF()">PDF</button>
+                <button class="btnReporteIP mt-1" onclick = "generarExcel()">Excel</button>
+                <button class="btnReporteIP mt-1" onclick = "generarArchivoPlano()">Archivo Plano</button>
+            </div>
+        </div>
+    </div>    
+        <br><br>
+	<br>
+	<br>
+	
+	<footer th:replace="/home:: footer"></footer>
+</body>
+<script th:inline="javascript">
+	let tipoDocEstructuraPdds = 0;
+    let idProgramaDeGobierno = 0;
+    let idVersion = "vacio";
+    let sectors = "vacio";
+    let idAtributo = 0;
+	let codNivel = 0;
+	let validacionComponentes = 0;
+    $(document).ready(function () {
+
+      
+        $('.js-example-basic-single').select2({
+            //minimumResultsForSearch: Infinity
+            //dropdownParent : $('#editarEquipamientoModal'),
+            language: {
+
+                noResults: function () {
+
+                    return "No hay resultado";
+                },
+                searching: function () {
+
+                    return "Buscando..";
+                }
+            }
+
+        });
+
+        cargarProgramasDeGobierno();
+        cargarSectores();
+
+    //Select programas de gobierno
+    $("#select_Programa_Gobierno_reporte").on('change', function () {
+        idProgramaDeGobierno = $(this).val();
+        console.log("ID programas " + idProgramaDeGobierno);
+    });
+
+    //Select versiones
+    $("#select_version_reporte").on('change', function () {
+        idVersion = $(this).val();
+		console.log("Id version: " + idVersion);
+		 cargarNivelesPorIdPddYVersion();
+    });
+
+    //Select sectores
+    $("#select_sector_reporte").on('change', function () {
+        sectors = $(this).val();
+        console.log("Id sector " + sectors);
+    });
+
+    });
+
+    
+
+    function cargarProgramasDeGobierno() {
+        $.ajax({
+            type: "GET",
+            url: "/Segplan/consultar-programas-de-gonierno-para-reportes",
+            success: function (response) {
+                console.log(response);
+                for (let i = 0; i < response.lstObjectsDTO.length; i++) {
+                    $("#select_Programa_Gobierno_reporte").append('<option value="' + response.lstObjectsDTO[i].idPlanDesarrollo + '" >' + response.lstObjectsDTO[i].programaGobierno + '</option>');
+                }
+            }
+        });
+    }
+
+    function cargarSectores() {
+        console.log("Claro que entro a cargar los sectores")
+		$.ajax({
+			type: "GET",
+			url: "/Segplan/cargar-todos-sectores-seguridad",
+			beforeSend: function () {
+	                Swal.fire({
+	                    title: 'Cargando...',
+	                    position: 'top',
+	                    allowOutsideClick: () => !Swal.isLoading(),
+	                    onBeforeOpen: () => {
+	                        Swal.showLoading();
+	                    }
+	                });
+	            },
+			success: function (response) {
+				Swal.close();
+				console.log(response)
+				llenarSelectSectores(response)
+			}
+		});
+    }
+
+    function llenarSelectSectores(response) {
+		for (let i = 0; i < response.objetos.length; i++) {
+			$("#select_sector_reporte").append('<option value="' + response.objetos[i].codigoSector + '" >' + response.objetos[i].descripcion + '</option>');
+		}
+    }
+    
+    function cargarNivelesPorIdPddYVersion() {
+		console.log("Claro que entro a cargar los niveles")
+		console.log("Se busca el idpdd: "+idProgramaDeGobierno)
+		console.log("y la version: "+idVersion)
+		$.ajax({
+			type: "GET",
+			url: "/Segplan/consultar-pdd/"+idProgramaDeGobierno+"/"+idVersion,
+			beforeSend: function () {
+	                Swal.fire({
+	                    title: 'Cargando...',
+	                    position: 'top',
+	                    allowOutsideClick: () => !Swal.isLoading(),
+	                    onBeforeOpen: () => {
+	                        Swal.showLoading();
+	                    }
+	                });
+	            },
+			success: function (pddAjax) {
+				Swal.close();
+				console.log("Pdd consultado")
+				console.log(pddAjax.idPlanDesarrollo)
+				if(pddAjax.idPlanDesarrollo != null && pddAjax.idPlanDesarrollo != undefined) {
+					//Consulto niveles pdd		
+					$.ajax({
+						type: "GET",
+						url: "/Segplan/consultar-niveles-pdd/"+idProgramaDeGobierno,
+						beforeSend: function () {
+								Swal.fire({
+									title: 'Cargando...',
+									position: 'top',
+									allowOutsideClick: () => !Swal.isLoading(),
+									onBeforeOpen: () => {
+										Swal.showLoading();
+									}
+								});
+							},
+						success: function (nivelesPddAjax) {
+							Swal.close();
+							console.log("Niveles Pdd consultados")
+							console.log(nivelesPddAjax)
+							llenarSelectNiveles(nivelesPddAjax);
+							validacionComponentes = 1;
+						}
+					}); 	
+				}else{
+					//Consulto his pdd
+console.log("Entro a buscar el idhispdd")
+					$.ajax({
+			type: "GET",
+			url: "/Segplan/consultar-HisPdd/"+idProgramaDeGobierno+"/"+idVersion,
+			beforeSend: function () {
+	                Swal.fire({
+	                    title: 'Cargando...',
+	                    position: 'top',
+	                    allowOutsideClick: () => !Swal.isLoading(),
+	                    onBeforeOpen: () => {
+	                        Swal.showLoading();
+	                    }
+	                });
+	            },
+			success: function (hisPddAjax) {
+				Swal.close();
+				console.log("HisPdd consultado")
+				console.log(hisPddAjax.idHisPlanDesarrollo)
+				
+			if(hisPddAjax.idHisPlanDesarrollo != null && hisPddAjax.idHisPlanDesarrollo != undefined){
+				$.ajax({
+			type: "GET",
+			url: "/Segplan/consultar-niveles-Hispdd/"+hisPddAjax.idHisPlanDesarrollo,
+			beforeSend: function () {
+	                Swal.fire({
+	                    title: 'Cargando...',
+	                    position: 'top',
+	                    allowOutsideClick: () => !Swal.isLoading(),
+	                    onBeforeOpen: () => {
+	                        Swal.showLoading();
+	                    }
+	                });
+	            },
+			success: function (nivelesHisPddAjax) {
+				Swal.close();
+				console.log("Niveles HisPdd consultados")
+				console.log(nivelesHisPddAjax)
+				llenarSelectNiveles(nivelesHisPddAjax);
+				validacionComponentes = 2;
+				
+			}
+		}); 
+	}else{
+		Swal.fire({
+    					        title: '¡Información!',
+    					        text: "No se encuentra información para los criterios de búsqueda ingresados",
+    					        confirmButtonText: 'Aceptar',
+    					        allowOutsideClick: () => false
+    					    });
+		
+	}
+			}
+		}); 	
+				}
+			}
+		}); 
+    }
+
+    function llenarSelectNiveles(response) {
+		for (let i = 0; i < response.lstObjectsDTO.length; i++) {
+			$("#select_nivel_reporte").append('<option value="' + response.lstObjectsDTO[i].idPddNivel + '" >' + response.lstObjectsDTO[i].descripcion + '</option>');
+		}
+    }
+
+    function cargarComponenetesPorNivelIdPddYVersion(){
+        if(validacionComponentes == 1){
+			//carga componentes de las tablas de trabajo
+		}else if(validacionComponentes == 2){
+			//carga componentes de las tablas his
+		}
+    }
+
+    function generarPDF() {
+		console.log("PDF")
+		console.log("Sector html: "+sectors)
+        tipoDocEstructuraPdds = 0;
+        if(idProgramaDeGobierno != "") {
+        	$.ajax({
+        		type: "GET",
+    			url: "/Segplan/reporte-resultado-recursos-global/" +idProgramaDeGobierno+ "/" +idVersion+ "/" +tipoDocEstructuraPdds+ "/" +sectors+ "/" +idAtributo+ "/" +codNivel,
+				
+    			responseType: 'Content-Type',
+    			beforeSend: function () {
+    	                Swal.fire({
+    	                    title: 'Cargando...',
+    	                    position: 'top',
+    	                    allowOutsideClick: () => !Swal.isLoading(),
+    	                    onBeforeOpen: () => {
+    	                        Swal.showLoading();
+    	                    }
+    	                });
+    	            },
+    			success: function (response) {
+    				Swal.close();
+    				if(response.reporteEnBytes == null && response.reporteEnBytes == undefined){
+    					Swal.fire({
+    					        title: '¡Información!',
+    					        text: response.mensajeRespuesta,
+    					        confirmButtonText: 'Aceptar',
+    					        allowOutsideClick: () => false
+    					    });
+
+    				}else{
+    				console.log(response.mensajeRespuesta)
+    				console.log(response.reporteEnBytes)
+                    var arrrayBuffer = base64ToArrayBuffer(response.reporteEnBytes); //data is the base64 encoded string
+    				function base64ToArrayBuffer(base64) {
+    					var binaryString = window.atob(base64);
+    					var binaryLen = binaryString.length;
+    					var bytes = new Uint8Array(binaryLen);
+    					for (var i = 0; i < binaryLen; i++) {
+    						var ascii = binaryString.charCodeAt(i);
+    						bytes[i] = ascii;
+    					}
+    					return bytes;
+    				}
+    				var blob = new Blob([arrrayBuffer], { type: "application/pdf" });
+    				var link=document.createElement('a');
+    				link.href = window.URL.createObjectURL(blob);
+    				link.download=response.nombrePlantilla;
+    				link.click();
+    			}
+    			},
+    		});
+        }
+        else {
+        	validarSeleccionProgramaDeGobierno();
+        }
+    }
+
+    function generarExcel() {
+        console.log("Excel")
+        tipoDocEstructuraPdds = 1;
+        if(idProgramaDeGobierno != "") {
+        	$.ajax({
+        		type: "GET",
+    			url: "/Segplan/reporte-resultado-recursos-global/" +idProgramaDeGobierno+ "/" +idVersion+ "/" +tipoDocEstructuraPdds+ "/" +sectors+ "/" +idAtributo+ "/" +codNivel,
+				
+    			responseType: 'Content-Type',
+    			beforeSend: function () {
+    	                Swal.fire({
+    	                    title: 'Cargando...',
+    	                    position: 'top',
+    	                    allowOutsideClick: () => !Swal.isLoading(),
+    	                    onBeforeOpen: () => {
+    	                        Swal.showLoading();
+    	                    }
+    	                });
+    	            },
+    			success: function (response) {
+    				Swal.close();
+    				console.log(response.mensajeRespuesta)
+    				var arrrayBuffer = base64ToArrayBuffer(response.reporteEnBytes); //data is the base64 encoded string
+    				function base64ToArrayBuffer(base64) {
+    					var binaryString = window.atob(base64);
+    					var binaryLen = binaryString.length;
+    					var bytes = new Uint8Array(binaryLen);
+    					for (var i = 0; i < binaryLen; i++) {
+    						var ascii = binaryString.charCodeAt(i);
+    						bytes[i] = ascii;
+    					}
+    					return bytes;
+    				}
+    				var blob = new Blob([arrrayBuffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64," });
+    				var link=document.createElement('a');
+    				link.href = window.URL.createObjectURL(blob);
+    				link.download=response.nombrePlantilla;
+    				link.click();
+    			},
+    		});
+        }
+        else {
+        validarSeleccionProgramaDeGobierno();
+        }
+    }
+
+    function generarArchivoPlano(){
+        console.log("Archivo Plano")
+tipoDocEstructuraPdds = 1;
+        if(idProgramaDeGobierno != "") {
+        	$.ajax({
+        		type: "GET",
+    			url: "/Segplan/reporte-resultado-recursos-global/" +idProgramaDeGobierno+ "/" +idVersion+ "/" +tipoDocEstructuraPdds+ "/" +sectors+ "/" +idAtributo+ "/" +codNivel,
+				
+    			responseType: 'Content-Type',
+    			beforeSend: function () {
+    	                Swal.fire({
+    	                    title: 'Cargando...',
+    	                    position: 'top',
+    	                    allowOutsideClick: () => !Swal.isLoading(),
+    	                    onBeforeOpen: () => {
+    	                        Swal.showLoading();
+    	                    }
+    	                });
+    	            },
+    			success: function (response) {
+    				Swal.close();
+    				console.log(response.mensajeRespuesta)
+    				var arrrayBuffer = base64ToArrayBuffer(response.reporteEnBytes); //data is the base64 encoded string
+    				function base64ToArrayBuffer(base64) {
+    					var binaryString = window.atob(base64);
+    					var binaryLen = binaryString.length;
+    					var bytes = new Uint8Array(binaryLen);
+    					for (var i = 0; i < binaryLen; i++) {
+    						var ascii = binaryString.charCodeAt(i);
+    						bytes[i] = ascii;
+    					}
+    					return bytes;
+    				}
+    				var blob = new Blob([arrrayBuffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64," });
+    				var link=document.createElement('a');
+    				link.href = window.URL.createObjectURL(blob);
+    				link.download=response.nombrePlantilla;
+    				link.click();
+    			},
+    		});
+        }
+        else {
+        validarSeleccionProgramaDeGobierno();
+        }
+    }
+    function validarSeleccionProgramaDeGobierno() {
+            $('#select_Programa_Gobierno_reporte').next().find('.select2-selection').addClass('vacio');
+            Swal.fire({
+                title: "¡Información!",
+                text: "Debe seleccionar al menos un Programa de Gobierno",
+                confirmButtonText: 'Aceptar',
+                allowOutsideClick: () => false
+            })
+        
+    }
+
+    function limpiarSelect(idSelect){
+        $(idSelect).empty();
+        let select = document.getElementById(idSelect);
+        select.innerHTML = '<option value="">Seleccione una opcion</option>'
+    }
+
+</script>
+
+</html>

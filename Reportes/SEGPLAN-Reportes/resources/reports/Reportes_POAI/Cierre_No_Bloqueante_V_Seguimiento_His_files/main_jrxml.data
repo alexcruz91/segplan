@@ -1,0 +1,579 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.19.0.final using JasperReports Library version 6.4.3  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Cierre_No_Bloqueante_V-Seguimiento" pageWidth="1684" pageHeight="1192" orientation="Landscape" whenNoDataType="AllSectionsNoDetail" columnWidth="1644" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="42304bdd-0b43-4bd0-9aee-4785750a152c">
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="SPDD"/>
+	<property name="com.jaspersoft.studio.unit." value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.pageHeight" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.pageWidth" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.topMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.bottomMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.leftMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.rightMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.columnWidth" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.columnSpacing" value="pixel"/>
+	<property name="ireport.jasperserver.url" value="http://10.5.49.3:8081/jasperserver/"/>
+	<property name="ireport.jasperserver.user" value="jasperadmin"/>
+	<property name="ireport.jasperserver.report.resource" value="/reports/Reportes_POAI/Cierre_No_Bloqueante_V_Seguimiento_files/main_jrxml"/>
+	<property name="ireport.jasperserver.reportUnit" value="/reports/Reportes_POAI/Cierre_No_Bloqueante_V_Seguimiento_HIS"/>
+	<parameter name="ID_ENTIDAD" class="java.lang.String"/>
+	<parameter name="PLANIFICACION" class="java.lang.Long"/>
+	<parameter name="ANIO" class="java.lang.Integer"/>
+	<parameter name="TIPO" class="java.lang.Integer"/>
+	<parameter name="PDD" class="java.lang.Integer"/>
+	<queryString language="SQL">
+		<![CDATA[SELECT 
+(SELECT ARGUMENTO FROM SPDD_PARAMETRO_GENERAl WHERE NOMBRE = 'NOMBRE_SISTEMA') AS NOMBRE_SISTEMA,
+spapv.ID_PLANIFICACION, 
+FECHA_REPORTE,
+spapv.CODIGO_ENTIDAD||'-'||sre.NOMBRE AS ENTIDAD, 
+sp.ID_PLAN_DESARROLLO,
+spap.VIGENCIA,
+spsih.MODULO,
+spsih.SUBMODULO,
+spsih.JUSTIFICACION,
+spsih.DESCRIPCION,
+sals.RESULTADO AS VERSION,
+sbn.ID_NOTIFICACION,
+sbn.RESPUESTA,
+to_char(sbn.FECHA_RESPUESTA ,'DD/MM/YYYY') AS FECHA_RESPUESTA,
+to_char(sbn.FECHA_ESCRITURA ,'DD/MM/YYYY') AS FECHA_JUSTIFICACIÓN, 
+sp.ID_PLAN_DESARROLLO||'-'||sp.NOMBRE_PLAN AS PLAN_DESARROLLO,
+(CASE spsih.TIPO
+	WHEN  1 THEN 'Alerta'
+	WHEN  0 THEN 'Inconsistencia'
+	ELSE ' ' END) AS TIPO
+FROM SPDD_PA_AFS_PLAN_VALIDACION spapv 
+INNER JOIN  SPDD_PA_AFS_PLANIFICACION spap 
+ON spap.ID_PLANIFICACION  = spapv.ID_PLANIFICACION 
+INNER JOIN SPDD_REPORTE_ENTIDAD sre 
+ON spapv.CODIGO_ENTIDAD  = sre.CODIGO_DISTRITAL 
+INNER JOIN SPDD_PDD sp 
+ON spap.ID_PLAN_DESARROLLO  = sp.ID_PLAN_DESARROLLO 
+INNER JOIN SPDD_PA_SEG_INCONSISTENCIA_HIS spsih 
+ON sp.ID_PLAN_DESARROLLO = spsih.ID_PDD 
+INNER JOIN SPDD_ARGUMENTO_LISTA_SIMPLE sals 
+ON spap.ID_LS_PROCESO = sals.ID_ARGUMENTO 
+INNER JOIN SPDD_BUZON_NOTIFICA_INCONSIST sbni 
+ON spsih.ID_INCONSISTENCIA = sbni.ID_INCONSIST_SEG
+INNER JOIN SPDD_BUZON_NOTIFICACIONES sbn 
+ON spsih.ID_INCONSISTENCIA = sbn.ID_INCONSIST_SEG 
+INNER JOIN SPDD_ENTIDAD se 
+ON se.ID_LS_CLASIFICACION = sals.ID_ARGUMENTO 
+INNER JOIN SPDD_BP_PROYECTO_INVERSION sbpi 
+ON spsih.ID_PROY_INVERSION = sbpi.ID_PROY_INVERSION 
+WHERE spsih.BLOQUEANTE = (SELECT VALOR FROM SPDD_REGLA_NEGOCIO_LS WHERE LLAVE = 'PA_AFS_PLANIFICACION_SEGUIMIENTO') 
+AND spsih.ID_LS_ESTADO = (SELECT VALOR FROM SPDD_REGLA_NEGOCIO_LS WHERE LLAVE = 'PA_INCONSISTENCIA_CERRADA') 
+AND sp.ID_PLAN_DESARROLLO =  $P{PDD}
+AND spap.ID_PLANIFICACION=  $P{PLANIFICACION} 
+AND spap.VIGENCIA  =  $P{ANIO}  
+AND (sre.CODIGO_DISTRITAL =  $P{ID_ENTIDAD} OR $P{ID_ENTIDAD}=0 OR($P{ID_ENTIDAD}=-1 
+	AND se.ID_LS_CLASIFICACION = (SELECT VALOR FROM SPDD_REGLA_NEGOCIO_LS WHERE LLAVE = 'CLASIFICACION_AL'))
+OR($P{ID_ENTIDAD}=-2 AND se.ID_LS_CLASIFICACION = (SELECT VALOR FROM SPDD_REGLA_NEGOCIO_LS WHERE LLAVE = 'CLASIFICACION_AL')))
+AND (spsih.TIPO =$P{TIPO} OR  $P{TIPO}=2)
+ORDER BY spapv.CODIGO_ENTIDAD
+
+]]>
+	</queryString>
+	<field name="NOMBRE_SISTEMA" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="NOMBRE_SISTEMA"/>
+		<property name="com.jaspersoft.studio.field.label" value="NOMBRE_SISTEMA"/>
+	</field>
+	<field name="ID_PLANIFICACION" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="ID_PLANIFICACION"/>
+		<property name="com.jaspersoft.studio.field.label" value="ID_PLANIFICACION"/>
+	</field>
+	<field name="FECHA_REPORTE" class="java.sql.Timestamp">
+		<property name="com.jaspersoft.studio.field.name" value="FECHA_REPORTE"/>
+		<property name="com.jaspersoft.studio.field.label" value="FECHA_REPORTE"/>
+	</field>
+	<field name="ENTIDAD" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="ENTIDAD"/>
+		<property name="com.jaspersoft.studio.field.label" value="ENTIDAD"/>
+	</field>
+	<field name="ID_PLAN_DESARROLLO" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="ID_PLAN_DESARROLLO"/>
+		<property name="com.jaspersoft.studio.field.label" value="ID_PLAN_DESARROLLO"/>
+	</field>
+	<field name="VIGENCIA" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="VIGENCIA"/>
+		<property name="com.jaspersoft.studio.field.label" value="VIGENCIA"/>
+	</field>
+	<field name="MODULO" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="MODULO"/>
+		<property name="com.jaspersoft.studio.field.label" value="MODULO"/>
+	</field>
+	<field name="SUBMODULO" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="SUBMODULO"/>
+		<property name="com.jaspersoft.studio.field.label" value="SUBMODULO"/>
+	</field>
+	<field name="JUSTIFICACION" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="JUSTIFICACION"/>
+		<property name="com.jaspersoft.studio.field.label" value="JUSTIFICACION"/>
+	</field>
+	<field name="DESCRIPCION" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="DESCRIPCION"/>
+		<property name="com.jaspersoft.studio.field.label" value="DESCRIPCION"/>
+	</field>
+	<field name="VERSION" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="VERSION"/>
+		<property name="com.jaspersoft.studio.field.label" value="VERSION"/>
+	</field>
+	<field name="ID_NOTIFICACION" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="ID_NOTIFICACION"/>
+		<property name="com.jaspersoft.studio.field.label" value="ID_NOTIFICACION"/>
+	</field>
+	<field name="RESPUESTA" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="RESPUESTA"/>
+		<property name="com.jaspersoft.studio.field.label" value="RESPUESTA"/>
+	</field>
+	<field name="FECHA_RESPUESTA" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="FECHA_RESPUESTA"/>
+		<property name="com.jaspersoft.studio.field.label" value="FECHA_RESPUESTA"/>
+	</field>
+	<field name="FECHA_JUSTIFICACIÓN" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="FECHA_JUSTIFICACIÓN"/>
+		<property name="com.jaspersoft.studio.field.label" value="FECHA_JUSTIFICACIÓN"/>
+	</field>
+	<field name="PLAN_DESARROLLO" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="PLAN_DESARROLLO"/>
+		<property name="com.jaspersoft.studio.field.label" value="PLAN_DESARROLLO"/>
+	</field>
+	<field name="TIPO" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="TIPO"/>
+		<property name="com.jaspersoft.studio.field.label" value="TIPO"/>
+	</field>
+	<group name="Group1">
+		<groupExpression><![CDATA[$F{ENTIDAD}]]></groupExpression>
+		<groupHeader>
+			<band height="32">
+				<textField>
+					<reportElement x="0" y="10" width="1645" height="20" uuid="db8a1550-3225-48e5-919e-95c0507df9b0">
+						<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="50a86ff4-850f-480f-97c7-b87508cdc72e"/>
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="12" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[($F{ENTIDAD}==null)? " ":$F{ENTIDAD}]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupHeader>
+	</group>
+	<group name="Group2">
+		<groupHeader>
+			<band height="60">
+				<staticText>
+					<reportElement x="0" y="20" width="130" height="40" uuid="1a672a0b-62c5-4883-bc05-0b0a9ba763cf">
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					</reportElement>
+					<box>
+						<pen lineWidth="1.0"/>
+						<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="11" isBold="true"/>
+					</textElement>
+					<text><![CDATA[ID Notificación Inconsistencia/Alerta]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="130" y="20" width="90" height="40" uuid="06b2fd74-32a6-4fe3-848a-c6898c32dffa">
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					</reportElement>
+					<box>
+						<pen lineWidth="1.0"/>
+						<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="11" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Tipo]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="220" y="20" width="170" height="40" uuid="9f7ba164-5896-4d55-aa07-e35794ed4ff0">
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					</reportElement>
+					<box>
+						<pen lineWidth="1.0"/>
+						<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="11" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Fecha Justificación]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="390" y="20" width="190" height="40" uuid="ff099fe8-f676-4aba-8e04-dde5b04b95a3">
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					</reportElement>
+					<box>
+						<pen lineWidth="1.0"/>
+						<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="11" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Módulo]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="580" y="20" width="195" height="40" uuid="07f01428-7b69-4599-bf0e-f68738f58665">
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					</reportElement>
+					<box>
+						<pen lineWidth="1.0"/>
+						<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="11" isBold="true"/>
+					</textElement>
+					<text><![CDATA[SubMódulo]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="775" y="20" width="220" height="40" uuid="64c072d4-dd3c-42c1-9a26-c95faf534f22">
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					</reportElement>
+					<box>
+						<pen lineWidth="1.0"/>
+						<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="11" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Descripción Inconsistencia No Bloqueante / Alerta]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="995" y="20" width="260" height="40" uuid="f0d62d6c-c268-4585-8a38-63e45fff7261">
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					</reportElement>
+					<box>
+						<pen lineWidth="1.0"/>
+						<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="11" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Justificación]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="1255" y="20" width="234" height="40" uuid="8b54fb36-a7b3-4952-9c30-1d86c1a3ce35">
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					</reportElement>
+					<box>
+						<pen lineWidth="1.0"/>
+						<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="11" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Respuesta Profesional SDP]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="1489" y="20" width="156" height="40" uuid="e82cbb6c-98bd-4703-8c9c-4352093955af">
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					</reportElement>
+					<box>
+						<pen lineWidth="1.0"/>
+						<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="11" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Fecha Respuesta]]></text>
+				</staticText>
+			</band>
+		</groupHeader>
+	</group>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band height="211">
+			<property name="com.jaspersoft.studio.layout" value="com.jaspersoft.studio.editor.layout.FreeLayout"/>
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+			<staticText>
+				<reportElement x="0" y="110" width="1645" height="34" uuid="cb8c1600-2c64-4527-88ff-55b638e12b83"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="12" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Reporte de PA Cierre de Inconcistencias Tipo No Bloqueantes/Alertas]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="0" y="144" width="1645" height="26" uuid="402895fa-bf51-4126-b11c-8ba1cc9b5286">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="50a86ff4-850f-480f-97c7-b87508cdc72e"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="12" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{PLAN_DESARROLLO}==null)?" ":$F{PLAN_DESARROLLO}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="0" y="170" width="1645" height="20" printWhenGroupChanges="Group2" uuid="8136e25f-d096-46f8-a6a5-2f70828651fb">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="50a86ff4-850f-480f-97c7-b87508cdc72e"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="12" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{VIGENCIA}==null)? " ":$F{VIGENCIA}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="0" y="190" width="1645" height="20" uuid="7abeac3b-85c7-4118-bf93-d70c671c0257">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="50a86ff4-850f-480f-97c7-b87508cdc72e"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="12" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Version: "+(($F{VERSION}==null)? " ":$F{VERSION})]]></textFieldExpression>
+			</textField>
+			<image>
+				<reportElement x="0" y="20" width="180" height="80" uuid="f6afb7a9-0c3e-415a-93af-47a2b03b99e5"/>
+				<imageExpression><![CDATA["repo:LOGO_1.png"]]></imageExpression>
+			</image>
+		</band>
+	</title>
+	<detail>
+		<band height="63" splitType="Stretch">
+			<textField>
+				<reportElement x="0" y="0" width="130" height="40" uuid="77d9b1a1-9671-4071-b09c-c0d321dd4d3d"/>
+				<box>
+					<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="10" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{ID_NOTIFICACION}==null)? " ":$F{ID_NOTIFICACION}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="130" y="0" width="90" height="40" uuid="1ba99e34-c2c0-4219-b43d-d739fccf5aa4"/>
+				<box>
+					<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{TIPO}==null)? " ":$F{TIPO}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="220" y="0" width="170" height="40" uuid="0c7dead7-699e-4ceb-9bdd-83717118991b"/>
+				<box>
+					<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{FECHA_JUSTIFICACIÓN}==null)? " ":$F{FECHA_JUSTIFICACIÓN}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="390" y="0" width="190" height="40" uuid="492f4082-74ca-4a1b-8af9-71e6e89b5d78"/>
+				<box>
+					<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{MODULO}==null)? " ":$F{MODULO}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="580" y="0" width="195" height="40" uuid="6e8e0d80-cfee-47aa-bbdd-1e47d910e96f"/>
+				<box>
+					<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{SUBMODULO}==null)? " ":$F{SUBMODULO}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement stretchType="ContainerHeight" x="775" y="0" width="220" height="40" uuid="7f61878d-679f-476a-8b0f-0e0a96380bd6"/>
+				<box>
+					<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{DESCRIPCION}==null)? " ":$F{DESCRIPCION}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="995" y="0" width="260" height="40" uuid="3c882d4d-9e4c-40da-acc8-986f7e3aea7a"/>
+				<box>
+					<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{JUSTIFICACION}==null)? " ":$F{JUSTIFICACION}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement stretchType="ContainerHeight" x="1255" y="0" width="234" height="40" uuid="f9744296-4e2d-4090-8eb6-bdd79f079ce1"/>
+				<box>
+					<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{RESPUESTA}==null)? " ":$F{RESPUESTA}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="1489" y="0" width="156" height="40" uuid="38dd04ad-5f8b-4403-8b24-de98db41c519"/>
+				<box>
+					<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{FECHA_RESPUESTA}==null)? " ":$F{FECHA_RESPUESTA}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<pageFooter>
+		<band height="49" splitType="Stretch">
+			<staticText>
+				<reportElement x="0" y="0" width="390" height="15" uuid="83c8ad47-54f0-4f4f-b74d-559eb5420de8">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement verticalAlignment="Middle">
+					<font size="7"/>
+				</textElement>
+				<text><![CDATA[Secretaria Distrital de Planeación / Subsecretaría de Planeación de la Inversión ]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="0" y="15" width="390" height="15" uuid="695c0cdd-e0a7-4644-b087-2a6742617fbe">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement verticalAlignment="Middle">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{NOMBRE_SISTEMA}==null)? " ":$F{NOMBRE_SISTEMA}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="690" y="0" width="125" height="15" uuid="1c26b63a-fb8e-43dd-b966-e6bb5ae22279">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement verticalAlignment="Middle">
+					<font size="7"/>
+				</textElement>
+				<text><![CDATA[Fecha de impresión: ]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="690" y="15" width="125" height="15" uuid="4f54585f-2ccd-46c5-b836-b691ecde954f"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="7"/>
+				</textElement>
+				<text><![CDATA[Código del reporte:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="690" y="30" width="125" height="15" uuid="1e0a0ad3-6da8-4007-8de0-229005caaa1b">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="7"/>
+				</textElement>
+				<text><![CDATA[Fecha de la versión del diseño:]]></text>
+			</staticText>
+			<textField pattern="M/d/yy h:mm a">
+				<reportElement x="815" y="0" width="150" height="15" uuid="1269df4d-5d18-4e27-ad14-1e8ca769a4f3">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[new java.util.Date()]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="815" y="15" width="150" height="15" uuid="e76e6a71-0dcb-4327-8bc4-4b774e250911">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="7"/>
+				</textElement>
+				<text><![CDATA[1]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="815" y="30" width="150" height="15" uuid="03f9f1c9-3b19-4056-bd0b-0c9a5fa0fc80">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="7"/>
+				</textElement>
+				<text><![CDATA[11/04/2021 V 1.1]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="1530" y="0" width="75" height="15" uuid="bda1d710-6b2a-4240-80d6-bd7386ba6637">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Página " + $V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+			<textField evaluationTime="Report">
+				<reportElement x="1605" y="0" width="40" height="15" uuid="3d2ea4c8-608f-48b0-953b-e189e58233d7">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[" de " + $V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement x="0" y="0" width="1645" height="1" uuid="6bc96335-6cba-4564-a7be-637f5842fdb0"/>
+			</line>
+		</band>
+	</pageFooter>
+</jasperReport>

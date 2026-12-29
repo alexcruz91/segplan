@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<title>Editar CRP Alcaldias</title>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+</head>
+<link th:href="@{/css/modal/select2.css}" rel="stylesheet">
+<script src="js/ext/select2.min.js"></script>
+<div class="modal fade" id="modalAsociarCRP" tabindex="-1" role="dialog"
+	aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+	<div class="modal-dialog modal-dialog-centered" role="document">
+		<div class="modal-content">
+			<div style="height: auto;" class="modal-header bg2 p-0">
+				<div class="row">
+					<div class="col-sm-6">
+						<img id="logo-segPlan" src="/Segplan/css/img/icono-seg.png">
+					</div>
+					<div class="col-sm-6">
+						<span class="titulo" style="font-size: 20px; margin-left: 10px">Asociar
+							CRP </span>
+					</div>
+				</div>
+				<button id="" type="button" class="close m-0 p-0 pr-2 pt-3"
+					data-dismiss="modal" aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+			</div>
+			<div class="modal-body">
+					<div class="container-fluid">
+						<div class="row">
+							<div class="col-12 col-md-6 d-flex align-items-end">
+								<div class="form-group w-100">
+									<label class="texto"
+										for="idProyectoInvCRP">Proyecto:
+										</label> <input readonly="readonly"
+										class="form-control inputGenerico w-100  derechaPresupuesto" id="idProyectoInvCRP"
+										type="text">
+								</div>
+							</div>
+
+							<div class="col-12 col-md-6">
+								<div class="form-group">
+									<label class="texto" for="idActividadSelCRP">Actividad:
+									</label> <input readonly="readonly" name="idPaActividad"
+										class="form-control inputGenerico w-100  derechaPresupuesto" id="idActividadSelCRP"
+										type="text">
+								</div>
+							</div>
+						</div>
+						<div class="row">
+							<div class="col-12 col-md-6 d-flex align-items-end">
+								<div class="form-group w-100">
+									<label class="texto"
+										for="valorNetoCRP">Valor
+										Neto: </label> <input readonly="readonly"
+										class="form-control inputGenerico w-100  derechaPresupuesto" id="valorNetoCRP"
+										type="text">
+								</div>
+							</div>
+
+							<div class="col-12 col-md-6">
+								<div class="form-group texto">
+									<label class="texto" for="valorCompromActividad">Valor
+										Compromisos Actividad: </label>
+									<input class="form-control input-borde-programacion derechaPresupuesto" id="valorCompromActividad"
+										data-type="currencyMagnitud" type="text" name="compromisos">
+								</div>
+							</div>
+						</div>
+						<div class="row">
+							<div class="col-12 col-md-6 d-flex align-items-end">
+								<div class="form-group w-100">
+									<label class="texto"
+										for="idValorGirosCRP">Valor
+										Giros: </label> <input readonly="readonly"
+										class="form-control inputGenerico w-100  derechaPresupuesto" id="idValorGirosCRP"
+										type="text">
+								</div>
+							</div>
+
+							<div class="col-12 col-md-6">
+								<div class="form-group">
+									<label class="texto" for="idValorGirosComprActiviCrp">Valor
+										giros actividad: </label> <input
+										class="form-control input-borde-programacion derechaPresupuesto" name="giros"
+										id="idValorGirosComprActiviCrp" data-type="currencyMagnitud" type="text">
+								</div>
+							</div>
+						</div>
+
+					</div>
+					<br>
+					<div class="hr"></div>
+					<br>
+					<div class="float-right">
+						<a id="cancelar" href="#" data-dismiss="modal">Cancelar</a><span>&nbsp;&nbsp;</span>
+						<button type="submit" class="myFormButton agregar" name="save" onclick="guardarSeguimientoCRP()"
+							id="boton-modal">
+							<img src="css/img/icono-guardar.png" class="guardar"
+								alt="Icono guardar">&nbsp;&nbsp;Guardar
+						</button>
+					</div>
+			</div>
+		</div>
+	</div>
+</div>
+<script type="text/javascript">
+
+	$("#valorCompromActividad").keypress(function(e) {
+		var length = this.value.replace(",","").replace(/\./g,"").replace(",","").length;
+		if (length > 21) {
+			e.preventDefault();
+		}
+	});
+	$("#idValorGirosComprActiviCrp").keypress(function(e) {
+		var length = this.value.replace(",","").replace(/\./g,"").replace(",","").length;
+		if (length > 21) {
+			e.preventDefault();
+		}
+	});
+
+	$('#valorCompromActividad').on("keyup", function () {
+		if($('#valorCompromActividad').val()==""){
+			$("#idValorGirosComprActiviCrp").attr('disabled',true);
+			$("#idValorGirosComprActiviCrp").val("");
+		}else{
+			$("#idValorGirosComprActiviCrp").attr('disabled',false);
+		}
+	});
+
+	function guardarSeguimientoCRP(){
+		var variables = $('.requiredSegCRP');
+		var contador = variables.length;
+		for (var i = 0; i < variables.length; i++) {
+			if($(variables[i]).val()=='' || $(variables[i]).val()==undefined){
+				$(variables[i]).addClass('requerido');
+				contador = contador-1;
+			}else{
+				$(variables[i]).removeClass('requerido');
+			}
+		}
+		if(contador!=variables.length){
+			e.preventDefault();
+			Swal.fire({
+				title: 'Información',
+				text: "Existen campos obligatorios que no se han registrado",
+				icon: 'warning',
+				confirmButtonText: 'Aceptar',
+				allowOutsideClick: () => false
+			})
+		}else{
+			document.getElementById("valorCompromActividad").value = validarCampoMonedaBigJs(document.getElementById("valorCompromActividad").value)[1];
+			document.getElementById("idValorGirosComprActiviCrp").value = validarCampoMonedaBigJs(document.getElementById("idValorGirosComprActiviCrp").value)[1];
+			let compromisoActividad = $('#valorCompromActividad').val() == "" ? "-1" :$('#valorCompromActividad').val();
+			let idValorGirosComprActiviCrp = $('#idValorGirosComprActiviCrp').val() == "" ? "-1" :$('#idValorGirosComprActiviCrp').val();
+			if(compromisoActividad != "-1" && idValorGirosComprActiviCrp != "-1"){
+				let compromisos = new Big(compromisoActividad);
+				let giros = new Big(idValorGirosComprActiviCrp);
+				if(compromisos.cmp(giros) == -1){ //Si compromisos es menor a giros
+					Swal.fire({
+						title: 'Información',
+						text: "Los giros deben ser menores o iguales a los compromisos",
+						icon: 'warning',
+						confirmButtonText: 'Aceptar',
+						allowOutsideClick: () => false
+					})
+				}else{
+					$.ajax({
+						type: "GET",
+						url: "/Segplan/paseguimiento/registrar-crp-actividad-alcaldias/"+idCrpSeleccionado + "/"+ compromisoActividad +"/"+ idValorGirosComprActiviCrp +"/" + $('#idActividadSelCRP').val() +"/"+ editarCRPAlcaldias +"/"+ idCRPSeguimientoSel+"/"+proyectoInversion,
+						beforeSend: function () {
+							Swal.fire({
+								title: 'Cargando...',
+								position: 'top',
+								allowOutsideClick: () => !Swal.isLoading(),
+								onBeforeOpen: () => {
+									Swal.showLoading();
+								}
+							});
+						},
+						success: function (response) {
+							Swal.fire({
+								title: '¡Información!',
+								text: response.msgRespuesta,
+								confirmButtonText: 'Aceptar',
+								allowOutsideClick: () => false
+								//vamos a cargar la tabla si la respuesta fue correcta cuando el usuario le de click en el aceptar
+							}).then((result)=>{
+								if(result.value){
+									if(response.codigoRespuesta == 200){
+										$("#tableCrp").DataTable().destroy();
+										$("#tableCrp tbody").empty();
+
+										mostrarSeguimientoCRP($('#idActividadSelCRP').val());
+										$('#modalAsociarCRP').modal('hide');
+									}
+								}
+							});
+						}
+					});
+				}
+			}else{
+				$.ajax({
+					type: "GET",
+					url: "/Segplan/paseguimiento/registrar-crp-actividad-alcaldias/"+idCrpSeleccionado + "/"+ compromisoActividad +"/"+ idValorGirosComprActiviCrp +"/" + $('#idActividadSelCRP').val() +"/"+ editarCRPAlcaldias +"/"+ idCRPSeguimientoSel+"/"+proyectoInversion,
+					beforeSend: function () {
+						Swal.fire({
+							title: 'Cargando...',
+							position: 'top',
+							allowOutsideClick: () => !Swal.isLoading(),
+							onBeforeOpen: () => {
+								Swal.showLoading();
+							}
+						});
+					},
+					success: function (response) {
+						Swal.fire({
+							title: '¡Información!',
+							text: response.msgRespuesta,
+							confirmButtonText: 'Aceptar',
+							allowOutsideClick: () => false
+							//vamos a cargar la tabla si la respuesta fue correcta cuando el usuario le de click en el aceptar
+						}).then((result)=>{
+							if(result.value){
+								if(response.codigoRespuesta == 200){
+									$("#tableCrp").DataTable().destroy();
+									$("#tableCrp tbody").empty();
+
+									mostrarSeguimientoCRP($('#idActividadSelCRP').val());
+									$('#modalAsociarCRP').modal('hide');
+								}
+							}
+						});
+					}
+				});
+			}
+
+		}
+	}
+
+</script>
+</html>

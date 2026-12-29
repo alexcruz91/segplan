@@ -1,0 +1,5 @@
+--------------------------------------------------------
+--  DDL for Index TRANSFORM_TASK_INFOS_FK2_IDX
+--------------------------------------------------------
+
+  CREATE INDEX "SPDD"."TRANSFORM_TASK_INFOS_FK2_IDX" ON "SPDD"."DMRS_TRANSFORMATION_TASK_INFOS" ("INFO_STORE_OVID") PCTFREE 10 INITRANS 2 MAXTRANS 255 COMPUTE STATISTICS NOLOGGING  TABLESPACE "USERS"

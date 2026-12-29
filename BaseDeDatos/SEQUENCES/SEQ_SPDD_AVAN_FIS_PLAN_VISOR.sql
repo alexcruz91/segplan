@@ -1,0 +1,5 @@
+--------------------------------------------------------
+--  DDL for Sequence SEQ_SPDD_AVAN_FIS_PLAN_VISOR
+--------------------------------------------------------
+
+   CREATE SEQUENCE  "SPDD"."SEQ_SPDD_AVAN_FIS_PLAN_VISOR"  MINVALUE 1 MAXVALUE 9999999999999999999999999999 INCREMENT BY 1 START WITH 4221 NOCACHE  NOORDER  NOCYCLE  NOKEEP  NOSCALE  GLOBAL

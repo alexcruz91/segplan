@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport"
+	content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+</head>
+<body>
+	<div class="modal fade" id="editarObjetivo" tabindex="-1" role="dialog"
+		aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+		<div class="modal-dialog modal-dialog-centered" role="document">
+			<div class="modal-content">
+				<div class="modal-header bg2">
+					<div class="row">
+						<div class="col-sm-4">
+							<img id="logo-segPlan" src="/Segplan/css/img/icono-seg.png">
+						</div>
+						<div class="col-sm-8">
+							<span class="titulo" style="font-size: 20px; margin-left: 10px;">Editar
+								objetivo específico</span>
+						</div>
+					</div>
+
+
+					<button type="button" class="close" data-dismiss="modal"
+						aria-label="Close">
+						<span aria-hidden="true">&times;</span>
+					</button>
+				</div>
+				<div class="modal-body">
+					<div class="form-container2">
+						<form id="formEditarObjetivoEspecifico" method="post">
+							<input type="hidden" id="idProyInvObjetivoEspecificoEdit"
+								name="idProyInversion"> <input type="hidden"
+								id="idObjetivoEspecificCadenaEdit" name="idProyObjEspecif">
+							<input type="hidden" id="balanceoEditObjetivo"
+								name="estadoBalanceo">
+							<div class="col-lg-12 col-md-15">
+								<div class="form-group">
+									<div class="texto">
+										<label for="tematica">Objetivo específico: *</label>
+									</div>
+									<textarea rows="" maxlength="1500" cols="3"
+										class="form-control text-area-input" name="especifico"
+										id="especificoEditarCadena"></textarea>
+								</div>
+							</div>
+
+							<br>
+							<div class="col-md-12">
+								<div class="hr"></div>
+							</div>
+							<br>
+
+							<div class="float-right">
+								<a href="#" data-dismiss="modal" id="cancelar">Cancelar</a><span>&nbsp;&nbsp;</span>
+								<button class="btn-editar-objetivo-Esp" type="submit"
+									id="boton-modal">
+									<img src="css/img/icono-guardar.png" class="guardar"
+										alt="Icono guardar">&nbsp;&nbsp;Guardar
+								</button>
+							</div>
+
+						</form>
+
+
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</body>
+<script type="text/javascript">
+$(document).ready(function() {
+	//agregar actividad
+	$(document).on('submit', '#formEditarObjetivoEspecifico', function (e) {
+	   	 e.preventDefault();
+	        var data = $(this).serialize();
+	        var mensajeRespuesta = "";
+	        // AJAX.
+	        $.ajax({
+	            type: 'POST',
+	            url: '/Segplan/'+'modificarObjetivoEspecificoCadena',
+	            data: data,
+	            beforeSend: function () {
+	                Swal.fire({
+	                    title: 'Cargando...',
+	                    position: 'top',
+	                    allowOutsideClick: () => !Swal.isLoading(),
+	                    onBeforeOpen: () => {
+	                        Swal.showLoading();
+	                    }
+	                });
+	            },
+	            success: function (data) {
+	                Swal.close();
+	                mensajeRespuesta = data.msgRespuesta;
+	                $("#editarObjetivo").modal('hide');
+	                if (data.codigoRespuesta == 200){
+		            	 $('.'+'padre'+data.idProyObjEspecif).remove();
+		            	 var contenido = "";
+		            	 let aux = escape(data.especifico);
+		        		 $('#menuBase').append(`<div style="margin-left:-30px"><ul id="menuBase1" class="padre${data.idProyObjEspecif}"><li>
+				            	 <span class="tituloArb despliega" id="titulo-${data.idProyObjEspecif}" onclick="funcionArbol(${data.idProyObjEspecif}, '${aux}', ${data.estadoBalanceo})"><img src="css/img/arbol-azul.png" class="flechas-despliegueBP">&nbsp;&nbsp; Objetivo especifico</span><br>
+				            	 <span class="titulo2">${data.especifico}</span> <div class="hr-gris"></div>
+				            	 </ul></li></ul></div>`);
+	                }
+		           
+	            },
+	            error: function () {
+	                Swal.close();
+                },         
+	            complete: function (data) {
+	                        Swal.close();
+	                        Swal.fire({
+	    	 			        title:"¡Información!",
+	    	 				    text: mensajeRespuesta,
+	    	 			        icon: "warning",
+	    	 			        confirmButtonText: 'Aceptar',
+	    	 			        allowOutsideClick: () => false
+	    	 		       })
+	                    }
+	             });
+	        return false;
+		});
+	
+	   
+	   $('.btn-editar-objetivo-Esp').click(function () {
+		   let idObjetivo = document.getElementById("idObjetivoEspecificCadenaEdit").value;
+		   let descripcion = document.getElementById("especificoEditarCadena").value;
+		   
+		   if (idObjetivo === "" && descripcion === ""){
+			   Swal.fire({
+			        title: 'Información',
+			        text: 'Debe seleccionar un objetivo específico del árbol para poder modificar',
+			        confirmButtonText: 'Aceptar',
+			        allowOutsideClick: () => false
+			    })
+			    return false;
+		   }
+		   
+		   if (idObjetivo === "" && descripcion != ""){
+			   Swal.fire({
+			        title: 'Información',
+			        text: 'Debe seleccionar un objetivo específico del árbol para poder modificar',
+			        confirmButtonText: 'Aceptar',
+			        allowOutsideClick: () => false
+			    })
+			    return false;
+		   }
+		   
+		   if (idObjetivo != "" && descripcion === ""){
+			   $("#especificoEditarCadena").addClass('requerido');
+			   Swal.fire({
+			        title: 'Información',
+			        text: 'No se ha registrado ningún objetivo específico',
+			        confirmButtonText: 'Aceptar',
+			        allowOutsideClick: () => false
+			    })
+			    return false;
+		   }
+		   if (idObjetivo != "" && descripcion != ""){
+			   $("#especificoEditarCadena").removeClass('requerido');
+			   return true;
+		   }
+	   });
+	
+	
+	
+	
+});
+
+</script>
+</html>

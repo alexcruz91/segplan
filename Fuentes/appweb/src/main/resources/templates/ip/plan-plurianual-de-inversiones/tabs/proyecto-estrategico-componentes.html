@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+
+
+<input type="hidden" id="idNivelAnterior">
+<input type="hidden" id="idCodigoEntidadNivel3">
+<div class="form-group">
+    <div class="texto">
+        <label>Entidad</label>
+    </div>
+    <select id="select_entidad_tab_programas_tab_3" style="width: 100%;" name=""
+        class="form-control input_plurianualidad">
+        <option value="">Seleccione una opción</option>
+    </select>
+</div>
+<input type="hidden" id="idDenominacionPE">
+<div class="form-group">
+    <div class="texto nivel-2" id="idTituloUltimoNivel">
+        <label>Nivel 2 - Programas</label>
+    </div>
+    <div class="table-responsive" id="">
+        <table class="table-striped dtabla-hover-aux-tablas-dtabla" id="idTablaProgramasRadio3" style="width: 175%">
+            <thead>
+                <tr>
+                    <th class="color-head"><span id="idProgramaPluriAnual"></span><br></th>
+                    <th class="color-head">Acción<br></th>
+                </tr>
+            </thead>
+            <tbody>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="form-group">
+    <div class="texto nivel-3">
+        <label>Nivel 3 - Proyecto estratégico / Componentes</label>
+    </div>
+    <div class="table-responsive" id="">
+        <table class="table-striped text-nowrap" id="idTablaPresupuestoPE" style="width: 175%">
+            <thead>
+                <tr id="idTrDinamicoProyectoEstrategico">
+                    <th class="color-head">Proyecto estratégico / Componentes<br></th>
+                </tr>
+            </thead>
+            <tbody>
+            </tbody>
+            <tfoot>
+                <tr id="idTrDinamicoFootEjeProyectoEstrategico" class="footTablaTotalesTd">
+                    <td>
+                        <div class="total_2 pt-1 pb-1 pl-2 pr-2">TOTAL ENTIDAD</div>
+                    </td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+
+<div class="d-flex justify-content-end">
+    <button type="submit" id="btnSeguir" class="boton-regresar boton-seguir-aux-selector-var-plurianualidad-tab-3" onclick="consultarNivelNRadio4(1)">
+        <img src="css/img/continuar-over.png" class="volver" alt="Icono agregar">&nbsp;&nbsp; Seguir
+    </button>
+</div>
+<script>
+    let banderaPE = -1;
+    $(document).ready(function () {
+        inicializarTablaProyectoEstrategico();
+    });
+    $("#select_entidad_tab_programas_tab_3").on('change', function () {
+        // odigoEntidad=0001&idPddNivel=31&idAtributo=
+        var idEntidad = $(this).val();
+        $("#idCodigoEntidadNivel3").val(idEntidad);
+        let datos = 'codigoEntidad='+idEntidad+'&idPddNivel='+$("#idNivelN_1").val()+'&idAtributo='
+        $("#idTablaProgramasRadio3").DataTable().clear().destroy(); 
+        consultarNivel2Radio3(2);
+        
+    });
+
+    function inicializarTablaProyectoEstrategico(params) {
+        let ths = "";
+        let tds = "";
+        for (let i = anioInicio; i <= anioFin; i++) {
+            ths += '<th rowspan="1" colspan="1" class="color-head estilo_aux_table_millones_vigencia_inicial">' + i + '<br></th>';
+            tds += '<td class = "total_2">' + 0 + '</td>'
+        }
+        ths += '<th class="color-head">Total<br></th>';
+        tds += '<td></td>'
+        $('#idTrDinamicoProyectoEstrategico').append(ths);
+        $('#idTrDinamicoFootEjeProyectoEstrategico').append(tds);
+    }
+
+    function consultarNivel2Radio3(opcion, sectionNumber, idNivel) {
+        let nivel = sectionNumber - 1;
+        sectionNumber = parseInt(sectionNumber);
+        if (opcion == 1){
+            $('#nivel'+nivel).css("color", "#00529C"); //AZUL
+            $('#nivel' + sectionNumber).css("color", "#A079E6"); //MORADO
+
+            $("#tablist_tabs_ver_plan_plurianualidad #enlace-programas").tab('show');
+            $("#radio-plurianualidad-2").prop("checked", true)
+            $("#select_box_planes_plurianualidad_tabs_aux").val("enlace-programas");
+        }
+        if(opcion == 2){
+            $('#idRadioEP').css("color", "#00529C");
+            $('#idRadioProgramas').css("color", "#00529C");
+            $('#idRadioProyecto').css("color", "#00529C");
+            $('#idRadioEntidades').css("color", "#00529C");
+        }
+        $('#idTablaPresupuestoPE').DataTable().clear().destroy();
+        $('#idTablaProgramasRadio3').DataTable().clear().destroy();
+        
+        $('#select_entidad_tab_programas_tab_4').val("").trigger('change.select2');
+        // codigoEntidad=&idPddNivel=31&idAtributo=
+        let datos = 'codigoEntidad='+$("#idCodigoEntidadNivel3").val()+'&idPddNivel='+$("#idNivelDos").val()+'&idAtributo='
+        $.ajax({
+            type: "GET",
+            url: "/Segplan/consultar-nivel-atributo-2-a-n",
+            data: datos,
+            success: function (response) {
+                dibujarProgramasRadio3(response);
+                validarPddNivelesAtributosSinPresupuesto('codigoEntidad='+$("#idCodigoEntidadNivel3").val()+'&idPddNivel='+$("#idNivelDos").val()+'&idAtributo=', response.lstObjectsDTO.length);
+            }
+        });
+        datos = 'codigoEntidad=&idPddNivel=&idAtributo=-1'
+        $("#idCodigoEntidadNivel3").val("")
+        consultarPresupuestoPE(datos)
+    }
+    function dibujarProgramasRadio3(response) {
+
+        let contenido = '';
+        let totalHorizontal = new Big("0");
+        if (response.lstObjectsDTO.length > 0) {
+            for (let i = 0; i < response.lstObjectsDTO.length; i++) {
+                contenido = '';
+                contenido += '<tr>';
+                contenido += '<td>' + response.lstObjectsDTO[i].denominacion + '</td>';
+                contenido += '<td class = "derechaPresupuesto">' + response.lstObjectsDTO[i].idAtributo + '</td>';
+                contenido += '</tr>';
+
+                $('#idTablaProgramasRadio3').append(contenido);
+
+            }
+        }
+        incializarDatatableProgramasRadio3('idTablaProgramasRadio3');
+    }
+    //Datatable segunda tabla
+    function incializarDatatableProgramasRadio3(idTabla) {
+        $('#' + idTabla + ' thead th').each(function () {
+            var title_1 = $(this).text();
+            $(this).html('<div class="form-group" id="centrado2">' + '<label for="th" class="blanco">' + title_1 + '</label>' + '<div class="centrado">' + '<input class="form-control filter" id="nombre1" type="text"   placeholder="&#xf0b0; Filtrar ' + title_1 + '" />' + '</div>' + '</div>');
+        });
+        var tablaLinea = $('#' + idTabla).DataTable({
+            "orderCellsTop": true,
+            "order": [0, 'desc'],
+            "processing": true,
+            "destroy": true,
+            "ordering": true,
+            "columnDefs": [
+                {
+                    "targets": [1],
+                    "visible": false,
+                    "searchable": false
+                },
+            ],
+            "language": {
+                "info": '<div class="formato">_END_ de _TOTAL_ registros</div>',
+                "infoEmpty": '<div class="formato">0 de 0.</div>',
+                "infoFiltered": "(filtrados de un total de _MAX_ registros)",
+                "zeroRecords": "No se han encontrado coincidencias.",
+                "responsive": true,
+                "paginate": {
+                    "first": '<img src="css/img/icono-flecha-doble-izquierda.png" class="flecha-paginador">',
+                    "last": '<img src="css/img/icono-flecha-doble-derecha.png" class="flecha-paginador">',
+                    "next": '<img src="css/img/icono-flecha-derecha.png" class="flecha-paginador">',
+                    "previous": '<img src="css/img/icono-flecha-izquierda.png" class="flecha-paginador">'
+                },
+                "lengthMenu": "_MENU_",
+            },
+
+            "lengthMenu": [ [ 5, 10, 25, 50, -1 ],
+            [5, 10, 25, 50, "Todos"]],
+            "pageLength": 5,
+            "pagingType": "full_numbers",
+            "dom": "<'row'<'col-sm-5 col-md-7'>>" +
+                "<'row'<'col-sm-8 col-md-7'tr>>" +
+                "<'row'<'col-sm-8 col-md-6'><'col-sm-2 col-md-1'l><'col-sm-1 col-md-2'i><'col-sm-1 col-md-3'p>>",
+
+        });
+        $('div.dataTables_length select').addClass("formato-2");
+        tablaLinea.columns().every(function () {
+            var that = this;
+
+            $('input', this.header()).on('keyup change clear', function () {
+                if (that.search() !== this.value) {
+                    that
+                        .search(this.value)
+                        .draw();
+                }
+            });
+        });
+        $('.filter').on('click', function (e) {
+            e.stopPropagation();
+        }); 
+        verTablaNivel3("#idTablaProgramasRadio3 tbody", tablaLinea);
+    }
+    function verTablaNivel3(tbody, table) {
+        
+        $(tbody).on("click", 'tr', function () {
+            var data = table.row(this).data();
+            
+            $.when(data).done(function(datos) {
+    
+                if(data != undefined){
+                    banderaPE++;
+                    $("#idDenominacionPE").val(data[0])
+                    $('#idTablaPresupuestoPE').DataTable().clear().destroy();
+                    let datos = 'codigoEntidad=&idAtributo='+data[1]+''
+                    consultarPresupuestoPE(datos)
+                }
+            })
+            $(tbody).children().removeClass('seleccionada-fila-aux-taba-dtabla');
+            $(this).addClass('seleccionada-fila-aux-taba-dtabla');
+        })
+    }
+    function consultarPresupuestoPE(datos) {
+        $.ajax({
+            type: "GET",
+            url: "/Segplan/consultar-presupuesto-nivel-atributo-2-a-n",
+            data: datos,
+            success: function (response) {
+                dibujarPresupuestoPE(response);
+            }
+        });
+    }
+    function dibujarPresupuestoPE(response) {
+        
+        let contenido = '';
+        let totalHorizontal = new Big("0");
+        if (response.lstObjectsDTO.length > 0) {
+            for (let i = 0; i < response.lstObjectsDTO.length; i++) {
+                contenido = '';
+                contenido += '<tr>';
+                contenido += '<td>' + response.lstObjectsDTO[i].denominacion + '</td>';
+                for(let j = 0; j <= anioFin - anioInicio; j++){
+                    
+                    if (response.lstObjectsDTO[i].listPddNivelAtribPpi[j] != null) {
+                        contenido += '<td class = "derechaPresupuesto">' + formatBigDecimalBigJs(response.lstObjectsDTO[i].listPddNivelAtribPpi[j].monto.toString()) + '</td>';
+                        totalHorizontal = totalHorizontal.add(response.lstObjectsDTO[i].listPddNivelAtribPpi[j].monto.toString());
+                    } else {
+                        contenido += '<td class = "derechaPresupuesto">' + formatBigDecimalBigJs("0") + '</td>';
+                    }
+                }
+                contenido += '<td class = "derechaPresupuesto">' + formatBigDecimalBigJs(totalHorizontal.toString()) + '</td>';
+                totalHorizontal = new Big("0");
+                contenido += '</tr>';
+
+                $('#idTablaPresupuestoPE').append(contenido);
+            }
+        }
+        incializarTablaPresupuestoPE('idTablaPresupuestoPE');
+    }
+    function incializarTablaPresupuestoPE(idTabla) {
+        $('#' + idTabla + ' thead th').each(function () {
+            var title_1 = $(this).text();
+            $(this).html('<div class="form-group" id="centrado2">' + '<label for="th" class="blanco">' + title_1 + '</label>' + '<div class="centrado">' + '<input class="form-control filter" id="nombre1" type="text"   placeholder="&#xf0b0; Filtrar ' + title_1 + '" />' + '</div>' + '</div>');
+        });
+        var tablaLinea = $('#' + idTabla).DataTable({
+            "orderCellsTop": true,
+            "order": [0, 'desc'],
+            "processing": true,
+            "destroy": true,
+            "ordering": true,
+            "language": {
+                "info": '<div class="formato">_END_ de _TOTAL_ registros</div>',
+                "infoEmpty": '<div class="formato">0 de 0.</div>',
+                "infoFiltered": "(filtrados de un total de _MAX_ registros)",
+                "zeroRecords": "No se han encontrado coincidencias.",
+                "responsive": true,
+                "paginate": {
+                    "first": '<img src="css/img/icono-flecha-doble-izquierda.png" class="flecha-paginador">',
+                    "last": '<img src="css/img/icono-flecha-doble-derecha.png" class="flecha-paginador">',
+                    "next": '<img src="css/img/icono-flecha-derecha.png" class="flecha-paginador">',
+                    "previous": '<img src="css/img/icono-flecha-izquierda.png" class="flecha-paginador">'
+                },
+                "lengthMenu": "_MENU_",
+            },
+            "footerCallback": function (row, data, start, end,
+                display) {
+                var api = this.api(), data;
+                var intVal = function (i) {
+                    return typeof i === 'string' ? i.replace(
+                        /[$,]/g, '') * 1
+                        : typeof i === 'number' ? i : 0;
+                };
+
+
+                // Total over all pages
+                var total = api.column(1).data().reduce(
+                    function (a, b) {
+                        var be = validarCampoMonedaBigJs(b.toString())[1];
+                        return intVal(a) + intVal(be);
+                    }, 0);
+
+                // Total over this page
+
+                for (var i = 1; i <= (anioFin - anioInicio) + 2; i++) {
+                    var pageTotal = api.column(i, {
+                        page: 'current'
+                    }).data().reduce(function (a, b) {
+                        var bb = validarCampoMonedaBigJs(b.toString())[1];
+                        let x = intVal(a) + intVal(bb);
+
+                        return x;
+                    }, 0);
+                    var auxiliar = pageTotal.toString();
+
+                    var total = formatBigDecimalBigJs(auxiliar.toString())
+                    
+                    $(api.column(i).footer()).html(total);
+                    
+                }
+
+            },
+
+            "lengthMenu": [ [ 5, 10, 25, 50, -1 ],
+            [5, 10, 25, 50, "Todos"]],
+            "pageLength": 5,
+            "pagingType": "full_numbers",
+            "dom": "<'row'<'col-sm-5 col-md-7'>>" +
+                "<'row'<'col-sm-8 col-md-7'tr>>" +
+                "<'row'<'col-sm-8 col-md-6'><'col-sm-2 col-md-1'l><'col-sm-1 col-md-2'i><'col-sm-1 col-md-3'p>>",
+
+        });
+        $('div.dataTables_length select').addClass("formato-2");
+        tablaLinea.columns().every(function () {
+            var that = this;
+
+            $('input', this.header()).on('keyup change clear', function () {
+                if (that.search() !== this.value) {
+                    that
+                        .search(this.value)
+                        .draw();
+                }
+            });
+        });
+        
+        $('.filter').on('click', function (e) {
+            e.stopPropagation();
+        }); 
+    }
+    function consultarNivelPE(datos) {
+        $.ajax({
+            type: "GET",
+            url: "/Segplan/consultar-nivel-atributo-2-a-n",
+            data: datos,
+            success: function (response) {
+                dibujarNivel2PE(response);
+            }
+        });
+    }
+    function dibujarNivel2PE(response) {
+        let contenido = '';
+        if (response.lstObjectsDTO.length > 0) {
+            for (let i = 0; i < response.lstObjectsDTO.length; i++) {
+                contenido = '';
+                contenido += '<tr>';
+                contenido += '<td>' + response.lstObjectsDTO[i].denominacion + '</td>';
+                contenido += '<td>' + response.lstObjectsDTO[i].idAtributo + '</td>';
+                contenido += '</tr>';
+
+                $('#idTablaProgramasRadio3').append(contenido);
+
+            }
+        }
+        inicializarDataTableNivel2PE('idTablaProgramasRadio3');
+    }
+    function inicializarDataTableNivel2PE(idTabla) {
+
+        $('#' + idTabla + ' thead th').each(function () {
+            var title_1 = $(this).text();
+            $(this).html('<div class="form-group" id="centrado2">' + '<label for="th" class="blanco">' + title_1 + '</label>' + '<div class="centrado">' + '<input class="form-control filter" id="nombre1" type="text"   placeholder="&#xf0b0; Filtrar ' + title_1 + '" />' + '</div>' + '</div>');
+        });
+        var tablaLinea = $('#' + idTabla).DataTable({
+            "orderCellsTop": true,
+            "order": [0, 'desc'],
+            "processing": true,
+            "destroy": true,
+            "ordering": true,
+            "language": {
+                "info": '<div class="formato">_END_ de _TOTAL_ registros</div>',
+                "infoEmpty": '<div class="formato">0 de 0.</div>',
+                "infoFiltered": "(filtrados de un total de _MAX_ registros)",
+                "zeroRecords": "No se han encontrado coincidencias.",
+                "responsive": true,
+                "paginate": {
+                    "first": '<img src="css/img/icono-flecha-doble-izquierda.png" class="flecha-paginador">',
+                    "last": '<img src="css/img/icono-flecha-doble-derecha.png" class="flecha-paginador">',
+                    "next": '<img src="css/img/icono-flecha-derecha.png" class="flecha-paginador">',
+                    "previous": '<img src="css/img/icono-flecha-izquierda.png" class="flecha-paginador">'
+                },
+                "lengthMenu": "_MENU_",
+            },
+
+            "lengthMenu": [ [ 5, 10, 25, 50, -1 ],
+            [5, 10, 25, 50, "Todos"]],
+            "pageLength": 5,
+            "pagingType": "full_numbers",
+            "dom": "<'row'<'col-sm-5 col-md-7'>>" +
+                "<'row'<'col-sm-8 col-md-7'tr>>" +
+                "<'row'<'col-sm-8 col-md-6'><'col-sm-2 col-md-1'l><'col-sm-1 col-md-2'i><'col-sm-1 col-md-3'p>>",
+
+        });
+        $('div.dataTables_length select').addClass("formato-2");
+        tablaLinea.columns().every(function () {
+            var that = this;
+
+            $('input', this.header()).on('keyup change clear', function () {
+                if (that.search() !== this.value) {
+                    that
+                        .search(this.value)
+                        .draw();
+                }
+            });
+        });
+        // verTablaNivel2("#idTablaEjePilarProgramas tbody", tablaLinea);
+        $('.filter').on('click', function (e) {
+            e.stopPropagation();
+        });        
+    }
+</script>
+</html>

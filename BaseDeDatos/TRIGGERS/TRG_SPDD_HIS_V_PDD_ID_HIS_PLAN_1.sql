@@ -1,0 +1,18 @@
+--------------------------------------------------------
+--  DDL for Trigger TRG_SPDD_HIS_V_PDD_ID_HIS_PLAN
+--------------------------------------------------------
+
+  CREATE OR REPLACE NONEDITIONABLE TRIGGER "SPDD"."TRG_SPDD_HIS_V_PDD_ID_HIS_PLAN" 
+	BEFORE INSERT 
+	ON SPDD."SPDD_HIS_V_PDD" 
+	FOR EACH ROW 
+	BEGIN 
+		SELECT SPDD."SEQ_SPDD_HIS_V_PDD_ID_HIS_PLAN".NEXTVAL 
+		INTO :NEW."ID_HIS_PLAN_DESARROLLO" 
+		FROM DUAL; 
+	END;
+
+
+
+
+ALTER TRIGGER "SPDD"."TRG_SPDD_HIS_V_PDD_ID_HIS_PLAN" ENABLE

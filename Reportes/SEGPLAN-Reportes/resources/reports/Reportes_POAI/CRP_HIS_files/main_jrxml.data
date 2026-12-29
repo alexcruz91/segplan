@@ -1,0 +1,936 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.17.0.final using JasperReports Library version 6.17.0-6d93193241dd8cc42629e188b94f9e0bc5722efd  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Entidad_Pilar_Progr_Proy" pageWidth="2480" pageHeight="1240" whenNoDataType="NoPages" columnWidth="2440" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="1c5e8a22-eed0-47bf-9ff2-9ed300d8e0bd">
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="SDPDES"/>
+	<property name="ireport.jasperserver.url" value="http://10.8.14.46:8080/jasperserver/"/>
+	<property name="ireport.jasperserver.user" value="admin_reportes"/>
+	<property name="ireport.jasperserver.report.resource" value="/reports/Reportes_POAI/CRP_HIS_files/main_jrxml"/>
+	<property name="ireport.jasperserver.reportUnit" value="/reports/Reportes_POAI/CRP_HIS"/>
+	<property name="net.sf.jasperreports.export.xls.ignore.graphics" value="false"/>
+	<property name="net.sf.jasperreports.export.xls.ignore.paginated" value="false"/>
+	<property name="net.sf.jasperreports.export.csv.write.bom" value="true"/>
+	<property name="net.sf.jasperreports.export.xls.remove.empty.space.between.rows" value="true"/>
+	<property name="net.sf.jasperreports.export.xls.one.page.per.sheet" value="false"/>
+	<property name="net.sf.jasperreports.print.create.bookmarks" value="false"/>
+	<property name="net.sf.jasperreports.export.xls.detect.cell.type" value="true"/>
+	<property name="net.sf.jasperreports.export.jxl.cell.complex.format" value="true"/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w1" value="213"/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w2" value="781"/>
+	<parameter name="PDD" class="java.lang.String" nestedType="java.math.BigDecimal"/>
+	<parameter name="PROYECTO" class="java.lang.String" nestedType="java.math.BigDecimal"/>
+	<parameter name="ALCALDIA" class="java.lang.String" nestedType="java.math.BigDecimal"/>
+	<parameter name="output" class="java.lang.String"/>
+	<parameter name="P_LOGO_ALCALDIA" class="java.lang.String"/>
+	<queryString language="SQL">
+		<![CDATA[SELECT DISTINCT (SELECT ARGUMENTO FROM SPDD_PARAMETRO_GENERAl WHERE NOMBRE = 'NOMBRE_SISTEMA') AS NOMBRE_SISTEMA,
+sp.ID_PLAN_DESARROLLO||' - '||sp.NOMBRE_PLAN AS PDD , sbpi.CODIGO ||' - '||sbpi.NOMBRE AS PROYECTO,
+(SELECT ARGUMENTO FROM SPDD_PARAMETRO_GENERAl WHERE NOMBRE = 'ENTIDAD_REPORTES') AS ENTIDAD_REPORTES,
+    (SELECT ARGUMENTO FROM SPDD_PARAMETRO_GENERAl WHERE NOMBRE = 'SUBSECRETARIA_REPORTES') AS SUBSECRETARIA_REPORTES,
+sre.CODIGO_DISTRITAL||' - '||sre.NOMBRE AS ALCALDIA,sre.CODIGO_DISTRITAL, sre.NOMBRE,
+sip.CODIGO_CLASIF_PRESUPUESTAL AS Numero_del_proyecto, sbpia.ID_ACTIVIDAD , 
+sbpia.CONSECUTIVO, sbpia.PROCESO ||' '||sbpia.MAGNITUD ||' '|| sals.RESULTADO||' '|| sbpia.DESCRIPCION AS ACTIVIDAD, 
+spc.NO_CRP , to_char(spc.FECHA_REGISTRO ,'DD/MM/YYYY') AS FECHA_REGISTRO, spc.BENEFICIARIO , 
+spc.COMPROMISO, spc.OBJETO , spc.ANULACIONES , spc.AJUSTES , spc.VALOR_NETO,
+spc.VALOR_GIROS, spcas.COMPROMISOS , spcas.GIROS
+FROM SPDD_PDD sp
+INNER JOIN SPDD_INFORMACION_PRESUPUESTAL sip 
+ON sip.ID_PLAN_DESARROLLO = sp.ID_PLAN_DESARROLLO 
+INNER JOIN SPDD_BP_PROYECTO_INVERSION sbpi 
+ON sbpi.ID_PLAN_DESARROLLO = sp.ID_PLAN_DESARROLLO 
+INNER JOIN SPDD_ENTIDAD se
+ON se.CODIGO_ENTIDAD = sbpi.CODIGO_ENTIDAD
+INNER JOIN SPDD_REPORTE_ENTIDAD sre 
+ON sre.CODIGO_DISTRITAL =se.CODIGO_ENTIDAD 
+INNER JOIN SPDD_PA_CRP_HIS spc 
+ON spc.ID_PROY_INVERSION = sbpi.ID_PROY_INVERSION
+INNER JOIN SPDD_PA_CRP_ACTIVIDAD_SEG_HIS spcas 
+ON spcas.ID_CRP = spc.ID_CRP
+INNER JOIN SPDD_PA_ACTIVIDAD_ASOCIADA_HIS spaa 
+ON spaa.ID_PA_ACTIVIDAD = spcas.ID_PA_ACTIVIDAD  
+INNER JOIN SPDD_BP_PROY_INV_ACTIVIDAD sbpia 
+ON sbpia.ID_ACTIVIDAD = spaa.ID_ACTIVIDAD 
+INNER JOIN SPDD_ARGUMENTO_LISTA_SIMPLE sals 
+ON sals.ID_ARGUMENTO = sbpia.ID_LS_UNIDAD_MEDIDA 
+WHERE se.ID_LS_CLASIFICACION =(SELECT VALOR FROM SPDD_REGLA_NEGOCIO_LS WHERE LLAVE = 'CLASIFICACION_AL') 
+AND sp.ID_PLAN_DESARROLLO =  $P{PDD}  AND (sre.CODIGO_DISTRITAL =  $P{ALCALDIA} OR $P{ALCALDIA}=0)
+AND sbpi.ID_PROY_INVERSION IN ($P!{PROYECTO})
+AND spc.CODPROYECTO =sip.CODIGO_PROYECTO AND sip.CODIGO_DISTRITAL = spc.CODIGO_ENTIDAD AND spc.VIGENCIA =sip.YEAR
+ORDER BY CODIGO_DISTRITAL,CONSECUTIVO]]>
+	</queryString>
+	<field name="NOMBRE_SISTEMA" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="NOMBRE_SISTEMA"/>
+		<property name="com.jaspersoft.studio.field.label" value="NOMBRE_SISTEMA"/>
+	</field>
+	<field name="PDD" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="PDD"/>
+		<property name="com.jaspersoft.studio.field.label" value="PDD"/>
+	</field>
+	<field name="PROYECTO" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="PROYECTO"/>
+		<property name="com.jaspersoft.studio.field.label" value="PROYECTO"/>
+	</field>
+	<field name="ENTIDAD_REPORTES" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="ENTIDAD_REPORTES"/>
+		<property name="com.jaspersoft.studio.field.label" value="ENTIDAD_REPORTES"/>
+	</field>
+	<field name="SUBSECRETARIA_REPORTES" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="SUBSECRETARIA_REPORTES"/>
+		<property name="com.jaspersoft.studio.field.label" value="SUBSECRETARIA_REPORTES"/>
+	</field>
+	<field name="ALCALDIA" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="ALCALDIA"/>
+		<property name="com.jaspersoft.studio.field.label" value="ALCALDIA"/>
+	</field>
+	<field name="CODIGO_DISTRITAL" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="CODIGO_DISTRITAL"/>
+		<property name="com.jaspersoft.studio.field.label" value="CODIGO_DISTRITAL"/>
+	</field>
+	<field name="NOMBRE" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="NOMBRE"/>
+		<property name="com.jaspersoft.studio.field.label" value="NOMBRE"/>
+	</field>
+	<field name="NUMERO_DEL_PROYECTO" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="NUMERO_DEL_PROYECTO"/>
+		<property name="com.jaspersoft.studio.field.label" value="NUMERO_DEL_PROYECTO"/>
+	</field>
+	<field name="ID_ACTIVIDAD" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="ID_ACTIVIDAD"/>
+		<property name="com.jaspersoft.studio.field.label" value="ID_ACTIVIDAD"/>
+	</field>
+	<field name="CONSECUTIVO" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="CONSECUTIVO"/>
+		<property name="com.jaspersoft.studio.field.label" value="CONSECUTIVO"/>
+	</field>
+	<field name="ACTIVIDAD" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="ACTIVIDAD"/>
+		<property name="com.jaspersoft.studio.field.label" value="ACTIVIDAD"/>
+	</field>
+	<field name="NO_CRP" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="NO_CRP"/>
+		<property name="com.jaspersoft.studio.field.label" value="NO_CRP"/>
+	</field>
+	<field name="FECHA_REGISTRO" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="FECHA_REGISTRO"/>
+		<property name="com.jaspersoft.studio.field.label" value="FECHA_REGISTRO"/>
+	</field>
+	<field name="BENEFICIARIO" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="BENEFICIARIO"/>
+		<property name="com.jaspersoft.studio.field.label" value="BENEFICIARIO"/>
+	</field>
+	<field name="COMPROMISO" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="COMPROMISO"/>
+		<property name="com.jaspersoft.studio.field.label" value="COMPROMISO"/>
+	</field>
+	<field name="OBJETO" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="OBJETO"/>
+		<property name="com.jaspersoft.studio.field.label" value="OBJETO"/>
+	</field>
+	<field name="ANULACIONES" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="ANULACIONES"/>
+		<property name="com.jaspersoft.studio.field.label" value="ANULACIONES"/>
+	</field>
+	<field name="AJUSTES" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="AJUSTES"/>
+		<property name="com.jaspersoft.studio.field.label" value="AJUSTES"/>
+	</field>
+	<field name="VALOR_NETO" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="VALOR_NETO"/>
+		<property name="com.jaspersoft.studio.field.label" value="VALOR_NETO"/>
+	</field>
+	<field name="VALOR_GIROS" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="VALOR_GIROS"/>
+		<property name="com.jaspersoft.studio.field.label" value="VALOR_GIROS"/>
+	</field>
+	<field name="COMPROMISOS" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="COMPROMISOS"/>
+		<property name="com.jaspersoft.studio.field.label" value="COMPROMISOS"/>
+	</field>
+	<field name="GIROS" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="GIROS"/>
+		<property name="com.jaspersoft.studio.field.label" value="GIROS"/>
+	</field>
+	<group name="Group1">
+		<groupExpression><![CDATA[$F{PROYECTO}]]></groupExpression>
+		<groupHeader>
+			<band height="40">
+				<textField>
+					<reportElement x="0" y="20" width="2440" height="20" uuid="f16d1e52-9aba-4783-bea9-5cc224928323">
+						<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="50a86ff4-850f-480f-97c7-b87508cdc72e"/>
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="12" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[($F{PROYECTO}==null)? " ":$F{PROYECTO}]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupHeader>
+	</group>
+	<group name="Group2">
+		<groupExpression><![CDATA[$F{ALCALDIA}]]></groupExpression>
+		<groupHeader>
+			<band height="69">
+				<printWhenExpression><![CDATA[$P{output}.equals("PDF") || ($P{output}.equals("EXCEL") && $V{PAGE_NUMBER}==1)||($P{output}.equals("csv") && $V{PAGE_NUMBER}==1)]]></printWhenExpression>
+				<staticText>
+					<reportElement x="780" y="46" width="69" height="23" uuid="d8d2f964-baca-4d8f-bb3f-6df416758cba">
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+						<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
+					</reportElement>
+					<box>
+						<pen lineWidth="1.0"/>
+						<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font size="11" isBold="true"/>
+						<paragraph leftIndent="5"/>
+					</textElement>
+					<text><![CDATA[No_CRP]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="430" y="46" width="120" height="23" uuid="f62d2d6b-4030-440e-ade1-9590388dc666">
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+						<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
+					</reportElement>
+					<box>
+						<pen lineWidth="1.0"/>
+						<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font size="11" isBold="true"/>
+						<paragraph leftIndent="5"/>
+					</textElement>
+					<text><![CDATA[Código Actividad]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="550" y="46" width="230" height="23" uuid="b87b91a6-cb49-4173-b438-e9bdbdcf3b71">
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+						<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
+					</reportElement>
+					<box>
+						<pen lineWidth="1.0"/>
+						<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font size="11" isBold="true"/>
+						<paragraph leftIndent="5"/>
+					</textElement>
+					<text><![CDATA[Actividad]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="849" y="46" width="100" height="23" uuid="da915942-2331-4280-aaab-d04e80114343">
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+						<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
+					</reportElement>
+					<box>
+						<pen lineWidth="1.0"/>
+						<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font size="11" isBold="true"/>
+						<paragraph leftIndent="5"/>
+					</textElement>
+					<text><![CDATA[Fecha_Registro]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="291" y="46" width="139" height="23" uuid="16301bc4-7aff-4a97-aba5-57304e30dd53">
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+						<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
+					</reportElement>
+					<box>
+						<pen lineWidth="1.0"/>
+						<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font size="11" isBold="true"/>
+						<paragraph leftIndent="5"/>
+					</textElement>
+					<text><![CDATA[Número del proyecto]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="1991" y="46" width="99" height="23" uuid="f04374dd-4823-4196-beed-98629c719b59">
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+						<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
+					</reportElement>
+					<box>
+						<pen lineWidth="1.0"/>
+						<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font size="11" isBold="true"/>
+						<paragraph leftIndent="5"/>
+					</textElement>
+					<text><![CDATA[Valor Giros]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="1220" y="46" width="460" height="23" uuid="b2f32967-ba86-4f7e-bbf3-38fffa419a6f">
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+						<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
+					</reportElement>
+					<box>
+						<pen lineWidth="1.0"/>
+						<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font size="11" isBold="true"/>
+						<paragraph leftIndent="5"/>
+					</textElement>
+					<text><![CDATA[Objeto]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="1790" y="46" width="101" height="23" uuid="1a39eb40-b1b5-4382-9479-749e5ea2ec84">
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+						<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
+					</reportElement>
+					<box>
+						<pen lineWidth="1.0"/>
+						<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font size="11" isBold="true"/>
+						<paragraph leftIndent="5"/>
+					</textElement>
+					<text><![CDATA[Ajustes]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="1090" y="46" width="130" height="23" uuid="42272789-4d7d-47e5-a119-b05a1fd32d1c">
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+						<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
+					</reportElement>
+					<box>
+						<pen lineWidth="1.0"/>
+						<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font size="11" isBold="true"/>
+						<paragraph leftIndent="5"/>
+					</textElement>
+					<text><![CDATA[No_Compromiso]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="0" y="46" width="140" height="23" uuid="e563a7ae-d807-4b93-8a6c-f244805875a6">
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+						<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
+					</reportElement>
+					<box>
+						<pen lineWidth="1.0"/>
+						<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font size="11" isBold="true"/>
+						<paragraph leftIndent="5"/>
+					</textElement>
+					<text><![CDATA[Código Alcaldía Local]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="1891" y="46" width="100" height="23" uuid="48b1da80-663e-4144-ab35-11fd42ad9150">
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+						<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
+					</reportElement>
+					<box>
+						<pen lineWidth="1.0"/>
+						<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font size="11" isBold="true"/>
+						<paragraph leftIndent="5"/>
+					</textElement>
+					<text><![CDATA[Valor_Neto]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="2090" y="46" width="190" height="23" uuid="99c8f8d6-8967-4ebd-8f89-fc1863229ecf">
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+						<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
+					</reportElement>
+					<box>
+						<pen lineWidth="1.0"/>
+						<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font size="11" isBold="true"/>
+						<paragraph leftIndent="5"/>
+					</textElement>
+					<text><![CDATA[Valor Compromisos Actividad]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="949" y="46" width="141" height="23" uuid="76e1618c-3672-4275-8ce7-23fc81220d47">
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+						<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
+					</reportElement>
+					<box>
+						<pen lineWidth="1.0"/>
+						<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font size="11" isBold="true"/>
+						<paragraph leftIndent="5"/>
+					</textElement>
+					<text><![CDATA[Beneficiario]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="1680" y="46" width="110" height="23" uuid="72629cdf-b979-407c-9216-77a37f22561d">
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+						<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
+					</reportElement>
+					<box>
+						<pen lineWidth="1.0"/>
+						<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font size="11" isBold="true"/>
+						<paragraph leftIndent="5"/>
+					</textElement>
+					<text><![CDATA[Anulaciones]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="140" y="46" width="151" height="23" uuid="92dbe1fc-482e-44b6-bf57-81980a1f8fa5">
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+						<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
+					</reportElement>
+					<box>
+						<pen lineWidth="1.0"/>
+						<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font size="11" isBold="true"/>
+						<paragraph leftIndent="5"/>
+					</textElement>
+					<text><![CDATA[Nombre Alcaldía Local]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="2280" y="46" width="160" height="23" uuid="c0957cba-3866-423e-86d2-fe9de54e513a">
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+						<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
+					</reportElement>
+					<box>
+						<pen lineWidth="1.0"/>
+						<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font size="11" isBold="true"/>
+						<paragraph leftIndent="5"/>
+					</textElement>
+					<text><![CDATA[Valor Giros Actividad]]></text>
+				</staticText>
+				<textField>
+					<reportElement x="0" y="10" width="2440" height="20" uuid="a2c6061b-d943-41a1-92e8-d92225aa8de8">
+						<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="50a86ff4-850f-480f-97c7-b87508cdc72e"/>
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="12" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[($F{ALCALDIA}==null)? " ":$F{ALCALDIA}]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupHeader>
+	</group>
+	<title>
+		<band height="152" splitType="Stretch">
+			<printWhenExpression><![CDATA[$P{output}.equals("EXCEL")||$P{output}.equals("csv")]]></printWhenExpression>
+			<textField>
+				<reportElement x="0" y="112" width="2440" height="40" uuid="804e185a-60e2-40f0-a9b1-130732f3cd2e">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="50a86ff4-850f-480f-97c7-b87508cdc72e"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+					<font fontName="SansSerif" size="12" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{PDD}==null)? " ":$F{PDD}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="0" y="80" width="2440" height="32" uuid="5634cad8-57c2-47e2-8dd7-248a7d42c7a9"/>
+				<textElement textAlignment="Center">
+					<font size="12" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["REPORTE CRP"]]></textFieldExpression>
+			</textField>
+			<image>
+				<reportElement x="0" y="0" width="180" height="79" uuid="476e7491-d5dc-465c-ba7e-9e89ef2c5ea4"/>
+				<imageExpression><![CDATA[$P{P_LOGO_ALCALDIA}]]></imageExpression>
+			</image>
+		</band>
+	</title>
+	<pageHeader>
+		<band height="152">
+			<printWhenExpression><![CDATA[$P{output}.equals("PDF")]]></printWhenExpression>
+			<textField>
+				<reportElement x="0" y="112" width="2440" height="40" uuid="c4a8ca9d-6cfe-407d-91a7-c0cfb9373a6e">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="50a86ff4-850f-480f-97c7-b87508cdc72e"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+					<font fontName="SansSerif" size="12" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{PDD}==null)? " ":$F{PDD}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="0" y="80" width="2440" height="32" uuid="f156418b-a039-4515-88cc-edabd8b875f5"/>
+				<textElement textAlignment="Center">
+					<font size="12" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["REPORTE CRP"]]></textFieldExpression>
+			</textField>
+			<image>
+				<reportElement x="0" y="0" width="180" height="79" uuid="d845f054-f8ea-409b-819c-0e413db7950d"/>
+				<imageExpression><![CDATA[$P{P_LOGO_ALCALDIA}]]></imageExpression>
+			</image>
+		</band>
+	</pageHeader>
+	<detail>
+		<band height="52" splitType="Stretch">
+			<textField textAdjust="StretchHeight">
+				<reportElement stretchType="ContainerHeight" mode="Opaque" x="0" y="0" width="140" height="52" backcolor="#FFFFFF" uuid="fb5e8c22-f09c-4fe3-aae9-16ba3ec97329">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="12c06750-2571-447f-8825-f50595c6f0d3"/>
+					<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
+					<property name="com.jaspersoft.studio.unit.rightIndent" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<paragraph leftIndent="5" rightIndent="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{CODIGO_DISTRITAL}==null)? " ": $F{CODIGO_DISTRITAL}]]></textFieldExpression>
+			</textField>
+			<textField textAdjust="StretchHeight">
+				<reportElement stretchType="ContainerHeight" mode="Opaque" x="140" y="0" width="151" height="52" backcolor="#FFFFFF" uuid="95a7ea05-73ea-4dfe-8022-b56a1d895a02">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="12c06750-2571-447f-8825-f50595c6f0d3"/>
+					<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
+					<property name="com.jaspersoft.studio.unit.rightIndent" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<paragraph leftIndent="5" rightIndent="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{NOMBRE}==null)? " ":$F{NOMBRE}]]></textFieldExpression>
+			</textField>
+			<textField textAdjust="StretchHeight">
+				<reportElement stretchType="ContainerHeight" mode="Opaque" x="291" y="0" width="139" height="52" backcolor="#FFFFFF" uuid="cfd11f42-a5bb-46d1-8d94-6842024b4825">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="12c06750-2571-447f-8825-f50595c6f0d3"/>
+					<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
+					<property name="com.jaspersoft.studio.unit.rightIndent" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<paragraph leftIndent="5" rightIndent="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{NUMERO_DEL_PROYECTO}==null)? " ":$F{NUMERO_DEL_PROYECTO}]]></textFieldExpression>
+			</textField>
+			<textField textAdjust="StretchHeight">
+				<reportElement stretchType="ContainerHeight" mode="Opaque" x="430" y="0" width="120" height="52" backcolor="#FFFFFF" uuid="ae9748e2-d93f-4a79-9cd1-0e9518952f7c">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="12c06750-2571-447f-8825-f50595c6f0d3"/>
+					<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
+					<property name="com.jaspersoft.studio.unit.rightIndent" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<paragraph leftIndent="5" rightIndent="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{CONSECUTIVO}==null)? " ":$F{CONSECUTIVO}]]></textFieldExpression>
+			</textField>
+			<textField textAdjust="StretchHeight">
+				<reportElement stretchType="ContainerHeight" mode="Opaque" x="780" y="0" width="69" height="52" backcolor="#FFFFFF" uuid="d7940e8b-21b8-483e-aa01-4ddc13fd787e">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="12c06750-2571-447f-8825-f50595c6f0d3"/>
+					<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
+					<property name="com.jaspersoft.studio.unit.rightIndent" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<paragraph leftIndent="5" rightIndent="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{NO_CRP}==null)? " ":$F{NO_CRP}]]></textFieldExpression>
+			</textField>
+			<textField textAdjust="StretchHeight">
+				<reportElement stretchType="ContainerHeight" mode="Opaque" x="550" y="0" width="230" height="52" backcolor="#FFFFFF" uuid="faa6065c-1cfd-4596-95d1-0fd3b4855c43">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="12c06750-2571-447f-8825-f50595c6f0d3"/>
+					<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
+					<property name="com.jaspersoft.studio.unit.rightIndent" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<paragraph leftIndent="5" rightIndent="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{ACTIVIDAD}==null)? " ":$F{ACTIVIDAD}]]></textFieldExpression>
+			</textField>
+			<textField textAdjust="StretchHeight">
+				<reportElement stretchType="ContainerHeight" mode="Opaque" x="849" y="0" width="100" height="52" backcolor="#FFFFFF" uuid="c009a9de-9ebf-45a8-b2da-cf1024b10727">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="12c06750-2571-447f-8825-f50595c6f0d3"/>
+					<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
+					<property name="com.jaspersoft.studio.unit.rightIndent" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<paragraph leftIndent="5" rightIndent="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{FECHA_REGISTRO}==null)? " ":$F{FECHA_REGISTRO}]]></textFieldExpression>
+			</textField>
+			<textField textAdjust="StretchHeight">
+				<reportElement stretchType="ContainerHeight" mode="Opaque" x="949" y="0" width="141" height="52" backcolor="#FFFFFF" uuid="faf151c2-a4f0-4038-a11c-1e59aa9c98c8">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="12c06750-2571-447f-8825-f50595c6f0d3"/>
+					<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
+					<property name="com.jaspersoft.studio.unit.rightIndent" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<paragraph leftIndent="5" rightIndent="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{BENEFICIARIO}==null)? " ":$F{BENEFICIARIO}]]></textFieldExpression>
+			</textField>
+			<textField textAdjust="StretchHeight">
+				<reportElement stretchType="ContainerHeight" mode="Opaque" x="1090" y="0" width="130" height="52" backcolor="#FFFFFF" uuid="608b8211-88e3-4fb2-8312-3199b332f550">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="12c06750-2571-447f-8825-f50595c6f0d3"/>
+					<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
+					<property name="com.jaspersoft.studio.unit.rightIndent" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<paragraph leftIndent="5" rightIndent="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{COMPROMISO}==null)? " ":$F{COMPROMISO}]]></textFieldExpression>
+			</textField>
+			<textField textAdjust="StretchHeight">
+				<reportElement stretchType="ContainerHeight" mode="Opaque" x="1220" y="0" width="460" height="52" backcolor="#FFFFFF" uuid="a6719816-d1b8-415f-9a80-93003859dde1">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="12c06750-2571-447f-8825-f50595c6f0d3"/>
+					<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
+					<property name="com.jaspersoft.studio.unit.rightIndent" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<paragraph leftIndent="5" rightIndent="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{OBJETO}==null)? " ":$F{OBJETO}]]></textFieldExpression>
+			</textField>
+			<textField textAdjust="StretchHeight" pattern="¤#,##0.00;¤-#,##0.00">
+				<reportElement stretchType="ContainerHeight" mode="Opaque" x="1680" y="0" width="110" height="52" backcolor="#FFFFFF" uuid="bd1e9e6b-b9cd-4b0b-9f5e-dc8ff9847c45">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="12c06750-2571-447f-8825-f50595c6f0d3"/>
+					<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
+					<property name="com.jaspersoft.studio.unit.rightIndent" value="px"/>
+					<property name="net.sf.jasperreports.export.xls.pattern" value="$ #,##0.00"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<paragraph leftIndent="5" rightIndent="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{ANULACIONES}==null?"  ":
+($P{output}.contains("PDF"))?new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($F{ANULACIONES}):$F{ANULACIONES}]]></textFieldExpression>
+			</textField>
+			<textField textAdjust="StretchHeight" pattern="¤#,##0.00;¤-#,##0.00">
+				<reportElement stretchType="ContainerHeight" mode="Opaque" x="1790" y="0" width="101" height="52" backcolor="#FFFFFF" uuid="193337f6-0ed5-4ead-bbd7-8371877dfaa7">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="12c06750-2571-447f-8825-f50595c6f0d3"/>
+					<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
+					<property name="com.jaspersoft.studio.unit.rightIndent" value="px"/>
+					<property name="net.sf.jasperreports.export.xls.pattern" value="$ #,##0.00"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<paragraph leftIndent="5" rightIndent="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{AJUSTES}==null?"  ":
+($P{output}.contains("PDF"))?new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($F{AJUSTES}):$F{AJUSTES}]]></textFieldExpression>
+			</textField>
+			<textField textAdjust="StretchHeight" pattern="¤#,##0.00;¤-#,##0.00">
+				<reportElement stretchType="ContainerHeight" mode="Opaque" x="1891" y="0" width="100" height="52" backcolor="#FFFFFF" uuid="50fb6917-0bf1-4c95-94a5-8185d24a593e">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="12c06750-2571-447f-8825-f50595c6f0d3"/>
+					<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
+					<property name="com.jaspersoft.studio.unit.rightIndent" value="px"/>
+					<property name="net.sf.jasperreports.export.xls.pattern" value="$ #,##0.00"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<paragraph leftIndent="5" rightIndent="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{VALOR_NETO}==null?"  ":
+($P{output}.contains("PDF"))?new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($F{VALOR_NETO}):$F{VALOR_NETO}]]></textFieldExpression>
+			</textField>
+			<textField textAdjust="StretchHeight" pattern="¤#,##0.00;¤-#,##0.00">
+				<reportElement stretchType="ContainerHeight" mode="Opaque" x="1991" y="0" width="99" height="52" backcolor="#FFFFFF" uuid="ee66b709-ad3f-4044-bdc1-e283ca232cc0">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="12c06750-2571-447f-8825-f50595c6f0d3"/>
+					<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
+					<property name="com.jaspersoft.studio.unit.rightIndent" value="px"/>
+					<property name="net.sf.jasperreports.export.xls.pattern" value="$ #,##0.00"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<paragraph leftIndent="5" rightIndent="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{VALOR_GIROS}==null?"  ":
+($P{output}.contains("PDF"))?new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($F{VALOR_GIROS}):$F{VALOR_GIROS}]]></textFieldExpression>
+			</textField>
+			<textField textAdjust="StretchHeight" pattern="¤#,##0.00;¤-#,##0.00">
+				<reportElement stretchType="ContainerHeight" mode="Opaque" x="2090" y="0" width="190" height="52" backcolor="#FFFFFF" uuid="0c3aa4ed-48ba-4743-ad03-9db0acca37cc">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="12c06750-2571-447f-8825-f50595c6f0d3"/>
+					<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
+					<property name="com.jaspersoft.studio.unit.rightIndent" value="px"/>
+					<property name="net.sf.jasperreports.export.xls.pattern" value="$ #,##0.00"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<paragraph leftIndent="5" rightIndent="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{COMPROMISOS}==null?"  ":
+($P{output}.contains("PDF"))?new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($F{COMPROMISOS}):$F{COMPROMISOS}]]></textFieldExpression>
+			</textField>
+			<textField textAdjust="StretchHeight" pattern="¤#,##0.00;¤-#,##0.00">
+				<reportElement stretchType="ContainerHeight" mode="Opaque" x="2280" y="0" width="160" height="52" backcolor="#FFFFFF" uuid="954d3e8d-ce18-4912-99e3-5f5e7f1a2dcb">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="12c06750-2571-447f-8825-f50595c6f0d3"/>
+					<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
+					<property name="com.jaspersoft.studio.unit.rightIndent" value="px"/>
+					<property name="net.sf.jasperreports.export.xls.pattern" value="$ #,##0.00"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<paragraph leftIndent="5" rightIndent="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{GIROS}==null?"  ":
+($P{output}.contains("PDF"))?new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($F{GIROS}):$F{GIROS}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<pageFooter>
+		<band height="46" splitType="Stretch">
+			<staticText>
+				<reportElement x="1240" y="31" width="180" height="15" uuid="1a0eafec-0b83-4066-a886-9f389a49b426">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="7"/>
+				</textElement>
+				<text><![CDATA[11/04/2021 V 1.1]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="0" y="16" width="390" height="15" uuid="e6047b2b-e8bd-423a-8ce6-960cb4265b60">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement verticalAlignment="Middle">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{NOMBRE_SISTEMA}==null)? " ":$F{NOMBRE_SISTEMA}]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement x="0" y="0" width="2440" height="1" uuid="a099b75c-f175-4f32-8d7a-e6fa79cce01e"/>
+			</line>
+			<staticText>
+				<reportElement x="1100" y="1" width="140" height="15" uuid="d13b0506-fee2-4401-8759-031b243073fd">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement verticalAlignment="Middle">
+					<font size="7"/>
+				</textElement>
+				<text><![CDATA[Fecha de impresión: ]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="1240" y="16" width="180" height="15" uuid="3dcffe40-f2a0-4fa7-9129-2bae71f58ce5">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="7"/>
+				</textElement>
+				<text><![CDATA[PA_RepoCPR_01_Alcaldías]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="1100" y="31" width="140" height="15" uuid="e8241481-7cd7-48b4-b4e2-35e04fac44eb">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="7"/>
+				</textElement>
+				<text><![CDATA[Fecha de la versión del diseño:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="1100" y="16" width="140" height="15" uuid="dfe4fb3d-8343-48e6-a1a0-f6d5e8c883dd"/>
+				<textElement verticalAlignment="Middle">
+					<font size="7"/>
+				</textElement>
+				<text><![CDATA[Código del reporte:]]></text>
+			</staticText>
+			<textField pattern="d/M/yy h:mm a">
+				<reportElement x="1240" y="1" width="180" height="15" uuid="87789723-c72d-49b1-98ca-eea2e681c82b">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[org.apache.commons.lang.StringUtils.capitalize((new java.text.SimpleDateFormat("EEEEE dd MMM yyyy kk:mm",new Locale("es", "ES"))).format(new java.util.Date()))]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement x="0" y="0" width="2440" height="1" uuid="535973ee-9be3-421e-bec8-acabaa5505eb"/>
+			</line>
+			<line>
+				<reportElement x="0" y="0" width="2440" height="1" uuid="a60bb331-642d-42b0-abf1-aebeb5f363c5"/>
+			</line>
+			<textField evaluationTime="Report">
+				<reportElement x="2405" y="1" width="30" height="15" uuid="89337257-f93f-4999-96d8-9d9085ef5b15">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[" de " + $V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="2330" y="1" width="75" height="15" uuid="bb60d16d-cfb9-4aab-9273-d1ee77a9dd69">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Página " + $V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="0" y="1" width="1090" height="14" uuid="10755e40-bf0c-41d6-8f13-2c5fbfc539b2">
+					<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
+					<property name="com.jaspersoft.studio.unit.y" value="px"/>
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<textElement verticalAlignment="Middle">
+					<font size="7"/>
+					<paragraph leftIndent="0"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{ENTIDAD_REPORTES}+"/ "+$F{SUBSECRETARIA_REPORTES}]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageFooter>
+</jasperReport>

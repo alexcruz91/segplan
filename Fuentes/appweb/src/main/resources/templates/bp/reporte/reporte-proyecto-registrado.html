@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html>
+
+<head xmlns:th="http://www.thymeleaf.org">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+    <link rel="stylesheet" type="text/css" th:href="@{/css/bootstrap/bootstrap.css}">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/afs/home.css}">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/afs/archivo-plano.css}">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/bootstrap/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/ext/font-awesome.min.css}">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/bootstrap/jquery.dataTables.yadcf.css}">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/bootstrap/jquery.dataTables.css}">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/bp/tabs-versiones.css}">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/modal/modal.css}">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/afs/listas.css}">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/afs/select.css}">
+    <link th:href="@{/css/modal/select2.css}" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/bootstrap/sweetalert2.css}">
+
+    <script src="js/ext/jquery-3.5.1.js"></script>
+    <script src="js/ext/jquery.dataTables.min.js"></script>
+    <script type="text/javascript" th:src="@{/js/src/sweetalert2.js}"></script>
+    <script src="js/src/stomp.js"></script>
+    <script src="js/src/menu.js"></script>
+    <script src="js/ext/popper.min.js"
+            integrity="sha384-UO2eT0CpHqdSJQ6hJty5KVphtPhzWj9WO1clHTMGa3JDZwrnQq4sF86dIHNDz0W1"
+            crossorigin="anonymous"></script>
+    <script src="js/src/sockjs.min.js"></script>
+    <script src="js/ext/select2.min.js"></script>
+    <script src="js/ext/es.js"></script>
+    <script type="text/javascript" th:src="@{/js/nhspdd/datatable-consultas.js}"></script>
+    <title>Reporte Estado de los Proyectos</title>
+</head>
+
+<body>
+<header th:replace="/home:: header"></header>
+<nav aria-label="breadcrumb">
+    <ul class="breadcrumb" id="migas">
+        <li class="breadcrumb-item"><i class="fa fa-home">&nbsp;&nbsp;|&nbsp;&nbsp;</i>Banco distrital de programas y proyectos
+        </li>
+        <li class="breadcrumb-item " aria-current="page" id="act">Reportes</li>
+        <li class="breadcrumb-item active" aria-current="page" id="act">Estado de los Proyectos</li>
+    </ul>
+</nav>
+
+<div class="form-container3">
+    <form id="buscarConsolidadosFichaEBI" method="post">
+        <div class="row mt-2">
+
+            <div class="col-sm-4">
+                <div class="texto-archivo-plano mt-2">
+                    <label>Sector</label>
+                </div>
+            </div>
+
+            <div class="col-sm-4">
+                <div class="texto-archivo-plano mt-2">
+                    <label>Entidad/AL</label>
+                </div>
+            </div>
+            <div class="col-sm-4">
+                <div class="texto-archivo-plano mt-2">
+                    <label>Estado de los Proyectos</label>
+                </div>
+            </div>
+
+        </div>
+        <div class="row">
+            <div class="col-sm-4">
+                <select class="form-control selectFichaEbi isRequired" style="width: 100%;" id="idSelectSector">
+                    <option value="">Seleccione una opción</option>
+                    <option th:each="option: ${sectoresAL}" th:value="${option.argumento}"
+                            th:text="${option.resultado}">
+                    </option>
+
+                </select>
+            </div>
+            <div class="col-sm-4">
+                <select class="form-control selectFichaEbi isRequired" style="width: 100%;" id="optionsENtidades">
+                    <option value="">Seleccione una opción</option>
+                    <option th:each="entidad : ${entidades}" th:value="${entidad.codigoEntidad}"
+                            th:text="${entidad.codigoEntidad} + ' - ' + ${entidad.nombreEntidad}"></option>
+                </select>
+            </div>
+            <div class="col-sm-4">
+                <select class="form-control selectFichaEbi isRequired" style="width: 100%;" id="selectEstado">
+                    <option value="">Seleccione una opción</option>
+                    <option th:each="option: ${estadosPI}" th:value="${option.valor}"
+                            th:text="${option.resultado}">
+                    </option>
+
+                </select>
+            </div>
+
+        </div>
+        <div class="row mt-3">
+
+            <div class="col-sm-4">
+                <div class="texto-archivo-plano mt-2">
+                    <label>Nivel 1 (Pilar o Eje Transversal)</label>
+                </div>
+            </div>
+            <div class="col-sm-4">
+                <div class="texto-archivo-plano mt-2">
+                    <label>Nivel 2 (Programas)</label>
+                </div>
+            </div>
+
+        </div>
+        <div class="row mt">
+            <div class="col-sm-4">
+                <select id="nivel_1" class="form-control selectFichaEbi isRequired" style="width: 100%;">
+                    <option value="">Seleccione una opción</option>
+                </select>
+            </div>
+            <div class="col-sm-4">
+                <select id="nivel_2" class="form-control selectFichaEbi isRequired" style="width: 100%;">
+                    <option value="">Seleccione una opción</option>
+                </select>
+            </div>
+
+        </div>
+
+        <div class="row mt-4">
+            <div class="col-sm-4 texto-archivo-plano">
+                <form id="radioForm">
+                    <div class="row mt-2">
+                        <div class="col-sm-1">
+                            <input type="radio" name="tipoEmp" value="1" class="chk_registro1">
+                        </div>
+                        <div class="col-sm-11" style="align-self: center">
+                            <label>Proyecto con empresa</label>
+                        </div>
+                        <div class="col-sm-1">
+                            <input type="radio" name="tipoEmp" value="0" class="chk_registro1">
+                        </div>
+                        <div class="col-sm-11" style="align-self: center">
+                            <label>Proyecto sin empresa</label>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="col-sm-4"></div>
+
+            <div class="col-sm-4 mt-5 d-flex align-items-end">
+
+
+                <button type="submit" class="boton-agregar" id="busquedaConsolidado" style="margin-left: 80%;">
+                    <img src="css/img/lupa-over.png" class="agregar" alt="icono buscar">Buscar
+                </button>
+
+
+            </div>
+        </div>
+    </form>
+    <div class="abs-center mt-4 mb-4 " style="font-size: 16px">
+        <span>Proyectos Estado de los Proyectos</span><br>
+        <div class="hr-1"></div>
+    </div>
+    <div class="table-responsive">
+        <table class="table-striped" id="dtableBpFichaEbiRegistrado" style="width: 100%">
+            <caption>
+                <div class="hr-2"></div>
+            </caption>
+            <thead>
+            <tr>
+                <th class="color-head ">Nombre del proyecto<br></th>
+                <th class="color-head ">Sector<br></th>
+                <th class="color-head ">Entidad/AL<br></th>
+                <th class="color-head ">Estado de los Proyectos<br></th>
+                <th style="display: none"></th>
+                <th class="color-head ">Clasificación<br></th>
+            </tr>
+            </thead>
+            <tbody>
+            </tbody>
+        </table>
+    </div>
+    <div class="float-Left mt-4">
+        <button style="width: 19.5%;" type="button" class="boton-archivo" id="boton-cargar"
+                onclick="accionBotonEstadoProyectoPDF('EstadoDeProyectos')">
+            Proyectos inscritos y registrados desagregados por estructura de plan de desarrollo.
+        </button>
+        <button style="width: 19.5%;" type="button" class="boton-archivo" id="boton-cargar"
+                onclick="accionBotonEstadoProyectoPDF('EstadoDeProyectosEntidad')">
+            Proyectos inscritos y registrados agregados por estructura del plan de desarrollo.
+        </button>
+        <button style="width: 19.5%;" type="button" class="boton-archivo" id="boton-cargar"
+                onclick="accionBotonEstadoProyectoPDF('EstadoDeProyectosLocalidad')">
+            Proyectos inscritos y registrados agregados por entidad/alcaldía local.
+        </button>
+        <button style="width: 19.5%;" type="button" class="boton-archivo" id="boton-cargar"
+                onclick="accionBotonEstadoProyectoPDF('EstadoDeProyectosLocaDesa')">
+            Proyectos inscritos y registrados desagregados por entidad/alcaldía local.
+        </button>
+        <button style="width: 19.5%;" type="button" class="boton-archivo" id="boton-cargar"
+                onclick="accionBotonEstadoProyectoPDF('EstadoDeProyectosSector')">
+            Proyectos inscritos o registrados por sector.
+        </button>
+    </div>
+</div>
+<footer th:replace="/home:: footer"></footer>
+</body>
+<script type="text/javascript" th:src="@{/js/src/jquery.dataTables.yadcf.js}"></script>
+<script type="text/javascript" th:src="@{/js/src/jquery.sortElements.js}"></script>
+<script type="text/javascript" th:src="@{/js/nhspdd/home.js}"></script>
+<script type="text/javascript" th:src="@{/js/src/bootstrap.min.js}"></script>
+<script th:inline="javascript">
+    $('.filter').on('click', function (e) {
+        e.stopPropagation();
+    });
+    let contadorVerdadero = 0;
+    $(document).ready(function () {
+        cargarNivel1();
+        variablesDocumento();
+        cargarAtributosModelo();
+        accionBotonBuscarRFE();
+        agregarSelect2RFE();
+        accionesSelects();
+
+
+        $("#nivel_1").on('change', function () {
+            let idNivel1 = $(this).val();
+            cargarNivel2(idNivel1);
+        });
+
+        $("#optionsENtidades").on('change', function () {
+            if ($(this).val() === "") {
+                $('.chk_registro1').prop("disabled", false);
+            } else {
+                $('.chk_registro1').prop("disabled", true);
+            }
+        });
+
+
+    });
+
+    function variablesDocumento() {
+
+
+    }
+
+    function cargarAtributosModelo() {
+
+        /*<![CDATA[*/
+
+        entidadesUsuario = /*[[${entidades}]]*/;
+        estadosPI = /*[[${estadosPI}]]*/;
+        sectoresAL = /*[[${sectoresAL}]]*/;
+        /*]]>*/
+
+    }
+
+
+    function agregarSelect2RFE() {
+
+        // agregar select2 a los select de la pantalla
+        $('.selectFichaEbi').select2({
+            language: {
+
+                noResults: function () {
+
+                    return "No hay resultado";
+                },
+                searching: function () {
+
+                    return "Buscando..";
+                }
+            }
+        });
+
+    }
+
+    function cargarNivel1() {
+        $.ajax({
+            type: "GET",
+            url: "/Segplan/core_controller_bpreporte_reporte_estado_proyecto_nivel_1",
+            success: function (response) {
+                $("#nivel_1").empty().append('<option value="" >Seleccione una opción</option>');
+                for (let i = 0; i < response.length; i++) {
+                    $("#nivel_1").append('<option value="' + response[i].idEje + '" >' + response[i].eje + '</option>');
+                }
+            }
+        });
+    }
+
+    function cargarNivel2(idNivel1) {
+        if (idNivel1) {
+            $.ajax({
+                type: "GET",
+                url: "/Segplan/core_controller_bpreporte_reporte_estado_proyecto_nivel_2/" + idNivel1,
+                success: function (response) {
+                    $("#nivel_2").empty().append('<option value="" >Seleccione una opción</option>');
+                    for (let i = 0; i < response.length; i++) {
+                        $("#nivel_2").append('<option value="' + response[i].idPrograma + '" >' + response[i].programa + '</option>');
+                    }
+                }
+            });
+        } else {
+            $("#nivel_2").empty().append('<option value="" >Seleccione una opción</option>');
+        }
+    }
+
+
+    function accionBotonBuscarRFE() {
+        $('#busquedaConsolidado').click(function () {
+            contadorVerdadero = 0;
+            validarFiltro();
+
+            if (contadorVerdadero != 0) {
+
+                return false;
+
+            }
+
+
+        });
+
+
+        $(document).on('submit', '#buscarConsolidadosFichaEBI', function (e) {
+
+            e.preventDefault();
+
+
+        });
+
+    }
+
+    //Metodo que pemrite validar las palabras clave
+    function validarPalabraClave() {
+
+        let contador = 0;
+        let palabraClave = $('#palabraClaveRFE').val();
+
+        let checks = $('.chk_registro1');
+
+        for (let i = 0; i < checks.length; i++) {
+
+            if ($(checks[i]).prop('checked')) {
+
+                contador++;
+
+            }
+
+        }
+
+        if (palabraClave == "" && contador != 0) {
+
+            Swal.fire({
+                title: '¡Información!',
+                text: "Debe ingresar una palabra clave",
+                confirmButtonText: 'Aceptar',
+                allowOutsideClick: () => false
+            });
+
+            contadorVerdadero++;
+
+        }
+
+        if (palabraClave != "" && contador == 0) {
+
+            Swal.fire({
+                title: '¡Información!',
+                text: "Debe marcar por lo menos un check-box para consultar la palabra clave ingresada",
+                confirmButtonText: 'Aceptar',
+                allowOutsideClick: () => false
+            });
+
+            contadorVerdadero++;
+
+        }
+
+
+    }
+
+    // metodo para validar si hay por lo menos
+    // un filtro seleccionado
+    function validarFiltro() {
+
+        let camposFiltroRFE = $('.isRequired');
+        let contadorAuxRFE = 0;
+        for (let i = 0; i < camposFiltroRFE.length; i++) {
+
+            if ($(camposFiltroRFE[i]).val() == "" || $(camposFiltroRFE[i]).val() == null || $(camposFiltroRFE[i]).val() == undefined) {
+
+                contadorAuxRFE++;
+
+            }
+
+        }
+
+        if (contadorAuxRFE == 5) {
+
+            Swal.fire({
+                title: '¡Información!',
+                text: "Debe seleccionar por lo menos un filtro",
+                confirmButtonText: 'Aceptar',
+                allowOutsideClick: () => false
+            });
+
+            contadorVerdadero++;
+
+        } else {
+            buscarProyectoRegistrado();
+        }
+
+
+    }
+
+    function buscarProyectoRegistrado() {
+
+        let idSelectSector = $("#idSelectSector").val() ? $("#idSelectSector").val() : 0;
+        let optionsENtidades = $("#optionsENtidades").val() ? $("#optionsENtidades").val() : 0;
+        let selectEstado = $("#selectEstado").val() ? $("#selectEstado").val() : 0;
+        let nivel_1 = $("#nivel_1").val() ? $("#nivel_1").val() : 0;
+        let nivel_2 = $("#nivel_2").val() ? $("#nivel_2").val() : 0;
+        let empresa = $("input[name=tipoEmp]:checked").val() ? $("input[name=tipoEmp]:checked").val() : 2;
+        if (optionsENtidades !== 0) {
+            empresa = 2;
+        }
+        $.ajax({
+            type: "GET",
+            url: "/Segplan/core_controller_bpreporte_reporte_estado_proyecto_buscar/" + idSelectSector + "/" + optionsENtidades + "/" + selectEstado + "/" + nivel_1 + "/" + nivel_2 + "/" + empresa,
+            success: function (response) {
+                $('#dtableBpFichaEbiRegistrado').DataTable().destroy();
+                $('#dtableBpFichaEbiRegistrado > tbody').empty();
+                if (response.length > 0) {
+                    response.forEach(proyectos => {
+                        let inicioContenido = '<tr>';
+                        let tdNombre = '<td class="azul">' + proyectos.nombre + '</td>';
+                        let tdSector = '<td class="azul">' + proyectos.sector + '</td>';
+                        let tdEntidad = '<td class="azul">' + proyectos.entidad + '</td>';
+                        let tdEstado = '<td class="azul">' + proyectos.estado + '</td>';
+                        let tdBlanco = '<td class="azul" style="display: none"></td>';
+                        let tdClasificacion = '<td class="azul">' + proyectos.clasificacion + '</td>';
+                        let finContenido = '</tr>';
+                        $("#dtableBpFichaEbiRegistrado").append(inicioContenido.concat(tdNombre).concat(tdSector).concat(tdEntidad).concat(tdEstado).concat(tdBlanco).concat(tdClasificacion).concat(finContenido));
+                    });
+                    hoverReporteProyectoRegistrado();
+                }
+            }
+        });
+
+    }
+
+    function accionBotonEstadoProyectoPDF(tipoProyecto) {
+        let idSelectSector = $("#idSelectSector").val() ? $("#idSelectSector").val() : 0;
+        let optionsENtidades = $("#optionsENtidades").val() ? $("#optionsENtidades").val() : 0;
+        let selectEstado = $("#selectEstado").val() ? $("#selectEstado").val() : 0;
+        let nivel_1 = $("#nivel_1").val() ? $("#nivel_1").val() : 0;
+        let nivel_2 = $("#nivel_2").val() ? $("#nivel_2").val() : 0;
+        let empresa = $("input[name=tipoEmp]:checked").val() ? $("input[name=tipoEmp]:checked").val() : 2;
+        $.ajax({
+            type: "Get",
+            url: `/Segplan/obtener_reportes-estado-proyectos/${tipoProyecto}/` + idSelectSector + "/" + optionsENtidades + "/" + selectEstado + "/" + nivel_1 + "/" + nivel_2 + "/" + empresa,
+            beforeSend: function () {
+                Swal.fire({
+                    title: 'Cargando...',
+                    position: 'top',
+                    allowOutsideClick: () => !Swal.isLoading(),
+                    onBeforeOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+            },
+            success: function (response) {
+
+                Swal.close();
+                if (response.codigoRespuesta == 200) {
+                    var arrrayBuffer = base64ToArrayBuffer(response.reporteEnBytes); //data is the base64 encoded string
+                    function base64ToArrayBuffer(base64) {
+                        var binaryString = window.atob(base64);
+                        var binaryLen = binaryString.length;
+                        var bytes = new Uint8Array(binaryLen);
+                        for (var i = 0; i < binaryLen; i++) {
+                            var ascii = binaryString.charCodeAt(i);
+                            bytes[i] = ascii;
+
+                        }
+                        return bytes;
+                    }
+
+                    var blob = new Blob([arrrayBuffer], {type: "application/pdf"});
+                    var link = document.createElement('a');
+                    link.href = window.URL.createObjectURL(blob);
+                    link.download = response.nombrePlantilla;
+                    link.click();
+                } else {
+                    Swal.fire({
+                        title: "¡Información!",
+                        text: "No se encuentra información para los criterios de búsqueda ingresados",
+                        confirmButtonText: 'Aceptar',
+                        allowOutsideClick: () => false
+                    });
+                }
+            }
+        });
+
+    }
+
+    // metodo que contiene las acciones de los selects
+    function accionesSelects() {
+
+
+    }
+
+    /*Método que se encarga de limpiar los campos de los filtros*/
+    function limpiarCamposFiltros(identificadorClave) {
+        $(identificadorClave).empty();
+        let newOption = new Option("Seleccione una opción", "", false, false);
+        $(identificadorClave).append(newOption).trigger('change');
+        data.forEach(function (item) {
+            let data = {
+                id: item.idProducto,
+                text: item.stringLsDenominacion
+            }
+            let newOption = new Option(data.text, data.id, false, false);
+            $(identificadorClave).append(newOption).trigger('change');
+        });
+    }
+
+</script>
+
+</html>

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+    <head th:include="/header :: headFragment">
+        <meta charset="UTF-8">
+        <title id="pageTitle">Cargar archivos planos</title>
+
+    </head>
+    <link rel="stylesheet" type="text/css" th:href="@{/css/afs/archivo-plano.css}">
+    <body>
+
+        <header th:replace="/home:: header"></header>
+
+       <nav aria-label="breadcrumb">
+		<ul class="breadcrumb" id="migas">
+			<li class="breadcrumb-item"><em class="fa fa-home">&nbsp;&nbsp;|&nbsp;&nbsp;</em><a
+				>Administración funcional</a></li>
+			<li class="breadcrumb-item">Cargue y gestión de información</li>		
+			<li class="breadcrumb-item" aria-current="page"><a th:href="@{/consultar-archivos}">Carga de archivos planos</a></li>
+			<li class="breadcrumb-item active" aria-current="page" id="act">Consulta de archivos planos</li>
+		</ul>
+	</nav>
+        
+        <div class="form-container3">
+            <div class="abs-center">
+                <span>Consulta de archivo plano</span><br>
+            </div>
+            <div class="hr-1"></div>
+            <br>
+
+
+            <div class="col-lg-12 col-md-12">
+                <div class="form-group">
+                    <div class="texto-archivo-plano">
+                        <label for="codigo_comp">Modulo:</label>
+                    </div>
+                    <input class="form-control" id="modulo" type="text" 
+                    th:value="${archivoDTO.nombreModulo}" disabled="disabled">
+
+                </div>
+            </div>
+
+            <div class="col-lg-12 col-md-15">
+                <div class="form-group">
+                    <div class="texto-archivo-plano">
+                        <label for="codigo_comp">Tema:</label>
+                    </div>
+                    <input class="form-control" id="tema" type="text" 
+                    th:value="${archivoDTO.nombreTema}" disabled="disabled">
+
+                </div>
+            </div>
+            <div class="col-lg-12 col-md-15">
+							<div class="form-group">
+							<div class="texto">
+								<label for="exampleFormControlTextarea1">Historial:	</label></div>
+								<textarea class="form-control required" readonly="readonly"  id="accion" rows="3" th:value="${archivoDTO.detalle}"></textarea>
+							</div>
+						</div>
+           
+            <input type="hidden" th:value="${archivoDTO.detalle}" id="detalle">
+            <br>
+            <div  class="table-responsive">
+			<div th:include="afs/archivos-planos/tabla-presupuesto-consulta.html"></div>
+	    	</div>
+            <br>
+            <div align="right">
+			<a th:href="@{/consultar-archivos}"><button type="button"
+					class="boton-regresar"><img src="css/img/volver-over.png" class="volver" alt="Icono para regresar">&nbsp;&nbsp;Volver</button></a>
+		</div>
+
+        </div><br><br>
+        <footer th:replace="/home:: footer"></footer>
+
+    </body>
+  <script th:inline="javascript">
+  $(document).ready(function() {
+	  /*<![CDATA[*/
+	  var mapa = /*[[${mapaConsulta}]]*/;
+	  /*]]>*/
+	  
+	  var detalle = document.getElementById("detalle").value;
+	  document.getElementById("accion").value = detalle;
+	  
+	  crear(mapa);
+	  
+	  
+  });
+  function crear(mapa){
+      console.log(mapa)
+      let columnas = Object.keys(mapa[0].mapCampos);
+      
+      var contenido = "";
+      contenido += '<tr class="color">';
+      for (var i=0; i < columnas.length; i++){
+      	contenido += '<th>'+columnas[i]+'</th>';
+      }
+      contenido += '</tr>';
+      $("#idCabeza").append(contenido);
+      
+     
+      for (var i=0; i <mapa.length; i++){
+      	let datos = Object.values(mapa[i].mapCampos);
+      	var contenido1 = "";
+      	contenido1 += '<tr>';
+       	for (var j=0; j<datos.length; j++){
+          	contenido1 += '<td>'+datos[j]+'</td>';
+          	
+      }
+       	contenido1 += '</tr>';
+       	$("#idCuerpo").append(contenido1);
+       	
+     }
+      
+      
+      $('#dtablaPresupuestoConsulta thead th').each(function () {
+          var title = $(this).text();
+           $(this).html('<div class="form-group" id="centrado2">' + '<label for="th" class="blanco">' + title + '</label>' + '<div class="centrado">' + '<input class="form-control filter" id="nombre1" type="text"  placeholder="&#xf0b0; Filtrar ' + title + '" />' + '</div>' + '</div>');
+         
+      });
+      
+      
+       var table_2 = $('#dtablaPresupuestoConsulta').DataTable({
+       	"language": {
+               "info": '<div class="formato">_END_ de _TOTAL_ registros</div>',
+               "infoEmpty": '<div class="formato">0 de 0.</div>',
+               "infoFiltered": '<div class="formato">(filtrados de un total de _MAX_ registros)</div>',
+               "zeroRecords": "No se han encontrado coincidencias.",
+               "responsive": true,
+               "paginate": {
+                   "first": '<img src="css/img/icono-flecha-doble-izquierda.png" class="flecha-paginador">',
+                   "last":  '<img src="css/img/icono-flecha-doble-derecha.png" class="flecha-paginador">',
+                   "next": '<img src="css/img/icono-flecha-derecha.png" class="flecha-paginador">',
+                   "previous":'<img src="css/img/icono-flecha-izquierda.png" class="flecha-paginador">'
+               },
+               "lengthMenu": "_MENU_",
+           },
+           "lengthMenu" : [ [ 5, 10, 25, 50, -1 ],
+				[ 5, 10, 25, 50, "Todos" ] ],
+           "pageLength": 5,
+           "pagingType": "full_numbers",
+           "dom": "<'row'<'col-sm-5 col-md-7'>>" +
+           "<'row'<'col-sm-8 col-md-7'tr>>" +
+           "<'row'<'col-sm-8 col-md-6'><'col-sm-2 col-md-1'l><'col-sm-1 col-md-2'i><'col-sm-1 col-md-3'p>>",
+       });
+       $('div.dataTables_length select').addClass("formato-2");
+       
+       table_2.columns().every(function () {
+           var that = this;
+
+           $('input', this.header()).on('keyup change clear', function () {
+               if (that.search() !== this.value) {
+                   that
+                           .search(this.value)
+                           .draw();
+               }
+           });
+       }); 
+  }
+  </script>
+</html>

@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:include="/header :: headFragment">
+<meta charset="UTF-8">
+<title id="pageTitle">Estructura Plan de Desarrollo</title>
+</head>
+<link rel="stylesheet" type="text/css" th:href="@{/css/afs/listas.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/modal/modal.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/ip/estructura-pdd.css}">
+<link th:href="@{/css/modal/select2.css}" rel="stylesheet">
+<script src="js/ext/select2.min.js"></script>
+
+<body>
+	<header th:replace="/home:: header"></header>
+	<nav aria-label="breadcrumb">
+		<ul class="breadcrumb" id="migas">
+			<li class="breadcrumb-item"><em class="fa fa-home">&nbsp;&nbsp;|&nbsp;&nbsp;</em><a>Instrumentos de Planeación</a></li>
+			<li class="breadcrumb-item" aria-current="page">Reportes</li>
+			<li class="breadcrumb-item active" aria-current="page" id="act">Estructura Plan de Desarrollo</li>
+		</ul>
+	</nav>
+	<div class="form-container3">
+		<div class="abs-center" style="font-size:25px">
+            <span>Estructura Plan de Desarrollo</span><br>
+            <div class="hr-1"></div>
+        </div>
+		<br> <br>
+			<div class="row mt-3">
+				<div class="col-sm-4">
+					<div class="texto-archivo-plano mt-2 input-2">
+						<label>PDD: <b style="color: grey">*</b></label>
+					</div>
+					<select id="select_pdd" style="width: 100% !important;" class="form-control js-example-basic-single">
+					</select>
+				</div>
+				<div class="col-sm-4">
+					<div class="texto-archivo-plano mt-2 input-2">
+						<label>Sector:</label>
+					</div>
+					<select id="select_sector" style="width: 100% !important;" class="form-control js-example-basic-single">						
+					</select>
+				</div>
+				<div class="col-sm-4">
+					<div class="texto-archivo-plano mt-2 input-2">
+						<label>Entidad:</label>
+					</div>
+					<select id="select_entidad" style="width: 100% !important;" class="form-control js-example-basic-single">						
+					</select>
+				</div>
+			</div>
+			<div class="row mt-3">
+				<div class="col-sm-4">
+					<div class="texto-archivo-plano mt-2 input-2">
+						<label>Meta Resultado:</label>
+					</div>
+					<select id="select_metar" style="width: 100% !important;" class="form-control js-example-basic-single">						
+					</select>
+				</div>
+				<div class="col-sm-4">
+					<div class="texto-archivo-plano mt-2 input-2">
+						<label>Meta Producto:</label>
+					</div>
+					<select id="select_metap" style="width: 100% !important;" class="form-control js-example-basic-single">						
+					</select>
+				</div>
+			</div>
+		<br>
+		<div class="row containerButonReporteIP">
+			<div class="col-sm-12 ">
+				<button class="btnReporteIP mt-1" onclick="generarReportePDF()">PDF</button>
+				<button class="btnReporteIP mt-1" onclick="generarReporteExcel()">Excel</button>
+				<button class="btnReporteIP mt-1" onclick="generarReporteArchivoPlano()">Archivo Plano</button>
+			</div>
+		</div>
+
+		<br>
+		<br>
+	</div>
+<script th:inline="javascript">
+	let idPdds = 0;
+	let idSector = 0;
+	let idEntidad = 0;
+	let idMetar = 0;
+	let idMetap = 0;
+
+    
+	$(document).ready(function() {
+        $('.js-example-basic-single').select2({
+            language : {
+                noResults : function() {return "No hay resultado";},
+                searching : function() {return "Buscando..";}
+            }
+        });
+	    cargarPdd();
+	    $('#select_pdd').next().find('.select2-selection').removeClass('requerido');
+		$("#select_pdd").on('change', function () {
+            idSector = 0;
+            idEntidad = 0;
+            idMetar = 0;
+            idMetap = 0;
+			$('#select_pdd').next().find('.select2-selection').removeClass('requerido');
+			idPdds = $(this).val();
+            cargarMetar(idPdds);
+			cargarSector(idPdds);
+		});
+		$("#select_metar").on('change', function () {
+            idMetap = 0;
+			idMetar = $(this).val();
+            cargarMetap(idMetar); 
+		});
+		$("#select_metap").on('change', function () {
+			idMetap = $(this).val();
+		});
+		$("#select_entidad").on('change', function () {
+			idEntidad = $(this).val();            
+		});
+		$("#select_sector").on('change', function () {
+			idSector = $(this).val();
+			cargarEntidad(idSector);
+		});
+    });
+    
+    function cargarPdd(){
+        console.log("/Segplan/obtener-todos-pdd-pddactivo-reportes-ip");
+        $.ajax({
+            type: "GET",
+         	url: "/Segplan/obtener-todos-pdd-pddactivo-reportes-ip",
+			beforeSend: msgCargando(),
+            success: function (response) {
+				Swal.close();                
+                llenarSelectPdd(response)
+            }
+        });
+	}
+
+	function llenarSelectPdd(response){
+        let opt = '<option value="0">Seleccione una opción</option><option value="x">Todos los PDD</option>';
+        for (let i = 0; i < response.lstObjectsDTO.length; i++) {
+            if (i==0) { 
+                idPdds = response.lstObjectsDTO[i].valor; 
+            }
+            opt +='<option value="' + response.lstObjectsDTO[i].valor + '" >' + response.lstObjectsDTO[i].nombre + '</option>';
+        }
+        $("#select_pdd").html(opt);
+        $("#select_pdd option[value="+ idPdds +"]").attr("selected",true);
+        cargarMetar(idPdds);
+		cargarSector(idPdds);
+	}
+	
+    function cargarMetar(pdd){        
+        $("#select_metap").html('');
+        if (pdd == 'x') {
+            pdd = 0;
+        }
+        console.log("/Segplan/obtener-metas-resultado-reportes-ip/"+pdd);
+        $.ajax({
+            type: "GET",
+         	url: "/Segplan/obtener-metas-resultado-reportes-ip/"+pdd,
+			beforeSend: msgCargando(),
+            success: function (response) {
+				Swal.close();                
+                llenarSelect(response, 'select_metar');
+            }
+        });
+	}
+
+    function cargarMetap(metar){
+        console.log("/Segplan/obtener-metas-producto-reportes-ip/"+metar);
+        $.ajax({
+            type: "GET",
+         	url: "/Segplan/obtener-metas-producto-reportes-ip/"+metar,
+			beforeSend: msgCargando(),
+            success: function (response) {
+				Swal.close(); 
+                llenarSelect(response, 'select_metap');
+            }
+        });
+	}
+
+    function cargarEntidad(idSector){
+        console.log("/Segplan/obtener-entidades-por-sectores-estructura-pdd-pestana-cuatro/"+idSector);
+        $.ajax({
+            type: "GET",
+         	url: "/Segplan/obtener-entidades-por-sectores-estructura-pdd-pestana-cuatro/"+idSector,
+			beforeSend: msgCargando(),
+            success: function (response) {
+				Swal.close();                
+                llenarSelectEntidad(response);
+            }
+        });
+	}
+
+	function llenarSelectEntidad(response){
+        let opt = '<option value="0">Seleccione una opción</option>';
+        for (let i = 0; i < response.length; i++) {
+			opt+= '<option value="' + response[i].codigoDistrital + '" >' +response[i].codigoDistrital+ ' - ' +response[i].nombre + '</option>';
+        }
+        $("#select_entidad").html(opt);
+	}
+
+	function cargarSector(pdd){
+		$.ajax({
+			type: "GET",
+			url: "/Segplan/obtener-sectores-reportes-ip-list-front/"+pdd,
+			beforeSend: msgCargando(),
+			success: function (response) {
+				Swal.close();
+				llenarSelectSectores(response, 'select_sector');
+			}
+		});
+	}
+
+	function llenarSelect(response, xid){
+        let opt = '<option value="0">Seleccione una opción</option>';
+        for (let i = 0; i < response.lstObjectsDTO.length; i++) {
+            opt+= '<option value="' + response.lstObjectsDTO[i].valor + '" >' + response.lstObjectsDTO[i].nombre + '</option>'; 	        
+        }
+        $("#"+xid).html(opt);
+	}
+
+	function llenarSelectSectores(response, xid){
+		let opt = '<option value="0">Seleccione una opción</option>';
+		for (let i = 0; i < response.lstObjectsDTO.length; i++) {
+			opt+= '<option value="' + response.lstObjectsDTO[i].valor2 + '" >' + response.lstObjectsDTO[i].nombre + '</option>';
+		}
+		$("#"+xid).html(opt);
+	}
+ 
+
+	function generarReportePDF() {
+        let xidPdds = 0;
+		if(idPdds != 0){
+            if (idPdds != "x") { xidPdds = idPdds;};
+            console.log("/Segplan/obtener_estructura_PDD/" +xidPdds +"/"+ idMetar +"/"+ idMetap +"/"+ idEntidad +"/"+ idSector +"/0");
+            $.ajax({
+                type: "GET",			
+                url: "/Segplan/obtener_estructura_PDD/" +xidPdds +"/"+ idMetar +"/"+ idMetap +"/"+ idEntidad +"/"+ idSector +"/0",
+                responseType: 'Content-Type',
+                beforeSend: msgCargando(),
+                success: function (response) {
+                    Swal.close();
+                    if (response.codigoRespuesta == 200) {
+                        var arrrayBuffer = base64ToArrayBuffer(response.reporteEnBytes); //data is the base64 encoded string
+                        function base64ToArrayBuffer(base64) {
+                            var binaryString = window.atob(base64);
+                            var binaryLen = binaryString.length;
+                            var bytes = new Uint8Array(binaryLen);
+                            for (var i = 0; i < binaryLen; i++) {
+                                var ascii = binaryString.charCodeAt(i);
+                                bytes[i] = ascii;
+                            }
+                            return bytes;
+                        }
+                        var blob = new Blob([arrrayBuffer], {type: "application/pdf"});
+                        var link = document.createElement('a');
+                        link.href = window.URL.createObjectURL(blob);
+                        link.download = response.nombrePlantilla;
+                        link.click();
+                    } else {
+                        Swal.fire({
+                            title: "¡Información!",
+                            text: "No se encuentra información para los criterios de búsqueda ingresados",
+                            confirmButtonText: 'Aceptar',
+                            allowOutsideClick: () => false
+                        });
+                    }
+                }
+            });    
+        }else{
+            validarSeleccionPdd();
+        }
+	}
+
+	function generarReporteExcel() {
+		let xidPdds = 0;
+		if(idPdds != 0){
+            if (idPdds != "x") { xidPdds = idPdds;};
+            console.log("/Segplan/obtener_estructura_PDD/" +xidPdds +"/"+ idMetar +"/"+ idMetap +"/"+ idEntidad +"/"+ idSector +"/1");
+            $.ajax({
+                type: "GET",
+                url: "/Segplan/obtener_estructura_PDD/" +xidPdds +"/"+ idMetar +"/"+ idMetap +"/"+ idEntidad +"/"+ idSector +"/1",
+                responseType: 'Content-Type',
+                beforeSend: msgCargando(),
+                success: function (response) {
+                    Swal.close();
+                    var arrrayBuffer = base64ToArrayBuffer(response.reporteEnBytes); //data is the base64 encoded string
+                    function base64ToArrayBuffer(base64) {
+                        var binaryString = window.atob(base64);
+                        var binaryLen = binaryString.length;
+                        var bytes = new Uint8Array(binaryLen);
+                        for (var i = 0; i < binaryLen; i++) {
+                            var ascii = binaryString.charCodeAt(i);
+                            bytes[i] = ascii;
+                        }
+                        return bytes;
+                    }
+                    var blob = new Blob([arrrayBuffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64," });
+                    var link=document.createElement('a');
+                    link.href = window.URL.createObjectURL(blob);
+                    link.download=response.nombrePlantilla;
+                    link.click();
+                },
+            });
+        }else{
+            validarSeleccionPdd();
+        }
+	}
+
+	function generarReporteArchivoPlano() {
+		let xidPdds = 0;
+		if(idPdds != 0){
+            if (idPdds != "x") { xidPdds = idPdds;};
+            console.log("/Segplan/obtener_estructura_PDD/" +xidPdds +"/"+ idMetar +"/"+ idMetap +"/"+ idEntidad +"/"+ idSector +"/2");
+            $.ajax({
+                type: "GET",
+                url: "/Segplan/obtener_estructura_PDD/" +xidPdds +"/"+ idMetar +"/"+ idMetap +"/"+ idEntidad +"/"+ idSector +"/2",
+                responseType: 'Content-Type',
+                beforeSend: msgCargando(),
+                success: function (response) {
+                    Swal.close();
+                    var arrrayBuffer = base64ToArrayBuffer(response.reporteEnBytes); //data is the base64 encoded string
+                    function base64ToArrayBuffer(base64) {
+                        var binaryString = window.atob(base64);
+                        var binaryLen = binaryString.length;
+                        var bytes = new Uint8Array(binaryLen);
+                        for (var i = 0; i < binaryLen; i++) {
+                            var ascii = binaryString.charCodeAt(i);
+                            bytes[i] = ascii;
+                        }
+                        return bytes;
+                    }
+                    var blob = new Blob([arrrayBuffer], { type: "text/csv;charset=utf-8," });				
+                    var link=document.createElement('a');
+                    link.href = window.URL.createObjectURL(blob);
+                    link.download=response.nombrePlantilla+".csv";
+                    link.click();
+                },
+            });
+        }else{
+            validarSeleccionPdd();
+        }
+	}
+
+	function validarSeleccionPdd() {
+        $('#select_pdd').next().find('.select2-selection').addClass('requerido');
+        Swal.fire({
+            title: "¡Información!",
+            text: "Existen campos obligatorios que no se han registrado",
+            confirmButtonText: 'Aceptar',
+            allowOutsideClick: () => false
+        }); 
+    }
+
+
+    function msgCargando(){
+        Swal.fire({
+            title: 'Cargando...',
+            position: 'top',
+            allowOutsideClick: () => !Swal.isLoading(),
+            onBeforeOpen: () => { Swal.showLoading(); }
+        });
+    }
+
+</script>
+	<br/>
+<footer th:replace="/home:: footer"></footer>
+</body>
+</html>

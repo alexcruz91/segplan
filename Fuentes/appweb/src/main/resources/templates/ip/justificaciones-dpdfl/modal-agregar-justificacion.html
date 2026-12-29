@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+</head>
+
+<div class="modal fade" id="modalAgregarJustificaciones" tabindex="-1" role="dialog"
+	aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+	<div class="modal-dialog modal-dialog-centered" role="document">
+		<div class="modal-content">
+			<div class="modal-header bg2">
+				<div class="row">
+					<div class="col-5 col-sm-3 col-md-5 col-lg-5">
+						<img id="logo-segPlan" th:src="@{/css/img/icono-seg.png}">
+					</div>
+					<div class="col-7 col-sm-3 col-md-7 col-lg-7">
+						<span class="tituloEsp" style="font-size: 20px;">Agregar justificaciones ajustes
+							concejo</span>
+					</div>
+				</div>
+				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+			</div>
+			<div class="modal-body">
+
+				<div class="form-container2">
+					<form id="agregarJustificacionForm" method="post" th:object="${justificacion}">
+						<input type="hidden" th:value="${codigoUsuario}" id=codigoUsuario name="codUsuario">
+						<div class="col-lg-12 col-md-15">
+							<div class="form-group">
+								<div class="texto">
+									<input type="hidden" th:value="${pddJustificacion.idPlanDesarrollo}"
+										id="idPlanDesarrollo" name="idPlanDesarrollo">
+									<label for="periodo">Justificación:*</label>
+								</div>
+								<textarea class="form-control areaGenerico" name="justificacion" id="descripcionJustificacion"
+									maxlength="30000" rows="4" placeholder="Longitud 30000"></textarea>
+
+							</div>
+						</div>
+
+						<div class="col-md-12">
+							<div class="hr"></div>
+						</div>
+						<br>
+						<div align="right">
+							<a href="#" data-dismiss="modal" id="cancelar">Cancelar</a> <span>&nbsp;&nbsp;</span>
+							<button class="boton-guardar-justi" type="submit" id="btnIdGuardarJustificacion">
+								<img src="css/img/icono-guardar.png" class="guardar"
+									alt="Icono guardar">&nbsp;&nbsp;Guardar
+							</button>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+<script th:inline="javascript">
+	$(document).ready(
+		function () {
+
+			$(document).on('submit', '#agregarJustificacionForm', function (e) {
+            e.preventDefault();
+            var data = $(this).serialize();
+            var mensajeRespuesta = "";
+            // AJAX.
+            $.ajax({
+                type: 'POST',
+                url: '/Segplan/'+'agregarAjusteJustificacion',
+                data: data,
+                beforeSend: function () {
+                    Swal.fire({
+                        title: 'Cargando...',
+                        position: 'top',
+                        allowOutsideClick: () => !Swal.isLoading(),
+                        onBeforeOpen: () => {
+                            Swal.showLoading();
+                        }
+                    });
+                },
+                success: function (data) {
+                    Swal.close();
+					$('#modalAgregarJustificaciones').modal('hide');
+                    mensajeRespuesta = data.msgRespuesta; 
+					$('#dtablaJustificaciones').DataTable().clear().destroy();
+					
+                },
+                error: function () {
+                    Swal.close();
+                },
+                complete: function () {
+                            Swal.close();
+
+                            Swal.fire({
+                                 title:"Operación exitosa!",
+                                 text: mensajeRespuesta,
+                                 icon: "warning",
+                                 confirmButtonText: 'Aceptar',
+                                 allowOutsideClick: () => false
+                            }).then((result) => {
+    	    	 				  if (result.value) {
+    	  	    	 					Ordenamimento(idPlanDesarrollo);
+    	 	    					  }
+    	 	    					})
+                        }
+                 });
+            return false;
+        });
+			
+			$('#btnIdGuardarJustificacion').click(function () {
+				var id = document.getElementById("descripcionJustificacion").value;
+				if (id == "") {
+
+					$("#descripcionJustificacion").addClass('requerido');
+
+					Swal.fire({
+						title: 'Información',
+						text: "Existen campos obligatorios que no se han registrado",
+						confirmButtonText: 'Aceptar',
+						allowOutsideClick: () => false
+					})
+					return false;
+				} else {
+					$("#descripcionJustificacion").removeClass('requerido');
+					return true;
+				}
+			});
+		});
+</script>
+<script type="text/javascript" th:src="@{/js/src/jquery.dataTables.yadcf.js}"></script>

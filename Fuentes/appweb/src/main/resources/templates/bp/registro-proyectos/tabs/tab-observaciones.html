@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+	content="width=device-width, initial-scale=1, shrink-to-fit=no">
+</head>
+<body>
+	<div class="row mt-4">
+		<div class="col-sm-12">
+			<div class="texto-archivo-plano ">Observaciones:</div>
+		</div>
+	</div>
+	<form id="formAgregarObservaciones">
+		<div class="row mt-2">
+			<div class="col-sm-12">
+				<input type="hidden" name="idProyInversion"
+					th:value="${proyecto.idProyInversion}"> <input
+					type="hidden" name="pestana" id="pestanaObservaciones">
+				<textarea class="form-control caja "
+					id="observacionesTbObservaciones" maxlength="1000" rows="3"
+					name="obseracionReg" placeholder="Longitud 1000"
+					style="overflow-y: scroll;"></textarea>
+			</div>
+		</div>
+		<div class="row mt-5">
+			<div class="col-sm-12">
+				<div class="float-right boton-normal" >
+					<a th:href="@{/consultar-proyectos-registro}" id="cancelar" 
+						th:class="'cancelar '+${actualizacion10BP != null ? 'd-none' : ''}">Cancelar</a><span>&nbsp;&nbsp;</span>
+					<a th:href="@{/consultar-actualizar-proyecto-entidad}"
+						id="cancelar"
+						th:class="'cancelar '+${actualizacion10BP != null ? '' : 'd-none'}">Cancelar</a><span>&nbsp;&nbsp;</span>
+					<button class="botonAgregarInscripcion " type="submit"
+						id="boton-modal">
+						<img src="css/img/icono-guardar.png" class="guardar "
+							alt="Icono guardar">&nbsp;&nbsp;Guardar
+					</button>
+					<span
+						th:class="${estadoProyectoRegistrado10BP != null && estadoProyectoRegistrado10BP == true ? '' : 'd-none'}">
+						<button
+							th:class="'text-nowrap w-auto botonGuardarEnviar10BP_tab_observaciones '+${actualizacion10BP != null ? '' : 'd-none'}"
+							type="button" id="boton-modal">
+							<img src="css/img/icono-guardar.png" class="guardar"
+								alt="Icono guardar">&nbsp;&nbsp;Guardar y enviar
+						</button>
+					</span>
+				</div>
+
+				<div class="float-right boton-consulta" style="display: none">
+
+					<a th:href="@{/consultar-proyectos-registro}"><button
+							type="button" class="boton-regresar">
+							<img src="css/img/volver-over.png" class="volver"
+								alt="Iconos volver">&nbsp;&nbsp; Volver
+						</button></a>
+				</div>
+			</div>
+
+		</div>
+	</form>
+
+</body>
+<script type="text/javascript" th:src="@{/js/dist/bundle.min.js}"></script>
+<script th:inline="javascript">
+$(document).ready(function() {
+	
+	$('#observaciones').click(function (){
+		$('#idProyInversionObservaciones').val(proyecto.idProyInversion);
+	})
+
+	
+	
+	
+	$(document).on('click','.botonGuardarEnviar10BP_tab_observaciones',function (e){
+		e.preventDefault();
+		var data = $("#formAgregarObservaciones").serialize();
+		
+		var formValido = true;
+	
+		if(formValido){
+		$.ajax({
+			type: "POST",
+			url: "/Segplan/agregar-observaciones-proy",
+			data: data,
+			beforeSend: function () {
+				Swal.fire({
+					title: 'Cargando...',
+					allowOutsideClick: () => !Swal.isLoading(),
+					onBeforeOpen: () => {
+						Swal.showLoading();
+					}
+				});
+			},
+			success: function (response) {
+				Swal.close();
+				 Swal.fire({
+				        title: '¡Información!',
+				        text: response.msgRespuesta,
+				        icon: 'info',
+				        confirmButtonText: 'Aceptar',
+				        allowOutsideClick: () => false
+				  }).then((result) => {
+					  if (result.value) {
+						  
+						  if (esOperador != 1){
+								Swal.fire({
+									title: "¡Advertencia!",
+									text:
+									"¿Desea notificar al Jefe de Planeación o quien haga sus veces para la aprobación de la nueva versión?",
+									showCancelButton: true,
+									confirmButtonColor: "#3085d6",
+									cancelButtonColor: "#d33",
+									confirmButtonText: "Aceptar",
+									cancelButtonText: "Cancelar",
+								}).then((result) => {
+									if (result.value) {
+										
+										enviarNotificacionActualizacion10BP(proyecto.idProyInversion);
+							
+									}else{
+										if (esAdmin != 1) {
+											$('#check13').removeClass('quitarIcono');
+											$('#idTab0013').removeClass('is-active');
+											$('#idTab0014').addClass('is-active');
+											$('#tab013').hide();
+											$('#tab014').show();
+										}
+									}
+								});
+						  }
+				    		
+				  }
+				})
+			},
+			error: function () {
+				Swal.close();
+				
+			},
+			complete: function (data) { },
+		});
+		}else{
+			 Swal.fire({
+			        title: '¡Información!',
+			        text: "Existen campos obligatorios que no se han registrado",
+			        icon: 'info',
+			        confirmButtonText: 'Aceptar',
+			        allowOutsideClick: () => false
+			  })
+		}
+	})
+	$(document).on('submit','#formAgregarObservaciones',function (e){
+		e.preventDefault();
+		var data = $(this).serialize();
+		var formValido = true;
+	
+		if(formValido){
+		$.ajax({
+			type: "POST",
+			url: "/Segplan/agregar-observaciones-proy",
+			data: data,
+			beforeSend: function () {
+				Swal.fire({
+					title: 'Cargando...',
+					allowOutsideClick: () => !Swal.isLoading(),
+					onBeforeOpen: () => {
+						Swal.showLoading();
+					}
+				});
+			},
+			success: function (response) {
+				Swal.close(); 
+
+				 Swal.fire({
+				        title: '¡Información!',
+				        text: response.msgRespuesta,
+				        icon: 'info',
+				        confirmButtonText: 'Aceptar',
+				        allowOutsideClick: () => false
+				  }).then((result) => {
+				  	if (result.value) {
+					
+					if (esOperador != 1 && esAdmin != 1){
+						$('#check13').removeClass('quitarIcono');
+						$('#idTab0013').removeClass('is-active');
+						$('#idTab0014').addClass('is-active');
+						$('#tab013').hide();
+						$('#tab014').show();   
+						cargarTabViabilidad();
+		               }
+					
+				    
+				    
+				  }
+				})
+			},
+			error: function () {
+				Swal.close();
+				
+			},
+			complete: function (data) { },
+		});
+		}else{
+			 Swal.fire({
+			        title: '¡Información!',
+			        text: "Existen campos obligatorios que no se han registrado",
+			        icon: 'info',
+			        confirmButtonText: 'Aceptar',
+			        allowOutsideClick: () => false
+			  })
+		}
+	})
+})
+</script>
+</html>

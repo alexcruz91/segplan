@@ -1,0 +1,18 @@
+--------------------------------------------------------
+--  DDL for Trigger TRG_SPDD_PDD_MP_ENTIDAD_POT_ID
+--------------------------------------------------------
+
+  CREATE OR REPLACE NONEDITIONABLE TRIGGER "SPDD"."TRG_SPDD_PDD_MP_ENTIDAD_POT_ID" 
+	BEFORE INSERT 
+	ON SPDD."SPDD_PDD_MP_ENTIDAD_POT" 
+	FOR EACH ROW 
+	BEGIN 
+		SELECT SPDD."SEQ_SPDD_PDD_MP_ENTIDAD_POT_ID".NEXTVAL 
+		INTO :NEW."ID_MP_ENT_POT" 
+		FROM DUAL; 
+	END;
+
+
+
+
+ALTER TRIGGER "SPDD"."TRG_SPDD_PDD_MP_ENTIDAD_POT_ID" ENABLE

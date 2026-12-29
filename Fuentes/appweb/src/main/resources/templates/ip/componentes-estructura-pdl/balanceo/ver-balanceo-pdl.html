@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head th:include="/header :: headFragment">
+	<meta charset="UTF-8">
+
+	<title id="pageTitle">Balanceo</title>
+</head>
+<link rel="stylesheet" type="text/css" th:href="@{/css/ip/componentes.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/bp/tab-cadena.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/bp/taps-proyectos.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/ip/arbol-ce.css}">
+
+<body>
+	<header th:replace="/home:: header"></header>
+	<ul class="breadcrumb" id="migas">
+		<li class="breadcrumb-item"><em class="fa fa-home">&nbsp;&nbsp;|&nbsp;&nbsp;</em>Instrumentos de planeación</li>
+		<li class="breadcrumb-item " aria-current="page">Estructura plan de Desarrollo</li>
+		<li class="breadcrumb-item " aria-current="page"><a th:href="@{/consultar-estructura-pdl}">Componentes de la
+				estructura PDL</a></li>
+		<li class="breadcrumb-item active" aria-current="page" id="act">Consultar ponderación</li>
+	</ul>
+	<div class="form-container3">
+		<div class="row mt-3">
+			<div class="col-sm-3 mt-2">
+				<div class="texto">
+					<label>Código del PDL:</label>
+				</div>
+
+			</div>
+			<div class="col-sm-2">
+				<input type="hidden" id="idPddBalanceo" th:value="${pdl.idPlanLocal}">
+				<input type="text" class="form-control idPddBalanceo" readonly="readonly"
+					th:value="${pdl.consecutivo}">
+			</div>
+		</div>
+		<div class="row mt-3">
+			<div class="col-sm-3 mt-2">
+				<div class="texto">
+					<label>Plan de desarrollo local:</label>
+				</div>
+			</div>
+			<div class="col-sm-8">
+				<input type="text" class="form-control" readonly="readonly" id="idPlanBalanceo"
+					th:value="${pdl.nombrePlan}">
+			</div>
+		</div><br>
+		<div class="abs-center">
+			<span>Balanceo de estructura para cada nivel</span><br>
+		</div>
+		<div class="hr-1"></div>
+		<br>
+
+
+		<div style="background: none !important;" class="arbol">
+			<div class="row mt-2">
+				<div class="col-sm-6">
+					<span class="texto ml-3">Nivel</span>
+				</div>
+				<div class="col-sm-3">
+					<span class="texto">Balanceo de estructura</span>
+				</div>
+				<div class="col-sm-3">
+					<span class="texto">Balanceo-ponderación</span>
+				</div>
+			</div>
+			<div id="menuBase">
+			</div>
+		</div>
+		<div class="mb-3" align="right">
+		<button class="boton-agregar boton-regresar mt-3" id="verBalanceo" type="button">
+			 Balanceo
+		</button>
+		</div>
+
+	</div><br><br>
+	<footer th:replace="/home:: footer"></footer>
+	<div th:include="afs/autenticacion/modal-cambiar-contrasena.html"></div>
+	<script th:inline="javascript">
+		var nivelAtributo = new Set();
+		var proyecto = new Set();
+		var metaResultado = new Set();
+		var metaProducto = new Set();
+		var PddNivelSet = new Set();
+		var MpIndicador = new Set();
+		$(document).ready(function () {
+			/*<![CDATA[*/
+			var arbol =/*[[${arbol}]]*/;
+			console.log(arbol);
+			/*]]>*/
+			$('#verBalanceo').click(function () {
+				var data = $(this).serialize();
+					let balanceo = $.ajax({
+					type: 'GET',
+					url: '/Segplan/' + 'verBalanceoPdl/' + $('#idPddBalanceo').val(),
+					data: data,
+					beforeSend: function () {
+						Swal.fire({
+							title: 'Cargando...',
+							position: 'top',
+							allowOutsideClick: () => !Swal.isLoading(),
+							onBeforeOpen: () => {
+								Swal.showLoading();
+							}
+						});
+					},
+					success: function (data) {
+					}
+				});
+				$.when(balanceo).done(function(data) {
+					Swal.close();
+					console.log(data);
+					if(data.msgRespuesta!== ""){
+					Swal.fire({
+				        title:"¡Información!",
+					    html: '<div style="overflow-x:scroll;text-align:left;width:800px;height:400px;" class="pservices text-justify">'+data.msgRespuesta+'</div>',
+				        confirmButtonText: 'Aceptar',
+				        width: 850,
+				        allowOutsideClick: () => false
+			       })
+					}
+				})
+			})
+			if (arbol.PdlNivel.length > 0) {
+				for (var i = 0; i < arbol.PdlNivel.length; i++) {
+					var contenido = '<div class="row mt-2 ">';
+					contenido += '<div class="col-sm-6"><ul>'
+
+					contenido += '<span style="word-break: break-all;" class="titulo PddNivel" id="' + arbol.PdlNivel[i].idPdlNivel + '"><img src="css/img/arbol-azul.png"  >&nbsp;&nbsp;' + arbol.PdlNivel[i].descripcion + '</i><br></span>';
+					contenido += '<span style="word-break: break-all;" class="titulo2">'+ arbol.PdlNivel[i].codNivel + ' - ' + arbol.PdlNivel[i].descripcion + '</span>'
+					contenido += '<li class=nivel1' + arbol.PdlNivel[i].idPdlNivel + '></li></ul></div>';
+					if (arbol.PdlNivel[i].sinNiveles == "null") {
+						contenido += '<div class="col-sm-3"><span class="texto"></span></div>';
+					} else {
+						contenido += '<div class="col-sm-3"><span class="texto">' + arbol.PdlNivel[i].sinNiveles + '</span></div>';
+					}
+
+					if (arbol.PdlNivel[i].todosComponentesHijosSinPonderacion != true){
+						contenido += '<div class="col-sm-3" ><span class="texto" id="s'+arbol.PdlNivel[i].idPdlNivel+'">' + arbol.PdlNivel[i].sumPond + '</span><br><ul id="ponderacionNivel1' + arbol.PdlNivel[i].idPdlNivel + '"><li></li></ul></div></div>'
+					}else{
+						contenido += '<div class="col-sm-3" ><span class="texto" id='+arbol.PdlNivel[i].idPdlNivel+'"> - </span><br><ul id="ponderacionNivel1' + arbol.PdlNivel[i].idPdlNivel + '"><li></li></ul></div></div>'
+					}
+					
+					$('#menuBase').append(contenido);
+					
+				}
+			}
+			if (arbol.PdlNivelAtributo.length > 0) {
+				for (var i = 0; i < arbol.PdlNivelAtributo.length; i++) {
+					var contenido = '<div class="row mt-2 ">';
+					contenido += '<div class="col-sm-6"><ul>'
+					if (arbol.PdlNivelAtributo[i].proyectoEstrategico == 0) {
+						contenido += '<span class="titulo nivelAtributo" style="word-break: break-all;" id="' + arbol.PdlNivelAtributo[i].idAtributo + '"><img src="css/img/arbol-azul.png"  >&nbsp;&nbsp;' + arbol.PdlNivelAtributo[i].stringIdPdlNivel + '</i><br></span>';
+					} else {
+						contenido += '<span class="titulo proyecto" style="word-break: break-all;" id="' + arbol.PdlNivelAtributo[i].idAtributo + '"><img src="css/img/arbol-azul.png"  >&nbsp;&nbsp;' + arbol.PdlNivelAtributo[i].stringIdPdlNivel + '</i><br></span>';
+					}
+					contenido += '<span id="d' + arbol.PdlNivelAtributo[i].idAtributo + '" class="texto-plano" style="word-break: break-all;">'+arbol.PdlNivelAtributo[i].numero +' - ' + arbol.PdlNivelAtributo[i].denominacion + '</span>'
+					contenido += '<li class=nivelAtributo' + arbol.PdlNivelAtributo[i].idAtributo + ' style="word-break: break-all;"></li></ul></div>';
+					if (arbol.PdlNivelAtributo[i].sinNiveles == "null") {
+						contenido += '<div class="col-sm-3"><span class="texto"></span></div>';
+					} else {
+						
+						contenido += '<div class="col-sm-3"><span class="texto">' + arbol.PdlNivelAtributo[i].sinNiveles + '</span></div>';
+					}
+					
+					if (arbol.PdlNivelAtributo[i].todosComponentesHijosSinPonderacion != true){
+						contenido += '<div class="col-sm-3" ><span id="s' + arbol.PdlNivelAtributo[i].idAtributo + '" class="texto">' + arbol.PdlNivelAtributo[i].sumPond + '</span><ul id="ponderacionAtributo' + arbol.PdlNivelAtributo[i].idAtributo + '"></ul></div></div>'
+					}else{
+						contenido += '<div class="col-sm-3" ><span id="s' + arbol.PdlNivelAtributo[i].idAtributo + '" class="texto"> - </span><ul id="ponderacionAtributo' + arbol.PdlNivelAtributo[i].idAtributo + '"></ul></div></div>'
+					}
+				
+					$('#menuBase').append(contenido);
+				}
+
+				for (var i = 0; i < arbol.PdlNivelAtributo.length; i++) {
+					let margin1 = $('#' + arbol.PdlNivelAtributo[i].idAtributo).height();
+					let margin2 = $('#d' + arbol.PdlNivelAtributo[i].idAtributo).height();
+					let margin3 = $('#s' + arbol.PdlNivelAtributo[i].idAtributo).height();
+					let marginTotal = margin1 + margin2;
+					$('#ponderacionAtributo' + arbol.PdlNivelAtributo[i].idAtributo).css("margin-top", marginTotal);
+				}
+
+			}
+			if (arbol.PddMrPdl.length > 0) {
+				for (var i = 0; i < arbol.PddMrPdl.length; i++) {
+					var contenido = '<div class="row mt-2 ">';
+					contenido += '<div class="col-sm-6"><ul>'
+
+					contenido += '<span class="titulo metaResultado" id="' + arbol.PddMrPdl[i].idPddMrPdl + '"><img src="css/img/arbol-azul.png">&nbsp;&nbsp;Meta resultado</i><br></span>';
+					 let concatena =  arbol.PddMrPdl[i].nombreVerbo + ', '+arbol.PddMrPdl[i].magnitud+', '+ arbol.PddMrPdl[i].nombreUnidadMedida+', '+arbol.PddMrPdl[i].complemento;
+
+					 let consecutivo = arbol.PddMrPdl[i].consecutivoPDL===null?arbol.PddMrPdl[i].idMetaResultado:arbol.PddMrPdl[i].consecutivoPDL
+					 
+					contenido += '<span style="word-break: break-all;" class="titulo2">'+ consecutivo + ' - ' + concatena+ '</span>'
+					contenido += '<li class=mr' + arbol.PddMrPdl[i].idPddMrPdl + '></li></ul></div>';
+					
+					
+					if (arbol.PddMrPdl[i].sinNiveles != null) {
+						contenido += '<div class="col-sm-3 mt-1"><span class="texto" id="r' + arbol.PddMrPdl[i].idPddMrPdl + '">' + arbol.PddMrPdl[i].sinNiveles + '</span></div>';
+					} else {
+						contenido += '<div class="col-sm-3 mt-1"><span class="texto" id="r' + arbol.PddMrPdl[i].idPddMrPdl + '"></span></div>';
+					}
+					
+				
+					contenido += '<div class="col-sm-3" ><span id="s'+arbol.PddMrPdl[i].idPddMrPdl+'" class="texto">' + arbol.PddMrPdl[i].sumPondPddMrPdl + '</span><br><ul id="ponderacionMr' + arbol.PddMrPdl[i].idPddMrPdl + '"><li></li></ul></div></div>'
+
+					$('#menuBase').append(contenido);
+
+				}
+			}
+			if (arbol.PddMetaProducto.length > 0) {
+				// debugger
+				for (var i = 0; i < arbol.PddMetaProducto.length; i++) {
+					var contenido = '<div class="row mt-2 ">';
+					contenido += '<div class="col-sm-6"><ul>'
+
+					contenido += '<span class="titulo MetaProducto" id="' + arbol.PddMetaProducto[i].idMetaProducto + '"><img src="css/img/arbol-azul.png">&nbsp;&nbsp;Meta producto</i><br></span>';
+					 let concatena =  arbol.PddMetaProducto[i].nombreVerbo + ', '+arbol.PddMetaProducto[i].magnitud+', '+ arbol.PddMetaProducto[i].nombreUnidadMedida+', '+arbol.PddMetaProducto[i].complemento;  
+					
+					contenido += '<span style="word-break: break-all;" class="titulo2">'+arbol.PddMetaProducto[i].idMetaProducto + ' - ' + concatena+ '</span>'
+					contenido += '<li class=mp' + arbol.PddMetaProducto[i].idMetaProducto + '></li></ul></div>';
+					
+					if (arbol.PddMetaProducto[i].sinNiveles != null) {
+						contenido += '<div class="col-sm-3 mt-1"><span class="texto" id="r' + arbol.PddMetaProducto[i].idMetaProducto + '">' + arbol.PddMetaProducto[i].sinNiveles + '</span></div>';
+					} else {
+						contenido += '<div class="col-sm-3 mt-1"><span class="texto" id="r' + arbol.PddMetaProducto[i].idMetaProducto + '"></span></div>';
+					}
+					
+					
+					if (arbol.PddMetaProducto[i].todosComponentesHijosSinPonderacion != true){
+						contenido += '<div class="col-sm-3" ><span id="s'+arbol.PddMetaProducto[i].idMetaProducto+'" class="texto">' + arbol.PddMetaProducto[i].sumPond + '</span><br><ul id="ponderacion' + arbol.PddMetaProducto[i].idMetaProducto + '"><li></li></ul></div></div>'
+					}else{
+						contenido += '<div class="col-sm-3" ><span class="texto"> - </span><br><ul id="ponderacion' + arbol.PddMetaProducto[i].idMetaProducto + '"><li></li></ul></div></div>'
+					}
+					
+				
+
+					$('#menuBase').append(contenido);
+
+				}
+			}
+			if (arbol.PddMpIndicador.length > 0) {
+				for (var i = 0; i < arbol.PddMpIndicador.length; i++) {
+					var contenido = '<div class="row mt-2 ">';
+					contenido += '<div class="col-sm-6"><ul>'
+
+					contenido += '<span class="titulo MpIndicador" id="' + arbol.PddMpIndicador[i].idMetaProdInd + '"><img src="css/img/arbol-azul.png"  >&nbsp;&nbsp;Indicador meta producto</i><br></span>';
+					contenido += '<span style="word-break: break-all;" class="titulo2" id="q' + arbol.PddMpIndicador[i].idMetaProdInd + '">' + arbol.PddMpIndicador[i].idMetaProdInd + ' - '+arbol.PddMpIndicador[i].nombreIndicador+ '</span>'
+					contenido += '<span class="titulo2"></span>'
+					contenido += '<li class=mpIndicador' + arbol.PddMpIndicador[i].idMetaProdInd + '></li></ul></div>';
+					
+					
+					if (arbol.PddMpIndicador[i].sinNiveles != null) {
+						contenido += '<div class="col-sm-3 mt-1"><span class="texto" id="r' + arbol.PddMpIndicador[i].idMetaProducto + '">' + arbol.PddMpIndicador[i].sinNiveles + '</span></div>';
+					} else {
+						contenido += '<div class="col-sm-3 mt-1"><span class="texto" id="r' + arbol.PddMpIndicador[i].idMetaProducto + '"></span></div>';
+					}
+					
+					
+					
+					if (arbol.PddMpIndicador[i].todosComponentesHijosSinPonderacion != true){
+						contenido += '<div class="col-sm-3" ><span id="s'+ arbol.PddMpIndicador[i].idMetaProdInd +'" class="texto">' + arbol.PddMpIndicador[i].sumPond + '</span><br><ul id="ponderacionMpIndicador' + arbol.PddMpIndicador[i].idMetaProdInd + '"><li></li></ul></div></div>'
+					}else{
+						contenido += '<div class="col-sm-3" ><span class="texto"> - </span><br><ul id="ponderacionMpIndicador' + arbol.PddMpIndicador[i].idMetaProdInd + '"><li></li></ul></div></div>'
+					}
+				
+
+					$('#menuBase').append(contenido);
+
+				}
+			}
+			$('.titulo').click(function () {
+				let arbol = "";
+				if($(this).hasClass('nivelAtributo'))
+					arbol="ponderacionAtributo";
+				else if($(this).hasClass('proyecto'))
+					arbol="ponderacionAtributo";
+				else if($(this).hasClass('MpIndicador'))
+					arbol="ponderacionMpIndicador";
+				else if($(this).hasClass('metaResultado'))
+					arbol="ponderacionMr";
+				else if($(this).hasClass('MetaProducto'))
+					arbol="ponderacion"
+				else if($(this).hasClass('PddNivel'))
+					arbol="ponderacionNivel1";
+				if ($(this).hasClass('nivelAtributo') && !nivelAtributo.has($(this).attr("id"))) {
+					nivelAtributo.add($(this).attr("id"));
+					arbol="ponderacionAtributo";
+					obtenerHijosNivelAtributo($(this).attr("id"), $("#s"+$(this).attr("id")).text());
+				} else if ($(this).hasClass('proyecto') && !proyecto.has($(this).attr("id"))) {
+					proyecto.add($(this).attr("id"));
+					arbol="ponderacionAtributo";
+					obtenerHijosProyecto($(this).attr("id"), $("#s"+$(this).attr("id")).text());
+				} else if ($(this).hasClass('MpIndicador') && !MpIndicador.has($(this).attr("id"))) {
+					MpIndicador.add($(this).attr("id"))
+					arbol="ponderacionMpIndicador";
+					obtenerHijosMpIndicador($(this).attr("id"), $("#s"+$(this).attr("id")).text());
+				} else if ($(this).hasClass('metaResultado') && !metaResultado.has($(this).attr("id"))) {
+					metaResultado.add($(this).attr("id"))
+					arbol="ponderacionMr";
+					obtenerHijosMetaResultado($(this).attr("id"), $("#s"+$(this).attr("id")).text());
+				} else if ($(this).hasClass('MetaProducto') && !metaProducto.has($(this).attr("id"))) {
+					arbol="ponderacion"
+					metaProducto.add($(this).attr("id"));
+					obtenerHijosMetaProducto($(this).attr("id"), $("#s"+$(this).attr("id")).text());
+				} else if ($(this).hasClass('PddNivel') && !PddNivelSet.has($(this).attr("id"))) {
+					PddNivelSet.add($(this).attr("id"));
+					obtenerHijosPddNivel($(this).attr("id"), $("#s"+$(this).attr("id")).text());
+					arbol="ponderacionNivel1";
+				}
+				console.log(arbol);
+				
+				if ($(this).hasClass('despliega')) {
+					$(this).css("color", "#00529C")
+					
+					$(this).find('img').attr("src", "css/img/arbol-azul.png")
+					$(this).removeClass('despliega');
+					var armar = $(this).parent().find('li').children();
+					for (var i = 0; i < armar.length; i++) {
+						$(armar[i]).slideUp();
+					}
+					var id = $(this).attr("id");
+					$('#'+arbol + id).hide();
+					console.log('#'+arbol + id);
+				} else {
+					$(this).css("color", "#A079E6");
+
+					$(this).find('img').attr("src", "css/img/arbol-morado.png")
+					$(this).addClass('despliega');
+					var armar = $(this).parent().find('li').children();
+					for (var i = 0; i < armar.length; i++) {
+						$(armar[i]).slideDown();
+					}
+					var id = $(this).attr("id");
+					$('#'+arbol + id).show();
+				}
+			});
+
+			function obtenerHijosNivelAtributo(id, ponderacion) {
+				var data = $(this).serialize();
+				// AJAX.
+				$.ajax({
+					type: 'GET',
+					url: '/Segplan/' + 'obtenerPdlNivelAtributo/' + id,
+					data: data,
+					beforeSend: function () {
+						Swal.fire({
+							title: 'Cargando...',
+							position: 'top',
+							allowOutsideClick: () => !Swal.isLoading(),
+							onBeforeOpen: () => {
+								Swal.showLoading();
+							}
+						});
+					},
+					success: function (data) {
+						Swal.close();
+
+						let clase = ponderacion == 100 ? "titulo2-negro" :"titulo2-rojo";
+
+						for (var i = 0; i < data.lstObjectsDTO.length; i++) {
+
+							$('#hijo' + data.lstObjectsDTO[i].idAtributo).remove();
+							$('#hijolista' + data.lstObjectsDTO[i].idAtributo).remove();
+							var contenido = '';
+							contenido += '<ul id="hijo' + data.lstObjectsDTO[i].idAtributo + '">'
+
+							contenido += '<span style="word-break: break-all;" class="'+clase+' nivelAtributo"  id="' + data.lstObjectsDTO[i].idAtributo + '">' + data.lstObjectsDTO[i].stringIdPdlNivel + '</i><br></span>';
+							contenido += '<span id="p1' + data.lstObjectsDTO[i].idAtributo + '" style="word-break: break-all; " class="'+clase+'">' + data.lstObjectsDTO[i].numero + ' - ' + data.lstObjectsDTO[i].denominacion + '</span>'
+							contenido += '</ul>';
+							var contenido2 = "";
+							if(data.lstObjectsDTO[i].ponderacion!=null){
+								contenido2 = '<div class="'+clase+'" id="hijolista' + data.lstObjectsDTO[i].idAtributo + '">' + data.lstObjectsDTO[i].ponderacion + '</div>';
+							}else{
+								contenido2 = '<div class="'+clase+'" id="hijolista' + data.lstObjectsDTO[i].idAtributo + '">-</div>';
+							}
+							
+							$('.nivelAtributo' + id).append(contenido);
+
+							$('#ponderacionAtributo' + id).append(contenido2);
+						}
+
+						for (var i = 0; i < data.lstObjectsDTO.length; i++) {
+							let margin1 = $('#' + data.lstObjectsDTO[i].idAtributo).height();
+							let margin2 = $('#p1' + data.lstObjectsDTO[i].idAtributo).height();
+							let marginTotal = margin1+margin2;
+							$('#hijolista' + data.lstObjectsDTO[i].idAtributo).css("margin-top", 40);
+							$('#hijolista' + data.lstObjectsDTO[i].idAtributo).css("margin-bottom", marginTotal);
+						}
+
+					},
+					complete: function (data) {
+					}
+				});
+			}
+			function obtenerHijosProyecto(id, ponderacion) {
+				var data = $(this).serialize();
+				// AJAX.
+				$.ajax({
+					type: 'GET',
+					url: '/Segplan/' + 'consultarMetaResultadoPdl/' + id,
+					data: data,
+					beforeSend: function () {
+						Swal.fire({
+							title: 'Cargando...',
+							position: 'top',
+							allowOutsideClick: () => !Swal.isLoading(),
+							onBeforeOpen: () => {
+								Swal.showLoading();
+							}
+						});
+					},
+					success: function (data) {
+						Swal.close();
+						console.log(data);
+						let clase = ponderacion == 100 ? "titulo2-negro" : "titulo2-rojo";
+						for (var i = 0; i < data.lstObjectsDTO.length; i++) {
+
+							
+							var contenido = '';
+							contenido += '<ul id="hijo' + data.lstObjectsDTO[i].idMetaResultado + '">'
+
+							let ponderacion = data.lstObjectsDTO[i].ponderacionPDL==null?data.lstObjectsDTO[i].ponderacion:data.lstObjectsDTO[i].ponderacionPDL
+
+							contenido += '<span style="word-break: break-all;" class="'+clase+' nivelAtributo" id="meta' + data.lstObjectsDTO[i].idMetaResultado + '">Meta resultado</i><br></span>';
+							 let concatena =  data.lstObjectsDTO[i].nombreVerbo + ', '+data.lstObjectsDTO[i].magnitud+', '+ data.lstObjectsDTO[i].nombreUnidadMedida+', '+data.lstObjectsDTO[i].complemento; 
+							contenido += '<span id="p2'+data.lstObjectsDTO[i].idMetaResultado+'" style="word-break: break-all" class="'+clase+'">'+ data.lstObjectsDTO[i].idMetaResultado + ' - ' + concatena + '</span>'
+							contenido += '</ul>';
+							var contenido2 = '';
+							if(ponderacion!=null){
+								 contenido2 = '<div class="'+clase+'" id="hijolista' + data.lstObjectsDTO[i].idMetaResultado + '">' + ponderacion + '</div>';
+							}else{
+								contenido2 = '<div class="'+clase+'" id="hijolista' + data.lstObjectsDTO[i].idMetaResultado + '">-</div>';
+							}
+							
+							$('.nivelAtributo' + id).append(contenido);
+
+							$('#ponderacionAtributo' + id).append(contenido2);
+						}
+
+						for (var i = 0; i < data.lstObjectsDTO.length; i++) {
+							let margin1 = $('#meta' + data.lstObjectsDTO[i].idMetaResultado).height();
+							let margin2 = $('#p2' + data.lstObjectsDTO[i].idMetaResultado).height();
+							let marginTotal = margin1 + margin2;
+							
+							$('#hijolista' + data.lstObjectsDTO[i].idMetaResultado).css("margin-top", 40);
+							$('#hijolista' + data.lstObjectsDTO[i].idMetaResultado).css("margin-bottom", marginTotal)
+						}
+
+					}
+				});
+			}
+
+			function obtenerHijosMetaResultado(id, ponderacion) {
+				var data = $(this).serialize();
+				// AJAX.
+				$.ajax({
+					type: 'GET',
+					url: '/Segplan/' + 'consultarMetaProductosPdl/' + id,
+					data: data,
+					beforeSend: function () {
+						Swal.fire({
+							title: 'Cargando...',
+							position: 'top',
+							allowOutsideClick: () => !Swal.isLoading(),
+							onBeforeOpen: () => {
+								Swal.showLoading();
+							}
+						});
+					},
+					success: function (data) {
+						Swal.close();
+						let clase = ponderacion == 100?"titulo2-negro":"titulo2-rojo"
+						for (var i = 0; i < data.lstObjectsDTO.length; i++) {
+
+							$('#hijo' + data.lstObjectsDTO[i].idMetaProducto).remove();
+							$('#hijolista' + data.lstObjectsDTO[i].idMetaProducto).remove();
+							var contenido = '';
+							contenido += '<ul id="hijo' + data.lstObjectsDTO[i].idMetaProducto + '">'
+
+							contenido += '<span style="word-break: break-all;" class="'+clase+' nivelAtributo" id="prod' + data.lstObjectsDTO[i].idMetaProducto + '">Meta producto</i><br></span>';
+							 let concatena =  data.lstObjectsDTO[i].nombreVerbo + ', '+data.lstObjectsDTO[i].magnitud+', '+ data.lstObjectsDTO[i].nombreUnidadMedida+', '+data.lstObjectsDTO[i].complemento;  
+							contenido += '<span id="p3' + data.lstObjectsDTO[i].idMetaProducto + '" style="word-break: break-all; " class="'+clase+'">' +data.lstObjectsDTO[i].idMetaProducto+ ' - ' + concatena + '</span>';
+
+							contenido += '</ul>';
+							var contenido2 = '';
+							
+							if(data.lstObjectsDTO[i].ponderacion!=null){
+								contenido2 = '<div class="'+clase+'" id="hijolista' + data.lstObjectsDTO[i].idMetaProducto + '">' + data.lstObjectsDTO[i].ponderacion + '</div>';
+							}else{
+								contenido2 = '<div class="'+clase+'" id="hijolista' + data.lstObjectsDTO[i].idMetaProducto + '">-</div>';
+							}
+							 
+							$('.mr' + id).append(contenido);
+
+							$('#ponderacionMr' + id).append(contenido2);
+						}
+
+						for (var i = 0; i < data.lstObjectsDTO.length; i++) {
+							let margin1 = $('#prod' + data.lstObjectsDTO[i].idMetaProducto).height();
+							let margin2 = $('#p3' + data.lstObjectsDTO[i].idMetaProducto).height();
+							let marginTotal = margin1 + margin2;
+							$('#hijolista' + data.lstObjectsDTO[i].idMetaProducto).css("margin-top", 40);
+							$('#hijolista' + data.lstObjectsDTO[i].idMetaProducto).css("margin-bottom", marginTotal);
+						}
+
+					}
+				});
+			}
+			function obtenerHijosMetaProducto(id, ponderacion) {
+				var data = $(this).serialize();
+				// AJAX.
+				$.ajax({
+					type: 'GET',
+					url: '/Segplan/' + 'consultar-indicador-mr/' + id,
+					data: data,
+					beforeSend: function () {
+						Swal.fire({
+							title: 'Cargando...',
+							position: 'top',
+							allowOutsideClick: () => !Swal.isLoading(),
+							onBeforeOpen: () => {
+								Swal.showLoading();
+							}
+						});
+					},
+					success: function (data) {
+						Swal.close();
+						let clase = ponderacion == 100?"titulo2-negro":"titulo2-rojo"
+						for (var i = 0; i < data.lstObjectsDTO.length; i++) {
+
+							
+							var contenido = '';
+							contenido += '<ul id="hijo' + data.lstObjectsDTO[i].idMetaProdInd + '">'
+
+							contenido += '<span style="word-break: break-all;" class="'+clase+' nivelAtributo" id="r' + data.lstObjectsDTO[i].idMetaProdInd + '">Indicador meta producto</i><br></span>';
+
+							contenido += '<span id="p4' + data.lstObjectsDTO[i].idMetaProdInd + '" style="word-break: break-all; " class="'+clase+'">' +data.lstObjectsDTO[i].idMetaProdInd + ' - ' + data.lstObjectsDTO[i].nombreIndicador + '</span>';
+
+							contenido += '</ul>';
+							var contenido2 = "";
+							if(data.lstObjectsDTO[i].ponderacionMpIndicador!=null){
+								contenido2 = '<div class="'+clase+'" id="hijolista' + data.lstObjectsDTO[i].idMetaProdInd + '">' + data.lstObjectsDTO[i].ponderacionMpIndicador + '</div>';
+							}else{
+								contenido2 = '<div class="'+clase+'" id="hijolista' + data.lstObjectsDTO[i].idMetaProdInd + '">-</div>';
+							}
+							
+							$('.mp' + id).append(contenido);
+
+							$('#ponderacion' + id).append(contenido2);
+						}
+
+						for (var i = 0; i < data.lstObjectsDTO.length; i++) {
+
+							let margin1 = $('#r' + data.lstObjectsDTO[i].idMetaProdInd).height();
+							let margin2 = $('#p4' + data.lstObjectsDTO[i].idMetaProdInd).height();
+							let marginTotal = margin1 + margin2;
+							$('#hijolista' + data.lstObjectsDTO[i].idMetaProdInd).css("margin-top", 40);
+							$('#hijolista' + data.lstObjectsDTO[i].idMetaProdInd).css("margin-bottom", marginTotal);
+
+						}
+
+					}
+				});
+			}
+			function obtenerHijosMpIndicador(id, ponderacion) {
+				var data = $(this).serialize();
+				// AJAX.
+				$.ajax({
+					type: 'GET',
+					url: '/Segplan/' + 'consultar-entidad-mp/' + id,
+					data: data,
+					beforeSend: function () {
+						Swal.fire({
+							title: 'Cargando...',
+							position: 'top',
+							allowOutsideClick: () => !Swal.isLoading(),
+							onBeforeOpen: () => {
+								Swal.showLoading();
+							}
+						});
+					},
+					success: function (data) {
+						Swal.close();
+						let clase = ponderacion == 100?"titulo2-negro":"titulo2-rojo"
+						for (var i = 0; i < data.lstObjectsDTO.length; i++) {
+
+							
+							var contenido = '';
+							contenido += '<ul id="hijo' + data.lstObjectsDTO[i].idMetaProdInd + '">'
+
+							contenido += '<span style="word-break: break-all;" class="'+clase+' nivelAtributo" id="s' + data.lstObjectsDTO[i].idMetaProdInd + '">Indicador entidad meta producto</i><br></span>';
+
+							contenido += '<span id="p5' + data.lstObjectsDTO[i].idMetaProdInd + '" style="word-break: break-all;" class="'+clase+'">' + data.lstObjectsDTO[i].idMpIndEntidad + ' - '  + data.lstObjectsDTO[i].nombreEntidad + '</span>';
+			
+							contenido += '</ul>';
+							var contenido2 = '';
+							if(data.lstObjectsDTO[i].ponderacion!=null){
+								 contenido2 = '<div class="'+clase+'" id="hijolista' + data.lstObjectsDTO[i].idMetaProdInd + '">' + data.lstObjectsDTO[i].ponderacion + '</div>';
+							}else{
+								 contenido2 = '<div class="'+clase+'" id="hijolista' + data.lstObjectsDTO[i].idMetaProdInd + '">-</div>';
+							}
+							
+							$('.mpIndicador' + id).append(contenido);
+
+							$('#ponderacionMpIndicador' + id).append(contenido2);
+						}
+
+						for (var i = 0; i < data.lstObjectsDTO.length; i++) {
+
+							let margin1 = $('#s' + data.lstObjectsDTO[i].idMetaProdInd).height();
+							let margin2 = $('#p5' + data.lstObjectsDTO[i].idMetaProdInd).height();
+							let marginTotal = margin1 + margin2;
+							$('#hijolista' + data.lstObjectsDTO[i].idMetaProdInd).css("margin-top", 40);
+							$('#hijolista' + data.lstObjectsDTO[i].idMetaProdInd).css("margin-bottom",marginTotal );
+
+						}
+
+					}
+				});
+			}
+			function obtenerHijosPddNivel(id, ponderacion) {
+				var data = $(this).serialize();
+				// AJAX.
+				$.ajax({
+					type: 'GET',
+					url: '/Segplan/' + 'obtenerHijosPdl/' + id,
+					data: data,
+					beforeSend: function () {
+						Swal.fire({
+							title: 'Cargando...',
+							position: 'top',
+							allowOutsideClick: () => !Swal.isLoading(),
+							onBeforeOpen: () => {
+								Swal.showLoading();
+							}
+						});
+					},
+					success: function (data) {
+						Swal.close();
+						let clase = ponderacion == 100?"titulo2-negro":"titulo2-rojo"
+						for (var i = 0; i < data.lstObjectsDTO.length; i++) {
+
+							$('#hijo' + data.lstObjectsDTO[i].idMetaProdInd).remove();
+							$('#hijolista' + data.lstObjectsDTO[i].idMetaProdInd).remove();
+							var contenido = '';
+							contenido += '<ul id="hijo' + data.lstObjectsDTO[i].idAtributo + '">'
+
+							contenido += '<span style="word-break: break-all;" class="'+clase+' nivelAtributo" id="1' + data.lstObjectsDTO[i].idAtributo + '">' + data.lstObjectsDTO[i].stringIdPdlNivel + '</i><br></span>';
+							contenido += '<span id="p6' + data.lstObjectsDTO[i].idAtributo + '" style="word-break: break-all;" class="'+clase+'">' + data.lstObjectsDTO[i].denominacion + '</span>'
+							contenido += '</ul>';
+							var contenido2 = '';
+							if(data.lstObjectsDTO[i].ponderacion!=null){
+								 contenido2 = '<div class="'+clase+'" id="hijolista1' + data.lstObjectsDTO[i].idAtributo + '">' + data.lstObjectsDTO[i].ponderacion + '</div>';
+							}else{
+								 contenido2 = '<div class="'+clase+'" id="hijolista1' + data.lstObjectsDTO[i].idAtributo + '">-</div>';
+							}
+							
+							$('.nivel1' + id).append(contenido);
+
+							$('#ponderacionNivel1' + id).append(contenido2);
+						}
+
+						for (var i = 0; i < data.lstObjectsDTO.length; i++) {
+						
+							let margin1 = $('#1' + data.lstObjectsDTO[i].idAtributo).height();
+							let margin2 = $('#p6' + data.lstObjectsDTO[i].idAtributo).height();
+							let marginTotal = margin1 + margin2;
+							console.log(marginTotal);
+							$('#hijolista1' + data.lstObjectsDTO[i].idAtributo).css("margin-top", 40);
+							$('#hijolista1' + data.lstObjectsDTO[i].idAtributo).css("margin-bottom", marginTotal);
+						}
+
+					}
+				});
+			}
+		});
+	</script>
+</body>
+
+</html>

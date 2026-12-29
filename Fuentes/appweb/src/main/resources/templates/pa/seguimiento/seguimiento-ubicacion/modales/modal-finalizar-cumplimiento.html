@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+<title>Finalizar Cumplimiento</title>
+<meta charset="UTF-8">
+<meta name="viewport"
+	content="width=device-width, initial-scale=1, shrink-to-fit=no">
+</head>
+<link th:href="@{/css/modal/select2.css}" rel="stylesheet">
+<script
+	src="js/ext/select2.min.js"></script>
+<div class="modal fade" id="modalFinalizarCumplimiento"
+	tabindex="-1" role="dialog"
+	aria-labelledby="modalFinalizarCumplimiento" aria-hidden="true">
+	<div class="modal-dialog modal-lg" role="document">
+		<div class="modal-content">
+			<div class="modal-header bg2">
+
+				<div class="row">
+					<div class="col-4 col-sm-4 col-md-4 col-lg-4">
+						<img id="logo-segPlan" th:src="@{/css/img/icono-seg.png}"
+							alt="Icono segplan">
+					</div>
+					<div class="col-8 col-sm-8 col-md-8 col-lg-8">
+						<span class="tituloEq" style="font-size: 20px; margin-left: 20px;"
+							id="tituloModalFinalizarCumplimiento">Finalizar actividad por Cumplimiento</span>
+					</div>
+				</div>
+				<button type="button" class="close" data-dismiss="modal"
+					aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+			</div>
+			<div class="modal-body">
+				<form id="visualizarFinalizarCumplimiento" method="post">
+
+
+					<div class="form-group col-lg-8 col-md-8">
+						<div class="texto">
+							<label>¿Finalizar Actividad por cumplimiento?</label>
+						</div>
+					</div>
+
+
+					<br>
+					<div class="hr"></div>
+					<br>
+					<div class="float-right">
+						<a id="cancelar" href="#" data-dismiss="modal">Cancelar</a><span>&nbsp;&nbsp;</span>
+						<button type="submit" class="myFormButton agregar" name="save"
+							id="boton-modal" onclick="cambiarEstadoActAFinalizado()">
+							<img src="css/img/icono-guardar.png" class="guardar"
+								alt="Icono guardar">&nbsp;&nbsp;Aceptar
+						</button>
+					</div>
+				</form>
+			</div>
+		</div>
+	</div>
+</div>
+<script type="text/javascript">
+
+	document.getElementById("boton-modal").addEventListener("click", function(event){
+		event.preventDefault()
+	});
+
+	function cambiarEstadoActAFinalizado(){
+		let promesa = $.ajax({
+			type: "GET",
+			url:"/Segplan/paseguimiento/actualizar_estado_actividad_asociada/"+ESTADO_FINALIZADO_POR_CUMPLIMIENTO+"/"+GLOBAL_id_pa_actividad_seleccionada,
+			beforeSend: function () {
+				Swal.fire({
+					title: 'Cargando...',
+					position: 'top',
+					allowOutsideClick: () => !Swal.isLoading(),
+					onBeforeOpen: () => {
+						Swal.showLoading();
+					}
+				});
+			},
+			error: function () {
+				Swal.close();
+			}
+		});
+		$.when(promesa).done(function (response) {
+			Swal.close();
+			$('#modalFinalizarCumplimiento').modal('hide');
+		});
+	}
+</script>
+</html>

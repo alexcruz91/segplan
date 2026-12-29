@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<meta charset="UTF-8">
+<body>
+<div class="abs-center mt-2 " style="font-size: 20px">
+    <span><b>Población programada</b></span><br>
+    <div class="hr-1"></div>
+</div>
+<br>
+
+
+<div class="table-responsive" style="overflow:hidden;">
+    <table id="tableSegPoblacionProgramada" class="table-striped dtabla-hover-aux-tablas-dtabla"
+           style="width: 175%">
+        <thead>
+        <tr>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th class="color-head text-nowrap">Reporte<br></th>
+            <th class="color-head text-nowrap">Grupo etario<br></th>
+            <th class="color-head" style="word-break: normal;">Población programada<br></th>
+        </tr>
+        </thead>
+        <tbody id="tableSegPoblacionProgramadaBody">
+        </tbody>
+    </table>
+</div>
+<br>
+<br>
+<div class="abs-center mt-2 " style="font-size: 20px">
+    <span><b>Población atendida</b></span><br>
+    <div class="hr-1"></div>
+</div>
+<br>
+
+<div>
+    <div class="row">
+        <div class="col-md-2">
+            <button id="btnAgregarPoblacionAtendida" class="boton-agregar mt-2 mb-2" type="button"
+                    onclick="agregarPoblacionAtendida()">
+                <img src="css/img/icono-agregar.png" class="agregar"
+                     alt="Icono agregar"> Agregar
+            </button>
+        </div>
+        <button type="button" id="buttonEditarPoblacionAtendida" class="edit"
+                onclick="editarPoblacionAtendida()">
+            <img src="css/img/icono-1-azul.png" class="editar">
+        </button>
+        <button type="button" id="buttonEliminarPoblacionAtendida" class="edit"
+                onclick="eliminarPoblacionAtendida()">
+            <img src="css/img/icono-eliminar.png" class="editar">
+        </button>
+    </div>
+    <div class="table-responsive" style="overflow:hidden;">
+        <table id="tableSegPoblacionAtendida" class="table-striped" style="width: 100%">
+            <thead>
+            <tr>
+                <th></th>
+                <th></th>
+                <th class="color-head text-nowrap">Fecha reporte<br></th>
+                <th class="color-head text-nowrap">Población atendida<br></th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody id="tableSegPoblacionAtendidaBody">
+            </tbody>
+        </table>
+    </div>
+</div>
+<br>
+<br>
+<div class="abs-center mt-2 " style="font-size: 20px">
+    <span><b>Grupos/situaciones/condiciones/sectores</b></span><br>
+    <div class="hr-1"></div>
+</div>
+<br>
+
+<div>
+    <div class="row">
+        <div class="col-md-2">
+            <button id="btnAgregarSegGrupos" class="boton-agregar mt-2 mb-2" type="button"
+                    onclick="agregarGrupos()">
+                <img src="css/img/icono-agregar.png" class="agregar"
+                     alt="Icono agregar"> Agregar
+            </button>
+        </div>
+    </div>
+    <div class="table-responsive" style="overflow:hidden;">
+        <table id="tableSegGrupoAtendido" class="table-striped" style="width: 100%">
+            <thead>
+            <tr>
+                <th></th>
+                <th></th>
+                <th></th>
+                <th class="color-head text-nowrap">Tipología<br></th>
+                <th class="color-head text-nowrap">Población atendida<br></th>
+                <th class="color-head text-nowrap">Acciones<br></th>
+            </tr>
+            </thead>
+            <tbody id="tableSegGrupoAtendidoBody">
+            </tbody>
+        </table>
+    </div>
+</div>
+
+</body>
+<div
+        th:include="pa/seguimiento/seguimiento-ubicacion/modales/modal-agregar-grupo-etario.html"></div>
+<div
+        th:include="pa/seguimiento/seguimiento-ubicacion/modales/modal-agregar-grupos.html"></div>
+
+<script th:inline="javascript">
+
+    $(document).ready(function () {
+        $('#btnAgregarPoblacionAtendida').attr('disabled', true);
+        $('#buttonEditarPoblacionAtendida').attr('disabled', true);
+        $('#buttonEliminarPoblacionAtendida').attr('disabled', true);
+        $('#btnAgregarSegGrupos').attr('disabled', true);
+        $('#buttonEditarSegGrupos').attr('disabled', true);
+    });
+
+    let nombreGrupoEtarioSeleccionado = "";
+    let agregarIdUbiEtario = "";
+    let poblacionProgramada = "";
+    let cantidadGrupoAtendido = "";
+
+    let grupoEtarioEliminadoPlanAccion = false;
+
+    function obtenerPoblacionProgramada() {
+        let p1 = GLOBAL_id_pa_ubicacion_seleccionada;
+        let p2 = GLOBAL_id_pa_actividad_seleccionada;
+        let idProyInv = proyectoInversion;
+        $.ajax({
+                type: "POST",
+                url: "/Segplan/obtener-grupo-etario-por-ir-ubicacion-seguimiento",
+                data: {idPaUbicacion: p1, idPaActividad: p2, idProyInv: idProyInv, idPlanAperturaAnterior: idPlanAperturaAnterior, vigencia: vigenciaGLOBAL},
+                beforeSend: function () {
+                    Swal.fire({
+                        title: 'Cargando...',
+                        allowOutsideClick: () => !Swal.isLoading(),
+                        onBeforeOpen: () => {
+                            Swal.showLoading();
+                        }
+                    });
+                },
+                success: function (response) {
+
+                    let contenido = "";
+                    $('#btnAgregarPoblacionAtendida').attr('disabled', true);
+
+                    response.lstObjectsDTO.forEach(element => {
+                        let magnitud = element.magnitud == null || element.magnitud === "" ? "" : formatoMiles(element.magnitud.toString());
+                        contenido += '<tr>';
+                        contenido += '<td>' + element.idUbiEtario + '</td>';
+                        contenido += '<td>' + element.idPaUbicacion + '</td>';
+                        contenido += '<td>' + element.idPoblacion + '</td>';
+                        contenido += '<td>' + fechaReporte + '</td>';
+                        contenido += '<td>' + element.resultadoGrupoEtario + '</td>';
+                        contenido += '<td class="derechaPresupuesto">' + magnitud + '</td>';
+                        contenido += '</tr>';
+                    });
+                    $('#tableSegPoblacionProgramada').DataTable().clear().destroy();
+                    $('#tableSegPoblacionProgramadaBody').append(contenido);
+                    inicializarDataTableSegProgramada();
+                }
+            }
+        );
+    }
+
+    function obtenerPoblacionAtendida(idUbiEtario, idPaUbicacion, esprimeravez=false) {
+        let promesa = $.ajax({
+            type: "GET",
+            url: "/Segplan/obtener-poblacion-atendida-etario-ubicacion/" + idUbiEtario + "/" + vigenciaGLOBAL + "/" + idPaUbicacion + "/" + idPlanAperturaAnterior,
+            async:false,
+            beforeSend: function () {
+                Swal.fire({
+                    title: 'Cargando...',
+                    allowOutsideClick: () => !Swal.isLoading(),
+                    onBeforeOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+            },
+            success: function (response) {
+                Swal.close();
+            }
+        });
+        $.when(promesa).done(function (response) {
+            if(poblacionProgramada !== null && poblacionProgramada !== ""){
+                $('#btnAgregarPoblacionAtendida').attr('disabled', false);
+            }
+            $('#btnAgregarSegGrupos').attr('disabled', true);
+            obtenerGrupoAtendido(0);
+            let contenido = "";
+            grupoEtarioEliminadoPlanAccion = response.booleanGeneral;
+            if (response.lstObjectsDTO.length > 0 && !grupoEtarioEliminadoPlanAccion) {
+                let seguimientoExistente = response.lstObjectsDTO.find((o)=>{return o.idPlanificacion===idPlanificacionActual})
+                $('#btnAgregarPoblacionAtendida').attr('disabled', poblacionProgramada === null
+                    || poblacionProgramada === "" || typeof(seguimientoExistente) !== "undefined");
+            }
+            if (response.booleanGeneral) { //Si se eliminó el grupo etario en Actualización
+                Swal.fire({
+                    title: "¡Información!",
+                    text: 'El Grupo Etario seleccionado fue eliminado por el proceso de Actualización que se encuentra abierto, se debe cerrar la Entidad/Alcaldía Local para visualizar la actualización en esta tabla',
+                    confirmButtonText: 'Aceptar',
+                    allowOutsideClick: () => false
+                }).then((result)=>{
+                    if(result.value){
+                        $('#btnAgregarPoblacionAtendida').attr('disabled',true);
+                        response.lstObjectsDTO.forEach(element => {
+                            let cantidad = "";
+                            if (element.cantidad != null && element.cantidad !== "") {
+                                cantidad = formatoMiles(element.cantidad.toString());
+                            } else {
+                                cantidad = "";
+                            }
+                            contenido += '<tr>';
+                            contenido += '<td>' + element.idSegPob + '</td>';
+                            contenido += '<td>' + element.idPlanificacion + '</td>';
+                            contenido += '<td>' + element.fechaReporte + '</td>';
+                            contenido += '<td class="derechaPresupuesto">' + cantidad + '</td>';
+                            contenido += '<td>' + element.idPlanificacion + '</td>';
+                            contenido += '</tr>';
+                        });
+                        $('#tableSegPoblacionAtendida').DataTable().clear().destroy();
+                        $('#tableSegPoblacionAtendidaBody').append(contenido);
+                        inicializarDataTableSegAtendida();
+                        if(esprimeravez){
+                            // obtenerGrupoAtendido(0);
+                            // llenarTipologiaCondicionPoblacional(idUbiEtario)
+                        }
+                    }
+                });
+            } else {
+                response.lstObjectsDTO.forEach(element => {
+                    let cantidad = "";
+                    if (element.cantidad != null && element.cantidad !== "") {
+                        cantidad = formatoMiles(element.cantidad.toString());
+                    } else {
+                        cantidad = "";
+                    }
+                    contenido += '<tr>';
+                    contenido += '<td>' + element.idSegPob + '</td>';
+                    contenido += '<td>' + element.idPlanificacion + '</td>';
+                    contenido += '<td>' + element.fechaReporte + '</td>';
+                    contenido += '<td class="derechaPresupuesto">' + cantidad + '</td>';
+                    contenido += '<td>' + element.idPlanificacion + '</td>';
+                    contenido += '</tr>';
+                });
+                $('#tableSegPoblacionAtendida').DataTable().clear().destroy();
+                $('#tableSegPoblacionAtendidaBody').append(contenido);
+                inicializarDataTableSegAtendida();
+                if(esprimeravez){
+                    // obtenerGrupoAtendido(0);
+                    // llenarTipologiaCondicionPoblacional(idUbiEtario)
+                }
+            }
+        })
+    }
+
+    function obtenerGrupoAtendido(idSegPob) {
+        let promesa = $.ajax({
+            type: "GET",
+            url: "/Segplan/obtener-grupo-atendido-por-id-seg-pob/" + idSegPob + "/" + idPlanAperturaAnterior,
+            async:false,
+            beforeSend: function () {
+                Swal.fire({
+                    title: 'Cargando...',
+                    allowOutsideClick: () => !Swal.isLoading(),
+                    onBeforeOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+            },
+            success: function (response) {
+                Swal.close();
+            }
+        });
+        $.when(promesa).done(function (response) {
+            let contenido = "";
+            response.lstObjectsDTO.forEach(element => {
+                contenido += '<tr>';
+                contenido += '<td>' + element.idSegCond + '</td>';
+                contenido += '<td>' + element.idSegPob + '</td>';
+                contenido += '<td>' + element.idEtGrupo + '</td>';
+                contenido += '<td>' + element.stringCondicionPoblacional + '</td>';
+                let cantidad="";
+                if(element.cantidad != null && element.cantidad !== ""){
+                    cantidad = formatoMiles(element.cantidad.toString());
+                }else{
+                    cantidad = "";
+                }
+                contenido += '<td class="derechaPresupuesto">' + cantidad + '</td>';
+
+                let btnEditar = '<button id="editarSegGrupos" onclick="editarGrupos(' + element.idSegCond + ',' + element.idSegPob + ',' + element.cantidad + ',' + element.idEtGrupo + ')" class="btnAction contenedor-botones-acciones__btn-accion">' +
+                    '<img style="width: 20px; height:20px" class="contenedor-botones-acciones__img" src="css/img/icono-1-azul.png" class="editar">' +
+                    '</button>';
+                let btnEliminar = '<button  type="button" id="eliminarSegGrupos" onclick="eliminarGrupo(' + element.idSegCond + ',' + element.idSegPob + ')" class="btnAction delete"><img src="css/img/icono-eliminar.png" class="eliminar-pp elimina contenedor-botones-acciones__img"></button>';
+
+                let acciones = `<div class="centrarItems contenedor-botones-acciones">
+									 ${btnEditar}
+                                     ${btnEliminar}
+								</div>`;
+                contenido += `<td>${acciones}</td>`;
+                contenido += '</tr>';
+            });
+            $('#tableSegGrupoAtendido').DataTable().clear().destroy();
+            $('#tableSegGrupoAtendidoBody').append(contenido);
+            inicializarDataTableSegGrupoAtendido();
+        });
+    }
+
+    //Datatables
+    function inicializarDataTableSegProgramada() {
+
+        $('#tableSegPoblacionProgramada  thead th').each(function () {
+            var title = $(this).text();
+            $(this).html('<div class="form-group" id="centrado2">' + '<label for="th" class="blanco">' + title + '</label>' + '<div class="centrado">' + '<input class="form-control filter" id="nombre1" type="text"  placeholder="&#xf0b0; Filtrar ' + title + '" />' + '</div>' + '</div>');
+
+        });
+
+        let tableSegPoblacionProgramada = $("#tableSegPoblacionProgramada").DataTable({
+            "orderCellsTop": true,
+            "order": [3, 'asc'],
+            "columnDefs": [
+                {
+                    "targets": [0, 1, 2],
+                    "visible": false,
+                    "searchable": false
+                },
+            ],
+            "processing": true,
+            "ordering": true,
+            "destroy": true,
+            "language": {
+                "info": '<div class="formato">_END_ de _TOTAL_ registros</div>',
+                "infoEmpty": '<div class="formato">0 de 0.</div>',
+                "infoFiltered": "(filtrados de un total de _MAX_ registros)",
+                "zeroRecords": "No se han encontrado coincidencias.",
+                "responsive": true,
+                "paginate": {
+                    "first": '<img src="css/img/icono-flecha-doble-izquierda.png" class="flecha-paginador">',
+                    "last": '<img src="css/img/icono-flecha-doble-derecha.png" class="flecha-paginador">',
+                    "next": '<img src="css/img/icono-flecha-derecha.png" class="flecha-paginador">',
+                    "previous": '<img src="css/img/icono-flecha-izquierda.png" class="flecha-paginador">'
+                },
+                "lengthMenu": "_MENU_",
+            },
+            "lengthMenu": [5, 10, 20, 50, 100],
+            "pageLength": 5,
+            "pagingType": "full_numbers",
+            "dom": "<'row'<'col-sm-5 col-md-7'>>" +
+                "<'row'<'col-sm-8 col-md-7'tr>>" +
+                "<'row'<'col-sm-8 col-md-6'><'col-sm-2 col-md-1'l><'col-sm-1 col-md-2'i><'col-sm-1 col-md-3'p>>",
+        });
+        $('div.dataTables_length select').addClass("formato-2");
+        $.fn.DataTable.ext.pager.numbers_length = 5;
+
+        tableSegPoblacionProgramada.columns().every(function () {
+            var that = this;
+            $('input', this.header()).on('keyup change clear', function () {
+                if (that.search() !== this.value) {
+                    that
+                        .search(this.value)
+                        .draw();
+                }
+            });
+        });
+
+        seleccionarSegProgramada("#tableSegPoblacionProgramada tbody", tableSegPoblacionProgramada);
+
+        $('.filter').on('click', function (e) {
+            e.stopPropagation();
+        });
+
+        $('#editarPaActUbiEtario').on('click', function (e) {
+            e.stopPropagation();
+        });
+
+        $('#eliminarPaActUbiEtario').on('click', function (e) {
+            e.stopPropagation();
+        });
+    }
+
+    function seleccionarSegProgramada(tbody, table) {
+        $(tbody).off("click").on("click", 'tr', function () {
+
+            var data = table.row(this).data();
+            $.when(data).done(function (datos) {
+               if(datos != undefined){
+                   nombreGrupoEtarioSeleccionado = data[4];
+                   agregarIdUbiEtario = data[0];
+                   fechaReportePoblacionAtendida = data[3];
+                   poblacionProgramada = data[5];
+                   if(poblacionProgramada === null || poblacionProgramada === ""){
+                       $('#buttonEditarPoblacionAtendida').attr('disabled', true);
+                       $('#buttonEliminarPoblacionAtendida').attr('disabled', true);
+                       $('#btnAgregarPoblacionAtendida').attr('disabled', true);
+                   }else{
+                       $('#buttonEditarPoblacionAtendida').attr('disabled', true);
+                       $('#buttonEliminarPoblacionAtendida').attr('disabled', true);
+                       $('#btnAgregarPoblacionAtendida').attr('disabled', false);
+                   }
+                   obtenerPoblacionAtendida(datos[0], datos[1], true);
+               }
+            });
+            $(tbody).children().removeClass('seleccionada-fila-aux-taba-dtabla');
+            $(this).addClass('seleccionada-fila-aux-taba-dtabla');
+        });
+    }
+
+    function inicializarDataTableSegAtendida() {
+        $('#tableSegPoblacionAtendida  thead th').each(function () {
+            var title = $(this).text();
+            $(this).html('<div class="form-group" id="centrado2">' + '<label for="th" class="blanco">' + title + '</label>' + '<div class="centrado">' + '<input class="form-control filter" id="nombre1" type="text"  placeholder="&#xf0b0; Filtrar ' + title + '" />' + '</div>' + '</div>');
+        });
+
+        let tableSegPoblacionAtendida = $("#tableSegPoblacionAtendida").DataTable({
+            "orderCellsTop": true,
+            "order": [2, 'asc'],
+            "columnDefs": [
+                {
+                    "targets": [0, 1, 4],
+                    "visible": false,
+                    "searchable": false
+                },
+            ],
+            "processing": true,
+            "ordering": true,
+            "destroy": true,
+            "language": {
+                "info": '<div class="formato">_END_ de _TOTAL_ registros</div>',
+                "infoEmpty": '<div class="formato">0 de 0.</div>',
+                "infoFiltered": "(filtrados de un total de _MAX_ registros)",
+                "zeroRecords": "No se han encontrado coincidencias.",
+                "responsive": true,
+                "paginate": {
+                    "first": '<img src="css/img/icono-flecha-doble-izquierda.png" class="flecha-paginador">',
+                    "last": '<img src="css/img/icono-flecha-doble-derecha.png" class="flecha-paginador">',
+                    "next": '<img src="css/img/icono-flecha-derecha.png" class="flecha-paginador">',
+                    "previous": '<img src="css/img/icono-flecha-izquierda.png" class="flecha-paginador">'
+                },
+                "lengthMenu": "_MENU_",
+            },
+            "lengthMenu": [5, 10, 20, 50, 100],
+            "pageLength": 5,
+            "pagingType": "full_numbers",
+            "dom": "<'row'<'col-sm-12 col-md-12'>>"
+                + "<'row'<'col-sm-12 col-md-12'tr>>"
+                + "<'row'<'col-sm-8 col-md-6'><'col-sm-2 col-md-1'l><'col-sm-1 col-md-2'i><'col-sm-1 col-md-3'p>>",
+        });
+        $('div.dataTables_length select').addClass("formato-2");
+        $.fn.DataTable.ext.pager.numbers_length = 5;
+
+        tableSegPoblacionAtendida.columns().every(function () {
+            var that = this;
+            $('input', this.header()).on('keyup change clear', function () {
+                if (that.search() !== this.value) {
+                    that
+                        .search(this.value)
+                        .draw();
+                }
+            });
+        });
+
+        seleccionarSegAtendida("#tableSegPoblacionAtendida tbody", tableSegPoblacionAtendida);
+
+        $('.filter').on('click', function (e) {
+            e.stopPropagation();
+        });
+
+        $('#editarPaActUbiEtario').on('click', function (e) {
+            e.stopPropagation();
+        });
+
+        $('#eliminarPaActUbiEtario').on('click', function (e) {
+            e.stopPropagation();
+        });
+    }
+
+    function seleccionarSegAtendida(tbody, table) {
+        $(tbody).off("click").on("click", 'tr', function () {
+            var data = table.row(this).data();
+            $.when(data).done(function (datos) {
+               if(!grupoEtarioEliminadoPlanAccion){
+                   let seguimientoExistente = datos[4]===idPlanificacionActual
+                   $('#buttonEditarPoblacionAtendida').attr('disabled', typeof(seguimientoExistente) === "undefined");
+                   $('#buttonEliminarPoblacionAtendida').attr('disabled', typeof(seguimientoExistente) === "undefined");
+               }
+                $('#agregarIdSegPob').val(datos[0]);
+                $('#agregarIdSegPobGrupo').val(datos[0]);
+                $("#inputTotalPersonasPorUbicacion").val(datos[3]);
+                cantidadGrupoAtendido = datos[3];
+                $("#agregarIdPlanificacion").val(datos[1]);
+                obtenerGrupoAtendido(datos[0])
+                llenarTipologiaCondicionPoblacional(agregarIdUbiEtario)
+            });
+        });
+    }
+
+    function inicializarDataTableSegGrupoAtendido() {
+        $('#tableSegGrupoAtendido  thead th').each(function () {
+            var title = $(this).text();
+            if (title != "Acciones")
+                $(this).html('<div class="form-group" id="centrado2">' + '<label for="th" class="blanco">' + title + '</label>' + '<div class="centrado">' + '<input class="form-control filter" id="nombre1" type="text"  placeholder="&#xf0b0; Filtrar ' + title + '" />' + '</div>' + '</div>');
+        });
+
+        let tableSegGrupoAtendido = $("#tableSegGrupoAtendido").DataTable({
+            "orderCellsTop": true,
+            "order": [3, 'asc'],
+            "columnDefs": [
+                {
+                    "targets": [0, 1, 2],
+                    "visible": false,
+                    "searchable": false
+                },
+            ],
+            "processing": true,
+            "ordering": true,
+            "destroy": true,
+            "language": {
+                "info": '<div class="formato">_END_ de _TOTAL_ registros</div>',
+                "infoEmpty": '<div class="formato">0 de 0.</div>',
+                "infoFiltered": "(filtrados de un total de _MAX_ registros)",
+                "zeroRecords": "No se han encontrado coincidencias.",
+                "responsive": true,
+                "paginate": {
+                    "first": '<img src="css/img/icono-flecha-doble-izquierda.png" class="flecha-paginador">',
+                    "last": '<img src="css/img/icono-flecha-doble-derecha.png" class="flecha-paginador">',
+                    "next": '<img src="css/img/icono-flecha-derecha.png" class="flecha-paginador">',
+                    "previous": '<img src="css/img/icono-flecha-izquierda.png" class="flecha-paginador">'
+                },
+                "lengthMenu": "_MENU_",
+            },
+            "lengthMenu": [5, 10, 20, 50, 100],
+            "pageLength": 5,
+            "pagingType": "full_numbers",
+            "dom": "<'row'<'col-sm-12 col-md-12'>>"
+                + "<'row'<'col-sm-12 col-md-12'tr>>"
+                + "<'row'<'col-sm-8 col-md-6'><'col-sm-2 col-md-1'l><'col-sm-1 col-md-2'i><'col-sm-1 col-md-3'p>>",
+        });
+        $('div.dataTables_length select').addClass("formato-2");
+        $.fn.DataTable.ext.pager.numbers_length = 5;
+
+        tableSegGrupoAtendido.columns().every(function () {
+            var that = this;
+            $('input', this.header()).on('keyup change clear', function () {
+                if (that.search() !== this.value) {
+                    that
+                        .search(this.value)
+                        .draw();
+                }
+            });
+        });
+
+        $('.filter').on('click', function (e) {
+            e.stopPropagation();
+        });
+
+        $('#editarPaActUbiEtario').on('click', function (e) {
+            e.stopPropagation();
+        });
+
+        $('#eliminarPaActUbiEtario').on('click', function (e) {
+            e.stopPropagation();
+        });
+    }
+
+    function agregarPoblacionAtendida() {
+        if ((esAdmin || tienePermisosModificarDatos) && tieneGestionCrudHabilitada) {
+            $('#agregarIdSegPob').val("");
+            $("#inputGrupoEtario").val(nombreGrupoEtarioSeleccionado);
+            $("#agregarIdUbiEtario").val(agregarIdUbiEtario);
+            $("#agregarIdPaUbicacion").val(GLOBAL_id_pa_ubicacion_seleccionada);
+            $("#inputTotalPersonasPorUbicacion").val("");
+            $("#agregarIdPlanificacion").val(idPlanificacion);
+            $('#modalAgregarGrupoEtario').modal('show');
+        } else if (!esAdmin && !tienePermisosModificarDatos) {
+            let mensaje = "No tiene permisos para modificar datos de la entidad seleccionada";
+            Swal.fire({
+                title: "¡Información!",
+                text: mensaje,
+                confirmButtonText: 'Aceptar',
+                allowOutsideClick: () => false
+            });
+        } else {
+            let mensaje = "La entidad ya se encuentra cerrada para gestionar información";
+            Swal.fire({
+                title: "¡Información!",
+                text: mensaje,
+                confirmButtonText: 'Aceptar',
+                allowOutsideClick: () => false
+            })
+        }
+    }
+
+    function editarPoblacionAtendida() {
+        if ((esAdmin || tienePermisosModificarDatos) && tieneGestionCrudHabilitada) {
+            $("#inputGrupoEtario").val(nombreGrupoEtarioSeleccionado);
+            $("#agregarIdUbiEtario").val(agregarIdUbiEtario);
+            $("#agregarIdPaUbicacion").val(GLOBAL_id_pa_ubicacion_seleccionada);
+            $('#modalAgregarGrupoEtario').modal('show');
+        } else if (!esAdmin && !tienePermisosModificarDatos) {
+            let mensaje = "No tiene permisos para modificar datos de la entidad seleccionada";
+            Swal.fire({
+                title: "¡Información!",
+                text: mensaje,
+                confirmButtonText: 'Aceptar',
+                allowOutsideClick: () => false
+            });
+        } else {
+            let mensaje = "La entidad ya se encuentra cerrada para gestionar información";
+            Swal.fire({
+                title: "¡Información!",
+                text: mensaje,
+                confirmButtonText: 'Aceptar',
+                allowOutsideClick: () => false
+            })
+        }
+    }
+
+    function eliminarPoblacionAtendida() {
+        if ((esAdmin || tienePermisosModificarDatos) && tieneGestionCrudHabilitada) {
+            Swal.fire({
+                title: '¡Advertencia!',
+                text: "¿Está seguro de eliminar este registro?",
+                showCancelButton: true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'Aceptar',
+                cancelButtonText: 'Cancelar'
+            }).then((result) => {
+                if (result.value) {
+                    let promesa = $.ajax({
+                        type: "GET",
+                        url: "/Segplan/eliminar-seguimiento-poblacion-por-ubicacion-planificacion-ubietario/" + GLOBAL_id_pa_ubicacion_seleccionada + "/" + idPlanificacion + "/" + agregarIdUbiEtario,
+                        beforeSend: function () {
+                            Swal.fire({
+                                title: 'Cargando...',
+                                position: 'top',
+                                allowOutsideClick: () => !Swal.isLoading(),
+                                onBeforeOpen: () => {
+                                    Swal.showLoading();
+                                }
+                            });
+                        },
+                        error: function () {
+                            Swal.close();
+                        }
+                    });
+                    $.when(promesa).done(function (response) {
+                        Swal.close();
+                        Swal.fire({
+                            title: '¡Información!',
+                            text: response.msgRespuesta,
+                            confirmButtonText: 'Aceptar',
+                            allowOutsideClick: () => false
+                        }).then((resultado) => {
+                            if (resultado.value) {
+                                obtenerPoblacionAtendida(agregarIdUbiEtario, GLOBAL_id_pa_ubicacion_seleccionada)
+                            }
+                        });
+                    });
+                }
+            });
+        } else if (!esAdmin && !tienePermisosModificarDatos) {
+            let mensaje = "No tiene permisos para modificar datos de la entidad seleccionada";
+            Swal.fire({
+                title: "¡Información!",
+                text: mensaje,
+                confirmButtonText: 'Aceptar',
+                allowOutsideClick: () => false
+            });
+        } else {
+            let mensaje = "La entidad ya se encuentra cerrada para gestionar información";
+            Swal.fire({
+                title: "¡Información!",
+                text: mensaje,
+                confirmButtonText: 'Aceptar',
+                allowOutsideClick: () => false
+            })
+        }
+    }
+
+    function agregarGrupos() {
+        if ((esAdmin || tienePermisosModificarDatos) && tieneGestionCrudHabilitada) {
+            $("#selectTipologiaCondicionPoblacional").attr("style", "pointer-events: auto;");
+            $("#inputTotalPersonasAtendidasGrupo").val("");
+            $('#agregarIdSegCond').val("");
+            $("#selectTipologiaCondicionPoblacional").val("").trigger('change');
+            $('#modalAgregarGrupos').modal('show');
+        } else if (!esAdmin && !tienePermisosModificarDatos) {
+            let mensaje = "No tiene permisos para modificar datos de la entidad seleccionada";
+            Swal.fire({
+                title: "¡Información!",
+                text: mensaje,
+                confirmButtonText: 'Aceptar',
+                allowOutsideClick: () => false
+            });
+        } else {
+            let mensaje = "La entidad ya se encuentra cerrada para gestionar información";
+            Swal.fire({
+                title: "¡Información!",
+                text: mensaje,
+                confirmButtonText: 'Aceptar',
+                allowOutsideClick: () => false
+            })
+        }
+    }
+
+    function editarGrupos(idSegCond, idSegPob, cantidadGrupoAtendido, idLsGrupoSeleccionado) {
+        if ((esAdmin || tienePermisosModificarDatos) && tieneGestionCrudHabilitada) {
+            $('#agregarIdSegPobGrupo').val(idSegPob);
+            $('#agregarIdSegCond').val(idSegCond);
+            $("#inputTotalPersonasAtendidasGrupo").val(cantidadGrupoAtendido);
+            $("#selectTipologiaCondicionPoblacional").attr("style", "pointer-events: none;");
+            $("#selectTipologiaCondicionPoblacional").val(idLsGrupoSeleccionado).trigger('change');
+            $('#modalAgregarGrupos').modal('show');
+        } else if (!esAdmin && !tienePermisosModificarDatos) {
+            let mensaje = "No tiene permisos para modificar datos de la entidad seleccionada";
+            Swal.fire({
+                title: "¡Información!",
+                text: mensaje,
+                confirmButtonText: 'Aceptar',
+                allowOutsideClick: () => false
+            });
+        } else {
+            let mensaje = "La entidad ya se encuentra cerrada para gestionar información";
+            Swal.fire({
+                title: "¡Información!",
+                text: mensaje,
+                confirmButtonText: 'Aceptar',
+                allowOutsideClick: () => false
+            })
+        }
+    }
+
+    function eliminarGrupo(idSegCond, idSegPob) {
+        if ((esAdmin || tienePermisosModificarDatos) && tieneGestionCrudHabilitada) {
+            Swal.fire({
+                title: '¡Advertencia!',
+                text: "¿Está seguro de Eliminar el Registro seleccionado?",
+                showCancelButton: true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'Aceptar',
+                cancelButtonText: 'Cancelar'
+            }).then((result) => {
+                if (result.value) {
+                    $.ajax({
+                        type: "GET",
+                        url: "/Segplan/eliminar-grupo-atendido/" + idSegCond,
+                        beforeSend: function () {
+                            Swal.fire({
+                                title: 'Cargando...',
+                                allowOutsideClick: () => !Swal.isLoading(),
+                                onBeforeOpen: () => {
+                                    Swal.showLoading();
+                                }
+                            });
+                        },
+                        success: function (response) {
+                            Swal.close();
+                            if (response.codigoRespuesta == 200) {
+                                Swal.fire({
+                                    title: '¡Información!',
+                                    text: "Registro eliminado con exito!",
+                                    confirmButtonText: 'Aceptar',
+                                    allowOutsideClick: () => false
+                                }).then((result) => {
+                                    if (result.value) {
+                                        obtenerGrupoAtendido(idSegPob);
+                                    }
+                                });
+                            }
+                        }
+                    });
+                }
+            });
+        } else if (!esAdmin && !tienePermisosModificarDatos) {
+            let mensaje = "No tiene permisos para modificar datos de la entidad seleccionada";
+            Swal.fire({
+                title: "¡Información!",
+                text: mensaje,
+                confirmButtonText: 'Aceptar',
+                allowOutsideClick: () => false
+            });
+        } else {
+            let mensaje = "La entidad ya se encuentra cerrada para gestionar información";
+            Swal.fire({
+                title: "¡Información!",
+                text: mensaje,
+                confirmButtonText: 'Aceptar',
+                allowOutsideClick: () => false
+            })
+        }
+    }
+
+    function llenarTipologiaCondicionPoblacional(idUbiEtario) {
+
+        $.ajax({
+            type: "GET",
+            url: "/Segplan/obtener-todos-act-ubi-etario-grupo-por-id-ubi-etario/" + idUbiEtario,
+            async: false,
+            success: function (response) {
+
+                $("#selectTipologiaCondicionPoblacional").empty();
+                $("#selectTipologiaCondicionPoblacional").append('<option value="">Seleccione una opcion</option>');
+                if(response.booleanGeneral){
+                    Swal.fire({
+                        title: "¡Información!",
+                        text: 'Grupos/ Situaciones/ Condiciones/ Sectores fueron eliminados por el proceso de Actualización que se encuentra abierto, se debe cerrar la Entidad/Alcaldía local para visualizar la actualización',
+                        confirmButtonText: 'Aceptar',
+                        allowOutsideClick: () => false
+                    })
+                }
+                if (response.lstObjectsDTO.length > 0 && !response.booleanGeneral) { //Si no hay grupos en Plan de Accion
+                    $('#btnAgregarSegGrupos').attr('disabled', false);
+                } else {
+                    $('#btnAgregarSegGrupos').attr('disabled', true);
+                }
+                response.lstObjectsDTO.forEach(element => {
+                    $("#selectTipologiaCondicionPoblacional").append('<option value="' + element.idEtGrupo + '" >' + element.lsResultado + '</option>');
+                });
+            }
+        });
+    }
+</script>
+
+</html>

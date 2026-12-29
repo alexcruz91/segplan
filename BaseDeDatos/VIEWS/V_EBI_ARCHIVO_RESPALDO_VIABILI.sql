@@ -1,0 +1,20 @@
+--------------------------------------------------------
+--  DDL for View V_EBI_ARCHIVO_RESPALDO_VIABILI
+--------------------------------------------------------
+
+  CREATE OR REPLACE FORCE NONEDITIONABLE VIEW "SPDD"."V_EBI_ARCHIVO_RESPALDO_VIABILI" ("ID_PROY_INVERSION", "CODIGO", "VERSION", "CODIGO_ENTIDAD", "ARCHIVOS_RESPALDO") AS SELECT 
+pi.id_proy_inversion,
+pi.codigo,
+pi.version,
+pi.codigo_entidad,
+pifr.nombre_archivo||' - '||pifr.realizado||' - '||pifr.fecha as archivos_respaldo
+FROM 
+SPDD_BP_PROY_INV_FILE_RESP pifr,
+SPDD_BP_PROYECTO_INVERSION pi
+where pi.id_proy_inversion = pifr.id_proy_inversion
+AND PI.id_ls_estado <> (SELECT V.VALOR FROM SPDD_REGLA_NEGOCIO_LS V WHERE V.LLAVE= 'BP_PROY_INV_ESTADO_ELIMINADO')
+  GRANT SELECT ON "SPDD"."V_EBI_ARCHIVO_RESPALDO_VIABILI" TO "SPDD_ADMIN"
+  GRANT SELECT ON "SPDD"."V_EBI_ARCHIVO_RESPALDO_VIABILI" TO "SPDD_CONSULTA"
+  GRANT DELETE ON "SPDD"."V_EBI_ARCHIVO_RESPALDO_VIABILI" TO "SPDD_ADMIN"
+  GRANT INSERT ON "SPDD"."V_EBI_ARCHIVO_RESPALDO_VIABILI" TO "SPDD_ADMIN"
+  GRANT UPDATE ON "SPDD"."V_EBI_ARCHIVO_RESPALDO_VIABILI" TO "SPDD_ADMIN"

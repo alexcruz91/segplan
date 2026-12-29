@@ -1,0 +1,6 @@
+--------------------------------------------------------
+--  DDL for Sequence SEQ_SPDD_POT_ID_POT
+--------------------------------------------------------
+
+   CREATE SEQUENCE  "SPDD"."SEQ_SPDD_POT_ID_POT"  MINVALUE 1 MAXVALUE 9999999999999999999999999999 INCREMENT BY 1 START WITH 3 NOCACHE  NOORDER  NOCYCLE  NOKEEP  NOSCALE  GLOBAL
+  GRANT SELECT ON "SPDD"."SEQ_SPDD_POT_ID_POT" TO "SPDD_CONSULTA"

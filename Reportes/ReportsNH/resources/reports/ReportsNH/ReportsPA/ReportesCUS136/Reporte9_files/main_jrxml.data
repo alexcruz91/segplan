@@ -1,0 +1,501 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.20.0.final using JasperReports Library version 6.4.3  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Reporte9" pageWidth="830" pageHeight="792" whenNoDataType="AllSectionsNoDetail" columnWidth="790" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="5344f57d-5796-469f-a7ff-2692e2c0e681">
+	<property name="ireport.zoom" value="1.502629601803173"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="New Data Adapter "/>
+	<property name="com.jaspersoft.studio.property.dataset.dialog.DatasetDialog.sash.w1" value="598"/>
+	<property name="com.jaspersoft.studio.property.dataset.dialog.DatasetDialog.sash.w2" value="388"/>
+	<property name="ireport.jasperserver.url" value="http://10.5.49.3:8081/jasperserver/"/>
+	<property name="ireport.jasperserver.user" value="jasperadmin"/>
+	<property name="ireport.jasperserver.report.resource" value="/reports/ReportsNH/ReportsPA/ReportesCUS136/Reporte9_files/main_jrxml"/>
+	<property name="ireport.jasperserver.reportUnit" value="/reports/ReportsNH/ReportsPA/ReportesCUS136/Reporte9"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w1" value="234"/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w2" value="755"/>
+	<parameter name="P_LOGO_ALCALDIA" class="java.lang.String"/>
+	<parameter name="VIGENCIA" class="java.lang.Long"/>
+	<parameter name="VERSION" class="java.lang.String"/>
+	<parameter name="P_CODIGO_ENTIDAD" class="java.lang.String"/>
+	<parameter name="ENTIDAD_LOCALIDAD" class="java.lang.String"/>
+	<parameter name="PLAN_DE_DESARROLLO" class="java.lang.String"/>
+	<parameter name="SUB_TEMPLATE0" class="net.sf.jasperreports.engine.JasperReport"/>
+	<parameter name="ID_PROY_INVERSION" class="java.lang.Long">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="ID_PLAN_DE_DESARROLLO" class="java.lang.Long"/>
+	<queryString>
+		<![CDATA[SELECT DISTINCT
+ sbpi.ID_PROY_INVERSION,
+ sbpi.codigo
+ || ' '
+ || sbpi.nombre proyecto,
+ spg.ARGUMENTO
+ FROM SPDD_PARAMETRO_GENERAL spg, SPDD_PA_CRP_ACTIVIDAD_SEG spcas
+ INNER JOIN SPDD_PA_CRP spc ON spc.ID_CRP = spcas.ID_CRP
+ INNER JOIN SPDD_BP_PROYECTO_INVERSION sbpi ON sbpi.CODIGO = spc.CODPROYECTO AND sbpi.CODIGO_ENTIDAD = spc.CODIGO_ENTIDAD
+ INNER JOIN SPDD_PA_ACTIVIDAD_ASOCIADA spaa ON spaa.ID_PA_ACTIVIDAD = spcas.ID_PA_ACTIVIDAD
+ INNER JOIN SPDD_BP_PROY_INV_ACTIVIDAD sbpia ON sbpia.ID_ACTIVIDAD = spaa.ID_ACTIVIDAD
+ INNER JOIN (
+    SELECT SUM(NVL(SEGMAG.COMPROMISO,0)) compromisos, SUM(NVL(SEGMAG.GIRO,0)) giros,SPAA.ID_ACTIVIDAD, SEGMAG.YEAR_FINANCIACION
+    FROM SPDD_PA_ACT_UBI_SEG_MAG SEGMAG
+    INNER JOIN SPDD_PA_ACT_UBICACION PAUB ON SEGMAG.ID_PA_UBICACION = PAUB.ID_PA_UBICACION
+    INNER JOIN SPDD_PA_ACTIVIDAD_ASOCIADA SPAA on PAUB.ID_PA_ACTIVIDAD = SPAA.ID_PA_ACTIVIDAD
+    group by
+    SPAA.ID_ACTIVIDAD, SEGMAG.YEAR_FINANCIACION
+ ) actjoin ON sbpia.ID_ACTIVIDAD = actjoin.ID_ACTIVIDAD AND actjoin.YEAR_FINANCIACION = $P{VIGENCIA}
+ INNER JOIN SPDD_ENTIDAD se ON se.CODIGO_ENTIDAD = sbpi.CODIGO_ENTIDAD
+ WHERE spc.VIGENCIA =$P{VIGENCIA} AND spg.NOMBRE = 'NOMBRE_SISTEMA'
+  AND spaa.ID_LS_ESTADO = (SELECT W.VALOR FROM SPDD_REGLA_NEGOCIO_LS W WHERE W.LLAVE = 'PA_ESTADO_ACTIVIDAD_EJECUCION')
+ AND se.CODIGO_ENTIDAD =$P{P_CODIGO_ENTIDAD}
+ AND sbpi.ID_PLAN_DESARROLLO =$P{ID_PLAN_DE_DESARROLLO}
+ AND sbpi.ACTUALIZADO = 0
+ AND sbpi.VERSION = (SELECT MAX(VERSION) FROM SPDD_BP_PROYECTO_INVERSION WHERE CODIGO = sbpi.CODIGO 
+ AND CODIGO_ENTIDAD = sbpi.CODIGO_ENTIDAD AND ACTUALIZADO = 0 AND sbpi.ID_PLAN_DESARROLLO = ID_PLAN_DESARROLLO)
+AND CASE WHEN $P{ID_PROY_INVERSION} IS NULL THEN 1 WHEN $P{ID_PROY_INVERSION} IS NOT NULL AND sbpi.id_proy_inversion = $P{ID_PROY_INVERSION} THEN 1 ELSE 0 END = 1
+ GROUP BY
+ sbpi.ID_PROY_INVERSION,
+ sbpi.codigo
+ || ' '
+ || sbpi.nombre,
+ sbpia.id_actividad,
+ actjoin.compromisos,
+ actjoin.giros,
+ spg.ARGUMENTO
+ HAVING
+ 	CASE WHEN SUM(NVL(spcas.COMPROMISOS,0)) IS NULL THEN 0 ELSE SUM(NVL(spcas.COMPROMISOS,0)) END <> actjoin.compromisos
+ 	OR CASE WHEN SUM(NVL(spcas.GIROS,0)) IS NULL THEN 0 ELSE SUM(NVL(spcas.GIROS,0)) END <> actjoin.giros]]>
+	</queryString>
+	<field name="ID_PROY_INVERSION" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="ID_PROY_INVERSION"/>
+		<property name="com.jaspersoft.studio.field.label" value="ID_PROY_INVERSION"/>
+	</field>
+	<field name="PROYECTO" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="PROYECTO"/>
+		<property name="com.jaspersoft.studio.field.label" value="PROYECTO"/>
+	</field>
+	<field name="ARGUMENTO" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="ARGUMENTO"/>
+		<property name="com.jaspersoft.studio.field.label" value="ARGUMENTO"/>
+	</field>
+	<group name="Sección 2">
+		<groupExpression><![CDATA[]]></groupExpression>
+	</group>
+	<group name="test">
+		<groupExpression><![CDATA[]]></groupExpression>
+	</group>
+	<group name="G_ID_PROYECTO" isReprintHeaderOnEachPage="true">
+		<groupHeader>
+			<band height="32">
+				<staticText>
+					<reportElement mode="Transparent" x="0" y="0" width="150" height="32" forecolor="#000000" backcolor="#DEEBF7" uuid="4b4ff853-29fa-41f1-9e65-27275106bba4"/>
+					<box leftPadding="5">
+						<pen lineWidth="0.5" lineColor="#4494CD"/>
+						<topPen lineWidth="0.5" lineColor="#4494CD"/>
+						<leftPen lineWidth="0.5" lineColor="#4494CD"/>
+						<bottomPen lineWidth="0.5" lineColor="#4494CD"/>
+						<rightPen lineWidth="0.5" lineColor="#4494CD"/>
+					</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font size="8" isBold="false"/>
+					</textElement>
+					<text><![CDATA[Código Proyecto - Nombre del proyecto]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Transparent" x="150" y="0" width="90" height="32" forecolor="#000000" backcolor="#DEEBF7" uuid="09ac4667-052e-4861-98c5-5ba4c6eedbe8"/>
+					<box leftPadding="5">
+						<pen lineWidth="0.5" lineColor="#4494CD"/>
+						<topPen lineWidth="0.5" lineColor="#4494CD"/>
+						<leftPen lineWidth="0.5" lineColor="#4494CD"/>
+						<bottomPen lineWidth="0.5" lineColor="#4494CD"/>
+						<rightPen lineWidth="0.5" lineColor="#4494CD"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="8" isBold="false"/>
+					</textElement>
+					<text><![CDATA[Compromisos por actividad]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Transparent" x="240" y="0" width="110" height="32" forecolor="#000000" backcolor="#DEEBF7" uuid="45c659ff-c15f-46b8-831a-6a0033705ad5"/>
+					<box leftPadding="5">
+						<pen lineWidth="0.5" lineColor="#4494CD"/>
+						<topPen lineWidth="0.5" lineColor="#4494CD"/>
+						<leftPen lineWidth="0.5" lineColor="#4494CD"/>
+						<bottomPen lineWidth="0.5" lineColor="#4494CD"/>
+						<rightPen lineWidth="0.5" lineColor="#4494CD"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="8" isBold="false"/>
+					</textElement>
+					<text><![CDATA[Giros por actividad]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Transparent" x="350" y="0" width="109" height="32" forecolor="#000000" backcolor="#DEEBF7" uuid="d5a89a5a-69cf-4d14-9009-a2357726f76d"/>
+					<box leftPadding="5">
+						<pen lineWidth="0.5" lineColor="#4494CD"/>
+						<topPen lineWidth="0.5" lineColor="#4494CD"/>
+						<leftPen lineWidth="0.5" lineColor="#4494CD"/>
+						<bottomPen lineWidth="0.5" lineColor="#4494CD"/>
+						<rightPen lineWidth="0.5" lineColor="#4494CD"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="8" isBold="false"/>
+					</textElement>
+					<text><![CDATA[Sumatoria compromisos de las ubicaciones por actividad]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Transparent" x="459" y="0" width="111" height="32" forecolor="#000000" backcolor="#DEEBF7" uuid="cf82e468-c10d-46e2-a44b-5218486294be"/>
+					<box leftPadding="5">
+						<pen lineWidth="0.5" lineColor="#4494CD"/>
+						<topPen lineWidth="0.5" lineColor="#4494CD"/>
+						<leftPen lineWidth="0.5" lineColor="#4494CD"/>
+						<bottomPen lineWidth="0.5" lineColor="#4494CD"/>
+						<rightPen lineWidth="0.5" lineColor="#4494CD"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="8" isBold="false"/>
+					</textElement>
+					<text><![CDATA[Sumatoria giros de las ubicaciones por actividad]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Transparent" x="570" y="0" width="110" height="32" forecolor="#000000" backcolor="#DEEBF7" uuid="15632d50-aa24-44ba-8939-25553d7cbde6"/>
+					<box leftPadding="5">
+						<pen lineWidth="0.5" lineColor="#4494CD"/>
+						<topPen lineWidth="0.5" lineColor="#4494CD"/>
+						<leftPen lineWidth="0.5" lineColor="#4494CD"/>
+						<bottomPen lineWidth="0.5" lineColor="#4494CD"/>
+						<rightPen lineWidth="0.5" lineColor="#4494CD"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="8" isBold="false"/>
+					</textElement>
+					<text><![CDATA[Diferencia compromisos]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Transparent" x="680" y="0" width="110" height="32" forecolor="#000000" backcolor="#DEEBF7" uuid="95ed0117-88ad-4ab6-a12d-c9575bb35082"/>
+					<box leftPadding="5">
+						<pen lineWidth="0.5" lineColor="#4494CD"/>
+						<topPen lineWidth="0.5" lineColor="#4494CD"/>
+						<leftPen lineWidth="0.5" lineColor="#4494CD"/>
+						<bottomPen lineWidth="0.5" lineColor="#4494CD"/>
+						<rightPen lineWidth="0.5" lineColor="#4494CD"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="8" isBold="false"/>
+					</textElement>
+					<text><![CDATA[Diferencia giros]]></text>
+				</staticText>
+			</band>
+		</groupHeader>
+	</group>
+	<group name="G_ID_ACTIVIDAD"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<pageHeader>
+		<band height="212">
+			<staticText>
+				<reportElement x="194" y="10" width="456" height="26" forecolor="#666666" uuid="18d0dac8-d5db-4e6b-94de-ef34daac861e"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[ALCALDÍA MAYOR DE BOGOTÁ DISTRITO CAPITAL]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="194" y="35" width="456" height="19" forecolor="#666666" uuid="3265ab8e-bb6f-4aac-b000-e776a0192c19"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[INCONSISTENCIAS PLAN DE ACCIÓN - SEGUIMIENTO CRPS]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="180" y="54" width="540" height="57" forecolor="#666666" uuid="fa9d780e-7bd0-40ba-8cdc-942ca90698d9"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[5. Inconsistencia : La sumatoria de los recursos de seguimiento de las ubicaciones asociadas a la actividad son superiores o inferiores al total de los recursos de la actividad que fueron asociados a través de Crps. Esto solo para el caso de Alcaldías Locales. ]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement x="198" y="110" width="522" height="20" uuid="1d744fc8-e9eb-4ba4-86e4-968de3578809"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{PLAN_DE_DESARROLLO}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="198" y="130" width="522" height="20" uuid="da5f8f13-4791-45af-97c8-77aba5951e84"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{P_CODIGO_ENTIDAD}.concat(" - ").concat($P{ENTIDAD_LOCALIDAD})]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement mode="Opaque" x="20" y="150" width="168" height="20" forecolor="#4494CD" uuid="96722f63-1356-4973-8416-4088bacf2981"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[VIGENCIA:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="20" y="130" width="168" height="20" forecolor="#4494CD" uuid="34d5ea46-f07c-46e5-982d-ba9f3c508a66"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[ENTIDAD/LOCALIDAD:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="20" y="110" width="168" height="20" forecolor="#4494CD" uuid="d8f20d52-760c-4317-844d-e13d237d19d3"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[PLAN DE DESARROLLO:]]></text>
+			</staticText>
+			<textField pattern="" isBlankWhenNull="true">
+				<reportElement mode="Transparent" x="198" y="150" width="522" height="20" forecolor="#000000" backcolor="#FFFFFF" uuid="451dc8ab-e581-4d11-9041-1fd9a54cfed3"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle" rotation="None" markup="none">
+					<font fontName="SansSerif" size="8" isBold="false" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfEncoding="Cp1252" isPdfEmbedded="false"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{VIGENCIA}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement mode="Opaque" x="20" y="170" width="168" height="20" forecolor="#4494CD" uuid="9a4bb2fd-7bc3-4574-965f-c307d379a044"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[VERSIÓN:]]></text>
+			</staticText>
+			<textField>
+				<reportElement mode="Transparent" x="198" y="170" width="522" height="20" forecolor="#000000" backcolor="#FFFFFF" uuid="43011cfc-fbf2-48b7-bb41-cbc3c2d83d27"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle" rotation="None" markup="none">
+					<font fontName="SansSerif" size="8" isBold="false" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfEncoding="Cp1252" isPdfEmbedded="false"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{VERSION}]]></textFieldExpression>
+			</textField>
+			<image scaleImage="FillFrame" isUsingCache="false">
+				<reportElement x="10" y="10" width="154" height="79" uuid="624aa557-4716-43c2-ad85-ed673c3a8191"/>
+				<imageExpression><![CDATA[$P{P_LOGO_ALCALDIA}]]></imageExpression>
+			</image>
+		</band>
+	</pageHeader>
+	<detail>
+		<band height="40">
+			<textField>
+				<reportElement mode="Opaque" x="0" y="0" width="150" height="20" forecolor="#000000" backcolor="#DEEBF7" uuid="6b30a86f-ea7d-4324-a169-a7242e360266"/>
+				<box>
+					<pen lineColor="#4494CD"/>
+					<topPen lineWidth="0.5" lineColor="#4494CD"/>
+					<leftPen lineWidth="0.5" lineColor="#4494CD"/>
+					<bottomPen lineWidth="0.5" lineColor="#4494CD"/>
+					<rightPen lineWidth="0.5" lineColor="#4494CD"/>
+				</box>
+				<textElement textAlignment="Justified" verticalAlignment="Middle" rotation="None" markup="none">
+					<font fontName="SansSerif" size="8" isBold="false" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfEncoding="Cp1252" isPdfEmbedded="false"/>
+					<paragraph lineSpacing="Single" leftIndent="5" rightIndent="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{PROYECTO}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement mode="Transparent" x="150" y="0" width="90" height="20" forecolor="#000000" backcolor="#DEEBF7" uuid="a8989386-8471-4b76-9ce2-f4d39d42bd49"/>
+				<box leftPadding="5">
+					<pen lineWidth="0.5" lineColor="#4494CD"/>
+					<topPen lineWidth="0.5" lineColor="#4494CD"/>
+					<leftPen lineWidth="0.5" lineColor="#4494CD"/>
+					<bottomPen lineWidth="0.5" lineColor="#4494CD"/>
+					<rightPen lineWidth="0.5" lineColor="#4494CD"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8" isBold="false"/>
+				</textElement>
+				<text><![CDATA[]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Transparent" x="240" y="0" width="110" height="20" forecolor="#000000" backcolor="#DEEBF7" uuid="04d32e70-81a1-4da8-a0e1-26799732f782"/>
+				<box leftPadding="5">
+					<pen lineWidth="0.5" lineColor="#4494CD"/>
+					<topPen lineWidth="0.5" lineColor="#4494CD"/>
+					<leftPen lineWidth="0.5" lineColor="#4494CD"/>
+					<bottomPen lineWidth="0.5" lineColor="#4494CD"/>
+					<rightPen lineWidth="0.5" lineColor="#4494CD"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8" isBold="false"/>
+				</textElement>
+				<text><![CDATA[]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Transparent" x="350" y="0" width="109" height="20" forecolor="#000000" backcolor="#DEEBF7" uuid="cdfd0dd5-6310-4f79-9987-bc6a5748063d"/>
+				<box leftPadding="5">
+					<pen lineWidth="0.5" lineColor="#4494CD"/>
+					<topPen lineWidth="0.5" lineColor="#4494CD"/>
+					<leftPen lineWidth="0.5" lineColor="#4494CD"/>
+					<bottomPen lineWidth="0.5" lineColor="#4494CD"/>
+					<rightPen lineWidth="0.5" lineColor="#4494CD"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8" isBold="false"/>
+				</textElement>
+				<text><![CDATA[]]></text>
+			</staticText>
+			<subreport>
+				<reportElement x="0" y="20" width="790" height="20" uuid="60aefb86-6ec5-4470-9a9e-6e3131bf5e28"/>
+				<subreportParameter name="ID_PROY_INVERSION">
+					<subreportParameterExpression><![CDATA[$F{ID_PROY_INVERSION}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="VIGENCIA">
+					<subreportParameterExpression><![CDATA[$P{VIGENCIA}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SUB_TEMPLATE0}]]></subreportExpression>
+			</subreport>
+			<staticText>
+				<reportElement mode="Transparent" x="459" y="0" width="111" height="20" forecolor="#000000" backcolor="#DEEBF7" uuid="8a41d58f-a33d-45db-bed7-ff905e2c6aea"/>
+				<box leftPadding="5">
+					<pen lineWidth="0.5" lineColor="#4494CD"/>
+					<topPen lineWidth="0.5" lineColor="#4494CD"/>
+					<leftPen lineWidth="0.5" lineColor="#4494CD"/>
+					<bottomPen lineWidth="0.5" lineColor="#4494CD"/>
+					<rightPen lineWidth="0.5" lineColor="#4494CD"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8" isBold="false"/>
+				</textElement>
+				<text><![CDATA[]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Transparent" x="570" y="0" width="110" height="20" forecolor="#000000" backcolor="#DEEBF7" uuid="384fb0a6-0100-431e-a585-18a70cc642fd"/>
+				<box leftPadding="5">
+					<pen lineWidth="0.5" lineColor="#4494CD"/>
+					<topPen lineWidth="0.5" lineColor="#4494CD"/>
+					<leftPen lineWidth="0.5" lineColor="#4494CD"/>
+					<bottomPen lineWidth="0.5" lineColor="#4494CD"/>
+					<rightPen lineWidth="0.5" lineColor="#4494CD"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8" isBold="false"/>
+				</textElement>
+				<text><![CDATA[]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Transparent" x="680" y="0" width="110" height="20" forecolor="#000000" backcolor="#DEEBF7" uuid="7cea30c3-78ac-42a4-9290-f4338474d871"/>
+				<box leftPadding="5">
+					<pen lineWidth="0.5" lineColor="#4494CD"/>
+					<topPen lineWidth="0.5" lineColor="#4494CD"/>
+					<leftPen lineWidth="0.5" lineColor="#4494CD"/>
+					<bottomPen lineWidth="0.5" lineColor="#4494CD"/>
+					<rightPen lineWidth="0.5" lineColor="#4494CD"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8" isBold="false"/>
+				</textElement>
+				<text><![CDATA[]]></text>
+			</staticText>
+		</band>
+	</detail>
+	<pageFooter>
+		<band height="51">
+			<line>
+				<reportElement x="16" y="0" width="758" height="3" uuid="a7c6fc4f-397f-4cae-bbb2-70050eb2ebe8"/>
+				<graphicElement>
+					<pen lineWidth="0.75"/>
+				</graphicElement>
+			</line>
+			<staticText>
+				<reportElement mode="Opaque" x="18" y="29" width="303" height="12" backcolor="#FFFFFF" uuid="9eef72e8-cb0b-481a-9f12-41daec652ade"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[ ]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="18" y="7" width="303" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="a816304d-8f4c-4c28-8e7d-e3ee681c600d">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box leftPadding="2"/>
+				<textElement verticalAlignment="Middle">
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[Secretaria Distrital de Planeación / Subsecretaría de Planeación de la Inversión]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="530" y="29" width="244" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="cccd1d75-0456-47cb-8818-3cc350a743d8"/>
+				<box rightPadding="2"/>
+				<textElement verticalAlignment="Middle">
+					<font size="6"/>
+					<paragraph leftIndent="5"/>
+				</textElement>
+				<text><![CDATA[12/07/2021]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="530" y="18" width="244" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="36c2a25e-7797-4689-945f-983fcb2cbf97"/>
+				<box rightPadding="2"/>
+				<textElement verticalAlignment="Middle">
+					<font size="6"/>
+					<paragraph leftIndent="5"/>
+				</textElement>
+				<text><![CDATA[Inconsistencia/Alerta Seguimiento 9]]></text>
+			</staticText>
+			<textField pattern="E d MMM yyyy HH:mm::ss">
+				<reportElement mode="Opaque" x="530" y="7" width="149" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="2dd9c37f-356a-4192-ac84-92b727eef686">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement verticalAlignment="Middle">
+					<font size="6"/>
+					<paragraph leftIndent="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[(new java.text.SimpleDateFormat("EEEEE dd MMMMM yyyy hh:mm aaa",new Locale("es", "ES"))).format(new Date())]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement mode="Opaque" x="321" y="7" width="209" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="0da24ee2-1b36-4a44-acad-51784b5c5e83"/>
+				<textElement verticalAlignment="Middle">
+					<font size="6"/>
+					<paragraph leftIndent="5"/>
+				</textElement>
+				<text><![CDATA[Fecha de Impresión:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="321" y="18" width="209" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="ad1f0658-2f55-49dc-9d63-ae12f9ff912c"/>
+				<textElement verticalAlignment="Middle">
+					<font size="6"/>
+					<paragraph leftIndent="5"/>
+				</textElement>
+				<text><![CDATA[Código del Reporte:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="321" y="29" width="209" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="617b4198-5e0e-485a-9fa6-90f31739e3c2"/>
+				<textElement verticalAlignment="Middle">
+					<font size="6"/>
+					<paragraph leftIndent="5"/>
+				</textElement>
+				<text><![CDATA[Fecha de la versión del diseño:]]></text>
+			</staticText>
+			<textField>
+				<reportElement mode="Opaque" x="677" y="7" width="80" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="b7c2feb6-0e77-44a2-80c8-db6812c09c20">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="6"/>
+				</textElement>
+				<textFieldExpression><![CDATA[" Página "+$V{PAGE_NUMBER}+" de "]]></textFieldExpression>
+			</textField>
+			<textField evaluationTime="Report" pattern="dd/MM/yyyy HH.mm.ss" isBlankWhenNull="false">
+				<reportElement mode="Opaque" x="757" y="7" width="17" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="2f2ac892-e6ee-45bb-a695-df63eb743acf"/>
+				<textElement verticalAlignment="Middle" rotation="None" markup="none">
+					<font fontName="SansSerif" size="6" isBold="false" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfEncoding="Cp1252" isPdfEmbedded="false"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA[" " + $V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement mode="Opaque" x="18" y="19" width="303" height="11" forecolor="#000000" backcolor="#FFFFFF" uuid="cf7457ee-de6a-4d4f-87b3-82513ddfe283"/>
+				<box leftPadding="2"/>
+				<textElement verticalAlignment="Middle">
+					<font size="6"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{ARGUMENTO}==null?"SEGPLAN":$F{ARGUMENTO}]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageFooter>
+</jasperReport>

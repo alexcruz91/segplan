@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:include="/header :: headFragment">
+<meta charset="UTF-8">
+<title id="pageTitle">Ponderación del PDL</title>
+</head>
+<link rel="stylesheet" type="text/css"
+	th:href="@{/css/afs/archivo-plano.css}">
+<link th:href="@{/css/modal/select2.css}" rel="stylesheet">
+<link rel="stylesheet" type="text/css"
+	th:href="@{/css/ip/reportesip.css}">
+<script
+    src="js/ext/select2.min.js"></script>
+
+<body>
+	<header th:replace="/home:: header"></header>
+	<nav aria-label="breadcrumb">
+		<ul class="breadcrumb" id="migas">
+			<li class="breadcrumb-item"><em class="fa fa-home">&nbsp;&nbsp;|&nbsp;&nbsp;</em><a>Instrumentos
+					de Planeación</a></li>
+			<li class="breadcrumb-item" aria-current="page">Reportes</li>
+			<li class="breadcrumb-item active" aria-current="page" id="act">Ponderación del PDL
+</li>
+		</ul>
+	</nav>
+	<div class="mt-2">	</div>
+    <div class="form-container3">
+        <div class="abs-center" style="font-size:25px">
+            <span>Ponderación del PDL</span><br>
+                 <div class="hr-1"></div>
+        </div>
+   		<br>
+        <br>
+			<div class="row mt-3">
+				<div class="col-sm-4">
+					<div class="texto-archivo-plano mt-2 input-2">
+						<label>PDL: <b style="color: black">*</b></label>
+					</div>
+					 <select id="select_pdl_reporte" style="width: 100% !important;" 
+                 	   class="form-control js-example-basic-single" >
+                        <option value="">Seleccione una opción</option>
+                    </select>
+				</div>
+			</div>
+		<br>
+		<div class="row containerButonReporteIP">
+			<div class="col-sm-12 ">
+				<button class="btnReporteIP mt-1" onclick="generarReportePonderacion(0)">PDF</button>
+				<button class="btnReporteIP mt-1" onclick="generarReportePonderacion(1)">Excel</button>
+				<button class="btnReporteIP mt-1" onclick="generarReportePonderacion(2)">Archivo Plano</button>
+			</div>
+		</div>
+	</div>
+		<br> <br>
+	<br>
+	<br>
+	<footer th:replace="/home:: footer"></footer>
+</body>
+<script th:inline="javascript">
+	//variables
+	let idPdl = null;
+	$(document).ready(function() {
+
+		// diseño para el select 2
+		$.fn.modal.Constructor.prototype._enforceFocus = function() {
+		};
+		$('.js-example-basic-single').select2({
+			language : {
+
+				noResults : function() {
+
+					return "No hay resultado";
+				},
+				searching : function() {
+
+					return "Buscando..";
+				}
+			}
+
+		});
+		////////////////////////////
+
+		//Data del model//
+			/*<![CDATA[*/
+			let pdls = /*[[${pdls}]]*/;
+			/*]]>*/
+		///////////////////////////
+
+		// METODOS //
+		llenarOpcionesSelectPDL(pdls);
+		seleccionarPDL();
+		///////////////////////////
+	});
+//Metodo que contiene la accion de seleccionar PDL
+function seleccionarPDL(){
+	$("#select_pdl_reporte").on('change', function(){
+		idPdl = $(this).val();
+	});
+
+}
+// metodo que genera el reporte dependiendo el tipo
+// 0 -- PDF
+// 1 -- Excel
+// 2 -- Archivo plano
+function generarReportePonderacion(tipo){
+	let typeDocument ="";
+	
+	switch (tipo) {
+    case 0:
+		typeDocument="application/pdf";
+        break;
+    case 1:
+		typeDocument="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,";
+        break;
+    default:
+		typeDocument="text/plain;charset=utf-8,";
+}
+	if(idPdl == null || idPdl == undefined || idPdl == ""){
+		$('#select_pdl_reporte').next().find('.select2-selection').addClass('requerido');
+		Swal.fire({
+    		title: '¡Información!',
+    		text:  'Dede seleccionar un PDL(Plan de desarrollo local) primero',
+    		confirmButtonText: 'Aceptar',
+    		allowOutsideClick: () => false
+    	 });
+	}else{
+		$('#select_pdl_reporte').next().find('.select2-selection').removeClass('requerido');
+		
+		$.ajax({
+			type: "GET",
+			url: "/Segplan/generar_reporte_ponderacion_del_pdl/" +idPdl+ "/" +tipo,
+			beforeSend: function () {
+	                Swal.fire({
+	                    title: 'Cargando...',
+	                    position: 'top',
+	                    allowOutsideClick: () => !Swal.isLoading(),
+	                    onBeforeOpen: () => {
+	                        Swal.showLoading();
+	                    }
+	                });
+	            },
+			success: function (response) {
+				Swal.close();
+				if(response.reporteEnBytes == null && response.reporteEnBytes == undefined){
+					Swal.fire({
+					        title: '¡Información!',
+					        text: response.mensajeRespuesta,
+					        confirmButtonText: 'Aceptar',
+					        allowOutsideClick: () => false
+					    });
+
+				}else{
+                var arrrayBuffer = base64ToArrayBuffer(response.reporteEnBytes); //data is the base64 encoded string
+				function base64ToArrayBuffer(base64) {
+					var binaryString = window.atob(base64);
+					var binaryLen = binaryString.length;
+					var bytes = new Uint8Array(binaryLen);
+					for (var i = 0; i < binaryLen; i++) {
+						var ascii = binaryString.charCodeAt(i);
+						bytes[i] = ascii;
+					}
+					return bytes;
+				}
+				var blob = new Blob([arrrayBuffer], { type: typeDocument });
+				var link=document.createElement('a');
+				link.href = window.URL.createObjectURL(blob);
+				link.download=response.nombrePlantilla;
+				link.click();
+			}
+			},
+		});
+
+	}
+}
+// metodo que permite llenar el select de pdl con los pdls que lleguen
+// en el parametro pdls
+function llenarOpcionesSelectPDL(pdls){
+	$("#select_pdl_reporte").empty();
+	let newOption = new Option("Seleccione una opción", "", false, false);
+	$('#select_pdl_reporte').append(newOption);
+	pdls.forEach(pdl => {
+		let data = {
+				id: pdl.idPlanLocal,
+				text: pdl.nombrePlan
+			}
+			let newOption = new Option(data.text, data.id, false, false);
+			$('#select_pdl_reporte').append(newOption);
+	});
+}
+
+</script>
+
+</html>

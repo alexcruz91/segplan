@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+</head>
+<div class="form-group">
+    <div class="texto">
+        <label for="periodo">Meta de resultado : * </label>
+    </div>
+    <select id="select_meta_de_resultado_formulacion_estructura_pdd_tab_epd" style="width: 100%;" name=""
+        class="form-control">
+        <option value="">Seleccione una opción</option>
+    </select>
+</div>
+<div class="form-group">
+    <div class="texto">
+        <label for="periodo">Línea base indicador meta de resultado</label>
+    </div>
+    <input type="text" id="lineaBaseIndicadorMetaResultadoTabEpd"
+        class="form-control input_aux_style_programacion_meta_producto" disabled>
+</div>
+
+<div class="form-group">
+    <div class="texto">
+        <label for="periodo">Meta de producto</label>
+    </div>
+
+    <div class="table-responsive" id="">
+        <table class="table-striped dtabla-hover-aux-tablas-dtabla" id="tablaMetaProductoTabEpd" style="width: 175%">
+            <thead>
+                <tr>
+                    <th class="color-head" style="width: 50%;">Meta de producto<br></th>
+                    <th class="color-head text-nowrap" style="width: 50%;">Línea base meta de producto<br></th>
+                </tr>
+            </thead>
+            <tbody>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="texto">
+    <label for="periodo">Asociar estructura PDD a meta de resultado</label>
+</div>
+<input type="hidden" id="idPlanDesarrollo" name="idPlanDesarrollo" th:value="${pddDTO.idPlanDesarrollo}">
+<button id="btnAsociarEstructuraPddModal" class="boton-agregar mb-2" type="button" data-toggle="modal"
+        th:disabled="${planSeleccionado.version.equals('3') && esCoordinadorFormulacion != 1 ? 'true' : 'false'}"
+    onclick="abrirAsociarEstructuraPddAMetaResultado2()" style='width: 95px;'
+    data-target="#asociarEditarAsociacionEstructuraPddModalFormulacionEstructuraPdd">
+    <img src="css/img/icono-agregar.png" class="agregar" alt="Icono agregar"> Asociar
+</button>
+
+<div class="table-responsive">
+    <table class="table-striped" id="tablaAsociacionEstructuraPddAMetaResultado" style="width: 100%">
+        <thead>
+            <tr>
+                <th class="color-head"><span>Nivel</span>
+                    <button onclick="abrirEditarEstructuraPddAMetaResultado2()" id="btnAsociarEditarEstructuraPddModal"
+                            th:disabled="${planSeleccionado.version.equals('3') && esCoordinadorFormulacion != 1 ? 'true' : 'false'}"
+                        style="margin-left: 70%;
+						 background-color: transparent; border: none;" class="btnAction">
+                        <img style="width: 100%; margin: 0;" src="css/img/icono-1-azul.png" class="editar">
+                    </button></th>
+            </tr>
+        </thead>
+        <tbody id="bodyTablaAsociacionEstructuraPddAMetaResultado">
+	
+        </tbody>
+    </table>
+</div>
+
+<div class="d-flex justify-content-end">
+    <button id="boton_seguir_tab_estructura_plan_desarrollo_tabs_estructura" class="boton-regresar mt-3" type="button"
+        data-toggle="modal" data-target="">
+        <img src="css/img/continuar-over.png" class="volver" alt="Icono agregar">&nbsp;&nbsp;Seguir
+    </button>
+</div>
+
+<script th:inline="javascript">
+    let metasResultado2;
+    let asociaciones;
+    let metaResultadoElegido;
+    let puntoQuiebreEstructura;
+    let sinEstructura = false;
+    $(document).ready(function () {
+
+        listarMetasDeProductoPorIdMetaResultadoEstructura(-1);
+
+
+        $("#boton_seguir_tab_estructura_plan_desarrollo_tabs_estructura").click(function (e) {
+        	
+            if (estadoPlan != idLsEstadoFo) {
+                Swal.fire({
+                    title: '¡Información!',
+                    text: 'El programa de gobierno se encuentra inactivo',
+                    confirmButtonText: 'Aceptar',
+                    allowOutsideClick: () => false
+                });
+
+            }else if(idProblematica2!==""){
+    			
+                var data = $(this).serialize();
+    	        var promesa = $.ajax({
+    	           type: 'GET',
+    	           url: '/Segplan/'+'validarTab1/'+idProblematica2, 
+    	           data: data,
+    	           beforeSend: function () {
+    	         		Swal.fire({
+    	             	title: 'Cargando...',
+    	             	position: 'top',
+    	             	allowOutsideClick: () => !Swal.isLoading(),
+    	             	onBeforeOpen: () => {
+    	                 Swal.showLoading();
+    	             }
+    	         });
+    	           },
+    	            });
+    	        $.when(promesa).done(function(datos) {
+    				Swal.close();
+    				if(datos.codigoRespuesta == 400){
+    					 Swal.fire({
+    					        title:"¡Información!",
+    						    html: datos.msgRespuesta,
+    					        confirmButtonText: 'Aceptar',
+    					        allowOutsideClick: () => false
+    				       })
+    				}else{
+    					$('#tab001').removeClass('is-active');
+    		  	        $('#tab002').addClass('is-active');
+    		            $('#tab01').hide();
+    		            $('#tab02').show();	
+    				}
+    			})
+    		}else{
+    			Swal.fire({
+    		        title:"¡Información!",
+    			    text: "Debe seleccionar una problemática",
+    		        confirmButtonText: 'Aceptar',
+    		        allowOutsideClick: () => false
+    	       })
+    		}
+    		
+
+        });
+        document.getElementById("btnAsociarEstructuraPddModal").disabled = true;
+        document.getElementById("btnAsociarEditarEstructuraPddModal").disabled = true;
+
+        $('#select_meta_de_resultado_formulacion_estructura_pdd_tab_epd').on('change', function () {
+            if(planSeleccionado.version == "3" && esCoordinadorFormulacion != 1){
+                document.getElementById("btnAsociarEstructuraPddModal").disabled = false;
+                document.getElementById("btnAsociarEditarEstructuraPddModal").disabled = false;
+            }else{
+                document.getElementById("btnAsociarEstructuraPddModal").disabled = false;
+                document.getElementById("btnAsociarEditarEstructuraPddModal").disabled = false;
+            }
+            var valor = $(this).val();
+            document.getElementById("idMmetaResultadoAsociarEstructuraPdd").value = valor;
+            var aux;
+            for (let i = 0; i < metasResultado.length; i++) {
+                if (metasResultado[i].idMetaResultado == valor) {
+                    let valorLineaBaseProbInd = metasResultado[i].lineaBaseProbInd==null?'':metasResultado[i].lineaBaseProbInd.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+                    if (metasResultado[i].desIndicadorLineaBaseMetaResultado != "null") {
+                        if(metasResultado[i].lineaBaseProbInd != "null"){
+                            document.getElementById("lineaBaseIndicadorMetaResultadoTabEpd").value = metasResultado[i].nombreIndicadorProb + " - " + valorLineaBaseProbInd
+                        }else{
+                            document.getElementById("lineaBaseIndicadorMetaResultadoTabEpd").value = metasResultado[i].nombreIndicadorProb + " - Sin datos" ;
+                        }
+                    } else {
+                        document.getElementById("lineaBaseIndicadorMetaResultadoTabEpd").value = metasResultado[i].nombreIndicadorProb + " - " + valorLineaBaseProbInd
+                    }
+
+                    aux = metasResultado[i].idMetaResultado;
+                    let cadena = metasResultado[i].nombreVerbo +', '+ metasResultado[i].magnitudString+', '+ metasResultado[i].nombreUnidadMedida+', '+metasResultado[i].complemento;
+                    metaResultadoElegido = cadena;
+                }
+            }
+            
+            if (valor == "") {
+                $('#bodyTablaAsociacionEstructuraPddAMetaResultado').empty();
+                document.getElementById("btnAsociarEstructuraPddModal").disabled = true;
+                document.getElementById("btnAsociarEditarEstructuraPddModal").disabled = true;
+                document.getElementById("lineaBaseIndicadorMetaResultadoTabEpd").value = "";
+                listarMetasDeProductoPorIdMetaResultadoEstructura(-1);
+                
+            } else {
+            	
+                listarMetasDeProductoPorIdMetaResultadoEstructura(valor);
+                listarAsociacionesEstructuraPddAMetaResultado(aux);
+            }
+        });
+
+    });
+
+
+    function listarMetasDeProductoPorIdMetaResultadoEstructura(idMetaResultado) {
+        	 $('#tablaMetaProductoTabEpd').DataTable().clear().destroy();
+        	 let promise = $.ajax({
+                 type: "GET",
+                 url: "/Segplan/consultar-metas-de-producto-por-id-meta-resultado/" + idMetaResultado,
+                 data: "data",
+                 success: function (response) {
+                    var contenido = "";
+                	 for (let i = 0; i < response.lstObjectsDTO.length; i++) {
+                         contenido += '<tr>';
+                         contenido += '<td style="width: 70%">' + response.lstObjectsDTO[i].datosConcatenados.replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '</td>';
+                         contenido += '<td style="width: 30%" class = "derechaPresupuesto">' + formatBigDecimalBigJsV2(response.lstObjectsDTO[i].totalMagnitudIndicador.toString()).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '</td>';
+                         contenido += '</tr>';
+                     }
+                     $('#tablaMetaProductoTabEpd').attr("Style","width: 175%");
+                     $('#tablaMetaProductoTabEpd').append(contenido);
+                 }
+             });
+
+             $.when(promise).done(function (datos) {
+            	 $('#tablaMetaProductoTabEpd' + ' thead th').each(function () {
+                     var title_1 = $(this).text();
+
+                     if (title_1 !== "Acciones" && title_1 !== "Acción") {
+                         $(this).html('<div class="form-group" id="centrado2">' + '<label for="th" class="blanco">' + title_1 + '</label>' + '<div class="centrado">' + '<input class="form-control filter" id="nombre1" type="text" style="width: 80%;"  placeholder="&#xf0b0; Filtrar ' + title_1 + '" />' + '</div>' + '</div>');
+                     }
+                 });
+
+                 var tablaLinea = $('#tablaMetaProductoTabEpd').DataTable({
+                     "orderCellsTop": true,
+                     "order": [0, 'desc'],
+                     "processing": true,
+                     "destroy": true,
+                     "ordering": true,
+                     "language": {
+                         "info": '<div class="formato">_END_ de _TOTAL_ registros</div>',
+                         "infoEmpty": '<div class="formato">0 de 0.</div>',
+                         "infoFiltered": "(filtrados de un total de _MAX_ registros)",
+                         "zeroRecords": "No se han encontrado coincidencias.",
+                         "responsive": true,
+                         "paginate": {
+                             "first": '<img src="css/img/icono-flecha-doble-izquierda.png" class="flecha-paginador">',
+                             "last": '<img src="css/img/icono-flecha-doble-derecha.png" class="flecha-paginador">',
+                             "next": '<img src="css/img/icono-flecha-derecha.png" class="flecha-paginador">',
+                             "previous": '<img src="css/img/icono-flecha-izquierda.png" class="flecha-paginador">'
+                         },
+                         "lengthMenu": "_MENU_",
+                     }, "lengthMenu": [ [ 5, 10, 25, 50, -1 ],
+                     [ 5, 10, 25, 50, "Todos" ] ],
+                     "pageLength": 5,
+                     "pagingType": "full_numbers",
+                     "dom": "<'row'<'col-sm-5 col-md-7'>>" +
+                         "<'row'<'col-sm-8 col-md-7'tr>>" +
+                         "<'row'<'col-sm-8 col-md-6'><'col-sm-2 col-md-1'l><'col-sm-1 col-md-2'i><'col-sm-1 col-md-3'p>>",
+
+                 });
+                 $('div.dataTables_length select').addClass("formato-2");
+                 tablaLinea.columns().every(function () {
+                     var that = this;
+                     $('input', this.header()).on('keyup change clear', function () {
+                         if (that.search() !== this.value) {
+                             that
+                                 .search(this.value)
+                                 .draw();
+                         }
+                     });
+                 });
+                 // xyz("#idTablaMetaProducto tbody", tablaLinea);
+                //  ver("#tablaMetaProductoTabEpd tbody", tablaLinea);
+                 $('.filter').on('click', function (e) {
+                     e.stopPropagation();
+                 });
+             })
+        }
+
+    function listarMetaResultadosPorProblematica2(idProblematica) {
+
+        
+       let promiseMR = $.ajax({
+            type: "GET",
+            url: "/Segplan/consultar-metas-de-resultado/" + idProblematica,
+            beforeSend: function () {
+                Swal.fire({
+                    title: 'Cargando...',
+                    allowOutsideClick: () => !Swal.isLoading(),
+                    onBeforeOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+            },
+            success: function (response) {
+                
+                
+            }
+        });
+        $.when(promiseMR).done(function (response) {
+            Swal.close();
+            
+            var select = document.getElementById("select_meta_de_resultado_formulacion_estructura_pdd_tab_epd");
+            select.innerHTML = '<option value="">Seleccione una opción</option>';
+            metasResultado2 = response.lstObjectsDTO;
+            for (let i = 0; i < response.lstObjectsDTO.length; i++) {
+                let cadena = response.lstObjectsDTO[i].nombreVerbo +', '+ response.lstObjectsDTO[i].magnitudString.replace(/\B(?=(\d{3})+(?!\d))/g, '.')+', '+ response.lstObjectsDTO[i].nombreUnidadMedida+', '+response.lstObjectsDTO[i].complemento;
+                $("#select_meta_de_resultado_formulacion_estructura_pdd_tab_epd").append('<option value="' + response.lstObjectsDTO[i].idMetaResultado + '" >' + cadena + '</option>');
+            }
+        })
+    }
+
+    function listarAsociacionesEstructuraPddAMetaResultado(idMetaResultado) {
+        let contenido;
+        $.ajax({
+            type: "GET",
+            url: "/Segplan/obtener-niveles-estructura-pdd-meta-resultado-aa/" + idMetaResultado,
+            success: function (response) {
+                asociaciones = response;
+
+                var mensajeVacio = "Sin datos";
+                
+              
+
+                if (asociaciones.denominacionPrimerNivel == null) {
+                    if(response.primerNivelDescripcion != null){
+                        contenido += '<tr><td>'+response.primerNivelDescripcion+' : &nbsp;&nbsp;&nbsp;&nbsp;' + mensajeVacio + '</td></tr>';
+                    }else{
+                        contenido += '<tr><td>' + mensajeVacio + ' : &nbsp;&nbsp;&nbsp;&nbsp;' + mensajeVacio + '</td></tr>';
+                    }
+                } else {
+                    if(response.primerNivelDescripcion != null){
+                        contenido += '<tr><td>'+response.primerNivelDescripcion+' : &nbsp;&nbsp;&nbsp;&nbsp;' + asociaciones.denominacionPrimerNivel + '</td></tr>';
+                    }else{
+                        contenido += '<tr><td>' + mensajeVacio + ' : &nbsp;&nbsp;&nbsp;&nbsp;' + asociaciones.denominacionPrimerNivel + '</td></tr>';
+                    }
+                }
+
+                if(response.idAtributoUltimoNivel != response.idAtributoSegundoNivel){
+                    if (asociaciones.denominacionSegundoNivel == null) {
+                        if(response.segundoNivelDescripcion != null){
+                            contenido += '<tr><td>'+response.segundoNivelDescripcion+' : &nbsp;&nbsp;&nbsp;&nbsp;' + mensajeVacio + '</td></tr>';
+                        }else{
+                            contenido += '<tr><td>' + mensajeVacio + ' : &nbsp;&nbsp;&nbsp;&nbsp;' + mensajeVacio + '</td></tr>';
+                        }
+                    } else {
+                        if(response.segundoNivelDescripcion != null){
+                            contenido += '<tr><td>'+response.segundoNivelDescripcion+' : &nbsp;&nbsp;&nbsp;&nbsp;' + asociaciones.denominacionSegundoNivel + '</td></tr>';
+                        }else{
+                            contenido += '<tr><td>' + mensajeVacio + ' : &nbsp;&nbsp;&nbsp;&nbsp;' + asociaciones.denominacionSegundoNivel + '</td></tr>';
+                        }
+
+                    }
+                }
+
+                if (asociaciones.denominacionUltimoNivel == null) {
+                    if(planSeleccionado.version == "3" && esCoordinadorFormulacion != 1){
+                        document.getElementById("btnAsociarEditarEstructuraPddModal").disabled = true;
+                        document.getElementById("btnAsociarEstructuraPddModal").disabled = true;
+                    }else{
+                        document.getElementById("btnAsociarEditarEstructuraPddModal").disabled = true;
+                        document.getElementById("btnAsociarEstructuraPddModal").disabled = false;
+                    }
+
+                    if(response.tercerNivelDescripcion != null){
+                        contenido += '<tr><td>'+response.tercerNivelDescripcion+' : &nbsp;&nbsp;&nbsp;&nbsp; ' + mensajeVacio + '</td></tr>';
+                    }else{
+                        contenido += '<tr><td>' + mensajeVacio + ' : &nbsp;&nbsp;&nbsp;&nbsp; ' + mensajeVacio + '</td></tr>';
+                    }
+                    
+
+                    sinEstructura = false;
+                } else {
+
+                    if(response.tercerNivelDescripcion != null){
+                        contenido += '<tr><td>'+response.tercerNivelDescripcion+' : &nbsp;&nbsp;&nbsp;&nbsp; ' + asociaciones.denominacionUltimoNivel + '</td></tr>';
+                    }else{
+                        contenido += '<tr><td>'+mensajeVacio+' : &nbsp;&nbsp;&nbsp;&nbsp; ' + asociaciones.denominacionUltimoNivel + '</td></tr>';
+                    }
+                    sinEstructura = true;
+                }
+                if(planSeleccionado.version == "3" && esCoordinadorFormulacion != 1){
+                    document.getElementById("btnAsociarEditarEstructuraPddModal").disabled = true;
+                    document.getElementById("btnAsociarEstructuraPddModal").disabled = true;
+                }else{
+                    if (asociaciones.denominacionUltimoNivel == null) {
+                        document.getElementById("btnAsociarEditarEstructuraPddModal").disabled = true;
+                        document.getElementById("btnAsociarEstructuraPddModal").disabled = false;
+                    } else {
+                        document.getElementById("btnAsociarEstructuraPddModal").disabled = true;
+                        document.getElementById("btnAsociarEditarEstructuraPddModal").disabled = false;
+                    }
+                }
+                    $('#bodyTablaAsociacionEstructuraPddAMetaResultado').empty();
+                    $('#bodyTablaAsociacionEstructuraPddAMetaResultado').append(contenido);
+            }
+        });
+    }
+
+    function abrirAsociarEstructuraPddAMetaResultado2() {
+        if (estadoPlan != idLsEstadoFo) {
+            Swal.fire({
+                title: '¡Información!',
+                text: 'El programa de gobierno se encuentra inactivo',
+                confirmButtonText: 'Aceptar',
+                allowOutsideClick: () => false
+            });
+        } else {
+            document.getElementById("tituloDeEdicionEstructuraPddMetaResultado").innerHTML = "Asociar estructura plan de desarrollo";
+            document.getElementById('select_modal_asociar_editar_asociacion_estructura_pdd_campo_nivel_1_formulacion_estructura_pdd').value = "";
+            document.getElementById('select_modal_asociar_editar_asociacion_estructura_pdd_campo_nivel_2_formulacion_estructura_pdd').value = "";
+            $('#select_modal_asociar_editar_asociacion_estructura_pdd_campo_nivel_3_formulacion_estructura_pdd').val("").trigger('change');
+
+            $('#MetaResultadoElegidoEstructuraPdd').val(metaResultadoElegido);
+            $('#Asociaciones').val(asociaciones);
+            $('#asociarEditarAsociadionEstructuraPddModalFormulacionEstructuraPdd').modal('show');
+            $("#select_modal_asociar_editar_asociacion_estructura_pdd_campo_nivel_1_formulacion_estructura_pdd").removeClass('requerido');
+            $("#select_modal_asociar_editar_asociacion_estructura_pdd_campo_nivel_2_formulacion_estructura_pdd").removeClass('requerido');
+            $('#select_modal_asociar_editar_asociacion_estructura_pdd_campo_nivel_3_formulacion_estructura_pdd').next().find('.select2-selection').removeClass('requerido');
+        }
+    }
+
+    function abrirEditarEstructuraPddAMetaResultado2() {
+        if (estadoPlan != idLsEstadoFo) {
+            Swal.fire({
+                title: '¡Información!',
+                text: 'El programa de gobierno se encuentra inactivo',
+                confirmButtonText: 'Aceptar',
+                allowOutsideClick: () => false
+            });
+        } else {
+            document.getElementById("tituloDeEdicionEstructuraPddMetaResultado").innerHTML = "Editar asociación estructura plan de desarrollo";
+            $('#MetaResultadoElegidoEstructuraPdd').val(metaResultadoElegido);
+            $('#Asociaciones').val(asociaciones);
+            document.getElementById("asociacionPrecedida").value = asociaciones.denominacionUltimoNivel;
+            guardarCambiosAsociacionEstructuraPdd(asociaciones.idAtributoUltimoNivel);
+            $("#select_modal_asociar_editar_asociacion_estructura_pdd_campo_nivel_1_formulacion_estructura_pdd").removeClass('requerido');
+            $("#select_modal_asociar_editar_asociacion_estructura_pdd_campo_nivel_2_formulacion_estructura_pdd").removeClass('requerido');
+            $('#select_modal_asociar_editar_asociacion_estructura_pdd_campo_nivel_3_formulacion_estructura_pdd').next().find('.select2-selection').removeClass('requerido');
+            $('#asociarEditarAsociadionEstructuraPddModalFormulacionEstructuraPdd').modal('show');
+        }
+    }
+</script>
+<script type="text/javascript" th:src="@{/js/src/jquery.dataTables.yadcf.js}"></script>
+
+</html>

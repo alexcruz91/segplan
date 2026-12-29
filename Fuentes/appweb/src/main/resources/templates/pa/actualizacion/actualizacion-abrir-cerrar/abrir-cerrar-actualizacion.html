@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<meta charset="UTF-8">
+
+<head th:include="/header :: headFragment">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title id="pageTitle">Abrir/cerrar</title>
+</head>
+<link rel="stylesheet" type="text/css" th:href="@{/css/pa/programacion.css}">
+<link th:href="@{/css/modal/select2.css}" rel="stylesheet">
+<script src="js/ext/select2.min.js"></script>
+
+<body>
+
+<header th:replace="/home:: header"></header>
+
+<nav aria-label="breadcrumb">
+    <ul class="breadcrumb" id="migas">
+        <li class="breadcrumb-item"><em class="fa fa-home">&nbsp;&nbsp;|&nbsp;&nbsp;</em>Plan
+            de acción
+        </li>
+        <li class="breadcrumb-item " aria-current="page">Actualización</li>
+        <li class="breadcrumb-item active" aria-current="page" id="act">Abrir/cerrar</li>
+    </ul>
+</nav>
+
+<div class="form-container3">
+    <br>
+    <div class="row">
+
+        <div class="col-sm-2 textoPa mt-2">
+            <span> Plan de desarrollo :*</span>
+        </div>
+        <div class="col-sm-3 ">
+            <select id="select_plan_desarrollo" style="width: 90% !important"
+                    class="form-control js-example-basic-single">
+            </select>
+        </div>
+        <div class="col-sm-1 textoPa mt-2">
+            <span> Año :*</span>
+        </div>
+        <div class="col-sm-1">
+            <input class="form-control inputs-programacion" type="text" id="anio" name="anio" disabled>
+        </div>
+        <div class="col-sm-1 textoPa mt-2">
+            <span> Entidad :*</span>
+        </div>
+        <div class="col-sm-3">
+            <select id="select_entidad" style="width: 90% !important" class="form-control js-example-basic-single">
+            </select>
+        </div>
+    </div>
+    <br>
+    <div class="form-group">
+        <div class="titulo-principal mt-2">
+            <span>Plan de acción</span><br>
+        </div>
+        <div class="hr-1"></div>
+    </div>
+    <div class="form-group">
+        <div class="row">
+            <div class="col-1"></div>
+            <div class="col-3 mr-5">
+                <span>Estado plan de desarrollo:</span>
+            </div>
+            <div class="col-2 ml-3">
+                <span>Versión:</span>
+            </div>
+            <div class="col-1 mr-4">
+                <span>Estado:</span>
+            </div>
+            <div class="col-2 ml-5">
+                <span>Fecha cierre:</span>
+            </div>
+        </div>
+        <div class="mt-2"></div>
+        <div class="row">
+            <div class="col-4">
+                <input type="text" readonly class="form-control inputs-programacion" id="idEstadoPdd">
+            </div>
+            <div class="col-2">
+                <input type="text" readonly class="form-control inputs-programacion" id="idVersion">
+            </div>
+            <div class="col-2">
+                <input type="text" readonly class="form-control inputs-programacion" id="idEstado">
+            </div>
+            <div class="col-2">
+                <input type="text" readonly class="form-control inputs-programacion" id="idFechaCierre">
+            </div>
+        </div>
+    </div>
+
+    <br> <br> <br> <br>
+    <br> <br>
+    <div class="form-group">
+        <div class="row">
+            <div class="col-2"></div>
+            <div class="col-6">
+                <button type="button" class="abrir-cerrar" onclick="abrir()" id="idAbrir" disabled>Abrir
+                </button>
+                <button type="button" class="abrir-cerrar" onclick="cambiarEstado(0)" id="idCerrar" disabled>Cerrar
+                </button>
+                <button type="button" style="width: 250px;" class="abrir-cerrar" id="generarReporteConsolidado"
+                        onclick="generarReporteConsolidado()" disabled>Generar reporte
+                    consolidado
+                    por entidad y alcaldía
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+<br> <br>
+<footer th:replace="/home:: footer"></footer>
+</body>
+<script th:inline="javascript">
+
+    /*<![CDATA[*/
+    let ENTIDADESGLOBAL = /*[[${entidades}]]*/;
+    let PDDESTADOVIGENTE = /*[[${pddEstadoVigente}]]*/;
+    let PDLESTADOVIGENTE = /*[[${pdlEstadoVigente}]]*/;
+    let ENTIDADALCALDIAGLOBAL =/*[[${entidadAlcaldia}]]*/;
+    let PLANIFICACIONLOCALGLOBAL =/*[[${planificacionLocal}]]*/;
+    let PLANIFICACIONDISTRITALGLOBAL =/*[[${planificacionDistrital}]]*/;
+    let PLANIFICACIONPROGRAMACIONGLOBAL =/*[[${planificacionProgramacion}]]*/;
+
+    let JEFEPLANEACION =/*[[${esJefeDePlaneacion}]]*/;
+    let OPERADOR =/*[[${esOperador}]]*/;
+    let ADMIN =/*[[${esAdmin}]]*/;
+    let PROFESIONAL =/*[[${esProfesionalSDP}]]*/;
+    let ESALCALDIA =/*[[${esAlcaldia}]]*/;
+    let PDLS =/*[[${pdls}]]*/;
+    /*]]>*/
+
+    let idAperturaGlobal;
+    let tienePermisosModificarDatos;
+    let tieneGestionCrudHabilitada;
+
+    $(document).ready(function () {
+        $('.js-example-basic-single').select2({
+            language: {
+
+                noResults: function () {
+
+                    return "No hay resultado";
+                },
+                searching: function () {
+
+                    return "Buscando..";
+                }
+            }
+        });
+
+        llenarPdd();
+        llenarEntidades();
+
+        $("#select_plan_desarrollo").on('change', function () {
+            $('#anio').val("");
+            $("#select_entidad").val("").trigger('change');
+            $('#idEstadoPdd').val("");
+            $('#idVersion').val("");
+            $('#idEstado').val("");
+            $('#idFechaCierre').val("");
+            $('#idAbrir').attr('disabled',true);
+            $('#idCerrar').attr('disabled',true);
+            $('#generarReporteConsolidado').attr('disabled',true);
+            if (ESALCALDIA) {
+                let idPdl = $(this).val();
+                let promesa = $.ajax({
+                    type: 'GET',
+                    url: '/Segplan/obtener-info-pdl-cierre-versiones2/'.concat(idPdl) + "/" + "PA_AFS_PLANIFICACION_ACTUALIZACION",
+                    beforeSend: function () {
+                        Swal.fire({
+                            title: 'Cargando...',
+                            position: 'top',
+                            allowOutsideClick: () => !Swal.isLoading(),
+                            onBeforeOpen: () => {
+                                Swal.showLoading();
+                            }
+                        });
+                    },
+                    error: function () {
+                        Swal.close();
+                    }
+                });
+                $.when(promesa).done(function (data) {
+                    Swal.close();
+                    if (ESALCALDIA) {
+                        llenarEntidades(data.codigoEntidad);
+                    }
+                    // $('#anio').val(data.anioPlanificacion == null ? 'Sin datos' : data.anioPlanificacion);
+                });
+            } else {
+                let idPdd = $(this).val();
+                let promesa = $.ajax({
+                    type: 'GET',
+                    url: '/Segplan/obtener-info-pdd-cierre-versiones2/'.concat(idPdd) + "/" + "PA_AFS_PLANIFICACION_ACTUALIZACION",
+                    beforeSend: function () {
+                        Swal.fire({
+                            title: 'Cargando...',
+                            position: 'top',
+                            allowOutsideClick: () => !Swal.isLoading(),
+                            onBeforeOpen: () => {
+                                Swal.showLoading();
+                            }
+                        });
+                    },
+                    error: function () {
+                        Swal.close();
+                    }
+                });
+                $.when(promesa).done(function (data) {
+                    Swal.close();
+                    // $('#anio').val(data.anioPlanificacion == null ? 'Sin datos' : data.anioPlanificacion);
+                });
+            }
+        });
+
+        $("#select_entidad").on('change', function () {
+            let entidad = $(this).val();
+            if(entidad == ""){
+                $('#idEstadoPdd').val("");
+                $('#idVersion').val("");
+                $('#idEstado').val("");
+                $('#idFechaCierre').val("");
+                $('#idAbrir').attr('disabled',true);
+                $('#idCerrar').attr('disabled',true);
+                $('#generarReporteConsolidado').attr('disabled',true);
+            }
+            // let vigencia = $('#anio').val();
+            // if (vigencia != "" && vigencia != 'Sin datos' && vigencia != null && entidad != "")
+                obtenerDatosPA();
+        });
+    });
+
+    function llenarPdd() {
+        if (ESALCALDIA) {
+            $('#select_plan_desarrollo').empty();
+            $('#select_plan_desarrollo').append(new Option("Seleccione una opción", ""));
+            console.log("PDLS: " + PDLS);
+            PDLS.forEach(element => {
+                console.log("elementPDLS: " + element);
+                // if (element.idLsEstadoPlan == PDLESTADOVIGENTE)
+                    $('#select_plan_desarrollo').append(new Option(element.consecutivo + ' - ' + element.nombrePlan, element.idPlanLocal));
+            });
+        } else {
+            let promesa = $.ajax({
+                type: "GET",
+                url: "/Segplan/obtener-todos-ppds",
+                beforeSend: function () {
+                    Swal.fire({
+                        title: 'Cargando...',
+                        position: 'top',
+                        allowOutsideClick: () => !Swal.isLoading(),
+                        onBeforeOpen: () => {
+                            Swal.showLoading();
+                        }
+                    });
+                },
+                error: function () {
+                    Swal.close();
+                }
+            });
+            $.when(promesa).done(function (data) {
+                Swal.close();
+                $('#select_plan_desarrollo').empty();
+                $('#select_plan_desarrollo').append(new Option("Seleccione una opción", ""));
+                data.lstObjectsDTO.forEach(element => {
+                    // if (element.idLsEstadoPlan == PDDESTADOVIGENTE)
+                        $('#select_plan_desarrollo').append(new Option(element.idPlanDesarrollo + ' - ' + element.nombrePlan, element.idPlanDesarrollo));
+                });
+            });
+        }
+    }
+
+    function llenarEntidades() {
+        $('#select_entidad').empty();
+        $('#select_entidad').append(new Option("Seleccione una opción", ""));
+        ENTIDADESGLOBAL.forEach(element => {
+            $('#select_entidad').append(new Option(element.codigoEntidad + ' - ' + element.nombreEntidad, [element.codigoEntidad, element.idLsClasificacionEntidad]));
+        });
+    }
+
+    function obtenerDatosPA() {
+        let idPdd = $('#select_plan_desarrollo').val();
+        let codigoEntidad = ($('#select_entidad').val()).split(",")[0];
+        // let vigencia = $('#anio').val();
+        let tiploPlanAux = ($('#select_entidad').val()).split(",")[1];
+        let tipoPlan = 0;
+        if (tiploPlanAux == ENTIDADALCALDIAGLOBAL)
+            tipoPlan = PLANIFICACIONLOCALGLOBAL;
+        else
+            tipoPlan = PLANIFICACIONDISTRITALGLOBAL;
+        let promesa = $.ajax({
+            type: "POST",
+            url: "/Segplan/obtener-pa-afs-plan-aperta-por-id-pdd-vigencia-y-codigo-entidad",
+            data: {
+                idPlanDesarrollo: idPdd,
+                codigoEntidad: codigoEntidad,
+                idLsTipoPlan: tipoPlan,
+                idLsProceso: PLANIFICACIONPROGRAMACIONGLOBAL,
+                tipoPlanAccion: "PA_AFS_PLANIFICACION_ACTUALIZACION",
+                esAdminFiltroAbrirCerrar: (ADMIN == 1)
+            },
+            beforeSend: function () {
+                Swal.fire({
+                    title: 'Cargando...',
+                    position: 'top',
+                    allowOutsideClick: () => !Swal.isLoading(),
+                    onBeforeOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+            },
+            error: function () {
+                Swal.close();
+            }
+        });
+        $.when(promesa).done(function (data) {
+            Swal.close();
+            console.log(data)
+            tienePermisosModificarDatos = data.tienePermisosModificarDatosEntidad;
+            tieneGestionCrudHabilitada = data.tieneGestionCrudHabilitada;
+            if($('#select_entidad').val() !== ""){
+                $('#anio').val(data.vigenciaPlanificacion == null ? 'Sin datos' : data.vigenciaPlanificacion);
+            }
+            if (data.idApertura != null) {
+                idAperturaGlobal = data.idApertura;
+                if(ADMIN==1 || ESALCALDIA || PROFESIONAL === 1){
+                    $('#generarReporteConsolidado').attr('disabled',false);
+                }
+                if (data.estado != null) {
+                    if (data.estado == 1) {
+                        $('#idEstado').val("Abierto");
+                        $("#idAbrir").attr("disabled", true);
+                        $("#idCerrar").attr("disabled", false);
+                    } else if (data.estado == 0) {
+                        $('#idEstado').val("Cerrado");
+                        $("#idAbrir").attr("disabled", false);
+                        $("#idCerrar").attr("disabled", true);
+                    } else if (data.estado == 2) {
+                        $('#idEstado').val("Cerrado sin validación");
+                        $("#idAbrir").attr("disabled", false);
+                        $("#idCerrar").attr("disabled", true);
+                    }
+                    if(data.idPlanAperturaAnterior != null){
+                        $("#idAbrir").attr("disabled", true);
+                        $("#idCerrar").attr("disabled", true);
+                    }
+                }
+                if (data.fecha != null)
+                    $('#idFechaCierre').val(data.fecha);
+                else
+                    $('#idFechaCierre').val("");
+                $('#idVersion').val("Actualización");
+                $('#idEstadoPdd').val("Vigente");
+            } else {
+                $('#idEstadoPdd').val("");
+                $('#idVersion').val("");
+                $('#idEstado').val("");
+                $('#idFechaCierre').val("");
+                $("#idAbrir").attr("disabled", true);
+                $("#idCerrar").attr("disabled", true);
+                $('#generarReporteConsolidado').attr('disabled',true);
+            }
+
+
+            if(PROFESIONAL === 1){
+                $("#idAbrir").attr("disabled", true);
+                $("#idCerrar").attr("disabled", true);
+            }
+        });
+    }
+
+    function abrir() {
+        if(tienePermisosModificarDatos && tieneGestionCrudHabilitada){
+            Swal.fire({
+                title: '',
+                html: '<spam>¿Esta seguro de Abrir el Plan de Acción?, las validaciones previamente aprobadas se perderán.</spam> <br> <br><div class="hr"></div><div>',
+                icon: 'warning',
+                showCancelButton: true,
+                showCloseButton: true,
+                cancelButtonColor: "#AAAAAA",
+                confirmButtonText: 'Aceptar',
+                cancelButtonText: 'Cancelar',
+                allowOutsideClick: false,
+            }).then((result) => {
+                if (result.value) {
+                    cambiarEstado(1)
+                }
+            });
+        }else if(!tienePermisosModificarDatos){
+            let mensaje = "No tiene permisos para modificar datos de la entidad seleccionada";
+            Swal.fire({
+                title: "¡Información!",
+                text: mensaje,
+                confirmButtonText: 'Aceptar',
+                allowOutsideClick: () => false
+            })
+        }else{
+            let mensaje = "La entidad ya se encuentra cerrada para gestionar información";
+            Swal.fire({
+                title: "¡Información!",
+                text: mensaje,
+                confirmButtonText: 'Aceptar',
+                allowOutsideClick: () => false
+            })
+        }
+    }
+
+    function generarReporteConsolidado(){
+        let idPdd = $('#select_plan_desarrollo').val();
+        let codigoEntidad = ($('#select_entidad').val()).split(",")[0];
+        let anio = $('#anio').val();
+        let promesa;
+        if (ESALCALDIA) {
+            promesa = $.ajax({
+                type: "POST",
+                url: "/Segplan/generar-reporte-consolidado-local",
+                data: {
+                    idPlanDesarrollo: idPdd,
+                    codigoEntidad: codigoEntidad,
+                    esAdmin: ADMIN===1 || PROFESIONAL === 1 ? '1' : '0',
+                    idApertura: idAperturaGlobal,
+                    fecha: anio,
+                    tipoPlanAccion: 'PA_AFS_PLANIFICACION_ACTUALIZACION'
+                },
+                beforeSend: function () {
+                    Swal.fire({
+                        title: 'Cargando...',
+                        position: 'top',
+                        allowOutsideClick: () => !Swal.isLoading(),
+                        onBeforeOpen: () => {
+                            Swal.showLoading();
+                        }
+                    });
+                },
+                error: function () {
+                    Swal.close();
+                }
+            });
+        } else {
+            promesa = $.ajax({
+                type: "POST",
+                url: "/Segplan/generar-reporte-consolidado",
+                data: {
+                    idPlanDesarrollo: idPdd,
+                    codigoEntidad: codigoEntidad,
+                    esAdmin: ADMIN===1 || PROFESIONAL === 1 ? '1' : '0',
+                    idApertura: idAperturaGlobal,
+                    tipoPlanAccion: 'PA_AFS_PLANIFICACION_ACTUALIZACION',
+                    fecha: anio
+                },
+                beforeSend: function () {
+                    Swal.fire({
+                        title: 'Cargando...',
+                        position: 'top',
+                        allowOutsideClick: () => !Swal.isLoading(),
+                        onBeforeOpen: () => {
+                            Swal.showLoading();
+                        }
+                    });
+                },
+                error: function () {
+                    Swal.close();
+                }
+            });
+        }
+        $.when(promesa).done(function (datos) {
+            Swal.close();
+
+            if (datos.reporteEnBytes == null && datos.reporteEnBytes == undefined) {
+                Swal.fire({
+                    title: '¡Información!',
+                    text: datos.mensajeRespuesta,
+                    confirmButtonText: 'Aceptar',
+                    allowOutsideClick: () => false
+                });
+            } else {
+                console.log(datos.mensajeRespuesta)
+                console.log(datos.reporteEnBytes)
+                let arrrayBuffer = base64ToArrayBuffer(datos.reporteEnBytes); //data is the base64 encoded string
+                function base64ToArrayBuffer(base64) {
+                    let binaryString = window.atob(base64);
+                    let binaryLen = binaryString.length;
+                    let bytes = new Uint8Array(binaryLen);
+                    for (let i = 0; i < binaryLen; i++) {
+                        bytes[i] = binaryString.charCodeAt(i);
+                    }
+                    return bytes;
+                }
+
+                let blob = new Blob([arrrayBuffer], {type: "application/pdf"});
+                let link = document.createElement('a');
+                link.href = window.URL.createObjectURL(blob);
+                link.download = datos.nombrePlantilla.replace(/[^a-zA-Z0-9]/g, '');
+                link.click();
+            }
+        });
+    }
+
+    function cambiarEstado(codigo) {
+        let anio = $('#anio').val();
+        let idPdd = $('#select_plan_desarrollo').val();
+        let codigoEntidad = ($('#select_entidad').val()).split(",")[0];
+        let promesa;
+        if(ESALCALDIA){
+            promesa = $.ajax({
+                type: "POST",
+                url: "/Segplan/abrir-cerrar-pa-afs-plan-apertura-local",
+                data: { idApertura: idAperturaGlobal, estado: codigo, idPlanDesarrollo: idPdd, codigoEntidad: codigoEntidad, fecha: anio, tipoPlanAccion: 'PA_AFS_PLANIFICACION_ACTUALIZACION'},
+                beforeSend: function () {
+                    Swal.fire({
+                        title: 'Cargando...',
+                        position: 'top',
+                        allowOutsideClick: () => !Swal.isLoading(),
+                        onBeforeOpen: () => {
+                            Swal.showLoading();
+                        }
+                    });
+                },
+                error: function () {
+                    Swal.close();
+                }
+            });
+        }else{
+            promesa = $.ajax({
+                type: "POST",
+                url: "/Segplan/abrir-cerrar-pa-afs-plan-apertura",
+                data: {
+                    idApertura: idAperturaGlobal,
+                    estado: codigo,
+                    idPlanDesarrollo: idPdd,
+                    codigoEntidad: codigoEntidad,
+                    fecha: anio,
+                    tipoPlanAccion: "PA_AFS_PLANIFICACION_ACTUALIZACION"
+                },
+                beforeSend: function () {
+                    Swal.fire({
+                        title: 'Cargando...',
+                        position: 'top',
+                        allowOutsideClick: () => !Swal.isLoading(),
+                        onBeforeOpen: () => {
+                            Swal.showLoading();
+                        }
+                    });
+                },
+                error: function () {
+                    Swal.close();
+                }
+            });
+        }
+        $.when(promesa).done(function (data) {
+            Swal.close();
+            console.log(data)
+            Swal.fire({
+                title: '¡Información!',
+                text: data.msgRespuesta,
+                confirmButtonText: 'Aceptar',
+                allowOutsideClick: () => false
+            }).then((result) => {
+                if (result.value) {
+                    obtenerDatosPA();
+                }
+            });
+        });
+    }
+
+</script>
+
+</html>

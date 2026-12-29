@@ -1,0 +1,5 @@
+--------------------------------------------------------
+--  DDL for Index TRANSFORM_PACKS_FK_MODEL_IDX
+--------------------------------------------------------
+
+  CREATE INDEX "SPDD"."TRANSFORM_PACKS_FK_MODEL_IDX" ON "SPDD"."DMRS_TRANSFORMATION_PACKAGES" ("MODEL_OVID") PCTFREE 10 INITRANS 2 MAXTRANS 255 COMPUTE STATISTICS NOLOGGING  TABLESPACE "USERS"

@@ -1,0 +1,18 @@
+--------------------------------------------------------
+--  DDL for Trigger TRG_SPDD_PDD_META_ID_META
+--------------------------------------------------------
+
+  CREATE OR REPLACE NONEDITIONABLE TRIGGER "SPDD"."TRG_SPDD_PDD_META_ID_META" 
+	BEFORE INSERT 
+	ON SPDD."SPDD_PDD_META" 
+	FOR EACH ROW 
+	BEGIN 
+		SELECT SPDD."SEQ_SPDD_PDD_META_ID_META".NEXTVAL 
+		INTO :NEW."ID_META" 
+		FROM DUAL; 
+	END;
+
+
+
+
+ALTER TRIGGER "SPDD"."TRG_SPDD_PDD_META_ID_META" ENABLE

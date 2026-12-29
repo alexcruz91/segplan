@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+	<link rel="stylesheet" type="text/css" th:href="@{/css/modal/modal.css}" />
+
+	<title>Alcaldía</title>
+</head>
+
+<body>
+<div class="modal fade" id="modalAgregarMALRS" tabindex="-1" role="dialog"
+	 aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+	<div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+		<div class="modal-content">
+			<div class="modal-header bg2 d-flex align-items-center">
+				<img class="m-0" id="logo-segPlan" src="/Segplan/css/img/icono-seg.png" /> <span type="button"
+																								 class="tituloEje m-0">Agregar magnitud, avances y/o logros, y retrasos y soluciones</span>
+
+				<button type="button" class="close m-0" data-dismiss="modal" aria-label="Close">
+					<span aria-hidden="true">×</span>
+				</button>
+			</div>
+
+			<div class="modal-body">
+				<div class="form-container2">
+					<div class="row mt-1">
+						<div class="col-sm-6">
+							<div class="texto">
+								<label for="idAvanceLogrosModal">Avance y/o logros:</label>
+							</div>
+						</div>
+					</div>
+
+					<div class="row mt-1">
+						<div class="col-sm-12">
+							<textarea class="form-control" maxlength="8000" rows="3"
+									  id="idAvanceLogrosModal" name="avanceLogros"></textarea>
+						</div>
+					</div>
+
+					<div class="row mt-1">
+						<div class="col-sm-6">
+							<div class="texto">
+								<label for="idRetrasosSolucionesModal">Retrasos y soluciones:</label>
+							</div>
+						</div>
+					</div>
+
+					<div class="row mt-1">
+						<div class="col-sm-12">
+							<textarea class="form-control" maxlength="8000" rows="3"
+									  id="idRetrasosSolucionesModal" name="retrasoSoluciones"></textarea>
+						</div>
+					</div>
+					<input type="hidden" id="idSegInd" name="idSegInd"/>
+					<br />
+					<div class="hr"></div>
+					<br />
+					<div class="float-right">
+						<a href="#" data-dismiss="modal" id="cancelar">Cancelar</a><span>&nbsp;&nbsp;</span>
+						<button class="agregarIndicadorMpPdd" name="btnAgregarNivel1" type="submit"
+								id="boton-modal" onclick="guardarModal()">
+							<img src="css/img/icono-guardar.png" class="guardar"
+								 alt="Icono guardar" />&nbsp;&nbsp;Guardar
+						</button>
+					</div>
+				</div>
+				</form>
+			</div>
+		</div>
+	</div>
+</div>
+</body>
+<script type="text/javascript" th:src="@{/js/src/big.min.js}"></script>
+<script th:inline="javascript">
+	let MAGNITUD_EJECUTADA;
+	let GUARDAR_MAGINUTD_VIGENTE,GUARDAR_AVANCES_LOGROS,GUARDAR_RETRASOS_SOLUCIONES   = false;
+
+	function totalModalMagnitud() {
+		let num = document.getElementById("idMagnitudEjecutadaModal").value;
+		if (num == "" || num == "$")
+			document.getElementById("idMagnitudEjecutadaModal").value = "";
+		else if (num.substr(num.indexOf(','), num.length - 1).length <= 3) {
+			console.log(num)
+			num = validarCampoMonedaBigJs(num)[1];
+			console.log(num)
+			document.getElementById("idMagnitudEjecutadaModal").value = formatBigDecimalBigJsV2((parseFloat(num).toFixed(2)).toString());
+		}
+	}
+	/**
+	 * Función que permite redondear a dos decimales
+	 */
+	function maxLengthCheck(object) {
+		if (object.value.length > object.maxLength)
+			object.value = object.value.slice(0, object.maxLength)
+	}
+	function convertirValor(){
+		let valorIngresado = document.getElementById("idMagnitudEjecutadaModal").value;
+		MAGNITUD_EJECUTADA = formatBigDecimalBigJsV3(valorIngresado.toString());
+		return  document.getElementById("idMagnitudEjecutadaModal").value = MAGNITUD_EJECUTADA;
+	}
+
+	function isNumeric (evt) {
+		var theEvent = evt || window.event;
+		var key = theEvent.keyCode || theEvent.which;
+		key = String.fromCharCode (key);
+		var regex = /[0-9]|\./;
+		if ( !regex.test(key) ) {
+			theEvent.returnValue = false;
+			if(theEvent.preventDefault) theEvent.preventDefault();
+		}
+	}
+	function guardarModal(){
+		let idSegInd = $("#idSegInd").val();
+		valorLogrosModal = $("#idAvanceLogrosModal").val();
+		valorRetrasosSolucModal = $("#idRetrasosSolucionesModal").val();
+		lineaBase = $("#magnitudlineaBase").val();
+		let seleccionAno = $("#select_Anio").val();
+		let indicadorID = ID_PA_INDICADOR;
+		let porcentajeEjecuccionCompleta = GLOBAL_SUMA_PORCENTAJE_EJECUCION;
+
+
+
+		if(MAGNITUD_EJECUTADA !== undefined &&  MAGNITUD_EJECUTADA < lineaBase){
+			Swal.fire({
+				title:"¡Advertencia!",
+				text: "Inconsistencia Indicador con línea base cuyo seguimiento es inferior a la línea base",
+				icon: "warning",
+				confirmButtonText: 'Aceptar',
+				allowOutsideClick: () => false
+			});
+		}else{
+			GUARDAR_MAGINUTD_VIGENTE = true;
+		}
+
+		if(ID_PA_INDICADOR != "" && GUARDAR_MAGINUTD_VIGENTE && porcentajeEjecuccionCompleta != null){
+			/**
+			 * Servicio
+			 */
+			guardarSeguimientoPorIndicador(idSegInd, ID_PA_INDICADOR,valorLogrosModal, valorRetrasosSolucModal,seleccionAno,porcentajeEjecuccionCompleta );
+		}
+
+
+		function guardarSeguimientoPorIndicador(idSegInd, idPaIndicador,avance, retraso ,seleccionAno ,porcentajeEjecuccionCompleta){
+
+			$.ajax({
+				type: "POST",
+				url: '/Segplan/actualizar_seguimiento_indicador_alcandia',
+				data: { idSegInd: idSegInd, idPaIndicador: idPaIndicador, avance: avance, retraso: retraso , vigencia :  seleccionAno,sumaPorcentajesTotal :porcentajeEjecuccionCompleta, version: idValidacion},
+				beforeSend: function () {
+					Swal.fire({
+						title: 'Cargando...',
+						allowOutsideClick: () => !Swal.isLoading(),
+						onBeforeOpen: () => {
+							Swal.showLoading();
+						}
+					});
+				},
+				success: function (response) {
+					switch (response.codigoRespuesta) {
+						case 200:
+							Swal.close();
+							Swal.fire({
+								title: 'Información',
+								text: response.msgRespuesta,
+								allowOutsideClick: () => false
+							}).then(() => {
+								listarAnualizacionPorIdPaIndicador(ID_PA_INDICADOR);
+								obtenerSeguimientoIndicadorYVigenciaConsolidado();
+								obteneravanceyretraso();
+								arbolUno(GLOBAL_ID_META_PRODUCTO);
+								$("#modalAgregarMALRS").modal("hide");
+							})
+							break;
+						default:
+							Swal.close();
+							Swal.fire({
+								title: "¡Información!",
+								text: response.msgRespuesta,
+								confirmButtonText: 'Aceptar',
+								allowOutsideClick: () => false
+							})
+							break;
+					}
+
+				}, error: function () {
+					Swal.close();
+					Swal.fire({
+						title: 'Oops...',
+						text: 'Algo salio mal',
+					})
+				},
+				complete: function (data) {
+				},
+			});
+		}
+	}
+</script>
+
+</html>

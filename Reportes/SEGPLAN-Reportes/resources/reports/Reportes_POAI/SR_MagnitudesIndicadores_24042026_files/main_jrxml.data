@@ -1,0 +1,1023 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.16.0.final using JasperReports Library version 6.16.0-48579d909b7943b64690c65c71e07e0b80981928  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="MagnitudesIndicadores" pageWidth="1060" pageHeight="150" whenNoDataType="AllSectionsNoDetail" columnWidth="1060" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="27fc6011-ff48-4bc4-8f2c-4c3e309b6cf6">
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="SDPOracle"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w1" value="206"/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w2" value="788"/>
+	<property name="ireport.jasperserver.url" value="http://jasper.sdp.gov.co:8080/jasperserver/"/>
+	<property name="ireport.jasperserver.user" value="admin_reportes"/>
+	<property name="ireport.jasperserver.report.resource" value="/reports/Reportes_POAI/SR_MagnitudesIndicadores_files/main_jrxml"/>
+	<property name="ireport.jasperserver.reportUnit" value="/reports/Reportes_POAI/SR_MagnitudesIndicadores"/>
+	<property name="com.jaspersoft.studio.unit." value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.pageHeight" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.pageWidth" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.topMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.bottomMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.leftMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.rightMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.columnWidth" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.columnSpacing" value="pixel"/>
+	<property name="net.sf.jasperreports.export.xls.detect.cell.type" value="true"/>
+	<property name="net.sf.jasperreports.export.jxl.cell.complex.format" value="true"/>
+	<property name="com.jaspersoft.studio.property.dataset.dialog.DatasetDialog.sash.w1" value="964"/>
+	<property name="com.jaspersoft.studio.property.dataset.dialog.DatasetDialog.sash.w2" value="26"/>
+	<parameter name="PDD" class="java.math.BigDecimal"/>
+	<parameter name="ANIO" class="java.math.BigDecimal"/>
+	<parameter name="ID_META" class="java.math.BigDecimal"/>
+	<parameter name="ID_ENTIDAD" class="java.lang.String"/>
+	<parameter name="ID_INDICADOR" class="java.math.BigDecimal"/>
+	<parameter name="ID_PLANIFICACION" class="java.math.BigDecimal"/>
+	<parameter name="SUB_TEMPLATE3" class="net.sf.jasperreports.engine.JasperReport"/>
+	<parameter name="SUB_TEMPLATE4" class="net.sf.jasperreports.engine.JasperReport"/>
+	<parameter name="SUB_TEMPLATE5" class="net.sf.jasperreports.engine.JasperReport"/>
+	<parameter name="output" class="java.lang.String"/>
+	<parameter name="VALIDACION" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[WITH BASE_INDICADOR AS ( 
+        SELECT  
+            PDD.ID_PLAN_DESARROLLO,
+            meta_indicador.ID_META_PROD_IND,
+            meta_entidad_indicador.ID_MP_IND_ENTIDAD,
+            meta_entidad_indicador.CODIGO_ENTIDAD,
+            indicador.LINEA_BASE,
+            indicador.MAGNITUD_LB,
+            pa_indicador.ID_PA_INDICADOR,
+            pa_indicador.VERSION,
+            pa_indicador.ID_LS_TIPO_ANUALIZA,
+            indicador_anualiza.VIGENCIA,
+            indicador_anualiza.MAGNITUD,
+            indicador_anualiza.VERSION VERSION_ANUALIZA,
+            indicador_anualiza.ID_VALIDACION,
+            PDD.YEAR_INICIO AS PRIMERA_VIGENCIA, 
+            vpe.ID_LS_PROCESO,
+            (SELECT MAX(NVL(IND.MAGNITUD_LB,-1)) FROM SPDD_PDD_INDICADOR IND
+			INNER JOIN SPDD_PDD_MP_INDICADOR MPIND ON MPIND.ID_INDICADOR = IND.ID_INDICADOR
+			INNER JOIN SPDD_PDD_MP_INDICADOR_ENTIDAD ENT ON ENT.ID_META_PROD_IND  = MPIND.ID_META_PROD_IND 
+			WHERE ENT.ID_MP_IND_ENTIDAD = meta_entidad_indicador.ID_MP_IND_ENTIDAD) AS LB
+    FROM SPDD_PDD_MP_INDICADOR meta_indicador
+    INNER JOIN SPDD_PDD_MP_INDICADOR_ENTIDAD meta_entidad_indicador
+        ON meta_entidad_indicador.ID_META_PROD_IND = meta_indicador.ID_META_PROD_IND
+    INNER JOIN SPDD_PDD_INDICADOR indicador
+        ON meta_indicador.ID_INDICADOR = indicador.ID_INDICADOR
+    INNER JOIN SPDD_PA_INDICADOR_HIS pa_indicador
+        ON pa_indicador.ID_MP_IND_ENTIDAD = meta_entidad_indicador.ID_MP_IND_ENTIDAD
+    LEFT JOIN SPDD_PA_INDICADOR_ANUALIZA_HIS indicador_anualiza
+        ON indicador_anualiza.ID_PA_INDICADOR = pa_indicador.ID_PA_INDICADOR
+        AND indicador_anualiza.VERSION_INDICADOR = pa_indicador.VERSION
+    INNER JOIN V_PLANIFICACIONES_ENTIDAD vpe
+        ON vpe.ID_VALIDACION = indicador_anualiza.ID_VALIDACION
+    INNER JOIN SPDD_PDD PDD
+        ON PDD.ID_PLAN_DESARROLLO = vpe.ID_PLAN_DESARROLLO
+    WHERE indicador.ID_INDICADOR = $P{ID_INDICADOR}
+      AND meta_indicador.ID_META_PRODUCTO = $P{ID_META}
+      AND meta_entidad_indicador.CODIGO_ENTIDAD = $P{ID_ENTIDAD}
+      AND PDD.ID_PLAN_DESARROLLO = $P{PDD}
+), 
+VERSIONES AS (
+    SELECT
+        ID_META_PROD_IND,
+        MIN(VERSION) AS VERSION_INICIAL,
+        MAX(VERSION) AS VERSION_FINAL
+    FROM BASE_INDICADOR
+    GROUP BY ID_META_PROD_IND
+), 
+RANGO_VIGENCIAS AS (
+    SELECT 
+        P.ID_PLAN_DESARROLLO,
+        P.YEAR_INICIO + LEVEL - 1 AS VIGENCIA
+    FROM (
+        SELECT DISTINCT ID_PLAN_DESARROLLO, YEAR_INICIO, YEAR_FINAL
+        FROM SPDD_PDD
+        WHERE ID_PLAN_DESARROLLO IN (
+            SELECT DISTINCT ID_PLAN_DESARROLLO FROM BASE_INDICADOR
+        )
+    ) P
+    CONNECT BY LEVEL <= (P.YEAR_FINAL - P.YEAR_INICIO + 1)
+),
+PROG_INICIAL AS (
+    SELECT ID_META_PROD_IND, VIGENCIA, MAGNITUD
+    FROM (
+        SELECT
+            B.ID_META_PROD_IND,
+            B.VIGENCIA,
+            B.MAGNITUD,
+            ROW_NUMBER() OVER (
+                PARTITION BY B.ID_META_PROD_IND, B.VIGENCIA
+                ORDER BY B.ID_VALIDACION DESC
+            ) RN
+        FROM BASE_INDICADOR B
+        INNER JOIN VERSIONES V
+            ON V.ID_META_PROD_IND = B.ID_META_PROD_IND
+           AND B.VERSION = V.VERSION_INICIAL
+    )
+    WHERE RN = 1
+),
+PROG_FINAL AS (
+    SELECT ID_META_PROD_IND, VIGENCIA, MAGNITUD
+    FROM (
+        SELECT
+            B.ID_META_PROD_IND,
+            B.VIGENCIA,
+            B.MAGNITUD,
+            ROW_NUMBER() OVER (
+                PARTITION BY B.ID_META_PROD_IND, B.VIGENCIA
+                ORDER BY B.ID_VALIDACION DESC
+            ) RN
+        FROM BASE_INDICADOR B
+        INNER JOIN VERSIONES V
+            ON V.ID_META_PROD_IND = B.ID_META_PROD_IND
+           AND B.VERSION = V.VERSION_FINAL
+    )
+    WHERE RN = 1
+), 
+PROGRAMACIONES AS (
+    SELECT
+        R.ID_PLAN_DESARROLLO,
+        M.ID_META_PROD_IND,
+        R.VIGENCIA,
+        MAX(B.PRIMERA_VIGENCIA) AS PRIMERA_VIGENCIA,
+        MAX(B.ID_LS_TIPO_ANUALIZA) AS ID_LS_TIPO_ANUALIZA,
+        MAX(B.LINEA_BASE) AS LINEA_BASE,
+        MAX(B.LB) AS LB,
+        NVL(I.MAGNITUD,0) AS PROGRAMACION_INICIAL,
+        NVL(F.MAGNITUD,0) AS PROGRAMACION
+    FROM RANGO_VIGENCIAS R
+    CROSS JOIN (SELECT DISTINCT ID_META_PROD_IND FROM BASE_INDICADOR) M
+    LEFT JOIN BASE_INDICADOR B
+        ON B.ID_META_PROD_IND = M.ID_META_PROD_IND
+       AND B.VIGENCIA = R.VIGENCIA
+    LEFT JOIN PROG_INICIAL I
+        ON I.ID_META_PROD_IND = M.ID_META_PROD_IND
+       AND I.VIGENCIA = R.VIGENCIA
+    LEFT JOIN PROG_FINAL F
+        ON F.ID_META_PROD_IND = M.ID_META_PROD_IND
+       AND F.VIGENCIA = R.VIGENCIA
+    GROUP BY
+        R.ID_PLAN_DESARROLLO,
+        M.ID_META_PROD_IND,
+        R.VIGENCIA,
+        I.MAGNITUD,
+        F.MAGNITUD
+), 
+EJECUCIONES AS (
+    SELECT 
+        meta_indicador.ID_META_PROD_IND, 
+        seguimiento_indicador.VIGENCIA, 
+        MAX(seguimiento_indicador.MAGNITUD)
+            KEEP (DENSE_RANK LAST ORDER BY seguimiento_indicador.ID_SEG_IND) AS EJECUTADO 
+    FROM SPDD_PA_IND_SEGUIMIENTO_HIS seguimiento_indicador 
+    INNER JOIN SPDD_PA_INDICADOR_HIS pa_indicador 
+        ON pa_indicador.ID_PA_INDICADOR = seguimiento_indicador.ID_PA_INDICADOR 
+       AND pa_indicador.VERSION = seguimiento_indicador.VERSION_INDICADOR 
+    INNER JOIN SPDD_PDD_MP_INDICADOR_ENTIDAD meta_entidad_indicador 
+        ON pa_indicador.ID_MP_IND_ENTIDAD = meta_entidad_indicador.ID_MP_IND_ENTIDAD 
+    INNER JOIN SPDD_PDD_MP_INDICADOR meta_indicador 
+        ON meta_entidad_indicador.ID_META_PROD_IND = meta_indicador.ID_META_PROD_IND 
+    WHERE meta_indicador.ID_META_PRODUCTO = $P{ID_META}
+      AND meta_entidad_indicador.CODIGO_ENTIDAD = $P{ID_ENTIDAD}
+    GROUP BY meta_indicador.ID_META_PROD_IND, seguimiento_indicador.VIGENCIA 
+),
+INDICADORES AS (
+    SELECT 
+        P.ID_PLAN_DESARROLLO,
+        P.ID_META_PROD_IND,
+        P.VIGENCIA,
+        P.PROGRAMACION_INICIAL,
+        P.PROGRAMACION,
+        P.LB,
+        E.EJECUTADO,
+        P.PRIMERA_VIGENCIA,
+        P.ID_LS_TIPO_ANUALIZA,
+        P.LINEA_BASE,
+        (SELECT LLAVE FROM SPDD_REGLA_NEGOCIO_LS 
+         WHERE VALOR = P.ID_LS_TIPO_ANUALIZA) AS REGLA_LS_TIPOLOGIA,
+        (SELECT VIGENCIA 
+         FROM SPDD_PA_AFS_PLANIFICACION 
+         WHERE ID_PLANIFICACION = $P{ID_PLANIFICACION}) AS VIG_PLANIFICACION
+    FROM PROGRAMACIONES P
+    LEFT JOIN EJECUCIONES E
+        ON E.ID_META_PROD_IND = P.ID_META_PROD_IND
+       AND E.VIGENCIA = P.VIGENCIA
+),
+SUMATORIAS AS (
+    SELECT 
+        IND.ID_META_PROD_IND,
+        SUM(IND.PROGRAMACION_INICIAL) AS TOTAL_PROG_INI,
+        SUM(IND.PROGRAMACION) AS TOTAL_PROG,
+        SUM(CASE 
+                WHEN IND.VIGENCIA < IND.VIG_PLANIFICACION 
+                THEN IND.EJECUTADO 
+                ELSE IND.PROGRAMACION 
+            END) AS TOTAL_PROG_SUMA,
+        SUM(IND.EJECUTADO) AS TOTAL_EJEC
+    FROM INDICADORES IND
+    GROUP BY IND.ID_META_PROD_IND
+),
+PROGRAMACION_PLAN AS (
+    SELECT ID_META_PROD_IND, PROGRAMACION AS PROGRAMACION_PLAN
+    FROM (
+        SELECT IND.ID_META_PROD_IND,
+               IND.PROGRAMACION,
+               ROW_NUMBER() OVER (
+                   PARTITION BY IND.ID_META_PROD_IND 
+                   ORDER BY IND.VIGENCIA DESC
+               ) RN
+        FROM INDICADORES IND
+        WHERE IND.PROGRAMACION IS NOT NULL
+    )
+    WHERE RN = 1
+),
+EJECUCION_PLAN AS (
+    SELECT ID_META_PROD_IND, EJECUTADO AS EJECUCION_PLAN
+    FROM (
+        SELECT IND.ID_META_PROD_IND,
+               IND.EJECUTADO,
+               ROW_NUMBER() OVER (
+                   PARTITION BY IND.ID_META_PROD_IND 
+                   ORDER BY IND.VIGENCIA DESC
+               ) RN
+        FROM INDICADORES IND
+        WHERE IND.EJECUTADO IS NOT NULL
+    )
+    WHERE RN = 1
+)
+SELECT  IND.ID_PLAN_DESARROLLO,
+        IND.ID_META_PROD_IND, 
+        IND.VIGENCIA, 
+        IND.PROGRAMACION_INICIAL, 
+        IND.PROGRAMACION,
+        IND.EJECUTADO,
+        (SELECT MAX(W.EJECUTADO) FROM INDICADORES W WHERE W.VIGENCIA = IND.VIGENCIA-1 AND W.ID_META_PROD_IND = IND.ID_META_PROD_IND) AS EJECUTADO_VIG_ANTERIOR,
+        (SELECT MAX(W.EJECUTADO) FROM INDICADORES W WHERE W.ID_META_PROD_IND = IND.ID_META_PROD_IND AND W.VIGENCIA = (SELECT MAX(V.VIGENCIA) FROM INDICADORES V WHERE V.ID_META_PROD_IND = IND.ID_META_PROD_IND AND V.EJECUTADO IS NOT NULL 
+        AND V.VIGENCIA <= IND.VIGENCIA)) AS ULTIMA_EJEC_VIGENCIA,
+        (SELECT MAX(W.PROGRAMACION) FROM INDICADORES W WHERE W.ID_META_PROD_IND = IND.ID_META_PROD_IND AND W.VIGENCIA = (SELECT MAX(V.VIGENCIA) FROM INDICADORES V WHERE V.ID_META_PROD_IND = IND.ID_META_PROD_IND AND V.PROGRAMACION IS NOT NULL AND V.VIGENCIA <= IND.VIGENCIA)) AS ULTIMA_PROG_VIGENCIA,
+        (SELECT SUM(W.EJECUTADO) FROM INDICADORES W WHERE W.VIGENCIA <= IND.VIGENCIA AND W.ID_META_PROD_IND = IND.ID_META_PROD_IND) AS SUMATORIA_EJECUTADOS_VIGENCIA,
+        (SELECT nvl(SUM(W.EJECUTADO),0) FROM INDICADORES W WHERE W.VIGENCIA < IND.VIGENCIA AND W.ID_META_PROD_IND = IND.ID_META_PROD_IND) AS SUMATORIA_EJECUTADOS_VIG_ANTERIOR,
+		(SELECT SUM(W.PROGRAMACION) FROM INDICADORES W
+                WHERE W.ID_META_PROD_IND = IND.ID_META_PROD_IND
+            AND (
+                    (REGLA_LS_TIPOLOGIA = 'MP_ENT_ANUAL_SUMA')
+                     AND W.VIGENCIA >= IND.VIG_PLANIFICACION)
+                 OR (REGLA_LS_TIPOLOGIA <> 'MP_ENT_ANUAL_SUMA'
+                     AND W.VIGENCIA <= IND.VIGENCIA)
+          ) AS SUMATORIA_PROGRAMADO_VIGENCIA,
+        (SELECT AVG(W.EJECUTADO) FROM INDICADORES W WHERE W.VIGENCIA <= IND.VIGENCIA AND W.ID_META_PROD_IND = IND.ID_META_PROD_IND AND W.PROGRAMACION IS NOT NULL) AS AVG_EJEC_PROGRAMS_VIGENCIA,
+        (SELECT (SUM(W.EJECUTADO)/NVL((COUNT(*)),1)) FROM INDICADORES W WHERE W.PROGRAMACION IS NOT NULL AND W.ID_META_PROD_IND = IND.ID_META_PROD_IND) AS AVG_EJEC_PROGRAMS,
+        (SELECT AVG(W.PROGRAMACION) FROM INDICADORES W WHERE W.VIGENCIA <= IND.VIGENCIA AND W.PROGRAMACION IS NOT NULL AND W.ID_META_PROD_IND = IND.ID_META_PROD_IND) AS AVG_PROGRAM_VIGENCIA,
+        (SELECT AVG(W.PROGRAMACION) FROM INDICADORES W WHERE W.PROGRAMACION IS NOT NULL AND W.ID_META_PROD_IND = IND.ID_META_PROD_IND) AS AVG_PROGRAM,
+		COALESCE(IND.PRIMERA_VIGENCIA,MIN(IND.PRIMERA_VIGENCIA)OVER (PARTITION BY IND.ID_META_PROD_IND)) AS PRIMERA_VIGENCIA,
+        COALESCE(IND.REGLA_LS_TIPOLOGIA,MAX(IND.REGLA_LS_TIPOLOGIA) OVER (PARTITION BY IND.ID_META_PROD_IND)) AS REGLA_LS_TIPOLOGIA, 
+        COALESCE(IND.LB, MAX(IND.LB) OVER (PARTITION BY IND.ID_META_PROD_IND)) AS LB, 
+        IND.VIG_PLANIFICACION,
+        SUMATORIAS.TOTAL_PROG_INI, 
+        SUMATORIAS.TOTAL_PROG, 
+        SUMATORIAS.TOTAL_PROG_SUMA, 
+        SUMATORIAS.TOTAL_EJEC, 
+        SUMATORIAS.ID_META_PROD_IND AS ID_META_PROD_IND_1,
+        PROGRAMACION_PLAN.ID_META_PROD_IND AS ID_META_PROD_IND_2,
+        PROGRAMACION_PLAN.PROGRAMACION_PLAN,
+        EJECUCION_PLAN.ID_META_PROD_IND AS ID_META_PROD_IND_3,
+        EJECUCION_PLAN.EJECUCION_PLAN
+FROM    INDICADORES IND
+LEFT JOIN SUMATORIAS 
+    ON IND.ID_META_PROD_IND = SUMATORIAS.ID_META_PROD_IND
+LEFT JOIN PROGRAMACION_PLAN 
+    ON IND.ID_META_PROD_IND = PROGRAMACION_PLAN.ID_META_PROD_IND
+LEFT JOIN EJECUCION_PLAN 
+    ON IND.ID_META_PROD_IND = EJECUCION_PLAN.ID_META_PROD_IND
+ORDER BY IND.ID_META_PROD_IND, IND.VIGENCIA]]>
+	</queryString>
+	<field name="ID_PLAN_DESARROLLO" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="ID_PLAN_DESARROLLO"/>
+		<property name="com.jaspersoft.studio.field.label" value="ID_PLAN_DESARROLLO"/>
+	</field>
+	<field name="ID_META_PROD_IND" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="ID_META_PROD_IND"/>
+		<property name="com.jaspersoft.studio.field.label" value="ID_META_PROD_IND"/>
+	</field>
+	<field name="VIGENCIA" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="VIGENCIA"/>
+		<property name="com.jaspersoft.studio.field.label" value="VIGENCIA"/>
+	</field>
+	<field name="PROGRAMACION_INICIAL" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="PROGRAMACION_INICIAL"/>
+		<property name="com.jaspersoft.studio.field.label" value="PROGRAMACION_INICIAL"/>
+	</field>
+	<field name="PROGRAMACION" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="PROGRAMACION"/>
+		<property name="com.jaspersoft.studio.field.label" value="PROGRAMACION"/>
+	</field>
+	<field name="EJECUTADO" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="EJECUTADO"/>
+		<property name="com.jaspersoft.studio.field.label" value="EJECUTADO"/>
+	</field>
+	<field name="EJECUTADO_VIG_ANTERIOR" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="EJECUTADO_VIG_ANTERIOR"/>
+		<property name="com.jaspersoft.studio.field.label" value="EJECUTADO_VIG_ANTERIOR"/>
+	</field>
+	<field name="ULTIMA_EJEC_VIGENCIA" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="ULTIMA_EJEC_VIGENCIA"/>
+		<property name="com.jaspersoft.studio.field.label" value="ULTIMA_EJEC_VIGENCIA"/>
+	</field>
+	<field name="ULTIMA_PROG_VIGENCIA" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="ULTIMA_PROG_VIGENCIA"/>
+		<property name="com.jaspersoft.studio.field.label" value="ULTIMA_PROG_VIGENCIA"/>
+	</field>
+	<field name="SUMATORIA_EJECUTADOS_VIGENCIA" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="SUMATORIA_EJECUTADOS_VIGENCIA"/>
+		<property name="com.jaspersoft.studio.field.label" value="SUMATORIA_EJECUTADOS_VIGENCIA"/>
+	</field>
+	<field name="SUMATORIA_EJECUTADOS_VIG_ANTERIOR" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="SUMATORIA_EJECUTADOS_VIG_ANTERIOR"/>
+		<property name="com.jaspersoft.studio.field.label" value="SUMATORIA_EJECUTADOS_VIG_ANTERIOR"/>
+	</field>
+	<field name="SUMATORIA_PROGRAMADO_VIGENCIA" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="SUMATORIA_PROGRAMADO_VIGENCIA"/>
+		<property name="com.jaspersoft.studio.field.label" value="SUMATORIA_PROGRAMADO_VIGENCIA"/>
+	</field>
+	<field name="AVG_EJEC_PROGRAMS_VIGENCIA" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="AVG_EJEC_PROGRAMS_VIGENCIA"/>
+		<property name="com.jaspersoft.studio.field.label" value="AVG_EJEC_PROGRAMS_VIGENCIA"/>
+	</field>
+	<field name="AVG_EJEC_PROGRAMS" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="AVG_EJEC_PROGRAMS"/>
+		<property name="com.jaspersoft.studio.field.label" value="AVG_EJEC_PROGRAMS"/>
+	</field>
+	<field name="AVG_PROGRAM_VIGENCIA" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="AVG_PROGRAM_VIGENCIA"/>
+		<property name="com.jaspersoft.studio.field.label" value="AVG_PROGRAM_VIGENCIA"/>
+	</field>
+	<field name="AVG_PROGRAM" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="AVG_PROGRAM"/>
+		<property name="com.jaspersoft.studio.field.label" value="AVG_PROGRAM"/>
+	</field>
+	<field name="PRIMERA_VIGENCIA" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="PRIMERA_VIGENCIA"/>
+		<property name="com.jaspersoft.studio.field.label" value="PRIMERA_VIGENCIA"/>
+	</field>
+	<field name="REGLA_LS_TIPOLOGIA" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="REGLA_LS_TIPOLOGIA"/>
+		<property name="com.jaspersoft.studio.field.label" value="REGLA_LS_TIPOLOGIA"/>
+	</field>
+	<field name="LB" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="LB"/>
+		<property name="com.jaspersoft.studio.field.label" value="LB"/>
+	</field>
+	<field name="VIG_PLANIFICACION" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="VIG_PLANIFICACION"/>
+		<property name="com.jaspersoft.studio.field.label" value="VIG_PLANIFICACION"/>
+	</field>
+	<field name="TOTAL_PROG_INI" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="TOTAL_PROG_INI"/>
+		<property name="com.jaspersoft.studio.field.label" value="TOTAL_PROG_INI"/>
+	</field>
+	<field name="TOTAL_PROG" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="TOTAL_PROG"/>
+		<property name="com.jaspersoft.studio.field.label" value="TOTAL_PROG"/>
+	</field>
+	<field name="TOTAL_PROG_SUMA" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="TOTAL_PROG_SUMA"/>
+		<property name="com.jaspersoft.studio.field.label" value="TOTAL_PROG_SUMA"/>
+	</field>
+	<field name="TOTAL_EJEC" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="TOTAL_EJEC"/>
+		<property name="com.jaspersoft.studio.field.label" value="TOTAL_EJEC"/>
+	</field>
+	<field name="COLUMN_25" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="ID_META_PROD_IND"/>
+		<property name="com.jaspersoft.studio.field.label" value="ID_META_PROD_IND"/>
+	</field>
+	<field name="PROGRAMACION_PLAN" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="PROGRAMACION_PLAN"/>
+		<property name="com.jaspersoft.studio.field.label" value="PROGRAMACION_PLAN"/>
+	</field>
+	<field name="COLUMN_27" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="ID_META_PROD_IND"/>
+		<property name="com.jaspersoft.studio.field.label" value="ID_META_PROD_IND"/>
+	</field>
+	<field name="COLUMN_28" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="ID_META_PROD_IND"/>
+		<property name="com.jaspersoft.studio.field.label" value="ID_META_PROD_IND"/>
+	</field>
+	<field name="EJECUCION_PLAN" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="EJECUCION_PLAN"/>
+		<property name="com.jaspersoft.studio.field.label" value="EJECUCION_PLAN"/>
+	</field>
+	<variable name="AVANCE_VIGENCIA" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$F{REGLA_LS_TIPOLOGIA}.equals("MP_ENT_ANUAL_SUMA")?
+		
+			($F{PROGRAMACION} == null || $F{PROGRAMACION}.compareTo(BigDecimal.ZERO) == 0) ? new BigDecimal(0) : ($F{EJECUTADO} == null ? new BigDecimal(0) 
+	: $F{EJECUTADO}).divide($F{PROGRAMACION}, new MathContext(10)).multiply(new BigDecimal(100))
+
+:$F{REGLA_LS_TIPOLOGIA}.equals("MP_ENT_ANUAL_CONST")?
+
+($F{PROGRAMACION} == null || $F{PROGRAMACION}.compareTo(BigDecimal.ZERO) == 0) ?
+    new BigDecimal(0) : ($F{PROGRAMACION} == null || $F{PROGRAMACION}.compareTo(BigDecimal.ZERO) == 0) ? new BigDecimal(0) : ($F{EJECUTADO} == null ? new BigDecimal(0) : $F{EJECUTADO}).divide($F{PROGRAMACION}, new MathContext(10)).multiply(new BigDecimal(100))
+    
+	
+:$F{REGLA_LS_TIPOLOGIA}.equals("MP_ENT_ANUAL_CRECI") && $F{LB}.compareTo(new BigDecimal(-1)) != 0?
+
+
+// Validación inicial: si campos clave son null → devolver 0
+($F{VIGENCIA} == null || $F{PRIMERA_VIGENCIA} == null || $F{PROGRAMACION} == null || $F{EJECUTADO} == null) ?
+    new BigDecimal(0) :
+
+// Caso 1: ¿Es la primera vigencia?
+$F{VIGENCIA}.compareTo($F{PRIMERA_VIGENCIA}) == 0 ? 
+
+    // Subcaso 1.1: LB > PROGRAMACION o PROGRAMACION = 0
+    ($F{LB} == null || $F{PROGRAMACION} == null || $F{LB}.compareTo($F{PROGRAMACION}) > 0 || $F{PROGRAMACION}.compareTo(BigDecimal.ZERO) == 0) ?
+        new BigDecimal(0) :
+
+    // Subcaso 1.2: LB != PROGRAMACION → usar (EJECUTADO - LB) / (PROGRAMACION - LB)
+    $F{LB}.compareTo($F{PROGRAMACION}) != 0 ?
+        ($F{PROGRAMACION}.subtract($F{LB}).compareTo(BigDecimal.ZERO) == 0 ?
+            new BigDecimal(0) :
+            ($F{EJECUTADO} == null ? new BigDecimal(0) : $F{EJECUTADO}).subtract($F{LB})
+                .divide($F{PROGRAMACION}.subtract($F{LB}), new MathContext(10))
+                .multiply(new BigDecimal(100))
+        ) :
+
+    // Subcaso 1.3: EJECUTADO > PROGRAMACION → usar (EJECUTADO - PROGRAMACION) / (PROGRAMACION_PLAN - PROGRAMACION)
+    ($F{EJECUTADO}.compareTo($F{PROGRAMACION}) > 0 ?
+        ($F{PROGRAMACION_PLAN} == null || $F{PROGRAMACION_PLAN}.subtract($F{PROGRAMACION}).compareTo(BigDecimal.ZERO) == 0 ?
+            new BigDecimal(0) :
+            $F{EJECUTADO}.subtract($F{PROGRAMACION})
+                .divide($F{PROGRAMACION_PLAN}.subtract($F{PROGRAMACION}), new MathContext(10))
+                .multiply(new BigDecimal(100))
+        ) :
+        new BigDecimal(0)
+    ):
+
+// Caso 2: No es la primera vigencia
+($F{LB} == null || $F{PROGRAMACION} == null || $F{EJECUTADO_VIG_ANTERIOR} == null || $F{LB}.compareTo($F{PROGRAMACION}) > 0 || $F{PROGRAMACION}.compareTo(BigDecimal.ZERO) == 0) ?
+    new BigDecimal(0) :
+
+// Subcaso 2.1: LB != PROGRAMACION → usar (EJECUTADO - EJEC_ANT) / (PROGRAMACION - EJEC_ANT)
+$F{LB}.compareTo($F{PROGRAMACION}) != 0 ?
+    ($F{PROGRAMACION}.subtract($F{EJECUTADO_VIG_ANTERIOR}).compareTo(BigDecimal.ZERO) == 0 ?
+        new BigDecimal(0) :
+        $F{EJECUTADO}.subtract($F{EJECUTADO_VIG_ANTERIOR})
+            .divide($F{PROGRAMACION}.subtract($F{EJECUTADO_VIG_ANTERIOR}), new MathContext(10))
+            .multiply(new BigDecimal(100))
+    ) :
+
+// Subcaso 2.2: EJECUTADO > PROGRAMACION → usar (EJECUTADO - PROGRAMACION) / (PROGRAMACION_PLAN - PROGRAMACION)
+($F{EJECUTADO}.compareTo($F{PROGRAMACION}) > 0 ?
+    ($F{PROGRAMACION_PLAN} == null || $F{PROGRAMACION_PLAN}.subtract($F{PROGRAMACION}).compareTo(BigDecimal.ZERO) == 0 ?
+        new BigDecimal(0) :
+        $F{EJECUTADO}.subtract($F{PROGRAMACION})
+            .divide($F{PROGRAMACION_PLAN}.subtract($F{PROGRAMACION}), new MathContext(10))
+            .multiply(new BigDecimal(100))
+    ) :
+    new BigDecimal(0)
+)
+
+:$F{REGLA_LS_TIPOLOGIA}.equals("MP_ENT_ANUAL_CRECI") && $F{LB}.compareTo(new BigDecimal(-1)) == 0?
+
+($F{PROGRAMACION} == null || $F{PROGRAMACION}.compareTo(BigDecimal.ZERO) == 0) ?
+    new BigDecimal(0) :
+    ($F{ULTIMA_EJEC_VIGENCIA} == null ? new BigDecimal(0) : $F{ULTIMA_EJEC_VIGENCIA})
+        .divide($F{PROGRAMACION}, new MathContext(10))
+        .multiply(new BigDecimal(100))
+
+:$F{REGLA_LS_TIPOLOGIA}.equals("MP_ENT_ANUAL_DECRE") && $F{LB}.compareTo(new BigDecimal(-1)) != 0?
+
+    // Validación inicial: si campos clave son null → devolver 0
+($F{VIGENCIA} == null || $F{PRIMERA_VIGENCIA} == null || $F{PROGRAMACION} == null || $F{EJECUTADO} == null) ?
+    new BigDecimal(0) :
+
+// Caso 1: ¿Es la primera vigencia?
+$F{VIGENCIA}.compareTo($F{PRIMERA_VIGENCIA}) == 0 ?
+
+    // Subcaso 1.1: LB < PROGRAMACION o PROGRAMACION = 0
+    ($F{LB} == null || $F{PROGRAMACION} == null || $F{LB}.compareTo($F{PROGRAMACION}) < 0 || $F{PROGRAMACION}.compareTo(BigDecimal.ZERO) == 0) ?
+        new BigDecimal(0) :
+
+    // Subcaso 1.2: LB != PROGRAMACION → usar (EJECUTADO - LB) / (PROGRAMACION - LB)
+    $F{LB}.compareTo($F{PROGRAMACION}) != 0 ?
+        ($F{PROGRAMACION}.subtract($F{LB}).compareTo(BigDecimal.ZERO) == 0 ?
+            new BigDecimal(0) :
+            ($F{EJECUTADO} == null ? new BigDecimal(0) : $F{EJECUTADO}).subtract($F{LB})
+                .divide($F{PROGRAMACION}.subtract($F{LB}), new MathContext(10))
+                .multiply(new BigDecimal(100))
+        ) :
+
+    // Subcaso 1.3: EJECUTADO < PROGRAMACION → usar (LB - EJECUTADO) / (LB - PROGRAMACION_PLAN)
+    ($F{EJECUTADO}.compareTo($F{PROGRAMACION}) < 0 ?
+        ($F{PROGRAMACION_PLAN} == null || $F{LB}.subtract($F{PROGRAMACION_PLAN}).compareTo(BigDecimal.ZERO) == 0 ?
+            new BigDecimal(0) :
+            $F{LB}.subtract($F{EJECUTADO})
+                .divide($F{LB}.subtract($F{PROGRAMACION_PLAN}), new MathContext(10))
+                .multiply(new BigDecimal(100))
+        ) :
+        new BigDecimal(0)
+    ):
+
+// Caso 2: No es la primera vigencia
+($F{LB} == null || $F{PROGRAMACION} == null || $F{EJECUTADO_VIG_ANTERIOR} == null || $F{LB}.compareTo($F{PROGRAMACION}) < 0 || $F{PROGRAMACION}.compareTo(BigDecimal.ZERO) == 0) ?
+    new BigDecimal(0) :
+
+// Subcaso 2.1: LB != PROGRAMACION → usar (EJECUTADO - EJEC_ANT) / (PROGRAMACION - EJEC_ANT)
+$F{LB}.compareTo($F{PROGRAMACION}) != 0 ?
+    ($F{PROGRAMACION}.subtract($F{EJECUTADO_VIG_ANTERIOR}).compareTo(BigDecimal.ZERO) == 0 ?
+        new BigDecimal(0) :
+        $F{EJECUTADO}.subtract($F{EJECUTADO_VIG_ANTERIOR})
+            .divide($F{PROGRAMACION}.subtract($F{EJECUTADO_VIG_ANTERIOR}), new MathContext(10))
+            .multiply(new BigDecimal(100))
+    ) :
+
+// Subcaso 2.2: EJECUTADO < PROGRAMACION → usar (EJECUTADO - PROGRAMACION) / (PROGRAMACION - PROGRAMACION_PLAN)
+($F{EJECUTADO}.compareTo($F{PROGRAMACION}) < 0 ?
+    ($F{PROGRAMACION_PLAN} == null || $F{PROGRAMACION}.subtract($F{PROGRAMACION_PLAN}).compareTo(BigDecimal.ZERO) == 0 ?
+        new BigDecimal(0) :
+        $F{EJECUTADO}.subtract($F{PROGRAMACION})
+            .divide($F{PROGRAMACION}.subtract($F{PROGRAMACION_PLAN}), new MathContext(10))
+            .multiply(new BigDecimal(100))
+    ) :
+    new BigDecimal(0)
+)
+
+:$F{REGLA_LS_TIPOLOGIA}.equals("MP_ENT_ANUAL_DECRE") && $F{LB}.compareTo(new BigDecimal(-1)) == 0?
+
+($F{PROGRAMACION} == null || $F{PROGRAMACION}.compareTo(BigDecimal.ZERO) == 0) ? new BigDecimal(0) : ($F{ULTIMA_EJEC_VIGENCIA} == null ? new BigDecimal(0) 
+: $F{ULTIMA_EJEC_VIGENCIA}).divide($F{PROGRAMACION}, new MathContext(10)).multiply(new BigDecimal(100))
+
+
+: new BigDecimal(-1)]]></variableExpression>
+	</variable>
+	<variable name="TRANSCURRIDO" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$F{REGLA_LS_TIPOLOGIA}.equals("MP_ENT_ANUAL_SUMA")?
+
+
+($F{SUMATORIA_EJECUTADOS_VIG_ANTERIOR} == null || $F{PROGRAMACION} == null) ?
+    new BigDecimal(0) :
+    ($F{SUMATORIA_EJECUTADOS_VIG_ANTERIOR}.add($F{PROGRAMACION}).compareTo(BigDecimal.ZERO) == 0 ?
+        new BigDecimal(0) :
+        $F{SUMATORIA_EJECUTADOS_VIGENCIA}.divide($F{SUMATORIA_EJECUTADOS_VIG_ANTERIOR}.add($F{PROGRAMACION}), new MathContext(10)).multiply(new BigDecimal(100))
+    )
+    
+
+:$F{REGLA_LS_TIPOLOGIA}.equals("MP_ENT_ANUAL_CONST")?
+
+($F{AVG_PROGRAM_VIGENCIA} == null || $F{AVG_PROGRAM_VIGENCIA}.compareTo(BigDecimal.ZERO) == 0) ?
+    new BigDecimal(0) :
+    ($F{AVG_EJEC_PROGRAMS_VIGENCIA} == null ? new BigDecimal(0) : $F{AVG_EJEC_PROGRAMS_VIGENCIA})
+        .divide($F{AVG_PROGRAM_VIGENCIA}, new MathContext(10))
+        .multiply(new BigDecimal(100))
+
+:$F{REGLA_LS_TIPOLOGIA}.equals("MP_ENT_ANUAL_CRECI") && $F{LB}.compareTo(new BigDecimal(-1)) != 0?
+
+
+($F{PROGRAMACION} == null || $F{LB} == null || $F{PROGRAMACION_PLAN} == null || $F{ULTIMA_EJEC_VIGENCIA} == null) ?
+    new BigDecimal(0) :
+    ($F{PROGRAMACION}.compareTo($F{LB}) == 0 && $F{EJECUTADO} != null && $F{EJECUTADO}.compareTo($F{PROGRAMACION}) > 0) ?
+        ($F{PROGRAMACION_PLAN}.subtract($F{LB}).compareTo(BigDecimal.ZERO) == 0 ?
+            new BigDecimal(0) :
+            $F{ULTIMA_EJEC_VIGENCIA}.subtract($F{LB}).divide($F{PROGRAMACION_PLAN}.subtract($F{LB}), new MathContext(10)).multiply(new BigDecimal(100))
+        ) :
+        ($F{ULTIMA_PROG_VIGENCIA} == null || $F{ULTIMA_PROG_VIGENCIA}.subtract($F{LB}).compareTo(BigDecimal.ZERO) == 0 ?
+            new BigDecimal(0) :
+            $F{ULTIMA_EJEC_VIGENCIA}.subtract($F{LB}).divide($F{ULTIMA_PROG_VIGENCIA}.subtract($F{LB}), new MathContext(10)).multiply(new BigDecimal(100))
+        )
+
+   
+:$F{REGLA_LS_TIPOLOGIA}.equals("MP_ENT_ANUAL_CRECI") && $F{LB}.compareTo(new BigDecimal(-1)) == 0?
+
+    $F{ULTIMA_PROG_VIGENCIA}.compareTo(new BigDecimal(0)) == 0 ? new BigDecimal(0)
+    : $F{ULTIMA_EJEC_VIGENCIA}.divide($F{ULTIMA_PROG_VIGENCIA}, new MathContext(10)).multiply(new BigDecimal(100))
+
+:$F{REGLA_LS_TIPOLOGIA}.equals("MP_ENT_ANUAL_DECRE") && $F{LB}.compareTo(new BigDecimal(-1)) != 0?
+
+// Validar que los campos necesarios no sean null
+($F{PROGRAMACION} == null || $F{LB} == null || $F{EJECUTADO} == null || 
+ $F{PROGRAMACION_PLAN} == null || $F{ULTIMA_EJEC_VIGENCIA} == null || $F{ULTIMA_PROG_VIGENCIA} == null) ?
+    new BigDecimal(0) :
+    
+// Caso 1: PROGRAMACION == LB y EJECUTADO < PROGRAMACION
+($F{PROGRAMACION}.compareTo($F{LB}) == 0 && $F{EJECUTADO}.compareTo($F{PROGRAMACION}) < 0) ?
+    // Subcaso 1.1: (LB - PROGRAMACION_PLAN) == 0 → evitar división por cero
+    ($F{LB}.subtract($F{PROGRAMACION_PLAN})).compareTo(BigDecimal.ZERO) == 0 ?
+        new BigDecimal(0) :
+    // Subcaso 1.2: Hacer la división segura
+    $F{LB}.subtract($F{ULTIMA_EJEC_VIGENCIA})
+         .divide($F{LB}.subtract($F{PROGRAMACION_PLAN}), new MathContext(10))
+         .multiply(new BigDecimal(100)) :
+         
+// Caso 2: No se cumple la condición anterior
+($F{LB}.subtract($F{ULTIMA_PROG_VIGENCIA})).compareTo(BigDecimal.ZERO) == 0 ?
+    new BigDecimal(0) :
+    $F{LB}.subtract($F{ULTIMA_EJEC_VIGENCIA})
+         .divide($F{LB}.subtract($F{ULTIMA_PROG_VIGENCIA}), new MathContext(10))
+         .multiply(new BigDecimal(100))
+
+:$F{REGLA_LS_TIPOLOGIA}.equals("MP_ENT_ANUAL_DECRE") && $F{LB}.compareTo(new BigDecimal(-1)) == 0?
+
+($F{ULTIMA_EJEC_VIGENCIA} == null || $F{ULTIMA_EJEC_VIGENCIA}.compareTo(BigDecimal.ZERO) == 0) ?
+    new BigDecimal(0) :
+    ($F{ULTIMA_PROG_VIGENCIA} == null ? new BigDecimal(0) : $F{ULTIMA_PROG_VIGENCIA})
+        .divide($F{ULTIMA_EJEC_VIGENCIA}, new MathContext(10))
+        .multiply(new BigDecimal(100))
+
+
+: new BigDecimal(-1)]]></variableExpression>
+	</variable>
+	<variable name="ACUMULADO" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$F{REGLA_LS_TIPOLOGIA}.equals("MP_ENT_ANUAL_SUMA")?
+
+
+(
+    $F{SUMATORIA_PROGRAMADO_VIGENCIA} == null 
+    || $F{SUMATORIA_PROGRAMADO_VIGENCIA}.compareTo(BigDecimal.ZERO) == 0
+)
+? new BigDecimal(0)
+: (
+    $F{SUMATORIA_EJECUTADOS_VIGENCIA} == null 
+    ? new BigDecimal(0) 
+    : $F{SUMATORIA_EJECUTADOS_VIGENCIA}
+  )
+    .divide($F{SUMATORIA_PROGRAMADO_VIGENCIA}, new MathContext(10))
+    .multiply(new BigDecimal(100))
+        
+        
+:$F{REGLA_LS_TIPOLOGIA}.equals("MP_ENT_ANUAL_CONST")?
+
+($F{AVG_PROGRAM} == null || $F{AVG_PROGRAM}.compareTo(BigDecimal.ZERO) == 0) ?
+    new BigDecimal(0) :
+    ($F{AVG_EJEC_PROGRAMS} == null ? new BigDecimal(0) : $F{AVG_EJEC_PROGRAMS})
+        .divide($F{AVG_PROGRAM}, new MathContext(10))
+        .multiply(new BigDecimal(100))
+
+
+:$F{REGLA_LS_TIPOLOGIA}.equals("MP_ENT_ANUAL_CRECI") && $F{LB}.compareTo(new BigDecimal(-1)) != 0?
+
+
+($F{PROGRAMACION_PLAN} == null || $F{LB} == null)
+    ? new BigDecimal(0)
+    : (
+        $F{PROGRAMACION_PLAN}.subtract($F{LB}).compareTo(BigDecimal.ZERO) == 0
+            ? new BigDecimal(0)
+            : (
+                ($F{EJECUCION_PLAN} == null ? new BigDecimal(0) : $F{EJECUCION_PLAN}.subtract($F{LB}))
+                    .divide($F{PROGRAMACION_PLAN}.subtract($F{LB}), new MathContext(10))
+                    .multiply(new BigDecimal(100))
+            )
+    )
+
+:$F{REGLA_LS_TIPOLOGIA}.equals("MP_ENT_ANUAL_CRECI") && $F{LB}.compareTo(new BigDecimal(-1)) == 0?
+
+($F{PROGRAMACION_PLAN} == null || $F{PROGRAMACION_PLAN}.compareTo(BigDecimal.ZERO) == 0) ? new BigDecimal(0) 
+	: ($F{EJECUCION_PLAN} == null ? new BigDecimal(0) : $F{EJECUCION_PLAN}).divide($F{PROGRAMACION_PLAN}, new MathContext(10)).multiply(new BigDecimal(100))
+
+:$F{REGLA_LS_TIPOLOGIA}.equals("MP_ENT_ANUAL_DECRE") && $F{LB}.compareTo(new BigDecimal(-1)) != 0?
+
+
+($F{LB} == null || $F{PROGRAMACION_PLAN} == null)
+    ? new BigDecimal(0)
+    : (
+        $F{LB}.subtract($F{PROGRAMACION_PLAN}).compareTo(BigDecimal.ZERO) == 0
+            ? new BigDecimal(0)
+            : (
+                ($F{EJECUCION_PLAN} == null ? new BigDecimal(0) : $F{LB}.subtract($F{EJECUCION_PLAN}))
+                    .divide($F{LB}.subtract($F{PROGRAMACION_PLAN}), new MathContext(10))
+                    .multiply(new BigDecimal(100))
+              )
+      )
+
+:$F{REGLA_LS_TIPOLOGIA}.equals("MP_ENT_ANUAL_DECRE") && $F{LB}.compareTo(new BigDecimal(-1)) == 0?
+
+($F{EJECUCION_PLAN} == null || $F{EJECUCION_PLAN}.compareTo(BigDecimal.ZERO) == 0) ?
+    new BigDecimal(0) :
+    ($F{PROGRAMACION_PLAN} == null ? new BigDecimal(0) : $F{PROGRAMACION_PLAN})
+        .divide($F{EJECUCION_PLAN}, new MathContext(10))
+        .multiply(new BigDecimal(100))
+
+: new BigDecimal(-1)]]></variableExpression>
+	</variable>
+	<group name="Group1">
+		<groupExpression><![CDATA[$F{ID_META_PROD_IND}]]></groupExpression>
+		<groupFooter>
+			<band height="16">
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<subreport overflowType="Stretch">
+					<reportElement x="1031" y="1" width="28" height="13" uuid="a3778249-6dca-4a79-bb64-eba354b6b3a6">
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<subreportParameter name="PDD">
+						<subreportParameterExpression><![CDATA[$F{ID_PLAN_DESARROLLO}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="AVANCE">
+						<subreportParameterExpression><![CDATA[$V{ACUMULADO}]]></subreportParameterExpression>
+					</subreportParameter>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression><![CDATA[$P{SUB_TEMPLATE5}]]></subreportExpression>
+				</subreport>
+				<line>
+					<reportElement x="1060" y="0" width="1" height="15" uuid="3a36d436-c270-42a6-9180-ece63f00f251">
+						<property name="com.jaspersoft.studio.unit.y" value="px"/>
+						<property name="com.jaspersoft.studio.unit.x" value="px"/>
+					</reportElement>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement x="640" y="15" width="421" height="1" uuid="8deb468e-c92e-4fa4-80e2-c4ff38374566">
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+						<property name="com.jaspersoft.studio.unit.y" value="px"/>
+					</reportElement>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
+				</line>
+				<staticText>
+					<reportElement x="640" y="0" width="210" height="15" uuid="b728a10e-91b9-4b66-9ae7-ad778f53bcb8">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					</reportElement>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="10"/>
+					</textElement>
+					<text><![CDATA[Al plan de desarrollo: ]]></text>
+				</staticText>
+				<textField evaluationTime="Group" evaluationGroup="Group1" pattern="#,##0.00;(-#,##0.00#)">
+					<reportElement x="850" y="0" width="180" height="15" uuid="abad7a39-71f2-4646-9616-214cc334f9db">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						<property name="net.sf.jasperreports.export.xls.pattern" value="#,##0.00"/>
+					</reportElement>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle"/>
+					<textFieldExpression><![CDATA[($V{ACUMULADO}==null)?" ":
+($V{ACUMULADO}.compareTo(new BigDecimal(0))<0)?new BigDecimal(0)
+:$V{ACUMULADO}]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="Group1" pattern="#,##0.00#;(-#,##0.00#)">
+					<reportElement x="280" y="0" width="180" height="15" uuid="92619dd8-06fa-4bd3-ae07-cd86dfb3a905">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						<property name="net.sf.jasperreports.export.xls.pattern" value="#,##0.00"/>
+						<printWhenExpression><![CDATA[$F{REGLA_LS_TIPOLOGIA}.equals("MP_ENT_ANUAL_SUMA")]]></printWhenExpression>
+					</reportElement>
+					<box>
+						<pen lineWidth="1.0"/>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle"/>
+					<textFieldExpression><![CDATA[$F{TOTAL_PROG}==null?" ":$F{TOTAL_PROG}]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="Group1" pattern="#,##0.00#;(-#,##0.00#)">
+					<reportElement x="460" y="0" width="180" height="15" uuid="3a368619-649e-45b6-abb6-3fbee68d46ae">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						<property name="net.sf.jasperreports.export.xls.pattern" value="#,##0.00"/>
+						<printWhenExpression><![CDATA[$F{REGLA_LS_TIPOLOGIA}.equals("MP_ENT_ANUAL_SUMA")]]></printWhenExpression>
+					</reportElement>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle"/>
+					<textFieldExpression><![CDATA[($F{TOTAL_EJEC}==null)?" ":$F{TOTAL_EJEC}]]></textFieldExpression>
+				</textField>
+				<line>
+					<reportElement x="0" y="15" width="640" height="1" uuid="2b50f37d-549a-4e63-82df-8b3b3166d949">
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+						<property name="com.jaspersoft.studio.unit.y" value="px"/>
+						<printWhenExpression><![CDATA[$F{REGLA_LS_TIPOLOGIA}.equals("MP_ENT_ANUAL_SUMA")]]></printWhenExpression>
+					</reportElement>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
+				</line>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="Group1" pattern="#,##0.00#;(-#,##0.00#)">
+					<reportElement x="0" y="0" width="100" height="15" uuid="6a625f8b-729d-4c83-9cf1-5a2436f41801">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						<printWhenExpression><![CDATA[$F{REGLA_LS_TIPOLOGIA}.equals("MP_ENT_ANUAL_SUMA")]]></printWhenExpression>
+					</reportElement>
+					<box>
+						<pen lineWidth="1.0"/>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Total"]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="Group1" pattern="#,##0.00#;(-#,##0.00#)">
+					<reportElement x="100" y="0" width="180" height="15" uuid="106c5543-5e5b-48e4-8bad-34f7a9c5ade3">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						<property name="net.sf.jasperreports.export.xls.pattern" value="#,##0.00"/>
+						<printWhenExpression><![CDATA[$F{REGLA_LS_TIPOLOGIA}.equals("MP_ENT_ANUAL_SUMA")]]></printWhenExpression>
+					</reportElement>
+					<box>
+						<pen lineWidth="1.0"/>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle"/>
+					<textFieldExpression><![CDATA[$F{TOTAL_PROG_INI}==null?" ":$F{TOTAL_PROG_INI}]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupFooter>
+	</group>
+	<group name="Vigencia">
+		<groupExpression><![CDATA[$F{VIGENCIA}]]></groupExpression>
+	</group>
+	<detail>
+		<band height="16">
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+			<subreport>
+				<reportElement x="821" y="1" width="28" height="13" uuid="4760c664-04e6-4eb2-921d-310d49d75de5">
+					<property name="com.jaspersoft.studio.unit.y" value="px"/>
+					<property name="com.jaspersoft.studio.unit.x" value="px"/>
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<subreportParameter name="PDD">
+					<subreportParameterExpression><![CDATA[$F{ID_PLAN_DESARROLLO}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="AVANCE">
+					<subreportParameterExpression><![CDATA[$V{AVANCE_VIGENCIA}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SUB_TEMPLATE3}]]></subreportExpression>
+			</subreport>
+			<subreport>
+				<reportElement x="1031" y="1" width="28" height="13" uuid="57a9fb0d-9445-458d-9d25-7883f2965d28">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					<property name="com.jaspersoft.studio.unit.y" value="px"/>
+					<property name="com.jaspersoft.studio.unit.x" value="px"/>
+					<printWhenExpression><![CDATA[$F{VIG_PLANIFICACION}.compareTo($F{VIGENCIA})==0 
+&& ($V{TRANSCURRIDO}!=null) 
+&& ($V{TRANSCURRIDO}.compareTo(new BigDecimal(0))>=0)]]></printWhenExpression>
+				</reportElement>
+				<subreportParameter name="PDD">
+					<subreportParameterExpression><![CDATA[$F{ID_PLAN_DESARROLLO}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="AVANCE">
+					<subreportParameterExpression><![CDATA[$V{TRANSCURRIDO}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SUB_TEMPLATE4}]]></subreportExpression>
+			</subreport>
+			<textField>
+				<reportElement x="0" y="0" width="100" height="15" uuid="6a3244b1-4a28-4b11-b2d2-fb7218bd5843">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					<property name="com.jaspersoft.studio.unit.y" value="px"/>
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{VIGENCIA}==null?" ":$F{VIGENCIA}.intValue()]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00#;(-#,##0.00#)">
+				<reportElement x="100" y="0" width="180" height="15" uuid="de08c5be-669b-438e-9d27-2948a87dada0">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					<property name="net.sf.jasperreports.export.xls.pattern" value="#,##0.00"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{PROGRAMACION_INICIAL}==null?" ":$F{PROGRAMACION_INICIAL}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00;(-#,##0.00#)">
+				<reportElement x="850" y="0" width="180" height="15" uuid="da334706-7b46-4f6f-9ae1-0ae1065498db">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					<property name="net.sf.jasperreports.export.xls.pattern" value="#,##0.00"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{VIG_PLANIFICACION}.compareTo($F{VIGENCIA})!=0?"N/A":
+($V{TRANSCURRIDO}==null)?" ":
+($V{TRANSCURRIDO}.compareTo(new BigDecimal(0))<0)?new BigDecimal(0)
+:$V{TRANSCURRIDO}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00#;(-#,##0.00#)">
+				<reportElement x="280" y="0" width="180" height="15" uuid="74c43e4b-1fa2-4324-a780-45f5c3dc7eaf">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					<property name="net.sf.jasperreports.export.xls.pattern" value="#,##0.00"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{PROGRAMACION}==null?" ":$F{PROGRAMACION}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00;(-#,##0.00#)">
+				<reportElement x="640" y="0" width="180" height="15" uuid="4eb7990f-8544-4632-b10b-03fb6e3268ad">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					<property name="net.sf.jasperreports.export.xls.pattern" value="#,##0.00"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[($V{AVANCE_VIGENCIA}==null)?" ":
+($V{AVANCE_VIGENCIA}.compareTo(new BigDecimal(0))<0)?new BigDecimal(0)
+:$V{AVANCE_VIGENCIA}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00#;(-#,##0.00#)">
+				<reportElement x="460" y="0" width="180" height="15" uuid="2d61c19c-8929-42f8-aca1-341497d62d44">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					<property name="net.sf.jasperreports.export.xls.pattern" value="#,##0.00"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[($F{EJECUTADO}==null)?" ":$F{EJECUTADO}]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement x="820" y="0" width="1" height="15" uuid="8d27f80c-72a2-439a-b6df-8981ef141400">
+					<property name="com.jaspersoft.studio.unit.y" value="px"/>
+					<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				</reportElement>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement x="849" y="0" width="1" height="15" uuid="1843b259-5f17-4b59-9e24-9bac5f75ddcb">
+					<property name="com.jaspersoft.studio.unit.y" value="px"/>
+					<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				</reportElement>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement x="0" y="15" width="1061" height="1" uuid="665390bd-3f74-48a4-8dae-d5ef2fe646ac">
+					<property name="com.jaspersoft.studio.unit.y" value="px"/>
+					<property name="com.jaspersoft.studio.unit.x" value="px"/>
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement x="1060" y="0" width="1" height="15" uuid="cb40c40d-6835-456e-a8f3-0df549df92e6">
+					<property name="com.jaspersoft.studio.unit.y" value="px"/>
+					<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				</reportElement>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</line>
+		</band>
+	</detail>
+</jasperReport>

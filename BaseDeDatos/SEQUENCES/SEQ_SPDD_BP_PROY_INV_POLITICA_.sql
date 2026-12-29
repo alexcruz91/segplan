@@ -1,0 +1,5 @@
+--------------------------------------------------------
+--  DDL for Sequence SEQ_SPDD_BP_PROY_INV_POLITICA_
+--------------------------------------------------------
+
+   CREATE SEQUENCE  "SPDD"."SEQ_SPDD_BP_PROY_INV_POLITICA_"  MINVALUE 6658 MAXVALUE 9999999999999999999999999999 INCREMENT BY 1 START WITH 25540 NOCACHE  NOORDER  NOCYCLE  NOKEEP  NOSCALE  GLOBAL

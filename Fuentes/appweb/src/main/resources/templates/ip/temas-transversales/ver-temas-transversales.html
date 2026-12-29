@@ -1,0 +1,1674 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:include="/header :: headFragment">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="pageTitle">Formulación</title>
+
+</head>
+<link rel="stylesheet" type="text/css" th:href="@{/css/afs/listas.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/ip/modal.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/ip/tabs-pb.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/ip/componentes.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/filtros/yadcf-consultar-ic.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/modal/select2.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/ip/plurianualidad-pdd.css}">
+<script src="js/ext/select2.min.js"></script>
+<style>
+    .texto-ip{
+        padding-top: 10px;
+        font-family: Apex new medium;
+        letter-spacing: 0;
+        color: #797979;
+        opacity: 1;
+    }
+</style>
+<body>
+    <header th:replace="/home:: header"></header>
+
+    <nav aria-label="breadcrumb">
+        <ul class="breadcrumb" id="migas">
+            <li class="breadcrumb-item"><em class="fa fa-home">&nbsp;&nbsp;|&nbsp;&nbsp;</em><a>Instrumentos de
+                    planeación</a></li>
+            <li class="breadcrumb-item " aria-current="page">Estructura plan de desarrollo</li>
+            <li class="breadcrumb-item active" aria-current="page"><a th:href="@{/ver-temas-transversales}">Temas transversales</a></li>
+            <li class="breadcrumb-item active" aria-current="page" id="act">Consultar temas / subtemas / entidades </li>
+        </ul>
+    </nav>
+    <div class="ml-2 mr-2">
+        <div class="form-container3">
+            <div class="abs-center plan-pluri-container__title">
+                <span>Temas transversales</span>
+            </div>
+
+            <div class="hr-1"></div>
+            <!-- MAIN -->
+            <div class="col-12 p-4 m-0">
+                <div class="form-group">
+                    <div class="row">
+                        <div class="col-3 col-md-3 col-lg-3 col-xl-3">
+                            <label class="texto-ip no-wrap-aux w-100 ">Código del PDD | </label>
+                        </div>
+                        <div class="col-9 col-md-9 col-lg-9 col-xl-9">
+                            <input th:value="${pddDTO.idPlanDesarrollo}" id="campo_mostrar_codigo_sec_temas_transversales"
+                                type="text" class="form-control input_plurianualidad" disabled>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="row">
+                        <div class="col-3 col-md-3 col-lg-3 col-xl-3">
+                            <label class="texto-ip no-wrap-aux w-100">Plan de desarrollo distrital | </label>
+                        </div>
+                        <div class="col-9 col-md-9 col-lg-9 col-xl-9">
+                            <input th:value="${pddDTO.nombrePlan}" id="campo_mostrar_pdd_sec_temas_transversales"
+                                type="text" class="form-control input_plurianualidad" disabled>
+                        </div>
+                    </div>
+                </div>
+                <div class="contenedor_tabs_plurianualidad row pt-3 pb-3">
+                    <div class="col-12">
+                        <div class="texto">
+                            <label>Nombre del tema</label>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <button id="botonAgregarTemaTransversal" class="boton-agregar mb-3" type="button"
+                            data-toggle="modal" data-target="#modalTemasTransversalesAgregarTema">
+                            <img src="css/img/icono-agregar.png" class="agregar" alt="Icono agregar"> Agregar
+                        </button>
+                    </div>
+                    <div class="col-12">
+                        <div class="table-responsive" id="ipTemasTransversales__contenedorTablaTemas">
+                            <table class="table-striped dtabla-hover-aux-tablas-dtabla"
+                                id="ipTemasTransversales__tablaTemas" style="width: 100%">
+                                <thead>
+                                    <tr>
+                                        <th class="color-head" style="width: 80%">Temas<br></th>
+                                        <th class="color-head text-nowrap" style="width: 20%">Acciones<br></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="col-12 mt-4">
+                        <div class="texto">
+                            <label>Nombre del subtema</label>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <button id="botonAgregarSubTemaTransversal" class="boton-agregar mb-3" type="button"
+                            data-toggle="modal" data-target="">
+                            <img src="css/img/icono-agregar.png" class="agregar" alt="Icono agregar"> Agregar
+                        </button>
+                    </div>
+                    <div class="col-12">
+                        <div class="table-responsive" id="ipTemasTransversales__contenedorTablaSubTemas">
+                            <table class="table-striped dtabla-hover-aux-tablas-dtabla"
+                                id="ipTemasTransversales__tablaSubTemas" style="width: 100%">
+                                <thead>
+                                    <tr>
+                                        <th class="color-head" style="width: 80%">Subtema<br></th>
+                                        <th class="color-head text-nowrap" style="width: 20%">Acciones<br></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="col-12 mt-4">
+                        <div class="texto">
+                            <label>Entidades asociadas</label>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <button id="botonAgregarSubTemaEntidad" class="boton-agregar mb-3" type="button"
+                            data-toggle="modal" data-target="">
+                            <img src="css/img/icono-agregar.png" class="agregar" alt="Icono agregar"> Agregar
+                        </button>
+                    </div>
+                    <div class="col-12">
+                        <div class="table-responsive" id="ipTemasTransversales__contenedorTablaEntidadesAsociadas">
+                            <table class="table-striped dtabla-hover-aux-tablas-dtabla"
+                                id="ipTemasTransversales__tablaEntidadesAsociadas" style="width: 100%">
+                                <thead>
+                                    <tr>
+                                        <th class="color-head" style="width: 40%">Código<br></th>
+                                        <th class="color-head" style="width: 40%">Nombre<br></th>
+                                        <th class="color-head text-nowrap" style="width: 20%">Acciones<br></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <form id="formEliminacionSubTemaEntidadAux" method="POST">
+        <input id="idSubtemaEntidadEliminacionForm" type="hidden" name="idSubtemaEntidad">
+        <input id="idConcatenadosNombresEntidadAuxForm" type="hidden" name="concatenadosCodigosEntidadYNombreEntidad">
+        <input id="idCodigoEntidadAuxEliminacionSubtemaEntidad" type="hidden" name="codigoEntidad">
+    </form>
+    <footer th:replace="/home:: footer"></footer>
+    <div th:include="ip/temas-transversales/modales/modal-agregar-tema.html"></div>
+    <div th:include="ip/temas-transversales/modales/modal-editar-tema.html"></div>
+    <div th:include="ip/temas-transversales/modales/modal-agregar-subtema.html"></div>
+    <div th:include="ip/temas-transversales/modales/modal-editar-subtema.html"></div>
+    <div th:include="ip/temas-transversales/modales/modal-agregar-entidad.html"></div>
+    <div th:include="ip/temas-transversales/modales/modal-editar-entidad.html"></div>
+    <div th:include="afs/autenticacion/modal-cambiar-contrasena.html"></div>
+</body>
+<script type="text/javascript" th:src="@{/js/src/jquery.dataTables.yadcf.js}"></script>
+<script th:inline="javascript">
+let idLsEstadoFi;
+    $(document).ready(function () {
+        let infoEntidades;
+        /*<![CDATA[*/
+        idLsEstadoFi = /*[[${idLsEstadoFi}]]*/;
+        let pdd = /*[[${pddDTO}]]*/;
+        /*]]>*/
+        $("#inputHidden_idPlanDesarrollo").val(pdd.idPlanDesarrollo);
+        $("#inputHidden_idPlanDesarrollo_editar").val(pdd.idPlanDesarrollo);
+        //variables
+        let $dataTableSubtemas = initDataTableSubtemas("ipTemasTransversales__tablaSubTemas");
+        let $dataTableTemas;
+        let $dataTableEntidades = $("#ipTemasTransversales__tablaEntidadesAsociadas");
+        let $contenedorDataTableEntidades = $("#ipTemasTransversales__contenedorTablaEntidadesAsociadas");
+        let $botonAgregarTemaTransversal = $("#botonAgregarTemaTransversal");
+        let $campoTemaAgregarTema = $("#campoTemaAgregarTema");
+        let $campoSubTemaAgregarTema = $("#campoSubTemaAgregarTema");
+        let $campoTemaEditarTema = $("#campoTemaEditarTema");
+
+        let $botonAgregarTema = $("#botonAgregarTemaTransversal");
+        let $botonAgregarSubTema = $("#botonAgregarSubTemaTransversal");
+        let $botonAgregarSubTemaEntidad = $("#botonAgregarSubTemaEntidad");
+
+        let $campoIdTemaModalAggSubTema = $("#inputHidden_idTema")
+
+        let $campoSubTemaEditarSubTema = $("#campoSubTemaEditarSubTema")
+
+        let idTemaSeleccionado;
+        let textoTemaSeleccionado;
+
+        let idSubTemaSeleccionado = null;
+        let textoSubTemaSeleccionado;
+        let arregloEntidadSeleccionMultiple= [];
+        let arregloEntidadesNoAgregadasDeSeleccionMultiple = []
+
+        let estado = pdd.argumentoEstadoPlan;
+        agregarCamposDeFiltroComponentes($dataTableEntidades);
+        //Para evitar accion de ordenar al hacer click en el campo de filtro
+        $(".filter").on("click", function (e) {
+            e.stopPropagation();
+        });
+        $dataTableEntidades = crearDataTableFront($contenedorDataTableEntidades);
+
+        $("#selectorCodigoEntidadAggSubtemaEntidad").select2({
+            dropdownParent: $('#modalTemasTransversalesAgregarEntidad'),
+            language: {
+                noResults: function () {
+                    return "No hay resultado";
+                },
+                searching: function () {
+                    return "Buscando...";
+                }
+            }
+        });
+        $("#selectorCodigoEntidadEditSubtemaEntidad").select2({
+            dropdownParent: $('#modalTemasTransversalesEditarEntidad'),
+            language: {
+                noResults: function () {
+                    return "No hay resultado";
+                },
+                searching: function () {
+                    return "Buscando...";
+                }
+            }
+        });
+        cargarTemas();
+        ajaxEntidades();
+        ajaxValidacionTemasYSubtemas();
+        validarEstadoDelPdd();
+        function cargarTemas() {
+            idTemaSeleccionado = null;
+       
+            // 'use strict';
+            $dataTableTemas = $('#ipTemasTransversales__tablaTemas').DataTable({
+                "colReorder": true,
+                "processing": true,
+                "serverSide": true,
+                "lengthChange": true,
+                "searching": true,
+                "ordering": true,
+                "info": true,
+                "destroy": true,
+                "autoWidth": true,
+                "lengthMenu": [ [ 5, 10, 25, 50, -1 ], [ 5, 10, 25, 50, "Mostrar Todo" ] ],
+                "pageLength": 5,
+                "language": {
+                    "processing": 'Cargando...',
+                    "info": '<div class="formato">_END_ de _TOTAL_ registros</div>',
+                    "infoEmpty": '<div class="formato">0 de 0.</div>',
+                    "infoFiltered": "(filtrados de un total de _MAX_ registros)",
+                    "zeroRecords": "No se han encontrado coincidencias.",
+                    "responsive": true,
+                    "paginate": {
+                        "first": '<img src="css/img/icono-flecha-doble-izquierda.png" class="flecha-paginador">',
+                        "last": '<img src="css/img/icono-flecha-doble-derecha.png" class="flecha-paginador">',
+                        "next": '<img src="css/img/icono-flecha-derecha.png" class="flecha-paginador">',
+                        "previous": '<img src="css/img/icono-flecha-izquierda.png" class="flecha-paginador">'
+                    },
+                    "lengthMenu": "_MENU_",
+                },
+                "pagingType": "full_numbers",
+                "dom": "<'row'<'col-sm-5 col-md-7'>>"
+                    + "<'row'<'col-12'tr>>"
+                    + "<'row'<'col-sm-8 col-md-7'><'col-sm-2 col-md-1'l><'col-sm-1 col-md-1'i><'col-sm-1 col-md-3'p>>",
+                "order": [0, ''],
+                "ajax": {
+                    "url": "/Segplan/listaTemasByPage/" + pdd.idPlanDesarrollo,
+                    "type": "POST"
+                },
+                "columns": [
+                    {
+                        data: "descripcion"
+                    },
+                    {
+                        "render": function () {
+                            let acciones;
+                            if(estado == idLsEstadoFi){
+                                acciones = `<div class="d-flex justify-content-center align-items-center">
+                                        <button type="button" id="bntEditarTema" class="btnEditar bntEditarTema p-0 m-0" disabled>
+                                            <img style='width:20px; height:20px' src="css/img/icono-1-azul.png" class="">
+                                        </button>
+                                        <button type="button" id="btnEliminarTema" class="filter_btn_filter_eliminar_f btnEliminar btnEliminarTema p-0 m-0" disabled>
+                                            <img style='width:20px; height:20px' src="css/img/icono-eliminar.png" class="">
+                                        </button>
+                                    </div>`
+                            }else{
+                                acciones = `<div class="d-flex justify-content-center align-items-center">
+                                        <button type="button" id="bntEditarTema" class="btnEditar bntEditarTema p-0 m-0">
+                                            <img style='width:20px; height:20px' src="css/img/icono-1-azul.png" class="">
+                                        </button>
+                                        <button type="button" id="btnEliminarTema" class="filter_btn_filter_eliminar_f btnEliminar btnEliminarTema p-0 m-0">
+                                            <img style='width:20px; height:20px' src="css/img/icono-eliminar.png" class="">
+                                        </button>
+                                    </div>`
+                            }
+                            return acciones
+                        }, "orderable": false
+                    }
+                ],
+                "initComplete": function (settings, json) {
+                    //cambio de ancho del filtro de la primera columna
+                    $("#ipTemasTransversales__tablaTemas").find("thead").find("tr").find("th").find("div").find("input").css("width", "1000px");
+                    hoverTablaTemas();
+                }
+            })
+            yadcf.init($dataTableTemas, [{
+                column_number: 0,
+                filter_type: "text",
+                filter_reset_button_text: false,
+                filter_delay: 500
+            },
+            ]);
+            $('div.dataTables_length select').addClass("formato-2");
+
+            eliminarTema("#ipTemasTransversales__tablaTemas tbody", $dataTableTemas);
+            seleccionarTema("#ipTemasTransversales__tablaTemas tbody", $dataTableTemas);
+            editarTema("#ipTemasTransversales__tablaTemas tbody", $dataTableTemas);
+
+        }
+
+        function eliminarSubTema(tbody, table) {
+
+
+            $(tbody).on("click", "button#btnEliminarSubTema", function (e) {
+                e.stopPropagation();
+                if (table.row(this).child.isShown()) {
+                    var data = table.row(this).data();
+                } else {
+                    var data = table.row($(this).parents("tr")).data();
+                }
+                var data = table.row($(this).parents("tr")).data();
+
+                Swal.fire({
+                    title: '¡Advertencia!',
+                    text: "¿Está seguro de eliminar este registro?",
+                    showCancelButton: true,
+                    confirmButtonColor: '#3085d6',
+                    cancelButtonColor: '#d33',
+                    confirmButtonText: 'Aceptar',
+                    cancelButtonText: 'Cancelar'
+                }).then((result) => {
+                    if (result.value) {
+                        ajaxEliminarSubTema(data.idSubtema);
+                    }
+                })
+
+            })
+        }
+        function eliminarTema(tbody, table) {
+
+
+            $(tbody).on("click", "button#btnEliminarTema", function (e) {
+                e.stopPropagation();
+                if (table.row(this).child.isShown()) {
+                    var data = table.row(this).data();
+                } else {
+                    var data = table.row($(this).parents("tr")).data();
+                }
+                var data = table.row($(this).parents("tr")).data();
+
+                Swal.fire({
+                    title: '¡Advertencia!',
+                    text: "¿Está seguro de eliminar este registro?",
+                    showCancelButton: true,
+                    confirmButtonColor: '#3085d6',
+                    cancelButtonColor: '#d33',
+                    confirmButtonText: 'Aceptar',
+                    cancelButtonText: 'Cancelar'
+                }).then((result) => {
+                    if (result.value) {
+
+                        ajaxEliminarTema(data.idTema);
+                    }
+                })
+
+            })
+        }
+
+        function editarTema(tbody, table) {
+            $(tbody).on("click", "button#bntEditarTema", function (e) {
+                e.stopPropagation();
+                if (table.row(this).child.isShown()) {
+                    var data = table.row(this).data();
+                } else {
+                    var data = table.row($(this).parents("tr")).data();
+                }
+                var data = table.row($(this).parents("tr")).data();
+                $campoTemaEditarTema.val(data.descripcion);
+                $("#inputHidden_idPlanDesarrollo").val(data.idPlanDesarrollo);
+                $("#inputHidden_idTema_editar").val(data.idTema);
+                $("#campoTemaEditarTema").removeClass("requerido")
+                $("#modalTemasTransversalesEditarTema").modal('show');
+            })
+        }
+
+        function editarSubTema(tbody, table) {
+            $(tbody).on("click", "button#bntEditarSubTema", function (e) {
+                e.stopPropagation();
+                if (table.row(this).child.isShown()) {
+                    var data = table.row(this).data();
+                } else {
+                    var data = table.row($(this).parents("tr")).data();
+                }
+                var data = table.row($(this).parents("tr")).data();
+
+                $("#campoTemaModalEditarSubTema").val(textoTemaSeleccionado);
+                $("#inputHidden_idSubTema_edita_subtema").val(data.idSubtema);
+                $("#inputHidden_idTema_edita_subtema").val(idTemaSeleccionado);
+                $campoSubTemaEditarSubTema.val(data.descripcion)
+                $("#campoSubTemaEditarSubTema").removeClass("requerido");
+                $("#modalTemasTransversalesEditarSubTema").modal('show');
+            })
+        }
+
+        function cargarSubTemas(idTema) {
+
+            idSubTemaSeleccionado = null;
+
+            $dataTableSubtemas = $('#ipTemasTransversales__tablaSubTemas').DataTable({
+                "colReorder": true,
+                "processing": true,
+                "serverSide": true,
+                "lengthChange": true,
+                "searching": true,
+                "ordering": true,
+                "info": true,
+                "destroy": true,
+                "autoWidth": true,
+                "lengthMenu": [ [ 5, 10, 25, 50, -1 ], [ 5, 10, 25, 50, "Mostrar Todo" ] ],
+                "pageLength": 5,
+                "language": {
+                    "processing": 'Cargando...',
+                    "info": '<div class="formato">_END_ de _TOTAL_ registros</div>',
+                    "infoEmpty": '<div class="formato">0 de 0.</div>',
+                    "infoFiltered": "(filtrados de un total de _MAX_ registros)",
+                    "zeroRecords": "No se han encontrado coincidencias.",
+                    "responsive": true,
+                    "paginate": {
+                        "first": '<img src="css/img/icono-flecha-doble-izquierda.png" class="flecha-paginador">',
+                        "last": '<img src="css/img/icono-flecha-doble-derecha.png" class="flecha-paginador">',
+                        "next": '<img src="css/img/icono-flecha-derecha.png" class="flecha-paginador">',
+                        "previous": '<img src="css/img/icono-flecha-izquierda.png" class="flecha-paginador">'
+                    },
+                    "lengthMenu": "_MENU_",
+                },
+                "pagingType": "full_numbers",
+                "dom": "<'row'<'col-sm-5 col-md-7'>>"
+                    + "<'row'<'col-12'tr>>"
+                    + "<'row'<'col-sm-8 col-md-7'><'col-sm-2 col-md-1'l><'col-sm-1 col-md-1'i><'col-sm-1 col-md-3'p>>",
+                "order": [0, ''],
+                "ajax": {
+                    "url": "/Segplan/listaSubTemasByPage/" + idTema,
+                    "type": "POST"
+                },
+                "columns": [
+                    {
+                        data: "descripcion"
+                    },
+                    {
+                        "render": function () {
+                            let acciones;
+                            if(estado == idLsEstadoFi){
+                                acciones = `<div class="d-flex justify-content-center align-items-center">
+                                        <button type="button" id="bntEditarSubTema" class="btnEditar bntEditarSubTema p-0 m-0" disabled>
+                                            <img style='width:20px; height:20px' src="css/img/icono-1-azul.png" class="">
+                                        </button>
+                                        <button type="button" id="btnEliminarSubTema" class="filter_btn_filter_eliminar_f btnEliminar btnEliminarSubTema p-0 m-0" disabled>
+                                            <img style='width:20px; height:20px' src="css/img/icono-eliminar.png" class="">
+                                        </button>
+                                    </div>`
+                            }else{
+                            acciones = `<div class="d-flex justify-content-center align-items-center">
+                                        <button type="button" id="bntEditarSubTema" class="btnEditar bntEditarSubTema p-0 m-0">
+                                            <img style='width:20px; height:20px' src="css/img/icono-1-azul.png" class="">
+                                        </button>
+                                        <button type="button" id="btnEliminarSubTema" class="filter_btn_filter_eliminar_f btnEliminar btnEliminarSubTema p-0 m-0">
+                                            <img style='width:20px; height:20px' src="css/img/icono-eliminar.png" class="">
+                                        </button>
+                                    </div>`
+                                }
+                                return acciones
+                        }, "orderable": false
+                    }
+                ],
+                "initComplete": function (settings, json) {
+                    if(json.data.length===0){
+                        Swal.fire({
+                        title: '¡Información!',
+                        text: "Existen temas sin subtema asociado",
+                        confirmButtonText: 'Aceptar',
+                        allowOutsideClick: () => false
+                        });
+                    }
+                    $("#ipTemasTransversales__tablaSubTemas").find("thead").find("tr").find("th").find("div").find("input").css("width", "1000px");
+                    hoverTablaSubTemas();
+                }
+            })
+            yadcf.init($dataTableSubtemas, [{
+                column_number: 0,
+                filter_type: "text",
+                filter_reset_button_text: false,
+                filter_delay: 500
+            }
+            ]);
+            $('div.dataTables_length select').addClass("formato-2");
+
+            seleccionarSubTema("#ipTemasTransversales__tablaSubTemas tbody", $dataTableSubtemas);
+            eliminarSubTema("#ipTemasTransversales__tablaSubTemas tbody", $dataTableSubtemas);
+            editarSubTema("#ipTemasTransversales__tablaSubTemas tbody", $dataTableSubtemas);
+        }
+
+        function hoverTablaTemas() {
+            $('#ipTemasTransversales__tablaTemas tbody').on('mouseover', 'tr', function () {
+                $(this).find('.bntEditarTema').find("img").attr("src", "css/img/editar-rollover.png");
+                $(this).find('.btnEliminarTema').find("img").attr("src", "css/img/eliminar-rollover.png");
+            });
+            $('#ipTemasTransversales__tablaTemas tbody').on('mouseleave', 'tr', function () {
+                $(this).find('.bntEditarTema').find("img").attr("src", "css/img/icono-1-azul.png");
+                $(this).find('.btnEliminarTema').find("img").attr("src", "css/img/icono-eliminar.png");
+            });
+        }
+
+        function hoverTablaSubTemaEntidad() {
+            $('#ipTemasTransversales__tablaEntidadesAsociadas tbody').on('mouseover', 'tr', function () {
+                $(this).find('.bntEditarSubtemaEntidad').find("img").attr("src", "css/img/editar-rollover.png");
+                $(this).find('.bntEliminarSubtemaEntidad').find("img").attr("src", "css/img/eliminar-rollover.png");
+            });
+            $('#ipTemasTransversales__tablaEntidadesAsociadas tbody').on('mouseleave', 'tr', function () {
+                $(this).find('.bntEditarSubtemaEntidad').find("img").attr("src", "css/img/icono-1-azul.png");
+                $(this).find('.bntEliminarSubtemaEntidad').find("img").attr("src", "css/img/icono-eliminar.png");
+            });
+        }
+
+        function hoverTablaSubTemas() {
+            $('#ipTemasTransversales__tablaSubTemas tbody').on('mouseover', 'tr', function () {
+                $(this).find('.bntEditarSubTema').find("img").attr("src", "css/img/editar-rollover.png");
+                $(this).find('.btnEliminarSubTema').find("img").attr("src", "css/img/eliminar-rollover.png");
+            });
+            $('#ipTemasTransversales__tablaSubTemas tbody').on('mouseleave', 'tr', function () {
+                $(this).find('.bntEditarSubTema').find("img").attr("src", "css/img/icono-1-azul.png");
+                $(this).find('.btnEliminarSubTema').find("img").attr("src", "css/img/icono-eliminar.png");
+            });
+        }
+
+
+        function initDataTableSubtemas(id) {
+            var table = $('#' + id).DataTable({
+                order: [],
+                language: {
+                    info: '<div class="formato">_END_ de _TOTAL_ registros</div>',
+                    infoEmpty: '<div class="formato">0 de 0.</div>',
+                    infoFiltered: "(filtrados de un total de _MAX_ registros)",
+                    zeroRecords: "No hay información para mostrar",
+                    responsive: true,
+                    paginate: {
+                        first:
+                            '<img src="css/img/icono-flecha-doble-izquierda.png" class="flecha-paginador">',
+                        last:
+                            '<img src="css/img/icono-flecha-doble-derecha.png" class="flecha-paginador">',
+                        next:
+                            '<img src="css/img/icono-flecha-derecha.png" class="flecha-paginador">',
+                        previous:
+                            '<img src="css/img/icono-flecha-izquierda.png" class="flecha-paginador">',
+                    },
+                    lengthMenu: "_MENU_",
+                    columnDefs: [
+                        {
+                            targets: -1,
+                            data: null,
+                            defaultContent: '<button class"btn btn-primary">editar<button>',
+                        },
+                    ],
+                },
+                initComplete: function (settings, json) { 
+                    
+                },
+                lengthMenu: [ [ 5, 10, 25, 50, -1 ], [ 5, 10, 25, 50, "Todos" ] ],
+                pageLength: 5,
+                pagingType: "full_numbers",
+                dom:
+                    "<'row'<'col-sm-5 col-md-7'>>" +
+                    "<'row'<'col-12'tr>>" +
+                    "<'row'<'col-sm-8 col-md-7'><'col-sm-2 col-md-1'l><'col-sm-1 col-md-1'i><'col-sm-1 col-md-3'p>>",
+            });
+            yadcf.init(table, [{
+                column_number: 0,
+                filter_type: "text",
+                filter_reset_button_text: false,
+                filter_delay: 500
+            }
+            ]);
+            $("#ipTemasTransversales__tablaSubTemas").find("thead").find("tr").find("th").find("div").find("input").css("width", "1000px");
+            $('div.dataTables_length select').addClass("formato-2");
+            return table;
+        }
+
+        function seleccionarSubTema(tbody, table) {
+
+            $(tbody).on(
+                "click",
+                "tr",
+                function () {
+                    var data = table.row($(this)).data();
+                    if (data !== undefined) {
+                        $("#ipTemasTransversales__tablaSubTemas").find("tbody").children().removeClass("seleccionada-fila-aux-taba-dtabla")
+                        $(this).addClass("seleccionada-fila-aux-taba-dtabla")
+                        textoSubTemaSeleccionado = data.descripcion;
+                        idSubTemaSeleccionado = data.idSubtema;
+
+                        ajaxSubTemaEntidades(data.idSubtema);
+                    }
+                })
+
+        }
+
+        function agregarFiltrosDataTableComponentes($dataTable) {
+            $dataTable.columns().every(function () {
+                let that = this;
+
+                $("input", this.header()).on("keyup change clear", function () {
+                    if (that.search() !== this.value) {
+                        that.search(this.value).draw();
+                    }
+                });
+            });
+        }
+
+        function agregarCamposDeFiltroComponentes($table) {
+            $table.find("thead th").each(function () {
+                let title = $(this).text();
+                if (title !== "Acciones") {
+                    if(title === "Código"){
+                        $(this).html(
+                            '<div class="form-group" id="centrado2">' +
+                            '<label for="th" class="blanco">' +
+                            title +
+                            "</label>" +
+                            '<div class="centrado">' +
+                            '<input style="width: 350px;" class="form-control filter" id="nombre1" type="text"  placeholder="&#xf0b0; Filtrar ' +
+                            title +
+                            '" />' +
+                            "</div>" +
+                            "</div>"
+                        );
+                    }else{
+                        $(this).html(
+                            '<div class="form-group" id="centrado2">' +
+                            '<label for="th" class="blanco">' +
+                            title +
+                            "</label>" +
+                            '<div class="centrado">' +
+                            '<input style="width: 500px;" class="form-control filter" id="nombre1" type="text"  placeholder="&#xf0b0; Filtrar ' +
+                            title +
+                            '" />' +
+                            "</div>" +
+                            "</div>"
+                        );
+                    }
+                }
+            });
+        }
+
+        function crearDataTableFront($element) {
+            let $dataTableCreado = $element.find("table").DataTable({
+                order: [],
+                language: {
+                    info: '<div class="formato">_END_ de _TOTAL_ registros</div>',
+                    infoEmpty: '<div class="formato">0 de 0.</div>',
+                    infoFiltered: "(filtrados de un total de _MAX_ registros)",
+                    zeroRecords: "No hay información para mostrar",
+                    responsive: true,
+                    paginate: {
+                        first:
+                            '<img src="css/img/icono-flecha-doble-izquierda.png" class="flecha-paginador">',
+                        last:
+                            '<img src="css/img/icono-flecha-doble-derecha.png" class="flecha-paginador">',
+                        next:
+                            '<img src="css/img/icono-flecha-derecha.png" class="flecha-paginador">',
+                        previous:
+                            '<img src="css/img/icono-flecha-izquierda.png" class="flecha-paginador">',
+                    },
+                    lengthMenu: "_MENU_",
+                },
+                columnDefs: [
+                        {
+                            targets: -1,
+                            orderable: false,
+                        },
+                    ],
+                initComplete: function (settings, json) {
+                    hoverTablaSubTemaEntidad();
+                },
+                lengthMenu: [ [ 5, 10, 25, 50, -1 ], [ 5, 10, 25, 50, "Todos" ] ],
+                pageLength: 5,
+                pagingType: "full_numbers",
+                dom:
+                    "<'row'<'col-12'tr>>" +
+                    "<'row'<'col-sm-8 col-md-7'><'col-sm-2 col-md-1'l><'col-sm-1 col-md-1'i><'col-sm-1 col-md-3'p>>",
+            });
+            $('div.dataTables_length select').addClass("formato-2");
+            agregarFiltrosDataTableComponentes($dataTableCreado);
+            return $dataTableCreado;
+        }
+
+        function ajaxSubTemaEntidades(idSubTema) {
+                $.ajax({
+                    type: "GET",
+                    url: `/Segplan/obtenerTodosSubTemaEntidad/${idSubTema}`,
+                    beforeSend: function () {
+                        Swal.fire({
+                            title: 'Cargando...',
+                            allowOutsideClick: () => !Swal.isLoading(),
+                            onBeforeOpen: () => {
+                                Swal.showLoading();
+                            }
+                        });
+                    },
+                    success: function (response) {
+                        Swal.close();
+                        // >>>> se destruye el datatable
+                        $dataTableEntidades.clear();
+                        $dataTableEntidades.destroy();
+                        // >>>>
+
+                        construirDatosTablaSubTemaEntidades(response.lstObjectsDTO);
+                        $dataTableEntidades = crearDataTableFront($contenedorDataTableEntidades);
+                        if(response.lstObjectsDTO.length===0){
+                            Swal.fire({
+                                title: '¡Información!',
+                                text: "Existen subtemas sin entidades asociadas",
+                                confirmButtonText: 'Aceptar',
+                                allowOutsideClick: () => false
+                });
+                        }
+                    },
+                    error: function () {
+                        Swal.close();
+                        Swal.fire({
+                            title: 'Oops...',
+                            text: 'Algo salio mal',
+                        })
+                    },
+                    complete: function () {
+                    }
+                });
+        }
+
+        function construirDatosTablaSubTemaEntidades(data) {
+            data.forEach(function (item) {
+                let btnEditar;
+                let btnEliminar;
+                if(estado == idLsEstadoFi){
+                btnEditar = `
+                                    <button type="button" id="editar-subtema-entidad-${item.idSubtemaEntidad}" class="btnEditar bntEditarSubtemaEntidad p-0 m-0" disabled>
+                						<img style="width:20px; height:20px" src="css/img/icono-1-azul.png">
+                					</button>`;
+                btnEliminar = `
+                                    <button type="button" id="eliminar-subtema-entidad-${item.idSubtemaEntidad}" class="filter_btn_filter_eliminar_f btnEliminar bntEliminarSubtemaEntidad p-0 m-0" disabled>
+                						<img style="width:20px; height:20px" src="css/img/icono-eliminar.png">
+                                    </button>`;
+                }else{
+                btnEditar = `
+                                    <button type="button" id="editar-subtema-entidad-${item.idSubtemaEntidad}" class="btnEditar bntEditarSubtemaEntidad p-0 m-0">
+                						<img style="width:20px; height:20px" src="css/img/icono-1-azul.png">
+                					</button>`;
+                btnEliminar = `
+                                    <button type="button" id="eliminar-subtema-entidad-${item.idSubtemaEntidad}" class="filter_btn_filter_eliminar_f btnEliminar bntEliminarSubtemaEntidad p-0 m-0">
+                						<img style="width:20px; height:20px" src="css/img/icono-eliminar.png">
+                                    </button>`;
+                }
+                let acciones = `
+                                    <div class="d-flex justify-content-center align-items-center">
+                						${btnEditar}
+                						${btnEliminar}
+                					</div>`;
+                let TR = `
+								<tr>
+									<td class="" style="width: 40%">${item.codigoEntidad}</td>
+									<td class="" style="width: 40%">${item.nombreEntidad}</td>
+									<td class="" style="width: 40%">${acciones}</td>
+								</tr>
+								`;
+                $("#ipTemasTransversales__contenedorTablaEntidadesAsociadas").find("tbody").append(TR);
+                $(`#editar-subtema-entidad-${item.idSubtemaEntidad}`).click(function (e) {
+                    $("#inputHiddenEditar__idSubtemaEntidad").val(item.idSubtemaEntidad);
+                    $("#inputHiddenEditar__idSubtema").val(idSubTemaSeleccionado);
+                    $("#auxTextoSubTemaModalEditSubtemaEntidad").val(textoSubTemaSeleccionado);
+                    console.log(item.codigoEntidad);
+                    $("#selectorCodigoEntidadEditSubtemaEntidad").val(item.codigoEntidad).trigger('change');
+                    console.log( $("#selectorCodigoEntidadEditSubtemaEntidad").val())
+                    $("#selectorCodigoEntidadEditSubtemaEntidad").trigger('change');
+                    $("#selectorCodigoEntidadEditSubtemaEntidad").next().find(".select2-selection").removeClass("requerido");
+                    $("#modalTemasTransversalesEditarEntidad").modal("show");
+                });
+                $(`#eliminar-subtema-entidad-${item.idSubtemaEntidad}`).click(function (e) {
+                    e.preventDefault();
+                    Swal.fire({
+                        title: '¡Advertencia!',
+                        text: "¿Está seguro de eliminar este registro?",
+                        showCancelButton: true,
+                        confirmButtonColor: '#3085d6',
+                        cancelButtonColor: '#d33',
+                        confirmButtonText: 'Aceptar',
+                        cancelButtonText: 'Cancelar'
+                    }).then((result) => {
+                        if (result.value) {
+                            ajaxEliminarSubtemaEntidad(item.idSubtemaEntidad, item.codigoEntidad);
+                        }
+                    })
+                });
+            });
+        }
+
+        function seleccionarTema(tbody, table) {
+
+            $(tbody).on(
+                "click",
+                "tr",
+                function () {
+                    var data = table.row($(this)).data();
+                    if (data !== undefined) {
+                        $("#ipTemasTransversales__tablaTemas").find("tbody").children().removeClass("seleccionada-fila-aux-taba-dtabla")
+                        $(this).addClass("seleccionada-fila-aux-taba-dtabla")
+
+                        idTemaSeleccionado = data.idTema;
+                        textoTemaSeleccionado = data.descripcion;
+
+                        // >>>> se destruye el datatable
+                        $dataTableEntidades.clear();
+                        $dataTableEntidades.destroy();
+                        idSubTemaSeleccionado = null;
+                        // >>>>
+
+                        construirDatosTablaSubTemaEntidades([]);
+                        $dataTableEntidades = crearDataTableFront($contenedorDataTableEntidades);
+                        $('#ipTemasTransversales__tablaSubTemas').DataTable().clear();
+                        $('#ipTemasTransversales__tablaSubTemas').empty();
+                        cargarSubTemas(data.idTema)
+                    }
+                })
+
+        }
+
+        $botonAgregarSubTema.click(function (e) {
+            if (idTemaSeleccionado === null) {
+                Swal.fire({
+                    title: '¡Información!',
+                    text: "Debe seleccionar algún Tema Transversal",
+                    confirmButtonText: 'Aceptar',
+                    allowOutsideClick: () => false
+                });
+            } else {
+                $campoSubTemaAgregarTema.val("");
+                $("#campoTemaModalAggSubTema").val(textoTemaSeleccionado);
+                $("#campoSubTemaAgregarTema").removeClass("requerido");
+                $("#modalTemasTransversalesAgregarSubTema").modal('show')
+            }
+        });
+        $("#botonAgregarSubTemaEntidad").click(function (e) {
+            limpiarFormularioSubtemaEntidad();
+            if (idSubTemaSeleccionado === null) {
+                Swal.fire({
+                    title: '¡Información!',
+                    text: "Debe seleccionar algún Subtema Transversal",
+                    confirmButtonText: 'Aceptar',
+                    allowOutsideClick: () => false
+                });
+            } else {
+                // $campoSubTemaAgregarTema.val("");
+                $("#auxTextoSubTemaModalAggSubtemaEntidad").val(textoSubTemaSeleccionado);
+                $("#inputHidden__idSubtema").val(idSubTemaSeleccionado);
+                $("#selectorCodigoEntidadAggSubtemaEntidad").next().find(".select2-selection").removeClass("requerido");
+                $("#modalTemasTransversalesAgregarEntidad").modal('show');
+            }
+        });
+
+
+        $(document).on('submit', '#formularioEditarSubTemaEntidadTransversal', function (e) {
+            e.preventDefault();
+            let data = $(this).serialize();
+
+            let validacionFormulario = true;
+            let valueSelectEntidad = $("#selectorCodigoEntidadEditSubtemaEntidad").children("option:selected").val();
+            if (valueSelectEntidad === "") {
+                validacionFormulario = false;
+                $("#selectorCodigoEntidadEditSubtemaEntidad").next().find(".select2-selection").addClass("requerido");
+                Swal.fire({
+                    title: '¡Información!',
+                    text: "Existen campos obligatorios que no se han registrado",
+                    confirmButtonText: 'Aceptar',
+                    allowOutsideClick: () => false
+                });
+            } else {
+                $("#selectorCodigoEntidadEditSubtemaEntidad").next().find(".select2-selection").removeClass("requerido");
+                ajaxEditarSubtemaEntidad(data);
+            }
+        });
+        $(document).on('submit', '#formularioAgregarSubTemaEntidadTransversal', function (e) {
+            e.preventDefault();
+            let data = $(this).serialize();
+
+            let validacionFormulario = true;
+            let valueSelectEntidad = $("#selectorCodigoEntidadAggSubtemaEntidad").val();
+            if (valueSelectEntidad.length===0) {
+                validacionFormulario = false;
+                $("#selectorCodigoEntidadAggSubtemaEntidad").next().find(".select2-selection").addClass("requerido");
+                Swal.fire({
+                    title: '¡Información!',
+                    text: "Existen campos obligatorios que no se han registrado",
+                    confirmButtonText: 'Aceptar',
+                    allowOutsideClick: () => false
+                });
+            } else {
+                $("#selectorCodigoEntidadAggSubtemaEntidad").next().find(".select2-selection").removeClass("requerido");
+                ajaxAgregarSubTemaEntidad(data);
+            }
+        });
+        $(document).on('submit', '#formularioAgregarTemaTransversal', function (e) {
+            e.preventDefault();
+            let data = $(this).serialize();
+
+            let validacionFormulario = true;
+            let valueCampoTema = $campoTemaAgregarTema.val();
+            if (valueCampoTema === "") {
+                validacionFormulario = false;
+                $campoTemaAgregarTema.addClass("requerido");
+                Swal.fire({
+                    title: 'Información',
+                    text: "Existen campos obligatorios que no se han registrado",
+                    confirmButtonText: 'Aceptar',
+                    allowOutsideClick: () => false
+                });
+            } else {
+                ajaxAgregarTema(data);
+            }
+        });
+
+        $(document).on('submit', '#formularioAgregarSubTemaTransversal', function (e) {
+            e.preventDefault();
+
+            let validacionFormulario = true;
+            let valueCampoSubTema = $campoSubTemaAgregarTema.val();
+            if (valueCampoSubTema === "") {
+                validacionFormulario = false;
+                $campoSubTemaAgregarTema.addClass("requerido");
+                Swal.fire({
+                    title: '¡Información!',
+                    text: "Existen campos obligatorios que no se han registrado",
+                    confirmButtonText: 'Aceptar',
+                    allowOutsideClick: () => false
+                });
+            } else {
+                $campoIdTemaModalAggSubTema.val(idTemaSeleccionado);
+                let data = $(this).serialize();
+                ajaxAgregarSubTema(data);
+            }
+        });
+
+        $(document).on('submit', '#formularioEditarSubTemaTransversal', function (e) {
+            e.preventDefault();
+            let data = $(this).serialize();
+
+            let validacionFormulario = true;
+            let valueCampoSubTema = $campoSubTemaEditarSubTema.val();
+            if (valueCampoSubTema === "") {
+                validacionFormulario = false;
+                $campoSubTemaEditarSubTema.addClass("requerido");
+                Swal.fire({
+                    title: '¡Información!',
+                    text: "Existen campos obligatorios que no se han registrado",
+                    confirmButtonText: 'Aceptar',
+                    allowOutsideClick: () => false
+                });
+            } else {
+                ajaxEditarSubTema(data);
+            }
+        });
+        $(document).on('submit', '#formularioEditarTemaTransversal', function (e) {
+            e.preventDefault();
+            let data = $(this).serialize();
+
+            let validacionFormulario = true;
+            let valueCampoTema = $campoTemaEditarTema.val();
+            if (valueCampoTema === "") {
+                validacionFormulario = false;
+                $campoTemaEditarTema.addClass("requerido");
+                Swal.fire({
+                    title: '¡Información!',
+                    text: "Existen campos obligatorios que no se han registrado",
+                    confirmButtonText: 'Aceptar',
+                    allowOutsideClick: () => false
+                });
+            } else {
+                ajaxEditarTema(data);
+            }
+        });
+
+        function ajaxEditarSubtemaEntidad(dataSerialize) {
+            $.ajax({
+                type: "POST",
+                url: "/Segplan/" + "modificarSubtemaEntidad",
+                data: dataSerialize,
+                beforeSend: function () {
+                    Swal.fire({
+                        title: 'Cargando...',
+                        allowOutsideClick: () => !Swal.isLoading(),
+                        onBeforeOpen: () => {
+                            Swal.showLoading();
+                        }
+                    });
+                },
+                success: function (response) {
+                    if (response.codigoRespuesta === 200) {
+                        Swal.close();
+                        Swal.fire({
+                            title: 'Operación exitosa!',
+                            text: response.msgRespuesta,
+                            allowOutsideClick: () => false
+                        }).then(() => {
+                            $("#modalTemasTransversalesEditarEntidad").modal("hide");
+                            ajaxSubTemaEntidades(idSubTemaSeleccionado);
+                        })
+                    } else {
+                        Swal.close();
+                        Swal.fire({
+                            title: "¡Información!",
+                            text: response.msgRespuesta,
+                            confirmButtonText: 'Aceptar',
+                            allowOutsideClick: () => false
+                        })
+                    }
+                },
+                error: function () {
+                    Swal.close();
+                    Swal.fire({
+                        title: 'Oops...',
+                        text: 'Algo salio mal',
+                    })
+                },
+                complete: function () {
+                }
+            });
+        }
+        function ajaxEditarSubTema(dataSerialize) {
+            $.ajax({
+                type: "POST",
+                url: "/Segplan/" + "modificarSubTemaTransversal",
+                data: dataSerialize,
+                beforeSend: function () {
+                    Swal.fire({
+                        title: 'Cargando...',
+                        allowOutsideClick: () => !Swal.isLoading(),
+                        onBeforeOpen: () => {
+                            Swal.showLoading();
+                        }
+                    });
+                },
+                success: function (response) {
+                    if (response.codigoRespuesta === 200) {
+                        Swal.close();
+                        Swal.fire({
+                            title: 'Operación exitosa!',
+                            text: response.msgRespuesta,
+                            allowOutsideClick: () => false
+                        }).then(() => {
+                            $("#modalTemasTransversalesEditarSubTema").modal("hide");
+
+                            $('#ipTemasTransversales__tablaSubTemas').DataTable().clear();
+                            $('#ipTemasTransversales__tablaSubTemas').empty();
+
+                            // >>>> se destruye el datatable
+                            $dataTableEntidades.clear();
+                            $dataTableEntidades.destroy();
+                            // >>>>
+
+                            construirDatosTablaSubTemaEntidades([]);
+                            $dataTableEntidades = crearDataTableFront($contenedorDataTableEntidades);
+
+                            cargarSubTemas(idTemaSeleccionado);
+                        })
+                    } else {
+                        Swal.close();
+                        Swal.fire({
+                            title: "¡Información!",
+                            text: response.msgRespuesta,
+                            confirmButtonText: 'Aceptar',
+                            allowOutsideClick: () => false
+                        })
+                    }
+                },
+                error: function () {
+                    Swal.close();
+                    Swal.fire({
+                        title: 'Oops...',
+                        text: 'Algo salio mal',
+                    })
+                },
+                complete: function () {
+                }
+            });
+        }
+        function ajaxEditarTema(dataSerialize) {
+            $.ajax({
+                type: "POST",
+                url: "/Segplan/" + "modificarTemaTransversal",
+                data: dataSerialize,
+                beforeSend: function () {
+                    Swal.fire({
+                        title: 'Cargando...',
+                        allowOutsideClick: () => !Swal.isLoading(),
+                        onBeforeOpen: () => {
+                            Swal.showLoading();
+                        }
+                    });
+                },
+                success: function (response) {
+                    if (response.codigoRespuesta === 200) {
+                        Swal.close();
+                        Swal.fire({
+                            title: 'Operación exitosa!',
+                            text: response.msgRespuesta,
+                            allowOutsideClick: () => false
+                        }).then(() => {
+                            $("#modalTemasTransversalesEditarTema").modal("hide");
+
+                            $('#ipTemasTransversales__tablaTemas').DataTable().clear();
+                            $('#ipTemasTransversales__tablaTemas').empty();
+
+                            cargarTemas();
+
+                            $('#ipTemasTransversales__tablaSubTemas').DataTable().clear();
+                            $('#ipTemasTransversales__tablaSubTemas').empty();
+                            $('#ipTemasTransversales__tablaSubTemas').DataTable().destroy();
+                            $dataTableSubtemas = initDataTableSubtemas("ipTemasTransversales__tablaSubTemas");
+
+                            // >>>> se destruye el datatable
+                            $dataTableEntidades.clear();
+                            $dataTableEntidades.destroy();
+                            idSubTemaSeleccionado = null;
+                            // >>>>
+
+                            construirDatosTablaSubTemaEntidades([]);
+                            $dataTableEntidades = crearDataTableFront($contenedorDataTableEntidades);
+                            
+                        })
+                    } else {
+                        Swal.close();
+                        Swal.fire({
+                            title: "¡Información!",
+                            text: response.msgRespuesta,
+                            confirmButtonText: 'Aceptar',
+                            allowOutsideClick: () => false
+                        })
+                    }
+                },
+                error: function () {
+                    Swal.close();
+                    Swal.fire({
+                        title: 'Oops...',
+                        text: 'Algo salio mal',
+                    })
+                },
+                complete: function () {
+                }
+            });
+        }
+
+        function ajaxEliminarSubtemaEntidad(idSubtemaEntidad, codigoEntidad) {
+            $("#idSubtemaEntidadEliminacionForm").val(idSubtemaEntidad);
+            $("#idCodigoEntidadAuxEliminacionSubtemaEntidad").val(codigoEntidad);
+            $.ajax({
+                type: "POST",
+                url: "/Segplan/" + "eliminarSubtemaEntidad",
+                data: $("#formEliminacionSubTemaEntidadAux").serialize(),
+                beforeSend: function () {
+                    Swal.fire({
+                        title: 'Cargando...',
+                        allowOutsideClick: () => !Swal.isLoading(),
+                        onBeforeOpen: () => {
+                            Swal.showLoading();
+                        }
+                    });
+                },
+                success: function (response) {
+                    if (response.codigoRespuesta === 200) {
+                        Swal.close();
+                        Swal.fire({
+                            title: 'Operación exitosa!',
+                            text: response.msgRespuesta,
+                            confirmButtonText: 'Aceptar',
+                            allowOutsideClick: () => false
+                        }).then(() => {
+
+                            // >>>> se destruye el datatable
+                            $dataTableEntidades.clear();
+                            $dataTableEntidades.destroy();
+                            // >>>>
+
+                            construirDatosTablaSubTemaEntidades([]);
+                            $dataTableEntidades = crearDataTableFront($contenedorDataTableEntidades);
+
+                            ajaxSubTemaEntidades(idSubTemaSeleccionado);
+                        })
+                    } else {
+                        Swal.close();
+                        Swal.fire({
+                            title: "¡Información!",
+                            text: response.msgRespuesta,
+                            confirmButtonText: 'Aceptar',
+                            allowOutsideClick: () => false
+                        })
+                    }
+                },
+                error: function () {
+                    Swal.close();
+                    Swal.fire({
+                        title: 'Oops...',
+                        text: 'Algo salio mal',
+                    })
+                }
+            });
+        }
+        function ajaxEliminarSubTema(idSubTema) {
+            $.ajax({
+                type: "GET",
+                url: "/Segplan/" + "eliminarSubTemaTransversal/" + idSubTema,
+                beforeSend: function () {
+                    Swal.fire({
+                        title: 'Cargando...',
+                        allowOutsideClick: () => !Swal.isLoading(),
+                        onBeforeOpen: () => {
+                            Swal.showLoading();
+                        }
+                    });
+                },
+                success: function (response) {
+                    if (response.codigoRespuesta === 200) {
+                        Swal.close();
+                        Swal.fire({
+                            title: 'Operación exitosa!',
+                            text: response.msgRespuesta,
+                            allowOutsideClick: () => false
+                        }).then(() => {
+                            $('#ipTemasTransversales__tablaSubTemas').DataTable().clear();
+                            $('#ipTemasTransversales__tablaSubTemas').empty();
+
+                            // >>>> se destruye el datatable
+                            $dataTableEntidades.clear();
+                            $dataTableEntidades.destroy();
+                            // >>>>
+
+                            construirDatosTablaSubTemaEntidades([]);
+                            $dataTableEntidades = crearDataTableFront($contenedorDataTableEntidades);
+
+                            cargarSubTemas(idTemaSeleccionado);
+                        })
+                    } else {
+                        Swal.close();
+                        Swal.fire({
+                            title: "¡Información!",
+                            text: response.msgRespuesta,
+                            confirmButtonText: 'Aceptar',
+                            allowOutsideClick: () => false
+                        })
+                    }
+                },
+                error: function () {
+                    Swal.close();
+                    Swal.fire({
+                        title: 'Oops...',
+                        text: 'Algo salio mal',
+                    })
+                }
+            });
+        }
+        function ajaxEliminarTema(idTema) {
+            $.ajax({
+                type: "GET",
+                url: "/Segplan/" + "eliminarTemaTransversal/" + idTema,
+                beforeSend: function () {
+                    Swal.fire({
+                        title: 'Cargando...',
+                        allowOutsideClick: () => !Swal.isLoading(),
+                        onBeforeOpen: () => {
+                            Swal.showLoading();
+                        }
+                    });
+                },
+                success: function (response) {
+                    if (response.codigoRespuesta === 200) {
+                        Swal.close();
+                        Swal.fire({
+                            title: 'Operación exitosa!',
+                            text: response.msgRespuesta,
+                            allowOutsideClick: () => false
+                        }).then(() => {
+                            $('#ipTemasTransversales__tablaTemas').DataTable().clear();
+                            $('#ipTemasTransversales__tablaTemas').empty();
+
+                            cargarTemas();
+
+                            $('#ipTemasTransversales__tablaSubTemas').DataTable().clear();
+                            $('#ipTemasTransversales__tablaSubTemas').empty();
+                            $('#ipTemasTransversales__tablaSubTemas').DataTable().destroy();
+                            $dataTableSubtemas = initDataTableSubtemas("ipTemasTransversales__tablaSubTemas");
+
+                            // >>>> se destruye el datatable
+                            $dataTableEntidades.clear();
+                            $dataTableEntidades.destroy();
+                            idSubTemaSeleccionado = null;
+                            // >>>>
+
+                            construirDatosTablaSubTemaEntidades([]);
+                            $dataTableEntidades = crearDataTableFront($contenedorDataTableEntidades);
+                        })
+                    } else {
+                        Swal.close();
+                        Swal.fire({
+                            title: "¡Información!",
+                            text: response.msgRespuesta,
+                            confirmButtonText: 'Aceptar',
+                            allowOutsideClick: () => false
+                        })
+                    }
+                },
+                error: function () {
+                    Swal.close();
+                    Swal.fire({
+                        title: 'Oops...',
+                        text: 'Algo salio mal',
+                    })
+                }
+            });
+        }
+
+        function concatenarCodigosYNombresEntidades(){
+            let contenido = "";
+            infoEntidades.forEach(element => {
+                contenido += `${element.codigoDistrital}@${element.nombreEntidad};`
+            });
+            $("#concatenadosCodigosYNombresEntidades").val(contenido);
+            $("#concatenadosCodigosYNombresEntidades_edit").val(contenido);
+            $("#idConcatenadosNombresEntidadAuxForm").val(contenido);
+        }
+
+        function ajaxEntidades() {
+            $.ajax({
+                type: "GET",
+                url: "/Segplan/" + "obtenerTodosEntidades",
+                async:false,
+                beforeSend: function () {
+                    Swal.fire({
+                        title: 'Cargando...',
+                        allowOutsideClick: () => !Swal.isLoading(),
+                        onBeforeOpen: () => {
+                            Swal.showLoading();
+                        }
+                    });
+                },
+                success: function (response) {
+                    Swal.close();
+               
+                   mostraEntidadeSelect2(response.lstObjectsDTO)
+                   infoEntidades = response.lstObjectsDTO;
+                   concatenarCodigosYNombresEntidades();
+                },
+                error: function () {
+                    Swal.close();
+                    Swal.fire({
+                        title: 'Oops...',
+                        text: 'Error al cargar las entidades',
+                    })
+                }
+            });
+        }
+
+        function mostraEntidadeSelect2(data) {
+            data.forEach(function (item) {
+               $("#selectorCodigoEntidadAggSubtemaEntidad").append(`
+               <option value="${item.codigoEntidad}">${item.codigoEntidad} - ${item.nombreEntidad}</option>
+               `)
+               arregloEntidadesNoAgregadasDeSeleccionMultiple = data
+            });
+
+            let newOption = new Option("Seleccione una opción", "", false, false);
+            $("#selectorCodigoEntidadEditSubtemaEntidad").append(newOption).trigger('change');
+            data.forEach(function (item) {
+                let data = {
+                    id: item.codigoEntidad,
+                    text:item.codigoEntidad +' - '+ item.nombreEntidad
+                }
+                let newOption = new Option(data.text, data.id, false, false);
+                $("#selectorCodigoEntidadEditSubtemaEntidad").append(newOption).trigger('change');
+            });
+
+
+        }
+        $('#selectorCodigoEntidadAggSubtemaEntidad').on('change', function () {
+            var valor = $(this).val();
+            arregloEntidadSeleccionMultiple = valor;
+            $("#idProductoAuxiliarPdd").val(valor.join(";"));
+        });
+
+        function ajaxAgregarSubTema(dataSerialize) {
+            $.ajax({
+                type: "POST",
+                url: "/Segplan/" + "registrarSubTemaTransversal",
+                data: dataSerialize,
+                beforeSend: function () {
+                    Swal.fire({
+                        title: 'Cargando...',
+                        allowOutsideClick: () => !Swal.isLoading(),
+                        onBeforeOpen: () => {
+                            Swal.showLoading();
+                        }
+                    });
+                },
+                success: function (response) {
+                    if (response.codigoRespuesta === 200) {
+                        Swal.close();
+                        Swal.fire({
+                            title: 'Operación exitosa!',
+                            text: response.msgRespuesta,
+                            allowOutsideClick: () => false
+                        }).then(() => {
+                            $("#modalTemasTransversalesAgregarSubTema").modal("hide");
+                            $('#ipTemasTransversales__tablaSubTemas').DataTable().clear();
+                            $('#ipTemasTransversales__tablaSubTemas').empty();
+
+                            // >>>> se destruye el datatable
+                            $dataTableEntidades.clear();
+                            $dataTableEntidades.destroy();
+                            // >>>>
+
+                            construirDatosTablaSubTemaEntidades([]);
+                            $dataTableEntidades = crearDataTableFront($contenedorDataTableEntidades);
+
+                            cargarSubTemas(idTemaSeleccionado);
+                        })
+                    } else {
+                        Swal.close();
+                        Swal.fire({
+                            title: "¡Información!",
+                            text: response.msgRespuesta,
+                            confirmButtonText: 'Aceptar',
+                            allowOutsideClick: () => false
+                        })
+                    }
+                },
+                error: function () {
+                    Swal.close();
+                    Swal.fire({
+                        title: 'Oops...',
+                        text: 'Algo salio mal',
+                    })
+                }
+            });
+        }
+        function ajaxAgregarSubTemaEntidad(dataSerialize) {
+            $.ajax({
+                type: "POST",
+                url: "/Segplan/" + "registrarSubtemaEntidad",
+                data: dataSerialize,
+                beforeSend: function () {
+                    Swal.fire({
+                        title: 'Cargando...',
+                        allowOutsideClick: () => !Swal.isLoading(),
+                        onBeforeOpen: () => {
+                            Swal.showLoading();
+                        }
+                    });
+                },
+                success: function (response) {
+                    if (response.codigoRespuesta === 200) {
+                        Swal.close();
+                        Swal.fire({
+                            title: 'Operación exitosa!',
+                            text: response.msgRespuesta,
+                            confirmButtonText: 'Aceptar',
+                            allowOutsideClick: () => false
+                        }).then(() => {
+                            $("#modalTemasTransversalesAgregarEntidad").modal("hide");
+
+                            // >>>> se destruye el datatable
+                            $dataTableEntidades.clear();
+                            $dataTableEntidades.destroy();
+                            // >>>>
+
+                            construirDatosTablaSubTemaEntidades([]);
+                            $dataTableEntidades = crearDataTableFront($contenedorDataTableEntidades);
+
+                            ajaxSubTemaEntidades(idSubTemaSeleccionado);
+                        })
+                    } else {
+                        console.log("Entro a la validacion del 400")
+                        let contenido = `<div class="texto">Las siguientes entidades ya encuentran asociadas al subtema seleccionado</div><ul style="list-style: initial; width: fit-content; margin: 5px auto;">`
+                        arregloEntidadesNoAgregadasDeSeleccionMultiple.forEach(function (item) {
+                            let validador = response.arrayCodigosEntidadesNoAsociadas.includes(item.codigoEntidad)
+                            if(validador){
+                                contenido += `<li type="disc">${item.nombreEntidad}</li>`
+                            }
+                        });
+                        contenido += `</ul>`
+                        Swal.close();
+                        Swal.fire({
+                            title: "¡Información!",
+                            html: contenido,
+                            confirmButtonText: 'Aceptar',
+                            allowOutsideClick: () => false
+                        }).then(() => {
+                            $("#modalTemasTransversalesAgregarEntidad").modal("hide");
+
+                            // >>>> se destruye el datatable
+                            $dataTableEntidades.clear();
+                            $dataTableEntidades.destroy();
+                            // >>>>
+
+                            construirDatosTablaSubTemaEntidades([]);
+                            $dataTableEntidades = crearDataTableFront($contenedorDataTableEntidades);
+
+                            ajaxSubTemaEntidades(idSubTemaSeleccionado);
+                        })
+                    }
+                },
+                error: function () {
+                    Swal.close();
+                    Swal.fire({
+                        title: 'Oops...',
+                        text: 'Algo salio mal',
+                    })
+                },
+                complete: function () {
+                }
+            });
+        }
+        function ajaxAgregarTema(dataSerialize) {
+            $.ajax({
+                type: "POST",
+                url: "/Segplan/" + "registrarTemaTransversal",
+                data: dataSerialize,
+                beforeSend: function () {
+                    Swal.fire({
+                        title: 'Cargando...',
+                        allowOutsideClick: () => !Swal.isLoading(),
+                        onBeforeOpen: () => {
+                            Swal.showLoading();
+                        }
+                    });
+                },
+                success: function (response) {
+                    if (response.codigoRespuesta === 200) {
+                        Swal.close();
+                        Swal.fire({
+                            title: 'Operación exitosa!',
+                            text: response.msgRespuesta,
+                            allowOutsideClick: () => false
+                        }).then(() => {
+                            $('#ipTemasTransversales__tablaTemas').DataTable().clear();
+                            $('#ipTemasTransversales__tablaTemas').empty();
+                            $("#modalTemasTransversalesAgregarTema").modal("hide");
+
+                            $dataTableSubtemas.clear();
+                            $dataTableSubtemas.destroy();
+                            $dataTableSubtemas = initDataTableSubtemas("ipTemasTransversales__tablaSubTemas");
+
+                            $dataTableEntidades.clear();
+                            $dataTableEntidades.destroy();
+                            idSubTemaSeleccionado = null;
+                            // >>>>
+
+                            construirDatosTablaSubTemaEntidades([]);
+                            $dataTableEntidades = crearDataTableFront($contenedorDataTableEntidades);
+
+                            cargarTemas();
+                        })
+                    } else {
+                        Swal.close();
+                        Swal.fire({
+                            title: "¡Información!",
+                            text: response.msgRespuesta,
+                            confirmButtonText: 'Aceptar',
+                            allowOutsideClick: () => false
+                        })
+                    }
+                },
+                error: function () {
+                    Swal.close();
+                    Swal.fire({
+                        title: 'Oops...',
+                        text: 'Algo salio mal',
+                    })
+                },
+                complete: function () {
+                   
+                }
+            });
+        }
+
+        function limpiarFormularioSubtemaEntidad() {
+            $("#selectorCodigoEntidadAggSubtemaEntidad").val(null).trigger('change');
+        }
+        function limpiarFormularioTema() {
+            $campoTemaAgregarTema.val("");
+            $("#campoTemaAgregarTema").removeClass("requerido");
+        }
+
+        function ajaxValidacionTemasYSubtemas(){
+                $.ajax({
+                    type: "GET",
+                    url: `/Segplan/validacion-temas-subtemas/${pdd.idPlanDesarrollo}`,
+                    async:false,
+                    beforeSend: function () {
+                        Swal.fire({
+                            title: 'Cargando...',
+                            allowOutsideClick: () => !Swal.isLoading(),
+                            onBeforeOpen: () => {
+                                Swal.showLoading();
+                            }
+                        });
+                    },
+                    success: function (response) {
+                        console.log("Response: ")
+                        console.log(response)
+                        Swal.close();
+                        if(response.msgRespuesta!="" && response.codigoRespuesta!=400 &&
+                        response.msgRespuesta != null && response != undefined){
+                            Swal.fire({
+                                title: '¡Información!',
+                                html: `<div class="scroll-horizontal">${response.msgRespuesta}</div>`,
+                                confirmButtonText: 'Aceptar',
+                                allowOutsideClick: () => false
+                            });
+                        }
+                    },
+                    error: function () {
+                        Swal.close();
+                        Swal.fire({
+                            title: 'Oops...',
+                            text: 'Algo salio mal',
+                        })
+                    },
+                    complete: function () {
+                    }
+                });
+        }
+
+        $botonAgregarTemaTransversal.click(function (e) {
+            limpiarFormularioTema();
+        });
+
+    function validarEstadoDelPdd(){
+        if (estado == idLsEstadoFi){
+        document.getElementById("botonAgregarTemaTransversal").disabled  = true;
+        document.getElementById("botonAgregarSubTemaTransversal").disabled  = true;
+        document.getElementById("botonAgregarSubTemaEntidad").disabled  = true;
+           
+        }
+    }    
+
+    });
+</script>
+
+
+</html>

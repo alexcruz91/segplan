@@ -1,0 +1,161 @@
+<meta charset="UTF-8">
+<div class="form-group">
+    <div class="row">
+        <div class="col-sm-6 texto-programacion">
+            <span>
+                Actividad
+            </span>
+        </div>
+    </div>
+    <div class="row mb-4">
+        <div class="col-sm-12 ">
+            <form id="formBusquedaFiltro">
+            <input name="idProyInversion" id="idProyInvFiltroAct" type="hidden">
+            <input type="text" name="descripcion" id="descripcionFiltro" class="form-control inputs-programacion">
+            </form>
+        </div>
+    </div>
+    <div class="table-responsive">
+        <table id="dtablaActividadesFiltro" class="table-striped" style="width: 200%">
+            <caption>
+                <div class="hr-2"></div>
+            </caption>
+            <thead>
+                <tr style="border-radius: 0;" class="color" id="trTableHeader">
+                    <th  scope="col" style="width: 2%"
+                        class="color-head">Código<br></th>
+                    <th  scope="col"
+                        style="width: 30%;"
+                        class="color-head">Actividades<br>
+                    </th>
+                    
+                    <th  scope="col"
+                        style="width: 10%"><div class="subir text-nowrap">Acción</div></th>
+                </tr>
+            </thead>
+            <tbody id="idTableBody">
+
+            </tbody>
+           
+
+        </table>
+    </div>
+    <script th:inline="javascript">
+     /*   $(document).ready(function () {
+            $('#descripcionFiltro').keypress(function (e) {
+		        if(e.which==13){
+			        $('#formBusquedaFiltro').submit();
+		        }
+	        })
+            $('#formBusquedaFiltro').submit(function (e) { 
+                e.preventDefault();
+                let data = $(this).serialize();
+		
+		    let busqueda = $.ajax({
+			type: "POST",
+			url: "/Segplan/consultarActividadesPorFiltro",
+			data: data,
+			beforeSend: function () {
+					Swal.fire({
+						title: 'Cargando...',
+						position: 'top',
+						allowOutsideClick: () => !Swal.isLoading(),
+						onBeforeOpen: () => {
+							Swal.showLoading();
+						}
+					});
+				},
+			success: function (response) {
+				
+			}
+		});	
+		    $.when(busqueda).done(function (datos) {
+			Swal.close();
+			console.log(datos);
+		
+			
+			$("#dtablaActividadesFiltro").DataTable().destroy();
+			$("#dtablaActividadesFiltro tbody").empty();
+			let listaActividades = datos.lstObjectsDTO;
+			listaActividades.forEach(element => {
+                $('#dtablaActividadesFiltro tbody').append(`
+                <tr>
+                <td class='derechaPresupuesto'>${element.consecutivo}</td>
+                <td>${element.descripcion}</td>
+                <td><div class='centrarItems contenedor-botones-acciones'><input type="checkbox" onclick='chequear(${element.idPaActividad})'  id="checkActFiltro${element.idPaActividad}"></div></td>
+                </tr>
+                `);
+            });
+            cargarTableFiltro();
+		    })
+        });
+    });
+    function chequear(idPaActividad){
+        if($('#checkActFiltro'+idPaActividad).is(':checked')){
+            actividades2.add(idPaActividad);
+        }else{
+            actividades2.delete(idPaActividad);
+        }
+    }
+    function cargarTableFiltro() {
+        $('#dtablaActividadesFiltro  thead th').each( function () {
+            var title = $(this).text();
+            if (title !== "Acción") {
+            $(this).html( '<div class="form-group" id="centrado2">' + '<label for="th" class="blanco">' + title + '</label>' + '<div class="centrado">' + '<input class="form-control filter" id="nombre1" type="text"  placeholder="&#xf0b0; Filtrar ' + title + '" />' + '</div>' + '</div>' );
+            }
+        } );
+    	
+    	 var tablePot = $('#dtablaActividadesFiltro').DataTable({
+    	    	"orderCellsTop": true,
+    	    	"order": [ 0, 'desc' ],
+    	    	"columnDefs": [
+    	    	    { "orderable": false, "targets":2}
+    	    	  ],
+    	    	"processing" : true,
+    	    	"ordering": true,
+				"destroy":true,
+    	        "language": {
+    	        	"processing" : 'Cargando...',
+    	            "info": '<div class="formato">_END_ de _TOTAL_ registros</div>',
+    	            "infoEmpty": '<div class="formato">0 de 0.</div>',
+    	            "infoFiltered": '<div class="formato">(filtrados de un total de _MAX_ registros)</div>',
+    	            "zeroRecords": "No se han encontrado coincidencias.",
+    	            "responsive": true,
+    	            "paginate": {
+    	                "first": '<img src="css/img/icono-flecha-doble-izquierda.png" class="flecha-paginador">',
+    	                "last":  '<img src="css/img/icono-flecha-doble-derecha.png" class="flecha-paginador">',
+    	                "next": '<img src="css/img/icono-flecha-derecha.png" class="flecha-paginador">',
+    	                "previous":'<img src="css/img/icono-flecha-izquierda.png" class="flecha-paginador">'
+    	            },
+    	            "lengthMenu": "_MENU_",
+    	        },
+
+    	        "lengthMenu" : [ [ 5, 10, 25, 50, -1 ],
+    	    		[ 5, 10, 25, 50, "Todos" ] ],
+    	        "pageLength": 5,
+    	        "pagingType": "full_numbers",
+    	        "dom": "<'row'<'col-sm-5 col-md-7'>>" +
+    	                "<'row'<'col-sm-8 col-md-7'tr>>" +
+    	                "<'row'<'col-sm-8 col-md-5'><'col-sm-2 col-md-2'l><'col-sm-1 col-md-2'i><'col-sm-1 col-md-3'p>>",
+
+    	    });
+    	    $('div.dataTables_length select').addClass("formato-2");
+    	    $.fn.DataTable.ext.pager.numbers_length = 5;
+    	
+    	    tablePot.columns().every(function () {
+    	        var that = this;
+
+    	        $('input', this.header()).on('keyup change clear', function () {
+    	            if (that.search() !== this.value) {
+    	                that
+    	                        .search(this.value)
+    	                        .draw();
+    	            }
+    	        });
+    	    });
+    	    $('.filter').on('click', function (e) {
+    			e.stopPropagation();
+    		});
+    }*/
+    </script>
+</div>

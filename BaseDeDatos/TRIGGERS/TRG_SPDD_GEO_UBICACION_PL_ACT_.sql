@@ -1,0 +1,21 @@
+--------------------------------------------------------
+--  DDL for Trigger TRG_SPDD_GEO_UBICACION_PL_ACT_
+--------------------------------------------------------
+
+  CREATE OR REPLACE NONEDITIONABLE TRIGGER "SPDD"."TRG_SPDD_GEO_UBICACION_PL_ACT_" 
+	BEFORE INSERT 
+	ON SPDD."SPDD_GEO_UBICACION_PL_ACT_TX" 
+	FOR EACH ROW 
+	BEGIN 
+		SELECT SPDD."SEQ_SPDD_GEO_UBICACION_PL_ACT_".NEXTVAL 
+		INTO :NEW."ID_UBIC_PL_TX" 
+		FROM DUAL; 
+	END;
+
+
+
+
+
+
+
+ALTER TRIGGER "SPDD"."TRG_SPDD_GEO_UBICACION_PL_ACT_" ENABLE

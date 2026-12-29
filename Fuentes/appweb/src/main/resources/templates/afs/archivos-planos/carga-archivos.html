@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:include="/header :: headFragment">
+<meta charset="UTF-8">
+<title id="pageTitle">Cargar archivos planos</title>
+</head>
+<link rel="stylesheet" type="text/css"
+	th:href="@{/css/afs/archivo-plano.css}">
+<link th:href="@{/css/modal/select2.css}" rel="stylesheet">
+<script
+	src="js/ext/select2.min.js"></script>
+<body>
+
+	<header th:replace="/home:: header"></header>
+
+
+	<nav aria-label="breadcrumb">
+		<ul class="breadcrumb" id="migas">
+			<li class="breadcrumb-item"><em class="fa fa-home">&nbsp;&nbsp;|&nbsp;&nbsp;</em><a>Administración
+					funcional</a></li>
+			<li class="breadcrumb-item">Cargue y gestión de información</li>
+			<li class="breadcrumb-item" aria-current="page"><a
+				th:href="@{/consultar-archivos}">Carga de archivos planos</a></li>
+			<li class="breadcrumb-item active" aria-current="page" id="act">Carga de archivos planos</li>
+		</ul>
+	</nav>
+
+	<div class="form-container3">
+		<div class="abs-center">
+			<span>Carga de archivo plano</span><br>
+		</div>
+		<div class="hr-1"></div>
+		<br>
+		<form id="form" class="formArchiv" th:action="@{/archivoPlanoCargar}"
+			method="post" th:object="${archivoPlano}"
+			enctype="multipart/form-data">
+			<div class="col-lg-12 col-md-12">
+
+				<div class="form-group">
+					<div class="texto-archivo-plano">
+						<label for="periodo">Módulo:*</label>
+					</div>
+					<div class="caja">
+						<select style="width: 100% !important"
+							class="form-control required js-example-basic-single"
+							id="moduloArchivo" name="modulo">
+							<option value="">Seleccione una opción</option>
+							<option th:each="lista : ${modulos}"
+								th:value="${lista.idArgumento}" th:text="${lista.resultado}" />
+
+						</select>
+
+					</div>
+					<input type="hidden" id="nameModulo" name="nombreModulo">
+				</div>
+			</div>
+			<div class="col-lg-12 col-md-12">
+				<div class="form-group">
+					<div class="texto-archivo-plano">
+						<label for="periodo">Tema:*</label>
+					</div>
+					<div class="caja">
+						<select style="width: 100% !important"
+							class="form-control required js-example-basic-single"
+							id="temaArchivo" name="tema">
+							<option value="">Seleccione una opción</option>
+						</select>
+					</div>
+					<input type="hidden" id="nameTema" name="nombreTema">
+				</div>
+			</div>
+
+			<div class="col-lg-12 col-md-12">
+				<div class="form-group">
+					<div class="texto-archivo-plano">
+						<label for="periodo">Seleccionar archivo:*</label>
+					</div>
+
+					<div class="input__row uploader requiredArchivo">
+						<div id="inputval" class="input-value"></div>
+						<label for="file_1"><img src="css/img/examinar-over.png"
+							class="cargar" style="margin-top: -5px;"
+							alt="Icono para examinar archivos del equipo y cargarlos">&nbsp;&nbsp;Examinar</label><input
+							id="file_1" class="upload" type="file" name="file1">
+					</div>
+
+
+				</div>
+			</div>
+			<div class="col-lg-12 col-md-12">
+				<div class="float-Left">
+					<button type="submit" class="boton-archivo" id="boton-cargar">
+						<img src="css/img/icono-cargar.png" class="cargar"
+							alt="Icono para cargar en tabla el archivo seleccionado">&nbsp;&nbsp;&nbsp;&nbsp;
+						Cargar archivo &nbsp;&nbsp;
+					</button>
+
+				</div>
+			</div>
+		</form>
+		<br>
+		<div class="col-lg-12 col-md-12">
+			<div class="form-group">
+				<div class="texto-archivo-plano">
+					<label for="periodo">Resultado de cargue</label>
+				</div>
+			</div>
+		</div>
+
+		<div class="row">
+			<div class="col-lg-4 col-md-4">
+				<label class="cargueLabel">Total registros del archivo:</label>
+			</div>
+			<div class="col-lg-4 col-md-4">
+				<span th:if="${cargue != null}" th:text="${cargue.totalRegistros}"
+					class="numeroArchivo"></span>
+			</div>
+		</div>
+
+		<div class="row">
+			<div class="col-lg-4 col-md-4">
+				<label class="cargueLabel">Total registros con error:</label>
+			</div>
+			<div class="col-lg-4 col-md-4">
+				<span th:if="${cargue != null}"
+					th:text="${cargue.totalRegistrosConError}" class="numeroArchivo"></span>
+			</div>
+		</div>
+
+		<div class="row">
+			<div class="col-lg-4 col-md-4">
+				<label class="cargueLabel">Total registros encontrados o
+					actualizados:</label>
+			</div>
+			<div class="col-lg-4 col-md-4">
+				<span th:if="${cargue != null}"
+					th:text="${cargue.totalRegistrosActualizados}"
+					class="numeroArchivo"></span>
+			</div>
+		</div>
+
+		<div class="row">
+			<div class="col-lg-4 col-md-4">
+				<label class="cargueLabel">Total registros insertados:</label>
+			</div>
+			<div class="col-lg-4 col-md-4">
+				<span th:if="${cargue != null}"
+					th:text="${cargue.totalRegistrosInsertados}" class="numeroArchivo"></span>
+			</div>
+		</div>
+		<br> <br>
+		<div class="table-responsive">
+			<div th:include="afs/archivos-planos/tabla-presupuestal.html"></div>
+		</div>
+		<br>
+		<div class="float-right">
+			<a th:href="@{/consultar-archivos}"><button type="button"
+					class="boton-regresar">
+					<img src="css/img/volver-over.png" class="volver"
+						alt="Icono para regresar">&nbsp;&nbsp;Volver
+				</button></a>
+		</div>
+		<br>
+	</div>
+	<br>
+	<br>
+	<div th:include="afs/autenticacion/modal-cambiar-contrasena.html"></div>
+	<footer th:replace="/home:: footer"></footer>
+
+</body>
+<script th:inline="javascript">
+var ext ="";
+var modulos;
+var tematicaAfs;
+var tematicaIp;
+var tematicaBp;
+var tematicaPa;
+var mapa;
+var mensaje;
+let idLsModuloAFS;
+let idLsModuloIP;
+let idLsModuloBP;
+let idLsModuloPA;
+ $(document).ready(function () {
+           
+            /*<![CDATA[*/
+            var arch = /*[[${arch}]]*/;
+            mensaje = /*[[${msgRespuesta}]]*/;
+            modulos = /*[[${modulos}]]*/;
+            tematicaAfs = /*[[${tematicaAFS}]]*/;
+            tematicaIp = /*[[${tematicaIP}]]*/;
+            tematicaBp = /*[[${tematicaBP}]]*/;
+            tematicaPa = /*[[${tematicaPA}]]*/;
+            mapa = /*[[${cargueTabla}]]*/;
+            
+            idLsModuloAFS = /*[[${idLsAFS}]]*/;
+            idLsModuloIP = /*[[${idLsIP}]]*/;
+            idLsModuloBP = /*[[${idLsBP}]]*/;
+            idLsModuloPA = /*[[${idLsPA}]]*/;
+            
+           
+            $('.js-example-basic-single').select2({
+      		  //minimumResultsForSearch: Infinity
+//       		
+      	});
+            
+            $('#moduloArchivo').on('change',function(){
+            	var id = $(this).val();
+            	validaTema(id);
+            });
+            
+            $('#file_1').on('change',function(){
+             	 $('#inputval').text($(this).get(0).files.item(0).name);
+            });
+            
+              
+                $('.boton-archivo').click(function(){      	
+				var variables = $('.required');
+				var archivo = document.getElementById("file_1").value;
+				var archive = $('.requiredArchivo');
+				var contador = variables.length;
+			    $("select[name='tema']").each(function() {
+                  var temaString = $('select[name="tema"] option:selected').text();
+                  document.getElementById("nameTema").value = temaString;
+                });
+			    $("select[name='modulo']").each(function() {
+	              var moduloString = $('select[name="modulo"] option:selected').text();
+	              document.getElementById("nameModulo").value = moduloString;
+	             
+	           });
+			    var tema = document.getElementById("temaArchivo").value;
+                var modulo = document.getElementById("moduloArchivo").value; 
+               				
+				for (var i = 0; i < variables.length; i++) {
+					if($(variables[i]).val()=='' || $(variables[i]).val()==undefined){
+						$(variables[i]).addClass('requerido');
+						contador = contador-1;
+					}else{
+						$(variables[i]).removeClass('requerido');
+					}
+				}
+				if (tema =="" && modulo =="" && archivo == "" ){
+					$('#moduloArchivo').next().find('.select2-selection').addClass('requerido');
+					$('#temaArchivo').next().find('.select2-selection').addClass('requerido');
+					$(archive).addClass('requerido');
+		
+					  Swal.fire({
+					        title: 'Información',
+					        text: "Existen campos obligatorios que no se han registrado",
+					        icon: 'warning',
+					        confirmButtonText: 'Aceptar',
+					        allowOutsideClick: () => false
+					    })
+					    
+					    return false;
+			     } 
+				if (tema == "" && modulo =="" && archivo !=""){
+					$('#moduloArchivo').next().find('.select2-selection').addClass('requerido');
+					$('#temaArchivo').next().find('.select2-selection').addClass('requerido');
+					$(archive).removeClass('requerido');
+				
+					  Swal.fire({
+					        title: 'Información',
+					        text: "Existen campos obligatorios que no se han registrado",
+					        icon: 'warning',
+					        confirmButtonText: 'Aceptar',
+					        allowOutsideClick: () => false
+					    })
+					    
+					    return false;
+				}
+				if (tema == "" && modulo !="" && archivo !=""){
+					$('#temaArchivo').next().find('.select2-selection').addClass('requerido');
+					$('#moduloArchivo').next().find('.select2-selection').removeClass('requerido');
+					$(archive).removeClass('requerido');
+				
+					  Swal.fire({
+					        title: 'Información',
+					        text: "Existen campos obligatorios que no se han registrado",
+					        icon: 'warning',
+					        confirmButtonText: 'Aceptar',
+					        allowOutsideClick: () => false
+					    })
+					    
+					    return false;
+				}
+				if (tema !="" && modulo =="" && archivo!=""){
+					$('#moduloArchivo').next().find('.select2-selection').addClass('requerido');
+					$('#temaArchivo').next().find('.select2-selection').removeClass('requerido');
+					$(archive).removeClass('requerido');	
+					
+					  Swal.fire({
+					        title: 'Información',
+					        text: "Existen campos obligatorios que no se han registrado",
+					        icon: 'warning',
+					        confirmButtonText: 'Aceptar',
+					        allowOutsideClick: () => false
+					    })
+					    
+					    return false;
+				}
+			   if (tema !="" && modulo =="" && archivo==""){
+				   $('#moduloArchivo').next().find('.select2-selection').addClass('requerido');
+				   $('#temaArchivo').next().find('.select2-selection').removeClass('requerido');
+				   $(archive).addClass('requerido');
+					
+					  Swal.fire({
+					        title: 'Información',
+					        text: "Existen campos obligatorios que no se han registrado",
+					        icon: 'warning',
+					        confirmButtonText: 'Aceptar',
+					        allowOutsideClick: () => false
+					    })
+					    
+					    return false;
+			   }		  
+					
+			   if (tema=="" && modulo !="" && archivo==""){
+					$('#temaArchivo').next().find('.select2-selection').addClass('requerido');
+					$('#moduloArchivo').next().find('.select2-selection').removeClass('requerido');
+				   $(archive).addClass('requerido');
+					
+					  Swal.fire({
+					        title: 'Información',
+					        text: "Existen campos obligatorios que no se han registrado",
+					        icon: 'warning',
+					        confirmButtonText: 'Aceptar',
+					        allowOutsideClick: () => false
+					    })
+					    
+					    return false;
+			   }
+			   if (tema !="" && modulo !="" && archivo ==""){
+					$('#temaArchivo').next().find('.select2-selection').removeClass('requerido');
+					$('#moduloArchivo').next().find('.select2-selection').removeClass('requerido');
+				   $(archive).addClass('requerido');
+	             	 Swal.fire({
+				        title:"¡Advertencia!",
+					    text: "No se ha seleccionado ningún archivo",
+				        icon: "warning",
+				        confirmButtonText: 'Aceptar',
+				        allowOutsideClick: () => false
+			         })
+
+	             	 return false;
+			   }
+			   
+			   if (ext != "txt"){
+				       Swal.fire({
+				 		 title:"¡Advertencia!",
+				 		 text: "El tipo de archivo seleccionado no corresponde a una extensión permitida",
+				 		 icon: "warning",
+				 		 confirmButtonText: 'Aceptar',
+				 	     allowOutsideClick: () => false
+				 	  }).then((result) => {
+						  if (result.value) {
+								
+								 $("#file_1").trigger('click');
+								
+							  }
+						   })
+				      return false;
+				}
+			   if (tema !="" && modulo !="" && archivo !=""){
+				   $(archive).removeClass('requerido');
+					 Swal.fire({
+	 	                    title: 'Cargando...',
+	 	                    position: 'top',
+	 	                    allowOutsideClick: () => !Swal.isLoading(),
+	 	                    onBeforeOpen: () => {
+	 	                        Swal.showLoading();
+	 	                    }
+	 	                });
+	             	  return true; 
+			   }
+					  
+			   });
+            $(document).on('change', 'input[type="file"]', function() {
+            	var fileName = this.files[0].name;
+            	var fileSize = this.files[0].size;
+            	ext = fileName.split('.').pop();
+            	
+            	switch (ext){
+            		case 'txt':
+            			
+            		break;
+            		default: 
+            			Swal.fire({
+     				        title:"¡Advertencia!",
+     					    text: "El tipo de archivo seleccionado no corresponde a una extensión permitida",
+     				        icon: "warning",
+     				        confirmButtonText: 'Aceptar',
+     				        allowOutsideClick: () => false
+     			   }).then((result) => {
+						  if (result.value) {
+							
+							 $("#file_1").trigger('click');
+							
+						  }
+					   })
+     		
+     			   break;
+            	}
+            	
+            
+            });
+            
+            
+            if (mensaje != null) {
+            	 Swal.fire({
+				        title:"¡Advertencia!",
+					    text: mensaje,
+				        icon: "warning",
+				        confirmButtonText: 'Aceptar',
+				        allowOutsideClick: () => false
+			   })
+			   
+            }
+            
+            if (arch != null){
+            $("#moduloArchivo").val(arch.modulo).trigger('change');
+            validaTema(arch.modulo);
+            $("#temaArchivo").val(arch.tema).trigger('change');
+            crear(mapa);
+            }else {
+            	 var tablaPres = document.getElementById("dtablaPresupuesto");
+                 tablaPres.style.display = "none";
+            }
+            
+           
+            
+            // mostrar temas dependiendo de modulos
+           
+            
+            /*]]>*/
+            
+            
+
+    
+          
+     
+
+           
+            
+ });
+function validaTema(idModulo){
+	//validar el select de tema cuando se cargue el archivo, es decir llenarlo
+	var select1 = document.getElementById("temaArchivo");
+	select1.innerHTML = '<option value="">Seleccione una opcion</option>'
+	var argumento = "";
+		
+	if (idModulo == idLsModuloAFS){
+		for (var i= 0; i< tematicaAfs.length; i++){
+			let opcion = document.createElement('option')
+    		opcion.value = tematicaAfs[i].idArgumento;
+    		opcion.text = tematicaAfs[i].resultado;
+    	    select1.add(opcion);
+    	}
+	}
+	if (idModulo == idLsModuloIP){
+		for (var i= 0; i< tematicaIp.length; i++){
+			let opcion = document.createElement('option')
+    		opcion.value = tematicaIp[i].idArgumento;
+    		opcion.text = tematicaIp[i].resultado;
+    	    select1.add(opcion);
+    	}
+	}
+	
+	if (idModulo == idLsModuloBP){
+		for (var i= 0; i< tematicaBp.length; i++){
+			let opcion = document.createElement('option')
+    		opcion.value = tematicaBp[i].idArgumento;
+    		opcion.text = tematicaBp[i].resultado;
+    	    select1.add(opcion);
+    	}
+	}
+	
+	if (idModulo == idLsModuloPA){
+		for (var i= 0; i< tematicaPa.length; i++){
+			let opcion = document.createElement('option')
+    		opcion.value = tematicaPa[i].idArgumento;
+    		opcion.text = tematicaPa[i].resultado;
+    	    select1.add(opcion);
+    	}
+	}
+	
+} 
+function crear(mapa) {
+        console.log(mapa)
+        let columnas = Object.keys(mapa[0].mapCampos);
+        
+        var contenido = "";
+        contenido += '<tr class="color">';
+        for (var i=0; i < columnas.length; i++){
+        	
+        		console.log(columnas[i])
+        		contenido += '<th>'+columnas[i]+'</th>';
+        	
+        	
+        }
+        contenido += '</tr>';
+        $("#idCabeza").append(contenido);
+        
+       
+        for (var i=0; i <mapa.length; i++){
+        	let datos = Object.values(mapa[i].mapCampos);
+        	var contenido1 = "";
+        	contenido1 += '<tr>';
+         	for (var j=0; j<datos.length; j++){
+            	contenido1 += '<td>'+datos[j]+'</td>';
+            	
+        }
+         	contenido1 += '</tr>';
+         	$("#idCuerpo").append(contenido1);
+         	
+}
+     
+	
+     	var tablaPres = document.getElementById("dtablaPresupuesto");
+        tablaPres.style.display = "block";
+        
+        $('#dtablaPresupuesto thead th').each(function () {
+            var title = $(this).text();
+             $(this).html('<div class="form-group" id="centrado2">' + '<label for="th" class="blanco">' + title + '</label>' + '<div class="centrado">' + '<input class="form-control filter" id="nombre1" type="text"  placeholder="&#xf0b0; Filtrar ' + title + '" />' + '</div>' + '</div>');
+           
+        });
+        
+        
+         var table_2 = $('#dtablaPresupuesto').DataTable({
+         	"language": {
+                 "info": '<div class="formato">_END_ de _TOTAL_ registros</div>',
+                 "infoEmpty": '<div class="formato">0 de 0.</div>',
+                 "infoFiltered": '<div class="formato">(filtrados de un total de _MAX_ registros)</div>',
+                 "zeroRecords": "No se han encontrado coincidencias.",
+                 "responsive": true,
+                 "paginate": {
+                     "first": '<img src="css/img/icono-flecha-doble-izquierda.png" class="flecha-paginador">',
+                     "last":  '<img src="css/img/icono-flecha-doble-derecha.png" class="flecha-paginador">',
+                     "next": '<img src="css/img/icono-flecha-derecha.png" class="flecha-paginador">',
+                     "previous":'<img src="css/img/icono-flecha-izquierda.png" class="flecha-paginador">'
+                 },
+                 "lengthMenu": "_MENU_",
+             },
+             "lengthMenu": [5, 10, 20, 50, 100],
+             "pageLength": 5,
+             "pagingType": "full_numbers",
+             "dom": "<'row'<'col-sm-5 col-md-7'>>" +
+             "<'row'<'col-sm-8 col-md-7'tr>>" +
+             "<'row'<'col-sm-8 col-md-6'><'col-sm-2 col-md-1'l><'col-sm-1 col-md-2'i><'col-sm-1 col-md-3'p>>",
+         });
+         $('div.dataTables_length select').addClass("formato-2");
+         
+         table_2.columns().every(function () {
+             var that = this;
+
+             $('input', this.header()).on('keyup change clear', function () {
+                 if (that.search() !== this.value) {
+                     that
+                             .search(this.value)
+                             .draw();
+                 }
+             });
+         });
+     	   
+ 
+ }
+</script>
+</html>

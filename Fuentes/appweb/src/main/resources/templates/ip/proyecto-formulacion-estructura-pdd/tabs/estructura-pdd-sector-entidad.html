@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+</head>
+<div class="form-group">
+    <div class="texto">
+        <label for="periodo">Sector</label>
+    </div>
+    <select id="select_sector_formulacion_estructura_pdd_tab_estructura_pdd_ppl_sector" style="width: 100% !important;"
+        name="" class="form-control selectpicker form-control js-example-basic-single">
+        <option value="">Seleccione una opción</option>
+    </select>
+</div>
+
+<div class="form-group">
+    <div class="texto">
+        <label for="periodo">Entidad</label>
+    </div>
+    <select id="select_entidad_formulacion_estructura_pdd_tab_estructura_pdd_ppl_entidad"
+        style="width: 100% !important;" name="" class="form-control selectpicker form-control js-example-basic-single">
+        <option value="">Seleccione una opción</option>
+    </select>
+</div>
+
+<span style="padding: 15px 64px; font-weight: bold;"
+    class="badge badge-primary pill-infor-version-estado-v2 color-head mb-2">Estructura
+    plan de desarrollo</span>
+<input type="hidden" id="idPlanDesarrollo" th:value="${pddDTO.idPlanDesarrollo}">
+<input type="hidden" id="idPlanDesarrolloVigenciaFechas" th:value="${pddDTO.vigencia}">
+<div class="table-responsive" id="">
+    <table class="table-striped dtabla-hover-aux-tablas-dtabla" id="tablaPestanaCuatroEstructuraPdd"
+        style="width: 500%">
+        <thead>
+            <tr>
+                <th rowspan="2" colspan="1" class="color-head text-nowrap" style="width: 10%"><span id="nivel1Estructura"></span><br></th>
+                <th rowspan="2" colspan="1" class="color-head text-nowrap" style="width: 10%"><span id="nivel2Estructura"></span><br></th>
+                <th rowspan="2" colspan="1" class="color-head text-nowrap" style="width: 10%"><span id="nivel3Estructura"></span><br>
+                </th>
+                <th rowspan="2" colspan="1" class="color-head text-nowrap" style="width: 10%">Meta producto<br></th>
+                <th rowspan="2" colspan="1" class="color-head text-nowrap" style="width: 8%">Activar/ desactivar meta<br>
+                </th>
+                <th rowspan="2" colspan="1" class="color-head text-nowrap">Entidad<br></th>
+                <th id="EstructuraPddRecursosDinamicosPestanaCuatro" rowspan="1" colspan="1" class="color-head text-nowrap">Recursos
+                    en Pesos<br></th>
+                <th id="EstructuraPddVigenciaDinamicaPestanaCuatro" rowspan="2" colspan="1" class="color-head"></th>
+            </tr>
+            <tr id="vigenciasDinamicas">
+            </tr>
+        </thead>
+        <tbody>
+        </tbody>
+        <tfoot id="footTableComponentes1">
+        </tfoot>
+    </table>
+</div>
+
+<div class="d-flex justify-content-end">
+    <button style="width: 247px;" id="btnPestanaCuatroValidarConsistenciaIntegral"
+            th:disabled="${planSeleccionado.version.equals('3') && esCoordinadorFormulacion != 1 ? 'true' : 'false'}"
+        onclick="validarConsistenciaIntegralDeLaInformacion()" class="boton-agregar mt-3" type="button"
+        data-toggle="modal" data-target="">VALIDAR CONSISTENCIA INTEGRAL DE LA
+        INFORMACIÓN</button>
+</div>
+<script th:inline="javascript">
+
+    var globalValorMpEntAnualiza1 = new Big("0");
+    var globalValorMpEntAnualiza2 = new Big("0");
+    var globalValorMpEntAnualiza3 = new Big("0");
+    var globalValorMpEntAnualiza4 = new Big("0");
+    var globalValorMpEntAnualiza5 = new Big("0");
+    let contadorChulos = 0;
+
+    var totalEntidadEstaticoGlobal1 = new Big("0");
+    var totalEntidadEstaticoGlobal2 = new Big("0");
+    var totalEntidadEstaticoGlobal3 = new Big("0");
+    var totalEntidadEstaticoGlobal4 = new Big("0");
+    var totalEntidadEstaticoGlobal5 = new Big("0");
+    var totalEntidadEstaticoGlobalTotal = new Big("0");
+
+    var globalDiferencia1 = new Big("0");
+    var globalDiferencia2 = new Big("0");
+    var globalDiferencia3 = new Big("0");
+    var globalDiferencia4 = new Big("0");
+    var globalDiferencia5 = new Big("0");
+
+    var totalDiferenciaEstaticoGlobal1 = new Big("0");
+    var totalDiferenciaEstaticoGlobal2 = new Big("0");
+    var totalDiferenciaEstaticoGlobal3 = new Big("0");
+    var totalDiferenciaEstaticoGlobal4 = new Big("0");
+    var totalDiferenciaEstaticoGlobal5 = new Big("0");
+    var totalDiferenciaEstaticoGlobalTotal = new Big("0");
+
+    var consistenciaIntegralDeLaInformacion = [];
+    var consistenciaIntegralDeLaInformacionTotal = [];
+    
+    let nombreNiveles;
+
+    var idPlanDesarrollo = $("#idPlanDesarrollo").val();
+    let vigencia = $("#idPlanDesarrolloVigenciaFechas").val();
+    let vigenciaSpliteada = vigencia.split("-");
+    let years = vigenciaSpliteada[1] - vigenciaSpliteada[0] + 1;
+
+    planSeleccionado = /*[[${planSeleccionado}]]*/;
+
+    esCoordinadorFormulacion = /*[[${esCoordinadorFormulacion}]]*/;
+
+
+    if(planSeleccionado.version == "3" && esCoordinadorFormulacion != 1){
+        document.getElementById("btnPestanaCuatroValidarConsistenciaIntegral").disabled = true;
+    }else{
+        document.getElementById("btnPestanaCuatroValidarConsistenciaIntegral").disabled = false;
+    }
+
+    $(document).ready(function () {
+    	
+    	/*<![CDATA[*/
+    	nombreNiveles =  /*[[${numNiveles}]]*/;
+    	
+    
+    	if (nombreNiveles != null){
+    		document.getElementById("nivel1Estructura").innerHTML = nombreNiveles[0].descripcion;
+    		document.getElementById("nivel2Estructura").innerHTML = nombreNiveles[1].descripcion;
+    		
+    		document.getElementById("nivel3Estructura").innerHTML = nombreNiveles[nombreNiveles.length-1].descripcion;
+    	}
+    	
+    	
+    	/*]]>*/
+
+        $('.js-example-basic-single').select2({
+            language: {
+                noResults: function () {
+
+                    return "No hay resultado";
+                },
+                searching: function () {
+
+                    return "Buscando..";
+                }
+            }
+        });
+
+        let idPddSE = document.getElementById("idPlanDesarrollo").value;
+        let estadoPdd;
+        bloquearCargueDeDatosSE(idPddSE);
+
+        function main() {
+            var codigoEntidad = "null";
+            LlamadoALaTablaEstructuraSectorEntidad(codigoEntidad);
+            llenarSelectSector();
+        }
+        main();
+
+        $('#select_sector_formulacion_estructura_pdd_tab_estructura_pdd_ppl_sector').on('change', function () {
+            var idSector = $(this).val();
+            consultarCodigoSector(idSector);
+          
+            if (idSector == "" || idSector == "null") {
+                idSector = "null";
+                if(planSeleccionado.version == "3" && esCoordinadorFormulacion != 1){
+                    document.getElementById("btnPestanaCuatroValidarConsistenciaIntegral").disabled = true;
+                }else{
+                    document.getElementById("btnPestanaCuatroValidarConsistenciaIntegral").disabled = false;
+                }
+                $('#footTableComponentes1').empty();
+                $('#tablaPestanaCuatroEstructuraPdd').DataTable().clear().destroy();
+                LlamadoALaTablaEstructuraSectorEntidad(idSector);
+            }else{
+                document.getElementById("btnPestanaCuatroValidarConsistenciaIntegral").disabled = true;
+            }
+        });
+
+        $('#select_entidad_formulacion_estructura_pdd_tab_estructura_pdd_ppl_entidad').on('change', function () {
+            var codigoEntidad = $(this).val();
+            if (codigoEntidad == "" || codigoEntidad == "null") {
+                codigoEntidad = "null";
+                if(planSeleccionado.version == "3" && esCoordinadorFormulacion != 1){
+                    document.getElementById("btnPestanaCuatroValidarConsistenciaIntegral").disabled = true;
+                }else{
+                    document.getElementById("btnPestanaCuatroValidarConsistenciaIntegral").disabled = false;
+                }
+            } else {
+                document.getElementById("btnPestanaCuatroValidarConsistenciaIntegral").disabled = true;
+            }
+            $('#footTableComponentes1').empty();
+            $('#tablaPestanaCuatroEstructuraPdd').DataTable().clear().destroy();
+            LlamadoALaTablaEstructuraSectorEntidad(codigoEntidad);
+        });
+    });
+
+    function LlamadoALaTablaEstructuraSectorEntidad(codigoEntidad) {
+        var codigoEntidadAux = "null";
+        var promesa1 = $.ajax({
+            type: "GET",
+            url: '/Segplan/' + 'obtener-tabla-estructura-plan-desarrollo-por-entidad-pestanaCuatro/' + codigoEntidadAux + '/' + idPlanDesarrollo,
+            beforeSend: function () {
+                Swal.fire({
+                    title: 'Cargando...',
+                    position: 'top',
+                    allowOutsideClick: () => !Swal.isLoading(),
+                    onBeforeOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+            },
+            success: function () {
+            },
+            error: function () {
+                Swal.close();
+            },
+        });
+
+        var promesa2 = $.ajax({
+            type: "GET",
+            url: "/Segplan/obtener-recursos-techos-hacienda/" + idPlanDesarrollo,
+            beforeSend: function () {
+                Swal.fire({
+                    title: 'Cargando...',
+                    allowOutsideClick: () => !Swal.isLoading(),
+                    onBeforeOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+            },
+            success: function () {
+            },
+            error: function () {
+                Swal.close();
+            },
+        });
+
+        $.when(promesa1, promesa2).done(function (data1, data2) {
+         
+            let auxiliarContabilidad;
+            let auxiliarContabilidad2;
+
+            globalValorMpEntAnualiza1 = new Big("0");
+            globalValorMpEntAnualiza2 = new Big("0");
+            globalValorMpEntAnualiza3 = new Big("0");
+            globalValorMpEntAnualiza4 = new Big("0");
+            globalValorMpEntAnualiza5 = new Big("0");
+            contadorChulos = 0;
+
+            totalEntidadEstaticoGlobal1 = new Big("0");
+            totalEntidadEstaticoGlobal2 = new Big("0");
+            totalEntidadEstaticoGlobal3 = new Big("0");
+            totalEntidadEstaticoGlobal4 = new Big("0");
+            totalEntidadEstaticoGlobal5 = new Big("0");
+            totalEntidadEstaticoGlobalTotal = new Big("0");
+
+            globalDiferencia1 = new Big("0");
+            globalDiferencia2 = new Big("0");
+            globalDiferencia3 = new Big("0");
+            globalDiferencia4 = new Big("0");
+            globalDiferencia5 = new Big("0");
+
+            totalDiferenciaEstaticoGlobal1 = new Big("0");
+            totalDiferenciaEstaticoGlobal2 = new Big("0");
+            totalDiferenciaEstaticoGlobal3 = new Big("0");
+            totalDiferenciaEstaticoGlobal4 = new Big("0");
+            totalDiferenciaEstaticoGlobal5 = new Big("0");
+            totalDiferenciaEstaticoGlobalTotal = new Big("0");
+            for (let i = 0; i < data1[0].lstObjectsDTO.length; i++) {
+
+                if (data1[0].lstObjectsDTO[i].codigoEntidad == codigoEntidad || codigoEntidad == "null") {
+
+                    for (let j = 0; j < data2[0].lstObjectsDTO.length; j++) {
+                        if (data1[0].lstObjectsDTO[i].codigoEntidad == data2[0].lstObjectsDTO[j].codigoEntidad && data1[0].lstObjectsDTO[i].stringTotalAnualizacion != data2[0].lstObjectsDTO[j].strTotal) {
+                            auxiliarContabilidad = new Big("0");
+                            auxiliarContabilidad2 = new Big("0");
+                            if (data1[0].lstObjectsDTO[i].stringTotalAnualizacion != "null" && data2[0].lstObjectsDTO[j].strTotal != "") {
+                                auxiliarContabilidad = auxiliarContabilidad.add(data1[0].lstObjectsDTO[i].stringTotalAnualizacion);
+                                // auxiliarContabilidad2 = auxiliarContabilidad2.add(data2[0].lstObjectsDTO[j].strTotal);
+                                consistenciaIntegralDeLaInformacionTotal.push(new Array(data1[0].lstObjectsDTO[i].nombreEntidad, vigencia, data1[0].lstObjectsDTO[i].stringTotalAnualizacion, data2[0].lstObjectsDTO[j].strTotal, "" + auxiliarContabilidad.minus(auxiliarContabilidad2)));
+                            } else if (data1[0].lstObjectsDTO[i].stringTotalAnualizacion != "null") {
+                                auxiliarContabilidad = auxiliarContabilidad.minus(data1[0].lstObjectsDTO[i].stringTotalAnualizacion);
+                                consistenciaIntegralDeLaInformacionTotal.push(new Array(data1[0].lstObjectsDTO[i].nombreEntidad, vigencia, data1[0].lstObjectsDTO[i].stringTotalAnualizacion, "0", "" + auxiliarContabilidad));
+                            } else if (data2[0].lstObjectsDTO[j].strTotal != "null") {
+                                // auxiliarContabilidad = auxiliarContabilidad.minus(data2[0].lstObjectsDTO[j].strTotal);
+                                consistenciaIntegralDeLaInformacionTotal.push(new Array(data1[0].lstObjectsDTO[i].nombreEntidad, vigencia, "0", data2[0].lstObjectsDTO[j].strTotal, "-" + data2[0].lstObjectsDTO[j].strTotal));
+                            }
+                        }
+                    }
+
+                }
+
+            }
+
+            Swal.close();
+            $("#EstructuraPddVigenciaDinamicaPestanaCuatro").text("Total PDD " + vigencia);
+            $("#EstructuraPddRecursosDinamicosPestanaCuatro").attr("colspan", years);
+            var encabezado = "";
+            var contenido;
+
+            for (let index = 0; index < years; index++) {
+                encabezado += '<th rowspan="1" colspan="1" class="color-head estilo_aux_table_millones_vigencia_inicial">' + (parseInt(vigenciaSpliteada[0]) + parseInt(index)) + '<br> </th>';
+            }
+            $("#vigenciasDinamicas").empty();
+            $("#vigenciasDinamicas").append(encabezado);
+
+            var totalEntidad1 = new Big("0");
+            var totalEntidad2 = new Big("0");
+            var totalEntidad3 = new Big("0");
+            var totalEntidad4 = new Big("0");
+            var totalEntidad5 = new Big("0");
+
+            for (let index = 0; index < data1[0].lstObjectsDTO.length; index++) {
+
+                if (data1[0].lstObjectsDTO[index].codigoEntidad == codigoEntidad || codigoEntidad == "null") {
+
+                    contenido = "";
+                    contenido += '<tr>';
+                    if (data1[0].lstObjectsDTO[index].denominacionPilarEje == null)
+                        contenido += '<td>' + 'Sin datos' + '</td>';
+                    else
+                        contenido += '<td>' + data1[0].lstObjectsDTO[index].denominacionPilarEje + '</td>';
+                    if (data1[0].lstObjectsDTO[index].denominacionPrograma == null)
+                        contenido += '<td>' + 'Sin datos' + '</td>';
+                    else
+                        contenido += '<td>' + data1[0].lstObjectsDTO[index].denominacionPrograma + '</td>';
+                    if (data1[0].lstObjectsDTO[index].denominacionProyectoEstrategico == null)
+                        contenido += '<td>' + 'Sin datos' + '</td>';
+                    else
+                        contenido += '<td>' + data1[0].lstObjectsDTO[index].denominacionProyectoEstrategico + '</td>';
+                    contenido += '<td>' + data1[0].lstObjectsDTO[index].denominacionMetaProducto + '</td>';
+                    if (estadoPdd == 1 && (planSeleccionado.version != '3' || esCoordinadorFormulacion == 1)) {
+                        contenido += '<td style="text-align: center"> <input id="check-' + data1[0].lstObjectsDTO[index].idMpEntidad + '" type = "checkbox" onclick="clicTablaEstructuraPddPestanaCuatro(' + data1[0].lstObjectsDTO[index].stringValorMpEntAnualiza1 + ',' + data1[0].lstObjectsDTO[index].stringValorMpEntAnualiza2 + ',' + data1[0].lstObjectsDTO[index].stringValorMpEntAnualiza3 + ',' + data1[0].lstObjectsDTO[index].stringValorMpEntAnualiza4 + ',' + data1[0].lstObjectsDTO[index].stringValorMpEntAnualiza5 + ',' + data1[0].lstObjectsDTO[index].idMpEntidad + ')" checked> </td>';
+                    } else {
+                        contenido += '<td style="text-align: center"> <input id="check-' + data1[0].lstObjectsDTO[index].idMpEntidad + '" type = "checkbox" disabled = "disabled" onclick="clicTablaEstructuraPddPestanaCuatro(' + data1[0].lstObjectsDTO[index].stringValorMpEntAnualiza1 + ',' + data1[0].lstObjectsDTO[index].stringValorMpEntAnualiza2 + ',' + data1[0].lstObjectsDTO[index].stringValorMpEntAnualiza3 + ',' + data1[0].lstObjectsDTO[index].stringValorMpEntAnualiza4 + ',' + data1[0].lstObjectsDTO[index].stringValorMpEntAnualiza5 + ',' + data1[0].lstObjectsDTO[index].idMpEntidad + ')" checked> </td>';
+                    }
+                    contadorChulos++;
+                    if(data1[0].lstObjectsDTO[index].nombreEntidad != null)
+                        contenido += '<td>' + data1[0].lstObjectsDTO[index].codigoEntidad+ ' - ' +data1[0].lstObjectsDTO[index].nombreEntidad + '</td>';
+                    else
+                    contenido += '<td> Sin datos </td>';
+                    
+                    if (years > 0) {
+                        if (data1[0].lstObjectsDTO[index].valorMpEntAnualiza1 != null) {
+                            contenido += '<td class="derechaPresupuesto">' + formatBigDecimalBigJs(data1[0].lstObjectsDTO[index].stringValorMpEntAnualiza1) + '</td>';
+                            totalEntidad1 = totalEntidad1.add(data1[0].lstObjectsDTO[index].stringValorMpEntAnualiza1);
+                        } else
+                            contenido += '<td class="derechaPresupuesto">' + 0 + '</td>';
+                    }
+                    if (years > 1) {
+                        if (data1[0].lstObjectsDTO[index].valorMpEntAnualiza2 != null) {
+                            contenido += '<td class="derechaPresupuesto">' + formatBigDecimalBigJs(data1[0].lstObjectsDTO[index].stringValorMpEntAnualiza2) + '</td>';
+                            totalEntidad2 = totalEntidad2.add(data1[0].lstObjectsDTO[index].stringValorMpEntAnualiza2);
+                        } else
+                            contenido += '<td class="derechaPresupuesto">' + 0 + '</td>';
+                    }
+                    if (years > 2) {
+                        if (data1[0].lstObjectsDTO[index].valorMpEntAnualiza3 != null) {
+                            contenido += '<td class="derechaPresupuesto">' + formatBigDecimalBigJs(data1[0].lstObjectsDTO[index].stringValorMpEntAnualiza3) + '</td>';
+                            totalEntidad3 = totalEntidad3.add(data1[0].lstObjectsDTO[index].stringValorMpEntAnualiza3);
+                        } else
+                            contenido += '<td class="derechaPresupuesto">' + 0 + '</td>';
+                    }
+                    if (years > 3) {
+                        if (data1[0].lstObjectsDTO[index].valorMpEntAnualiza4 != null) {
+                            contenido += '<td class="derechaPresupuesto">' + formatBigDecimalBigJs(data1[0].lstObjectsDTO[index].stringValorMpEntAnualiza4) + '</td>';
+                            totalEntidad4 = totalEntidad4.add(data1[0].lstObjectsDTO[index].stringValorMpEntAnualiza4);
+                        } else
+                            contenido += '<td class="derechaPresupuesto">' + 0 + '</td>';
+                    }
+                    if (years > 4) {
+                        if (data1[0].lstObjectsDTO[index].valorMpEntAnualiza5 != null) {
+                            contenido += '<td class="derechaPresupuesto">' + formatBigDecimalBigJs(data1[0].lstObjectsDTO[index].stringValorMpEntAnualiza5) + '</td>';
+                            totalEntidad5 = totalEntidad5.add(data1[0].lstObjectsDTO[index].stringValorMpEntAnualiza5);
+                        } else
+                            contenido += '<td class="derechaPresupuesto">' + 0 + '</td>';
+                    }
+                    if (data1[0].lstObjectsDTO[index].totalAnualizacion != null) {
+                        contenido += '<td class="derechaPresupuesto">' + formatBigDecimalBigJs(data1[0].lstObjectsDTO[index].stringTotalAnualizacion) + '</td>';
+                    } else
+                        contenido += '<td class="derechaPresupuesto">' + 0 + '</td>';
+                    contenido += '</tr>';
+                    $("#tablaPestanaCuatroEstructuraPdd").append(contenido);
+                }
+            }
+
+            inicializarDatatablePestanaCuatroEstructuraPDdd();
+
+            var techoPresupuestal1 = new Big("0");
+            var techoPresupuestal2 = new Big("0");
+            var techoPresupuestal3 = new Big("0");
+            var techoPresupuestal4 = new Big("0");
+            var techoPresupuestal5 = new Big("0");
+
+            for (let index = 0; index < data2[0].lstObjectsDTO.length; index++) {
+                if (codigoEntidad == "null" || codigoEntidad == data2[0].lstObjectsDTO[index].codigoEntidad) {
+                    if (data2[0].lstObjectsDTO[index].strRecursos1 != null)
+                        techoPresupuestal1 = techoPresupuestal1.add(data2[0].lstObjectsDTO[index].strRecursos1);
+                    if (data2[0].lstObjectsDTO[index].strRecursos2 != null)
+                        techoPresupuestal2 = techoPresupuestal2.add(data2[0].lstObjectsDTO[index].strRecursos2);
+                    if (data2[0].lstObjectsDTO[index].strRecursos3 != null)
+                        techoPresupuestal3 = techoPresupuestal3.add(data2[0].lstObjectsDTO[index].strRecursos3);
+                    if (data2[0].lstObjectsDTO[index].strRecursos4 != null)
+                        techoPresupuestal4 = techoPresupuestal4.add(data2[0].lstObjectsDTO[index].strRecursos4);
+                    if (data2[0].lstObjectsDTO[index].strRecursos5 != null)
+                        techoPresupuestal5 = techoPresupuestal5.add(data2[0].lstObjectsDTO[index].strRecursos5);
+                }
+            }
+            
+            
+            contenido = "";
+            contenido += '<tr style="background-color: #51338880 !important;" id="footTableComponentes">';
+            
+            if (nombreNiveles.length == "2"){
+                contenido += '<td colspan="5" style="border: 1px solid #0A5292;"><div class="total_2" style="padding: 10px;">Total Entidad</div></td>';
+            }else{
+                contenido += '<td colspan="6" style="border: 1px solid #0A5292;"><div class="total_2" style="padding: 10px;">Total Entidad</div></td>';
+            }
+            if (years > 0)
+                contenido += '<td class="derechaPresupuesto" style="border: 1px solid #0A5292;"><span id="idTotalEntidad1">' + formatBigDecimalBigJs(totalEntidad1.toString()) + '</span></td>';
+            if (years > 1)
+                contenido += '<td class="derechaPresupuesto" style="border: 1px solid #0A5292;"><span id="idTotalEntidad2">' + formatBigDecimalBigJs(totalEntidad2.toString()) + '</span></td>';
+            if (years > 2)
+                contenido += '<td class="derechaPresupuesto" style="border: 1px solid #0A5292;"><span id="idTotalEntidad3">' + formatBigDecimalBigJs(totalEntidad3.toString()) + '</span></td>';
+            if (years > 3)
+                contenido += '<td class="derechaPresupuesto" style="border: 1px solid #0A5292;"><span id="idTotalEntidad4">' + formatBigDecimalBigJs(totalEntidad4.toString()) + '</span></td>';
+            if (years > 4)
+                contenido += '<td class="derechaPresupuesto" style="border: 1px solid #0A5292;"><span id="idTotalEntidad5">' + formatBigDecimalBigJs(totalEntidad5.toString()) + '</span></td>';
+            contenido += '<td class="derechaPresupuesto" style="border: 1px solid #0A5292;"><span id="idTotalEntidadTotal">' + formatBigDecimalBigJs(totalEntidad1.add(totalEntidad2.add(totalEntidad3.add(totalEntidad4.add(totalEntidad5)))).toString()) + '</span></td>';
+            contenido += '</tr>';
+            $("#footTableComponentes1").append(contenido);
+
+            totalEntidadEstaticoGlobal1 = totalEntidad1;
+            globalValorMpEntAnualiza1 = totalEntidad1;
+            totalEntidadEstaticoGlobal2 = totalEntidad2;
+            globalValorMpEntAnualiza2 = totalEntidad2;
+            totalEntidadEstaticoGlobal3 = totalEntidad3;
+            globalValorMpEntAnualiza3 = totalEntidad3;
+            totalEntidadEstaticoGlobal4 = totalEntidad4;
+            globalValorMpEntAnualiza4 = totalEntidad4;
+            totalEntidadEstaticoGlobal5 = totalEntidad5;
+            globalValorMpEntAnualiza5 = totalEntidad5;
+            totalEntidadEstaticoGlobalTotal = totalEntidad1.add(totalEntidad2.add(totalEntidad3.add(totalEntidad4.add(totalEntidad5))));
+
+
+            contenido = "";
+            contenido += '<tr style="background-color: #51338880 !important;" id="footTableComponentes">';
+            
+            if (nombreNiveles.length == "2"){
+            contenido += '<td colspan="5" style="border: 1px solid #0A5292;"><div class="total_2" style="padding: 10px;">Techo Presupuestal</div></td>';
+            }else{
+            contenido += '<td colspan="6" style="border: 1px solid #0A5292;"><div class="total_2" style="padding: 10px;">Techo Presupuestal</div></td>';
+            }
+            
+            if (years > 0)
+                contenido += '<td class="derechaPresupuesto" style="border: 1px solid #0A5292;">' + formatBigDecimalBigJs(techoPresupuestal1.toString()) + '</td>';
+            if (years > 1)
+                contenido += '<td class="derechaPresupuesto" style="border: 1px solid #0A5292;">' + formatBigDecimalBigJs(techoPresupuestal2.toString()) + '</td>';
+            if (years > 2)
+                contenido += '<td class="derechaPresupuesto" style="border: 1px solid #0A5292;">' + formatBigDecimalBigJs(techoPresupuestal3.toString()) + '</td>';
+            if (years > 3)
+                contenido += '<td class="derechaPresupuesto" style="border: 1px solid #0A5292;">' + formatBigDecimalBigJs(techoPresupuestal4.toString()) + '</td>';
+            if (years > 4)
+                contenido += '<td class="derechaPresupuesto" style="border: 1px solid #0A5292;">' + formatBigDecimalBigJs(techoPresupuestal5.toString()) + '</td>';
+            contenido += '<td class="derechaPresupuesto" style="border: 1px solid #0A5292;">' + formatBigDecimalBigJs(techoPresupuestal1.add(techoPresupuestal2.add(techoPresupuestal3.add(techoPresupuestal4.add(techoPresupuestal5)))).toString()) + '</td>';
+            contenido += '</tr>';
+            $("#footTableComponentes1").append(contenido);
+
+            globalDiferencia1 = totalEntidad1.minus(techoPresupuestal1);
+            globalDiferencia2 = totalEntidad2.minus(techoPresupuestal2);
+            globalDiferencia3 = totalEntidad3.minus(techoPresupuestal3);
+            globalDiferencia4 = totalEntidad4.minus(techoPresupuestal4);
+            globalDiferencia5 = totalEntidad5.minus(techoPresupuestal5);
+
+            totalDiferenciaEstaticoGlobal1 = totalEntidad1.minus(techoPresupuestal1);
+            totalDiferenciaEstaticoGlobal2 = totalEntidad2.minus(techoPresupuestal2);
+            totalDiferenciaEstaticoGlobal3 = totalEntidad3.minus(techoPresupuestal3);
+            totalDiferenciaEstaticoGlobal4 = totalEntidad4.minus(techoPresupuestal4);
+            totalDiferenciaEstaticoGlobal5 = totalEntidad5.minus(techoPresupuestal5);
+            totalDiferenciaEstaticoGlobalTotal = totalEntidad1.add(totalEntidad2.add(totalEntidad3.add(totalEntidad4.add(totalEntidad5)))).minus(techoPresupuestal1.add(techoPresupuestal2.add(techoPresupuestal3.add(techoPresupuestal4.add(techoPresupuestal5)))));
+
+            contenido = "";
+            contenido += '<tr style="background-color: #51338880 !important;" id="footTableComponentes">';
+            
+            if (nombreNiveles.length == "2"){
+            	   contenido += '<td colspan="5" style="border: 1px solid #0A5292;"><div class="total_2" style="padding: 10px;">Diferencia</div></td>';
+            }else{
+            	   contenido += '<td colspan="6" style="border: 1px solid #0A5292;"><div class="total_2" style="padding: 10px;">Diferencia</div></td>';
+            }
+            
+         
+            if (years > 0){
+                if(totalEntidad1.minus(techoPresupuestal1).toString() == "0")
+                    contenido += '<td class="derechaPresupuesto" style="border: 1px solid #0A5292;"><span id="idTotalDiferencia1" class="colorTabla41">' + formatBigDecimalBigJs(totalEntidad1.minus(techoPresupuestal1).toString()) + '</span></td>';
+                else
+                    contenido += '<td class="derechaPresupuesto" style="border: 1px solid #0A5292;"><span id="idTotalDiferencia1" class="colorTabla42">' + formatBigDecimalBigJs(totalEntidad1.minus(techoPresupuestal1).toString()) + '</span></td>';
+            }
+            if (years > 1){
+                if(totalEntidad2.minus(techoPresupuestal2).toString() == "0")
+                    contenido += '<td class="derechaPresupuesto" style="border: 1px solid #0A5292;"><span id="idTotalDiferencia2" class="colorTabla41">' + formatBigDecimalBigJs(totalEntidad2.minus(techoPresupuestal2).toString()) + '</span></td>';
+                else
+                    contenido += '<td class="derechaPresupuesto" style="border: 1px solid #0A5292;"><span id="idTotalDiferencia2" class="colorTabla42">' + formatBigDecimalBigJs(totalEntidad2.minus(techoPresupuestal2).toString()) + '</span></td>';
+            }
+            if (years > 2){
+                if(totalEntidad3.minus(techoPresupuestal3).toString() == "0")
+                    contenido += '<td class="derechaPresupuesto" style="border: 1px solid #0A5292;"><span id="idTotalDiferencia3" class="colorTabla41">' + formatBigDecimalBigJs(totalEntidad3.minus(techoPresupuestal3).toString()) + '</span></td>';
+                else
+                    contenido += '<td class="derechaPresupuesto" style="border: 1px solid #0A5292;"><span id="idTotalDiferencia3" class="colorTabla42">' + formatBigDecimalBigJs(totalEntidad3.minus(techoPresupuestal3).toString()) + '</span></td>';
+            }
+            if (years > 3){
+                if(totalEntidad4.minus(techoPresupuestal4).toString() == "0")
+                    contenido += '<td class="derechaPresupuesto" style="border: 1px solid #0A5292;"><span id="idTotalDiferencia4" class="colorTabla41">' + formatBigDecimalBigJs(totalEntidad4.minus(techoPresupuestal4).toString()) + '</span></td>';
+                else
+                    contenido += '<td class="derechaPresupuesto" style="border: 1px solid #0A5292;"><span id="idTotalDiferencia4" class="colorTabla42">' + formatBigDecimalBigJs(totalEntidad4.minus(techoPresupuestal4).toString()) + '</span></td>';
+            }
+            if (years > 4){
+                if(totalEntidad5.minus(techoPresupuestal5).toString() == "0")
+                    contenido += '<td class="derechaPresupuesto" style="border: 1px solid #0A5292;"><span id="idTotalDiferencia5" class="colorTabla41">' + formatBigDecimalBigJs(totalEntidad5.minus(techoPresupuestal5).toString()) + '</span></td>';
+                else
+                    contenido += '<td class="derechaPresupuesto" style="border: 1px solid #0A5292;"><span id="idTotalDiferencia5" class="colorTabla42">' + formatBigDecimalBigJs(totalEntidad5.minus(techoPresupuestal5).toString()) + '</span></td>';
+            }
+            if(totalEntidad1.add(totalEntidad2.add(totalEntidad3.add(totalEntidad4.add(totalEntidad5)))).minus(techoPresupuestal1.add(techoPresupuestal2.add(techoPresupuestal3.add(techoPresupuestal4.add(techoPresupuestal5))))).toString() == "0")
+                contenido += '<td class="derechaPresupuesto" style="border: 1px solid #0A5292;"><span id="idTotalDiferenciaTotal" class="colorTabla41">' + formatBigDecimalBigJs(totalEntidad1.add(totalEntidad2.add(totalEntidad3.add(totalEntidad4.add(totalEntidad5)))).minus(techoPresupuestal1.add(techoPresupuestal2.add(techoPresupuestal3.add(techoPresupuestal4.add(techoPresupuestal5))))).toString()) + '</span></td>';
+            else   
+                contenido += '<td class="derechaPresupuesto" style="border: 1px solid #0A5292;"><span id="idTotalDiferenciaTotal" class="colorTabla42">' + formatBigDecimalBigJs(totalEntidad1.add(totalEntidad2.add(totalEntidad3.add(totalEntidad4.add(totalEntidad5)))).minus(techoPresupuestal1.add(techoPresupuestal2.add(techoPresupuestal3.add(techoPresupuestal4.add(techoPresupuestal5))))).toString()) + '</span></td>';
+            contenido += '</tr>';
+            $("#footTableComponentes1").append(contenido);
+        });
+    }
+
+    function llenarSelectSector() {
+        var ProyectoEstr;
+        var promesa = $.ajax({
+            type: "GET",
+            url: "/Segplan/obtener-sectores-estructura-pdd-pestana-cuatro",
+            beforeSend: function () {
+                Swal.fire({
+                    title: 'Cargando...',
+                    allowOutsideClick: () => !Swal.isLoading(),
+                    onBeforeOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+            },
+            success: function (response) {
+            }
+        });
+        $.when(promesa).done(function (response) {
+            Swal.close();
+            for (let i = 0; i < response.lstObjectsDTO.length; i++) {
+                $("#select_sector_formulacion_estructura_pdd_tab_estructura_pdd_ppl_sector").append('<option value="' + response.lstObjectsDTO[i].idArgumento + '" >' + response.lstObjectsDTO[i].resultado + '</option>');
+            }
+        })
+    }
+
+    function llenarSelectEntidad(idSector) {
+
+        if (idSector == "") {
+            $('#select_entidad_formulacion_estructura_pdd_tab_estructura_pdd_ppl_entidad').empty();
+            $("#select_entidad_formulacion_estructura_pdd_tab_estructura_pdd_ppl_entidad").append('<option value="null" >' + "Seleccione una opción" + '</option>');
+        } else {
+            var ProyectoEstr;
+            var promesa = $.ajax({
+                type: "GET",
+                url: "/Segplan/obtener-entidades-por-sectores-estructura-pdd-pestana-cuatro/" + idSector,
+                beforeSend: function () {
+                    Swal.fire({
+                        title: 'Cargando...',
+                        allowOutsideClick: () => !Swal.isLoading(),
+                        onBeforeOpen: () => {
+                            Swal.showLoading();
+                        }
+                    });
+                },
+                success: function (response) {
+                }
+            });
+            $.when(promesa).done(function (response) {
+                Swal.close();
+                $('#select_entidad_formulacion_estructura_pdd_tab_estructura_pdd_ppl_entidad').empty();
+                $("#select_entidad_formulacion_estructura_pdd_tab_estructura_pdd_ppl_entidad").append('<option value="null" >' + "Seleccione una opción" + '</option>');
+                for (let i = 0; i < response.length; i++) {
+                    $("#select_entidad_formulacion_estructura_pdd_tab_estructura_pdd_ppl_entidad").append('<option value="' + response[i].codigoDistrital + '" >' +response[i].codigoDistrital+ ' - ' +response[i].nombre + '</option>');
+                }
+            })
+        }
+    }
+
+    function clicTablaEstructuraPddPestanaCuatro(stringValorMpEntAnualiza1, stringValorMpEntAnualiza2, stringValorMpEntAnualiza3, stringValorMpEntAnualiza4, stringValorMpEntAnualiza5, idMpEntidad) {
+
+        let checkiado = document.getElementById("check-" + idMpEntidad).checked;
+
+        if (checkiado == true) {
+            contadorChulos++;
+            if (stringValorMpEntAnualiza1 != null) {
+                globalDiferencia1 = globalDiferencia1.add(stringValorMpEntAnualiza1);
+                globalValorMpEntAnualiza1 = globalValorMpEntAnualiza1.add(stringValorMpEntAnualiza1);
+            }
+            if (stringValorMpEntAnualiza2 != null) {
+                globalDiferencia2 = globalDiferencia2.add(stringValorMpEntAnualiza2);
+                globalValorMpEntAnualiza2 = globalValorMpEntAnualiza2.add(stringValorMpEntAnualiza2);
+            }
+            if (stringValorMpEntAnualiza3 != null) {
+                globalDiferencia3 = globalDiferencia3.add(stringValorMpEntAnualiza3);
+                globalValorMpEntAnualiza3 = globalValorMpEntAnualiza3.add(stringValorMpEntAnualiza3);
+            }
+            if (stringValorMpEntAnualiza4 != null) {
+                globalDiferencia4 = globalDiferencia4.add(stringValorMpEntAnualiza4);
+                globalValorMpEntAnualiza4 = globalValorMpEntAnualiza4.add(stringValorMpEntAnualiza4);
+            }
+            if (stringValorMpEntAnualiza5 != null) {
+                globalDiferencia5 = globalDiferencia5.add(stringValorMpEntAnualiza5);
+                globalValorMpEntAnualiza5 = globalValorMpEntAnualiza5.add(stringValorMpEntAnualiza5);
+            }
+        } else {
+            contadorChulos--;
+            if (stringValorMpEntAnualiza1 != null) {
+                globalDiferencia1 = globalDiferencia1.minus(stringValorMpEntAnualiza1);
+                globalValorMpEntAnualiza1 = globalValorMpEntAnualiza1.minus(stringValorMpEntAnualiza1);
+            }
+            if (stringValorMpEntAnualiza2 != null) {
+                globalDiferencia2 = globalDiferencia2.minus(stringValorMpEntAnualiza2);
+                globalValorMpEntAnualiza2 = globalValorMpEntAnualiza2.minus(stringValorMpEntAnualiza2);
+            }
+            if (stringValorMpEntAnualiza3 != null) {
+                globalDiferencia3 = globalDiferencia3.minus(stringValorMpEntAnualiza3);
+                globalValorMpEntAnualiza3 = globalValorMpEntAnualiza3.minus(stringValorMpEntAnualiza3);
+            }
+            if (stringValorMpEntAnualiza4 != null) {
+                globalDiferencia4 = globalDiferencia4.minus(stringValorMpEntAnualiza4);
+                globalValorMpEntAnualiza4 = globalValorMpEntAnualiza4.minus(stringValorMpEntAnualiza4);
+            }
+            if (stringValorMpEntAnualiza4 != null) {
+                globalDiferencia5 = globalDiferencia5.minus(stringValorMpEntAnualiza5);
+                globalValorMpEntAnualiza5 = globalValorMpEntAnualiza5.minus(stringValorMpEntAnualiza5);
+            }
+        }
+
+        if (contadorChulos == 0) {
+            if (years > 0) {
+                document.getElementById("idTotalEntidad1").innerHTML = formatBigDecimalBigJs(totalEntidadEstaticoGlobal1.toString());
+                document.getElementById("idTotalDiferencia1").innerHTML = formatBigDecimalBigJs(totalDiferenciaEstaticoGlobal1.toString());
+            }
+            if (years > 1) {
+                document.getElementById("idTotalEntidad2").innerHTML = formatBigDecimalBigJs(totalEntidadEstaticoGlobal2.toString());
+                document.getElementById("idTotalDiferencia2").innerHTML = formatBigDecimalBigJs(totalDiferenciaEstaticoGlobal2.toString());
+            }
+            if (years > 2) {
+                document.getElementById("idTotalEntidad3").innerHTML = formatBigDecimalBigJs(totalEntidadEstaticoGlobal3.toString());
+                document.getElementById("idTotalDiferencia3").innerHTML = formatBigDecimalBigJs(totalDiferenciaEstaticoGlobal3.toString());
+            }
+            if (years > 3) {
+                document.getElementById("idTotalEntidad4").innerHTML = formatBigDecimalBigJs(totalEntidadEstaticoGlobal4.toString());
+                document.getElementById("idTotalDiferencia4").innerHTML = formatBigDecimalBigJs(totalDiferenciaEstaticoGlobal4.toString());
+            }
+            if (years > 4) {
+                document.getElementById("idTotalEntidad5").innerHTML = formatBigDecimalBigJs(totalEntidadEstaticoGlobal5.toString());
+                document.getElementById("idTotalDiferencia5").innerHTML = formatBigDecimalBigJs(totalDiferenciaEstaticoGlobal5.toString());
+            }
+            document.getElementById("idTotalEntidadTotal").innerHTML = formatBigDecimalBigJs(totalEntidadEstaticoGlobalTotal.toString());
+            document.getElementById("idTotalDiferenciaTotal").innerHTML = formatBigDecimalBigJs(totalDiferenciaEstaticoGlobalTotal.toString());
+        } else {
+            if (years > 0) {
+                document.getElementById("idTotalEntidad1").innerHTML = formatBigDecimalBigJs(globalValorMpEntAnualiza1.toString());
+                document.getElementById("idTotalDiferencia1").innerHTML = formatBigDecimalBigJs(globalDiferencia1.toString());
+            }
+            if (years > 1) {
+                document.getElementById("idTotalEntidad2").innerHTML = formatBigDecimalBigJs(globalValorMpEntAnualiza2.toString());
+                document.getElementById("idTotalDiferencia2").innerHTML = formatBigDecimalBigJs(globalDiferencia2.toString());
+            }
+            if (years > 2) {
+                document.getElementById("idTotalEntidad3").innerHTML = formatBigDecimalBigJs(globalValorMpEntAnualiza3.toString());
+                document.getElementById("idTotalDiferencia3").innerHTML = formatBigDecimalBigJs(globalDiferencia3.toString());
+            }
+            if (years > 3) {
+                document.getElementById("idTotalEntidad4").innerHTML = formatBigDecimalBigJs(globalValorMpEntAnualiza4.toString());
+                document.getElementById("idTotalDiferencia4").innerHTML = formatBigDecimalBigJs(globalDiferencia4.toString());
+            }
+            if (years > 4) {
+                document.getElementById("idTotalEntidad5").innerHTML = formatBigDecimalBigJs(globalValorMpEntAnualiza5.toString());
+                document.getElementById("idTotalDiferencia5").innerHTML = formatBigDecimalBigJs(globalDiferencia5.toString())
+            }
+            document.getElementById("idTotalEntidadTotal").innerHTML = formatBigDecimalBigJs(globalValorMpEntAnualiza1.add(globalValorMpEntAnualiza2.add(globalValorMpEntAnualiza3.add(globalValorMpEntAnualiza4.add(globalValorMpEntAnualiza5)))).toString());
+            document.getElementById("idTotalDiferenciaTotal").innerHTML = formatBigDecimalBigJs(globalDiferencia1.add(globalDiferencia2.add(globalDiferencia3.add(globalDiferencia4.add(globalDiferencia5)))).toString());
+        }
+    }
+
+    function inicializarDatatablePestanaCuatroEstructuraPDdd() {
+        $('#tablaPestanaCuatroEstructuraPdd thead th').each(function () {
+            var title_1 = $(this).text();
+
+            if (title_1 != "Acción" && $(this).attr('id') != "EstructuraPddRecursosDinamicosPestanaCuatro") {
+                $(this).html('<div class="form-group" id="centrado2">' + '<label for="th" class="blanco">' + title_1 + '</label>' + '<div class="centrado">' + '<input class="form-control filter" id="nombre1" type="text"   placeholder="&#xf0b0; Filtrar ' + title_1 + '" />' + '</div>' + '</div>');
+            }
+        });
+        var tablaActividad = $('#tablaPestanaCuatroEstructuraPdd').DataTable({
+
+            "orderCellsTop": true,
+            "order": [0, 'desc'],
+            "processing": true,
+            "ordering": true,
+            "destroy": true,
+            "language": {
+                "info": '<div class="formato">_END_ de _TOTAL_ registros</div>',
+                "infoEmpty": '<div class="formato">0 de 0.</div>',
+                "infoFiltered": "(filtrados de un total de _MAX_ registros)",
+                "zeroRecords": "No se han encontrado coincidencias.",
+                "responsive": true,
+                "paginate": {
+                    "first": '<img src="css/img/icono-flecha-doble-izquierda.png" class="flecha-paginador">',
+                    "last": '<img src="css/img/icono-flecha-doble-derecha.png" class="flecha-paginador">',
+                    "next": '<img src="css/img/icono-flecha-derecha.png" class="flecha-paginador">',
+                    "previous": '<img src="css/img/icono-flecha-izquierda.png" class="flecha-paginador">'
+                },
+                "lengthMenu": "_MENU_",
+            },
+
+
+            "lengthMenu": [[5, 10, 20, 50, -1], [ 5, 10, 20, 50, "Todos" ] ],
+            "pageLength": 5,
+            "pagingType": "full_numbers",
+            "dom": "<'row'<'col-sm-5 col-md-7'>>" +
+                "<'row'<'col-sm-8 col-md-7'tr>>" +
+                "<'row'<'col-sm-8 col-md-6'><'col-sm-2 col-md-1'l><'col-sm-1 col-md-2'i><'col-sm-1 col-md-3'p>>",
+
+        });
+        $('div.dataTables_length select').addClass("formato-2");
+        
+        if (nombreNiveles != null){
+        	 if(nombreNiveles.length == "2"){
+             	tablaActividad.column(2).visible(false);
+     		
+     		}
+        }
+       
+        
+        
+        tablaActividad.columns().every(function () {
+            var that = this;
+
+            $('input', this.header()).on('keyup change clear', function () {
+                if (that.search() !== this.value) {
+                    that
+                        .search(this.value)
+                        .draw();
+                }
+            });
+        });
+
+        $('.filter').on('click', function (e) {
+            e.stopPropagation();
+        });
+        $("#idThAccion").removeClass("sorting");
+    }
+
+    function validarConsistenciaIntegralDeLaInformacion() {
+
+        if (estadoPlan != idLsEstadoFo) {
+            Swal.fire({
+                title: '¡Información!',
+                text: 'El programa de gobierno se encuentra inactivo',
+                confirmButtonText: 'Aceptar',
+                allowOutsideClick: () => false
+            });
+
+            return false;
+        } else {
+
+            $.ajax({
+                type: "GET",
+                url: '/Segplan/' + 'validar-consistencia-integral-informacion-pestana-cuatro/' + idPlanDesarrollo,
+                beforeSend: function () {
+                    Swal.fire({
+                        title: 'Cargando...',
+                        position: 'top',
+                        allowOutsideClick: () => !Swal.isLoading(),
+                        onBeforeOpen: () => {
+                            Swal.showLoading();
+                        }
+                    });
+                },
+                success: function (data) {
+
+                    let cadena = "";
+                    cadena = 'Existen diferencias entre el techo presupuestal y el presupuesto programado para la entidad. <br><br>';
+                    var aux = true;
+                    for (let index = 0; index < data.length; index++) {
+                        if (data[index].valorMpEntAnualiza1 != data[index].valorMpEntAnualiza2) {
+                            cadena += '<div style="text-align:left">Nombre de la entidad: '+ data[index].nombreEntidad+' Vigencia: ' + vigencia + ' Presupuesto entidad: ' + data[index].valorMpEntAnualiza1 + ' Techo presupuestal: ' + data[index].valorMpEntAnualiza2 + ' diferencia: ' + data[index].valorMpEntAnualiza3 + '</div><br>';
+                            aux = false;
+                        }
+                    }
+
+                    if (aux) {
+                        Swal.fire({
+                            title: "¡Información!",
+                            text: "Correcto",
+                            confirmButtonText: 'Aceptar',
+                            allowOutsideClick: () => false
+                        });
+                    } else {
+                        var span = document.createElement("span");
+                        span.innerHTML = cadena;
+                        Swal.fire({
+                            title: "¡Información!",
+                            html: span,
+                            confirmButtonText: 'Aceptar',
+                            allowOutsideClick: () => false
+                        });
+                    }
+                },
+                error: function () {
+                    Swal.close();
+                },
+            });
+        }
+    }
+
+    function bloquearCargueDeDatosSE(idPdd) {
+        $.ajax({
+            type: "get",
+            url: "/Segplan/obtener-info-pdd-cierre-versiones/" + idPdd,
+            data: "data",
+            success: function (response) {
+                estadoPdd = response.bloqueoCarga;
+            }
+        });
+    }
+    function consultarCodigoSector(idSector){
+    	$.ajax({
+            type: "get",
+            url: "/Segplan/obtenerReglaPorIdArgumento/" + idSector,
+            data: "data",
+            beforeSend: function () {
+                Swal.fire({
+                    title: 'Cargando...',
+                    position: 'top',
+                    allowOutsideClick: () => !Swal.isLoading(),
+                    onBeforeOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+            },
+            success: function (response) {
+               let codigo = response.llave.split('_');
+               llenarSelectEntidad(codigo[1]);
+            }
+        });
+    }
+
+</script>
+<script type="text/javascript" th:src="@{/js/src/jquery.dataTables.yadcf.js}"></script>
+
+</html>

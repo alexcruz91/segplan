@@ -1,0 +1,5 @@
+--------------------------------------------------------
+--  DDL for Index HIERARCHY_ROLLUP_LINKS_FK2_IDX
+--------------------------------------------------------
+
+  CREATE INDEX "SPDD"."HIERARCHY_ROLLUP_LINKS_FK2_IDX" ON "SPDD"."DMRS_HIERARCHY_ROLLUP_LINKS" ("ROLLUP_LINK_OVID") PCTFREE 10 INITRANS 2 MAXTRANS 255 COMPUTE STATISTICS NOLOGGING  TABLESPACE "USERS"

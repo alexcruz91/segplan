@@ -1,0 +1,17 @@
+--------------------------------------------------------
+--  DDL for Trigger TRG_SPDD_VC_FECHA_CIERRE
+--------------------------------------------------------
+
+  CREATE OR REPLACE NONEDITIONABLE TRIGGER "SPDD"."TRG_SPDD_VC_FECHA_CIERRE" 
+BEFORE INSERT 
+ON "SPDD"."VC_FECHA_CIERRE" 
+FOR EACH ROW 
+BEGIN 
+	SELECT NVL(MAX(ID_VC_FECHA_CIERRE), 0) + 1
+	INTO :NEW.ID_VC_FECHA_CIERRE
+	FROM "SPDD".VC_FECHA_CIERRE; 
+END;
+
+
+
+ALTER TRIGGER "SPDD"."TRG_SPDD_VC_FECHA_CIERRE" ENABLE

@@ -1,0 +1,18 @@
+--------------------------------------------------------
+--  DDL for Trigger TRG_SPDD_PDD_NIVEL_ATRIB_PPI_I
+--------------------------------------------------------
+
+  CREATE OR REPLACE NONEDITIONABLE TRIGGER "SPDD"."TRG_SPDD_PDD_NIVEL_ATRIB_PPI_I" 
+	BEFORE INSERT 
+	ON SPDD."SPDD_PDD_NIVEL_ATRIB_PPI" 
+	FOR EACH ROW 
+	BEGIN 
+		SELECT SPDD."SEQ_SPDD_PDD_NIVEL_ATRIB_PPI_I".NEXTVAL 
+		INTO :NEW."ID_NIVEL_PPI" 
+		FROM DUAL; 
+	END;
+
+
+
+
+ALTER TRIGGER "SPDD"."TRG_SPDD_PDD_NIVEL_ATRIB_PPI_I" ENABLE

@@ -1,0 +1,17 @@
+--------------------------------------------------------
+--  DDL for Trigger TRG_SPDD_PA_AFS_POAI_ID_PA_POA
+--------------------------------------------------------
+
+  CREATE OR REPLACE NONEDITIONABLE TRIGGER "SPDD"."TRG_SPDD_PA_AFS_POAI_ID_PA_POA" 
+	BEFORE INSERT 
+	ON SPDD."SPDD_PA_AFS_POAI" 
+	FOR EACH ROW 
+	BEGIN 
+		SELECT SPDD."SEQ_SPDD_PA_AFS_POAI_ID_PA_POA".NEXTVAL 
+		INTO :NEW."ID_PA_POAI" 
+		FROM DUAL; 
+	END;
+
+
+
+ALTER TRIGGER "SPDD"."TRG_SPDD_PA_AFS_POAI_ID_PA_POA" ENABLE

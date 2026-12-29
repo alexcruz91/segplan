@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<meta charset="UTF-8">
+
+<head th:include="/header :: headFragment">
+	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+	<title id="pageTitle">Administrar planificaciones</title>
+</head>
+<link rel="stylesheet" type="text/css" th:href="@{/css/pa/programacion.css}">
+<link th:href="@{/css/modal/select2.css}" rel="stylesheet">
+<link rel="stylesheet" type="text/css" th:href="@{/css/afs/listas.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/ip/modal.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/modal/modal.css}">
+<link rel="stylesheet" type="text/css"
+    th:href="@{/css/filtros/yadcf-programa-gobierno.css}">
+<script src="js/ext/select2.min.js"></script>
+
+<body>
+
+	<header th:replace="/home:: header"></header>
+
+	<nav aria-label="breadcrumb">
+		<ul class="breadcrumb" id="migas">
+			<li class="breadcrumb-item"><em class="fa fa-home">&nbsp;&nbsp;|&nbsp;&nbsp;</em>Administración funcional
+			</li>
+			<li class="breadcrumb-item " aria-current="page">Periodos de seguimiento</li>
+			<li class="breadcrumb-item active" aria-current="page" id="act">Estado de apertura o cierre de entidades o alcaldiás locales</li>
+		</ul>
+	</nav>
+	<br>
+
+	<div class="form-container3">
+
+		<div class="abs-center m">
+			<span>Planificación plan de acción</span><br>
+		</div>
+		<div class="hr-1"></div>	
+		<div class="row mt-2">
+			<div class="col-sm-1">
+				<div class="float-left mr-2">
+					<button id="btnAgregarEntidadApert" class="boton-agregar mt-1" type="button" data-toggle="modal" data-target="#modalAgregarEntidadEstadoApertura"
+						onclick="agregarEntidadAlcaldia()"><img src="css/img/icono-agregar.png" class="agregar"
+							alt="Icono agregar">Agregar
+					</button>
+				</div>
+			</div>
+		</div>
+		<br>
+			
+		<div class="table-responsive">
+			<div class="row md-3">
+				<div class="col-sm-12">
+					<table class="table-striped dtabla-hover-aux-tablas-dtabla" id="idtablaAperturaCierre"
+						style="width: 175%">
+						<caption>
+							<div class="hr-2"></div>
+						</caption>
+						<thead>
+							<tr><th style="width: 1%" class="color-head">Código</th>
+								<th style="width: 5%" class="color-head text-nowrap">Entidad/Alcaldía Local</th>
+								<th style="width: 1%" class="color-head text-nowrap">Estado de Cierre</th>
+								<th style="width: 1%" class="color-head text-nowrap">Fecha de Cierre</th>
+							</tr>
+						</thead>
+						<tbody id="bodyTablaAperturaCierre">
+						</tbody>
+					</table>
+				</div>
+			</div>
+		</div>
+		<br>
+		<div class="float-right">
+			<a href="/Segplan/administrar-planificaciones">
+				<button type="button" class="boton-regresar">
+					<img src="css/img/volver-over.png" class="volver" alt="icono volver">
+					Volver
+				</button>
+			</a>
+		</div>
+		<br>
+		<br> 
+	</div>
+	<br><br>
+		</div><br><br>
+	<footer th:replace="/home:: footer"></footer>
+
+	<div th:include="afs\periodos-seguimiento\modales\modal-agregar-entidad-estado-apertura.html"></div>
+</body>
+
+<script th:inline="javascript">
+let idPlanificacionDeC;
+let pertenecePlanVigente;
+	function agregarEntidadAlcaldia() {
+		if(pertenecePlanVigente){
+			$('#select_EntidadAlcaldia').val("").trigger('change');
+			//le quitamos el rojo cada vez que abrimos el modal
+			$("#select_EntidadAlcaldia").next().find('.select2-selection').removeClass('requerido');
+			$('#modalAgregarEntidadEstadoApertura').modal('show');
+		}
+	}
+
+	function limpiarAgregarEntidad(){
+		$("#select_EntidadAlcaldia").next().find('.select2-selection').removeClass('requerido');
+	}
+
+
+	$(document).ready(function () {
+
+		$.fn.modal.Constructor.prototype._enforceFocus = function () { };
+		$('.js-example-basic-single').select2({
+			//minimumResultsForSearch: Infinity
+			//dropdownParent : $('#editarEquipamientoModal'),
+			language: {
+
+				noResults: function () {
+
+					return "No hay resultado";
+				},
+				searching: function () {
+
+					return "Buscando..";
+				}
+			}
+
+		});
+
+		/*<![CDATA[*/
+		idPlanificacionDeC = /*[[${idPlanificacion}]]*/;
+		pertenecePlanVigente = /*[[${pertenecePlanVigente}]]*/;
+		/*]]>*/
+		if(pertenecePlanVigente){
+			$('#btnAgregarEntidadApert').attr("disabled",false);
+		}else{
+			$('#btnAgregarEntidadApert').attr("disabled",true);
+		}
+		console.log("Este es el id del check en la pantalla de cierre")
+		console.log(idPlanificacionDeC)
+		llenarTablaAperturaCierre(idPlanificacionDeC);
+	});
+
+	//tabla meta resultado
+	let tablaAperturaCierre = $("#idtablaAperturaCierre");
+
+	function llenarTablaAperturaCierre(idPlanificacion) {
+		
+		tablaAperturaCierre = $("#idtablaAperturaCierre").DataTable();
+		tablaAperturaCierre.clear();
+		tablaAperturaCierre.destroy();
+		tablaAperturaCierre = $("#idtablaAperturaCierre");
+
+		let dataTablaAperturaCierre = $.ajax({
+			type: "GET",
+			url: '/Segplan/' + "/obtener-estado-apertura-cierre/" + idPlanificacion,
+			beforeSend: function () {
+				Swal.fire({
+					title: 'Cargando...',
+					allowOutsideClick: () => !Swal.isLoading(),
+					onBeforeOpen: () => {
+						Swal.showLoading();
+					}
+				});
+			},
+
+			complete: function () {
+				Swal.close();
+			}
+		});
+
+		//Promesas AJAX
+		$.when(dataTablaAperturaCierre).done(function (dataAC) {
+			renderizarTablaAperturaCierre(dataAC.lstObjectsDTO);
+			agregarFiltrosTablaAperturaCierre2();
+
+		});
+
+
+	}
+
+	function listarEstadoAperturaCierre() {
+		
+		let promesaTabla = $.ajax({
+            type: "GET",
+            url: '/Segplan/' + "/obtener-estado-apertura-cierre/" + idPlanificacionDeC,
+            success: function (response) {
+                     
+            }
+        });
+		$.when(promesaTabla).done(function (response) {
+			renderizarTablaAperturaCierre(response.lstObjectsDTO)
+            agregarFiltrosTablaAperturaCierre2();
+		  })
+	}
+
+
+	// Metodo que permite renderizar datos de Tabla meta resultado
+	function renderizarTablaAperturaCierre(data) {
+		console.log(data)
+		data.forEach(data => {
+			$("#bodyTablaAperturaCierre").append(
+				`<tr id="fila-${data.idApertura}">
+			              <td class="azul">${data.codigoEntidad}</td>
+			              <td class="azul">${data.nombreEntidad}</td>
+			              <td class="azul">${data.stringEstado}</td>
+			              <td class="azul">${data.fecha}</td>
+						</tr>`);
+		});
+
+	}
+// 	function agregarFiltrosTablaAperturaCierre() {
+
+// 		tablaAperturaCierre.find('thead th').each(function () {
+// 			var title = $(this).text();
+// 				$(this).html(
+// 					'<div class="form-group" id="centrado2">' +
+// 					'<label for="th" class="blanco">' +
+// 					title +
+// 					"</label>" +
+// 					'<div class="centrado">' +
+// 					'<input class="form-control filter" id="nombre1" type="text"  placeholder="&#xf0b0; Filtrar ' +
+// 					title +
+// 					'" />' +
+// 					"</div>" +
+// 					"</div>"
+// 				);
+// 		});;
+
+// 		tablaAperturaCierre = tablaAperturaCierre.DataTable({
+// 			language: {
+// 				processing : 'Cargando...',
+// 				info: '<div class="formato">END de TOTAL registros</div>',
+// 				infoEmpty: '<div class="formato">0 de 0.</div>',
+// 				infoFiltered: "(filtrados de un total de MAX registros)",
+// 				zeroRecords: "No se han encontrado coincidencias.",
+// 				responsive: true,
+// 				paginate: {
+// 					first:
+// 						'<img src="css/img/icono-flecha-doble-izquierda.png" class="flecha-paginador">',
+// 					last:
+// 						'<img src="css/img/icono-flecha-doble-derecha.png" class="flecha-paginador">',
+// 					next:
+// 						'<img src="css/img/icono-flecha-derecha.png" class="flecha-paginador">',
+// 					previous:
+// 						'<img src="css/img/icono-flecha-izquierda.png" class="flecha-paginador">',
+// 				},
+// 				lengthMenu: "MENU",
+// 			},
+// 			lengthMenu: [[5, 10, 25, 50, -1], [ 5, 10, 25, 50, "Todos" ] ],
+// 			pageLength: 5,
+// 			pagingType: "full_numbers",
+// 			dom:
+// 				"<'row'<'col-sm-5 col-md-7'>>" +
+// 				"<'row'<'col-sm-8 col-md-7'tr>>" +
+// 				"<'row'<'col-sm-8 col-md-6'><'col-sm-2 col-md-1'l><'col-sm-1 col-md-2'i><'col-sm-1 col-md-3'p>>",
+// 			initComplete: function () {
+
+// 				// cuando inicializa correctamente
+// 				//$('#btnAgregarFuente').removeAttr('disabled');
+
+
+
+// 			},
+
+// 		}
+// 		)
+// 		$('.filter').on('click', function (e) {
+// 			e.stopPropagation();
+// 		});
+// 		$('div.dataTables_length select').addClass("formato-2");
+
+// 		tablaAperturaCierre.columns().every(function () {
+// 			var that = this;
+
+// 			$("input", this.header()).on("keyup change clear", function () {
+// 				if (that.search() !== this.value) {
+// 					that.search(this.value).draw();
+// 				}
+// 			});
+// 		});
+
+// 	}
+
+	function agregarFiltrosTablaAperturaCierre2() {
+		$('#idtablaAperturaCierre thead th').each(function () {
+			var title_1 = $(this).text();
+				$(this).html('<div class="form-group" id="centrado2">' + '<label for="th" class="blanco">' + title_1 + '</label>' + '<div class="centrado">' + '<input class="form-control filter" id="nombre1" type="text"   placeholder="&#xf0b0; Filtrar ' + title_1 + '" />' + '</div>' + '</div>');
+		});
+
+		var tableAperturaCierre = $('#idtablaAperturaCierre').DataTable({
+			"orderCellsTop": true,
+			"order": [0, 'desc'],
+			"processing": true,
+			"ordering": true,
+			"destroy": true,
+			"language": {
+				"info": '<div class="formato">_END_ de _TOTAL_ registros</div>',
+				"infoEmpty": '<div class="formato">0 de 0.</div>',
+				"infoFiltered": "(filtrados de un total de _MAX_ registros)",
+				"zeroRecords": "No se han encontrado coincidencias.",
+				"responsive": true,
+				"paginate": {
+					"first": '<img src="css/img/icono-flecha-doble-izquierda.png" class="flecha-paginador">',
+					"last": '<img src="css/img/icono-flecha-doble-derecha.png" class="flecha-paginador">',
+					"next": '<img src="css/img/icono-flecha-derecha.png" class="flecha-paginador">',
+					"previous": '<img src="css/img/icono-flecha-izquierda.png" class="flecha-paginador">'
+				},
+				"lengthMenu": "_MENU_",
+			},
+
+			"lengthMenu": [[5, 10, 25, 50, -1],
+			[ 5, 10, 25, 50, "Todos" ] ],
+			"pageLength": 5,
+			"pagingType": "full_numbers",
+			"dom": "<'row'<'col-sm-5 col-md-7'>>" +
+				"<'row'<'col-sm-8 col-md-7'tr>>" +
+				"<'row'<'col-sm-7 col-md-5'><'col-sm-2 col-md-2'l><'col-sm-1 col-md-2'i><'col-sm-1 col-md-3'p>>",
+
+		});
+		$('div.dataTables_length select').addClass("formato-2");
+		
+
+		// accionUbicacionInversionYMPD("#idTablaUbicacionInversionYMPD tbody", tableJustificacion);
+
+		tableAperturaCierre.columns().every(function () {
+			var that = this;
+
+			$('input', this.header()).on('keyup change clear', function () {
+				if (that.search() !== this.value) {
+					that
+						.search(this.value)
+						.draw();
+				}
+			});
+		});
+
+		$('.filter').on('click', function (e) {
+			e.stopPropagation();
+		});
+	}
+
+</script>
+<script type="text/javascript" th:src="@{/js/src/jquery.dataTables.yadcf.js}"></script>
+
+</html>

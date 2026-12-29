@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="utf-8">
+<meta name="viewport"
+	content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+<title>Insert title here</title>
+</head>
+<body>
+	<div class="modal fade" id="agregarMetaProductoModal" tabindex="-1"
+		role="dialog" aria-labelledby="exampleModalCenterTitle"
+		aria-hidden="true">
+		<div class="modal-dialog modal-dialog-centered" role="document">
+			<div class="modal-content">
+				<div class="modal-header bg2">
+					<div class="row">
+						<div class="col-sm-5">
+							<img id="logo-segPlan" src="/Segplan/css/img/icono-seg.png">
+						</div>
+						<div class="col-sm-7">
+							<span class="tituloProducto" id="labelMetaProd">Agregar meta de producto</span>
+						</div>
+					</div>
+					<button type="button" class="close" data-dismiss="modal"
+						aria-label="Close">
+						<span aria-hidden="true">&times;</span>
+					</button>
+				</div>
+				<div class="modal-body">
+					<div class="form-container2">
+						<form action="" id="formAgregarMetaProducto" th:object="${producto}"
+							method="post">
+							<input type="hidden" id="idMetaProducto" name="idMetaProducto">
+							<input type="hidden" id="idMetaResultadoAGG" name="idMetaResultado">
+							<input type="hidden" id="activaMP" name="activa" value="1">
+							<input type="hidden" name="esFormulacion" value="1">
+							<!-- RCOSTA - 20210604 -->
+							<input type="hidden" name="esPdd" value="1">
+							<input type="hidden" name="sumPond" id="sumPondMp">
+							<input type="hidden" id="idEsPdl" name="esPdl">
+							
+							<div class="row mt-2">
+								<div class="col-sm-12">
+									<div class="texto-archivo-plano">
+										<label>Verbo: *</label>
+									</div>
+								</div>
+							</div>
+							<div class="row mt-1">
+								<div class="col-sm-12">
+									<select class="form-control requiredMPAgg selectRequired " id="idVerboProducto"
+										name="idLsVerbo" style="width: 100%;">
+										<option value="">Seleccione una opción</option>
+										<option th:each="lista : ${listaVerbos}"
+											th:value="${lista.idArgumento}" th:text="${lista.resultado}" />
+									</select>
+								</div>
+							</div>
+							<div class="row mt-2">
+								<div class="col-sm-12">
+									<div class="texto-archivo-plano">
+										<label>Magnitud:*</label>
+									</div>
+								</div>
+							</div>
+							<div class="row mt-1">
+								<div class="col-sm-12 magnitProd">
+									<input type="text" class="form-control requiredMPAgg" id="magnitudProducto"
+										name="magnitusString" style="text-align: right;" data-type="currencyMagnitud" onkeyup="validarMagnitud('magnitudProducto')">
+								</div>
+							</div>
+							<div class="row mt-1 magnitProdEdit" style="display: none">
+								<div class="col-sm-12">
+									<input type="text" class="form-control" id="magnitudProductoEdit" disabled="disabled"
+										name="magnitusString" style="text-align: right;" data-type="currencyMagnitud" onkeyup="validarMagnitudEdit('magnitudProductoEdit')">
+								</div>
+							</div>
+							<div class="row mt-2">
+								<div class="col-sm-12">
+									<div class="texto-archivo-plano">
+										<label>Unidad de medida:*</label>
+									</div>
+								</div>
+							</div>
+							<div class="row mt-1">
+								<div class="col-sm-12">
+									<select class="form-control requiredMPAgg selectRequired" id="unidadMedidaProducto"
+										name="idLsUnidadMedida" style="width: 100%;">
+										<option value="">Seleccione una opción</option>
+										<option th:each="lista : ${listaUnidades}"
+											th:value="${lista.idArgumento}" th:text="${lista.resultado}" />
+									</select>
+								</div>
+							</div>
+							<div class="row mt-2">
+								<div class="col-sm-12">
+									<div class="texto-archivo-plano">
+										<label>Complemento:*</label>
+									</div>
+								</div>
+							</div>
+							<div class="row mt-1">
+								<div class="col-sm-12">
+									<input type="text" class="form-control requiredMPAgg" maxlength="1500"
+										id="complementoProducto" placeholder="Longitud 1500" name="complemento">
+								</div>
+							</div>
+							<div class="row mt-2">
+								<div class="col-sm-12">
+									<div class="texto-archivo-plano">
+										<label>Tipo de anualización:*</label>
+									</div>
+								</div>
+							</div>
+							<div class="row mt-1">
+								<div class="col-sm-12">
+									<select class="form-control requiredMPAgg selectRequired" id="tipoAnualProducto"
+										name="idLsTipoAnualizacion" style="width: 100%;">
+										<option value="">Seleccione una opción</option>
+										<option th:each="lista : ${listaTipoAnualizacion}"
+											th:value="${lista.idArgumento}" th:text="${lista.resultado}" />
+									</select>
+								</div>
+							</div>
+							<br>
+							<div class="col-md-12">
+								<div class="hr"></div>
+							</div>
+							<br>
+							<div class="float-right">
+								<a href="#" data-dismiss="modal" id="cancelar">Cancelar</a><span>&nbsp;&nbsp;</span>
+								<button class="btnAgregarMetaProducto" name="btnAgregarNivel1" type="submit"
+									id="boton-modal">
+									<img src="css/img/icono-guardar.png" class="guardar"
+										alt="Icono guardar">&nbsp;&nbsp;Guardar
+								</button>
+							</div>
+						</form>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</body>
+<script th:inline="javascript">
+
+	$(document).ready(function () {
+		$.fn.modal.Constructor.prototype._enforceFocus = function() {};
+				$('#idVerboProducto').select2({
+					//minimumResultsForSearch: Infinity
+					//dropdownParent : $('#editarEquipamientoModal'),
+					language : {
+
+						noResults : function() {
+
+							return "No hay resultado";
+						},
+						searching : function() {
+
+							return "Buscando..";
+						}
+					}
+
+				});
+				$('#unidadMedidaProducto').select2({
+					//minimumResultsForSearch: Infinity
+					//dropdownParent : $('#editarEquipamientoModal'),
+					language : {
+
+						noResults : function() {
+
+							return "No hay resultado";
+						},
+						searching : function() {
+
+							return "Buscando..";
+						}
+					}
+
+				});
+				$('#tipoAnualProducto').select2({
+					//minimumResultsForSearch: Infinity
+					//dropdownParent : $('#editarEquipamientoModal'),
+					language : {
+
+						noResults : function() {
+
+							return "No hay resultado";
+						},
+						searching : function() {
+
+							return "Buscando..";
+						}
+					}
+
+				});
+	});
+	
+</script>
+</html>

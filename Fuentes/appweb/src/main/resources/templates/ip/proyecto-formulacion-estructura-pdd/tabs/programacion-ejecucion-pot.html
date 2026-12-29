@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+</head>
+<div class="texto">
+    <label for="periodo">Meta de resultado *</label>
+</div>
+
+
+<select id="select_meta_de_resultado_formulacion_estructura_pdd_tab_pep" style="width: 100%;" name=""
+    class="form-control selectpicker">
+    <option value="">Seleccione una opción</option>
+</select>
+
+<div class="texto mt-2">
+    <label for="periodo">Línea base indicador meta de resultado</label>
+</div>
+
+<input id="idCantidadMetaResultado" type="hidden"></input>
+<input id="idCantidadMetaProducto" type="hidden"></input>
+<input id="idCantidadEntidades" type="hidden"></input>
+<input id="idCantidadPots" type="hidden"></input>
+<input type="hidden" id="complementoMPSeleccionado">
+
+<input type="text" id="idLineaBaseIndicadorMetaResultadoPep"
+    class="form-control input_aux_style_programacion_meta_producto" disabled>
+
+<div class="texto mt-2">
+    <label for="periodo">Meta de producto</label>
+    <!-- <input type="text" class="form-control" id="idVigenciaPdd" th:value="${pddDTO.nombrePlan}"> -->
+</div>
+
+<div class="table-responsive" id="">
+    <table class="table-striped dtabla-hover-aux-tablas-dtabla" id="idTablaMetaProductoPep" style="width: 175%;">
+        <thead>
+            <tr>
+                <th class="color-head" style="width: 50%">Meta de producto<br></th>
+                <th class="color-head text-nowrap" style="width: 50%">Línea base meta de producto<br></th>
+                <th></th>
+                <th></th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+        </tbody>
+    </table>
+</div>
+
+<div class="texto mt-2">
+    <label for="periodo">Entidades responsables de la meta producto</label>
+</div>
+
+<div class="table-responsive" id="">
+    <table class="table-striped dtabla-hover-aux-tablas-dtabla" id="idTablaEntidadMPPep" style="width: 175%">
+        <thead>
+            <tr>
+                <th class="color-head">Entidades responsables<br></th>
+                <th></th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+        </tbody>
+    </table>
+</div>
+<div class="texto mt-2">
+    <label for="periodo">Asociación POT</label>
+</div>
+
+<button id="btnAsociarPOTPestana4" class="boton-agregar mb-2" type="button" onclick="btnAsociarPot8()"
+        th:disabled="${planSeleccionado.version.equals('3') && esCoordinadorFormulacion != 1 ? 'true' : 'false'}">
+    <img src="css/img/icono-agregar.png" class="agregar" alt="icono agregar"> Asociar
+</button>
+
+<div class="table-responsive" id="">
+    <table class="table-striped dtabla-hover-aux-tablas-dtabla" id="idTablaPotsProgramacion" style="width: 250%">
+        <thead>
+            <tr>
+                <th rowspan="2" colspan="1" class="color-head text-nowrap" style="width: 3%;"><span class="text-nowrap">Código</span><br></th>
+                <th rowspan="2" colspan="1" class="color-head" style="word-break: normal"><span style="word-break: normal">Programa de ejecución de Obras POT - (Obras / Proyecto Priorizados)</span><br></th>
+                <th rowspan="2" colspan="1" class="color-head text-nowrap"><span class="text-nowrap">Plazo ejecución</span><br></th>
+                <th id="idThMillones" rowspan="1" colspan="1" class="color-head text-nowrap"><span
+                        class="text-nowrap">Millones de $ vigencia inicial</span><br>
+                </th>
+                <th rowspan="2" colspan="1" class="color-head text-nowrap"><span class="text-nowrap">Total</span><br>
+                </th>
+                <th rowspan="2" colspan="1" class="color-head" id="idThVerEstructuraPot">
+                    <div class="text-nowrap">Ver estructura</div>
+                    <div class="text-nowrap">POT</div>
+                    <button type="button" id="ButtonEditarPOT" class="ver m-0">
+                        <span style="font-family: Apex new book;" class="hidden-xs">Ver</span>
+                    </button>
+                </th>
+            </tr>
+            <tr id="idTrDinamico">
+            </tr>
+        </thead>
+        <tbody>
+        </tbody>
+        <tfoot id="footTableComponentesProgPot2">
+        </tfoot>
+    </table>
+</div>
+
+<div class="d-flex justify-content-end">
+    <button id="boton_seguir_tab_programacion_ejecucion_pot_tabs_estructura" class="boton-regresar mt-3" type="button"
+        data-toggle="modal" data-target="">
+        <img src="css/img/continuar-over.png" class="volver" alt="Icono agregar">&nbsp;&nbsp;Seguir
+    </button>
+</div>
+
+<script>
+    var sumaValidacionTotal;
+    let idProblematicaPep = 2;
+    let metasResultadoPep = [];
+    let totalizador;
+    let vigenciasProgramacion = document.getElementById('idYearInicioAgregarAnualizar').value;
+    let totalPot = 0;
+    let aniosProgramacion = vigenciasProgramacion.split("-");
+
+    let anioInicio = parseInt(aniosProgramacion[0]);
+    let anioFin = parseInt(aniosProgramacion[1]);
+
+    let valorOriginalTablaPOT1;
+    let valorOriginalTablaPOT2;
+    let valorOriginalTablaPOT3;
+    let valorOriginalTablaPOT4;
+    let valorOriginalTablaPOT5;
+    let codigoEntidadPOTSeleccionado = '';
+
+    document.getElementById("btnAsociarPOTPestana4").disabled = true;
+
+    $(document).ready(function () {
+        $('#ButtonEditarPOT').click(function () {
+            var filas = $('#idTablaPotsProgramacion tbody tr').length;
+            if (totalPot > 0) {
+                $('#peticionNivelesPot').submit();
+            } else {
+                Swal.fire({
+                    title: "¡Información!",
+                    text: "No hay registros de obras pot",
+                    confirmButtonText: 'Aceptar',
+                    allowOutsideClick: () => false
+                })
+            }
+        })
+        let ths = "";
+        let tds = "";
+        $("#idThMillones").attr('colspan', (anioFin - anioInicio) + 1);
+
+        tds += `<tr style="background-color: #51338880" id = "footTableComponentesProgPot">
+                                <td style="padding: 10px 18px 6px 18px;" colspan="3">
+                                    <div class="total_2 text-nowrap">Total</div>
+                                </td>`;
+
+        for (let i = anioInicio; i <= anioFin; i++) {
+            ths += '<th rowspan="1" colspan="1" class="color-head estilo_aux_table_millones_vigencia_inicial text-nowrap">' + i + '<br></th>';
+            tds += '<td class = "total_2 text-nowrap"> ' + formatBigDecimalBigJs("0") + '</td>'
+        }
+        tds += '<td class = "total_2 text-nowrap">' + formatBigDecimalBigJs("0") + '</td>'
+        tds += '<td></td>';
+        tds += '</tr>'
+
+        $('#idTrDinamico').append(ths);
+        $('#footTableComponentesProgPot2').append(tds);
+
+        // inicializarTablaAsociacionesPot();
+
+        $("#select_meta_de_resultado_formulacion_estructura_pdd_tab_pep").on('change', function () {
+            var valor = $(this).val();
+            document.getElementById("btnAsociarPOTPestana4").disabled = true;
+            $('#idTablaPotsProgramacion').DataTable().clear().destroy();
+            $('#idTablaEntidadMPPep').DataTable().clear().destroy();
+            var componentesMpEntidadPot = $('#idTablaPotsProgramacion').find('#footTableComponentesProgPot').find('td');
+            for (var i = 1; i < componentesMpEntidadPot.length; i++) {
+                $(componentesMpEntidadPot[i]).text("");
+            }
+            if (valor == "") {
+                $("#idLineaBaseIndicadorMetaResultadoPep").val("");
+                $(idTablaEntidadMPPep).DataTable().clear();
+                $(idTablaEntidadMPPep).empty();
+                $('#idTablaMetaProductoPep').DataTable().clear().destroy();
+                $('#idTablaPotsProgramacion').DataTable().clear().destroy();
+                cargarEntidadesMp(-1);
+                cargarTablaAsociacionPot(-1);
+                listarMetasDeProductoPorIdMetaResultadoPep(-1);
+            }
+            for (let i = 0; i < metasResultado.length; i++) {
+                if (metasResultado[i].idMetaResultado == valor) {
+                    // $("#idLineaBaseIndicadorMetaResultadoPep").val(metasResultado[i].desIndicadorLineaBaseMetaResultado);
+                }
+                if (metasResultado[i].desIndicadorLineaBaseMetaResultado != null) {
+                    if (metasResultado[i].lineaBaseProbInd != null && metasResultado[i].lineaBaseProbInd != "null") {
+                        document.getElementById("idLineaBaseIndicadorMetaResultadoPep").value = metasResultado[i].nombreIndicadorProb + " - " + metasResultado[i].lineaBaseProbInd.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+                    } else {
+                        document.getElementById("idLineaBaseIndicadorMetaResultadoPep").value = metasResultado[i].nombreIndicadorProb + " - Sin datos";
+                    }
+                } else {
+                    let valorLineaBaseProbInd = metasResultado[i].lineaBaseProbInd == null ? "" : metasResultado[i].lineaBaseProbInd.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+                    document.getElementById("idLineaBaseIndicadorMetaResultadoPep").value = metasResultado[i].nombreIndicadorProb + " - " + valorLineaBaseProbInd
+                }
+            }
+            $('#idTablaMetaProductoPep').DataTable().clear().destroy();
+            listarMetasDeProductoPorIdMetaResultadoPep(valor);
+        });
+
+    });
+
+    $("#select_meta_de_resultado_formulacion_estructura_pdd_tab_pep").change(function () {
+        var selected = $(this).children("option:selected").val();
+
+        if (selected == -1 || selected == "") {
+            $("#idCantidadMetaResultado").val("");
+            $("#idCantidadMetaProducto").val("");
+            $("#idCantidadEntidades").val("");
+            $("#idCantidadPots").val("");
+            $("#complementoMPSeleccionado").val("");
+        }
+    });
+
+    function btnAsociarPot8() {
+        totalizador = new Big("0");
+        if (estadoPlan != idLsEstadoFo) {
+            Swal.fire({
+                title: '¡Información!',
+                text: 'El programa de gobierno se encuentra inactivo',
+                confirmButtonText: 'Aceptar',
+                allowOutsideClick: () => false
+            });
+        } else {
+            Totalizador();
+            $('#asociarProgramaEjecucionPorModalFormulacionEstructuraPdd').modal('show');
+        }
+
+        limpiarCamposAsociacionPot();
+
+    }
+    //Petmite cargar los metaresultados por la problematica
+    function cargarMetaResultados(idProblematica) {
+       
+        let promesaPotMR = $.ajax({
+            type: "GET",
+            url: "/Segplan/consultar-metas-de-resultado/" + idProblematica,
+            beforeSend: function () {
+                Swal.fire({
+                    title: 'Cargando...',
+                    allowOutsideClick: () => !Swal.isLoading(),
+                    onBeforeOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+            },
+            success: function (response) {
+               
+
+                
+
+                //Baba
+
+            }
+        });
+        $.when(promesaPotMR).done(function (response) {
+            Swal.close();
+                metasResultado = response.lstObjectsDTO;
+                $('#idCantidadMetaResultado').val(metasResultado.length)
+                $('#select_meta_de_resultado_formulacion_estructura_pdd_tab_pep').empty();
+                $("#select_meta_de_resultado_formulacion_estructura_pdd_tab_pep").append('<option value="" >Seleccione una opción</option>');
+                for (let i = 0; i < response.lstObjectsDTO.length; i++) {
+                    let cadena = response.lstObjectsDTO[i].nombreVerbo + ', ' + response.lstObjectsDTO[i].magnitudString.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ', ' + response.lstObjectsDTO[i].nombreUnidadMedida + ', ' + response.lstObjectsDTO[i].complemento;
+                    $("#select_meta_de_resultado_formulacion_estructura_pdd_tab_pep").append('<option value="' + response.lstObjectsDTO[i].idMetaResultado + '" >' + cadena + '</option>');
+                }
+        })
+    }
+    //Carga metas de producto por el meta resultado
+    function listarMetasDeProductoPorIdMetaResultadoPep(valor) {
+        let promise = $.ajax({
+            type: "GET",
+            url: "/Segplan/consultar-metas-de-producto-por-id-meta-resultado/" + valor,
+            data: "data",
+            success: function (response) {
+                dibujarTablaMetaProductoPep(response)
+            }
+        });
+
+        $.when(promise).done(function (datos) {
+            inicializarDataTableMetaProductoPep('#idTablaMetaProductoPep');
+        })
+
+    }
+    //Da la acción a cada fila de la tabla de meta producto y llama a cargar entidades responsables de la meta producto
+    function verTabla(tbody, table) {
+        $(tbody).on("click", 'tr', function () {
+            var data = table.row(this).data();
+            let tds = "";
+            $.when(data).done(function (datos) {
+                if (data != undefined) {
+                    $('#idMetaProductoAsociarPot').val(data[3]);
+                    $('#idMetaProductoAsociarPotNombre').val(data[0]);
+                    $('#idTablaEntidadMPPep').DataTable().clear().destroy();
+                    $('#idTablaPotsProgramacion').DataTable().clear().destroy();
+
+                    tds += `<tr style="background-color: #51338880" id = "footTableComponentesProgPot">
+                                    <td style="padding: 10px 18px 6px 18px;" colspan="3">
+                                        <div class="total_2 text-nowrap">Total</div>
+                                    </td>`;
+
+                    for (let i = anioInicio; i <= anioFin; i++) {
+                        tds += '<td class = "total_2 text-nowrap">' + formatBigDecimalBigJs("0") + '</td>'
+                    }
+                    tds += '<td class = "total_2 text-nowrap">' + formatBigDecimalBigJs("0") + '</td>'
+                    tds += '<td></td>';
+                    tds += '</tr>'
+                    $('#footTableComponentesProgPot2').empty();
+                    $('#footTableComponentesProgPot2').append(tds);
+                    cargarEntidadesMp(data[3]);
+                }
+            });
+            $(tbody).children().removeClass('seleccionada-fila-aux-taba-dtabla');
+            $(this).addClass('seleccionada-fila-aux-taba-dtabla');
+        })
+    }
+    //Carga entidades responsables de la meta producto y llama al método que la inicializa en data table
+    function cargarEntidadesMp(idMetaProducto) {
+        let mpEntidades;
+        let idMpEntidad;
+        $.ajax({
+            type: "GET",
+            url: "/Segplan/consultar-entidades-encargadas-de-metas-de-producto/" + idMetaProducto,
+            success: function (response) {
+                Swal.close();
+                mpEntidades = response.lstObjectsDTO;
+                $('#idCantidadEntidades').val(mpEntidades.length)
+                let a = "";
+                let contenido = '';
+                for (let i = 0; i < mpEntidades.length; i++) {
+                    contenido = '';
+                    if (mpEntidades[i].totalAnualizacion != null) {
+                        a = maskDinero(mpEntidades[i].totalAnualizacion);
+                        a = monetizar(a);
+                        suma = suma.add(mpEntidades[i].totalAnualizacion.toString());
+                    }
+                    else {
+                        a = "$0,00";
+                    }
+                  
+                    contenido += '<tr>';
+                    contenido += '<td>' +mpEntidades[i].codigoEntidad+ ' - ' + mpEntidades[i].nombreEntidad + '</td>';
+                    contenido += '<td>' + mpEntidades[i].idMpEntidad + '</td>';
+                    contenido += '<td>' +mpEntidades[i].codigoEntidad + '</td>';
+                    contenido += '</tr>';
+                    $('#idTablaEntidadMPPep').append(contenido);
+                }
+                //SEGUNDA TABLA
+                inicializarTablaEntidadesResponsablesDeLaMetaProducto("#idTablaEntidadMPPep");
+            }
+        });
+    }
+    //inicializa en datatable la tabla entidades responsables mp
+    function inicializarTablaEntidadesResponsablesDeLaMetaProducto(idTabla) {
+        $(idTabla + ' thead th').each(function () {
+            var title_1 = $(this).text();
+
+            $(this).html('<div class="form-group" id="centrado2">' + '<label for="th" class="blanco">' + title_1 + '</label>' + '<div class="centrado">' + '<input class="form-control filter" id="nombre1" type="text"   placeholder="&#xf0b0; Filtrar ' + title_1 + '" />' + '</div>' + '</div>');
+        });
+        var tablaLinea = $(idTabla).DataTable({
+            "orderCellsTop": true,
+            "order": [0, 'desc'],
+            "processing": true,
+            "destroy": true,
+            "ordering": true,
+            "columnDefs": [
+                {
+                    "targets": [1, 2],
+                    "visible": false,
+                    "searchable": false
+                }],
+            "language": {
+                "info": '<div class="formato">_END_ de _TOTAL_ registros</div>',
+                "infoEmpty": '<div class="formato">0 de 0.</div>',
+                "infoFiltered": "(filtrados de un total de _MAX_ registros)",
+                "zeroRecords": "No se han encontrado coincidencias.",
+                "responsive": true,
+                "paginate": {
+                    "first": '<img src="css/img/icono-flecha-doble-izquierda.png" class="flecha-paginador">',
+                    "last": '<img src="css/img/icono-flecha-doble-derecha.png" class="flecha-paginador">',
+                    "next": '<img src="css/img/icono-flecha-derecha.png" class="flecha-paginador">',
+                    "previous": '<img src="css/img/icono-flecha-izquierda.png" class="flecha-paginador">'
+                },
+                "lengthMenu": "_MENU_",
+            },
+
+            "lengthMenu": [5, 10, 20, 50, "Todos"],
+            "pageLength": 5,
+            "pagingType": "full_numbers",
+            "dom": "<'row'<'col-sm-5 col-md-7'>>" +
+                "<'row'<'col-sm-8 col-md-7'tr>>" +
+                "<'row'<'col-sm-8 col-md-6'><'col-sm-2 col-md-1'l><'col-sm-1 col-md-2 text-nowrap'i><'col-sm-1 col-md-3 text-nowrap'p>>",
+
+        });
+        $('div.dataTables_length select').addClass("formato-2");
+        tablaLinea.columns().every(function () {
+            var that = this;
+
+            $('input', this.header()).on('keyup change clear', function () {
+                if (that.search() !== this.value) {
+                    that
+                        .search(this.value)
+                        .draw();
+                }
+            });
+        });
+
+        abc("#idTablaEntidadMPPep tbody", tablaLinea);
+
+        $('.filter').on('click', function (e) {
+            e.stopPropagation();
+        });
+    }
+    function abc(tbody, table) {
+        document.getElementById("btnAsociarPOTPestana4").disabled = true;
+        $(tbody).on("click", 'tr', function () {
+            var data = table.row(this).data();
+            codigoEntidadPOTSeleccionado = ''
+            $.when(data).done(function (datos) {
+                if (data != undefined) {
+                    console.log(data)
+
+                    cargarVigenciasDinamicas();
+                    $('#idTablaPotsProgramacion').DataTable().clear().destroy();
+
+                    $('#idEntidadAsociarPot').val(data[1]);
+                    $('#idEntidadAsociarPotNombre').val(data[0]);
+                    codigoEntidadPOTSeleccionado = data[2];
+                    listarPots(codigoEntidadPOTSeleccionado)
+                    $(tbody).children().removeClass('seleccionada-fila-aux-taba-dtabla');
+                    $(this).addClass('seleccionada-fila-aux-taba-dtabla');
+                    cargarTablaAsociacionPot(data[1]);
+                }
+            });
+            $(tbody).children().removeClass('seleccionada-fila-aux-taba-dtabla');
+            $(this).addClass('seleccionada-fila-aux-taba-dtabla');
+        })
+    }
+
+    function cargarVigenciasDinamicas() {
+        let vigencia = document.getElementById('idYearInicioAgregarAnualizar').value;
+        let anios = vigencia.split("-");
+
+        let anioInicio = parseInt(anios[0]);
+        let anioFin = parseInt(anios[1]);
+
+        let contador = 1;
+
+        $("#inputsVigenciasPot").empty();
+
+        for (let i = anioInicio; i <= anioFin; i++) {
+            $('#inputsVigenciasPot').append(
+
+                `
+                        <div class="form-group">
+                            <div class="row">
+                                <div class="col-4">
+                                    <input id="idVigenciaAnualizarPot${contador}" name="vigencia${contador}" type="text"
+                                        class="form-control input_aux_style_programacion_meta_producto text-center" readonly value = ${i}>
+                                </div>
+
+                            <div class="col-8">
+                                <input id="idRecursoAnualizarPot${contador}" onkeyup="Totalizador()" type="text"
+                                    class="form-control input_aux_style_programacion_meta_producto requeridoValorPot text-right formatoMonedaPot"
+                                    maxlength="30">
+                                <input id ="idRecursosPotHidden${contador}" type = "hidden" name="recursos${contador}">
+                            </div>
+                        </div>
+                        </div>
+                    `
+
+            );
+            contador++;
+        }
+        agregarEventosInputsFormatoMonedaBigJs("formatoMonedaPot");
+    }
+
+    function Totalizador() {
+
+        // $("#idTotalValidacionMetaProducto1").val(valorOriginalTablaPOT1);
+        // $("#idTotalValidacionMetaProducto2").val(valorOriginalTablaPOT2);
+        // $("#idTotalValidacionMetaProducto3").val(valorOriginalTablaPOT3);
+        // $("#idTotalValidacionMetaProducto4").val(valorOriginalTablaPOT4);
+        // $("#idTotalValidacionMetaProducto5").val(valorOriginalTablaPOT5);
+
+        totalizador = new Big("0");
+        let valor;
+
+        //Estas 3 variables sirven p ara hacer la validación con el techo y bloquear el botón guardar.
+        let piso = new Big("0");
+        let valorActual;
+        let techo = new Big("0");
+        let valores = $('.requeridoValorPot');
+        for (let index = 1; index <= 5; index++) {
+            if (document.getElementById('idRecursoAnualizarPot' + index) && document.getElementById('idRecursoAnualizarPot' + index).value != "" && document.getElementById('idRecursoAnualizarPot' + index).value != "$") {
+                valor = document.getElementById('idRecursoAnualizarPot' + index).value;
+                if (validarCampoMonedaBigJs(valor)[0] == 1) {
+                    totalizador = totalizador.add(validarCampoMonedaBigJs(valor)[1]);
+                } else {
+                    //bloquear
+                    // $(valores[index - 1]).addClass('requerido');
+                    //                     Swal.fire({
+                    //                         title: "¡Información!",
+                    //                         text: "La longitud del campo supera lo establecido en base de datos (longitud entera = 20, longitud decimal = 2), intente nuevamente",
+                    //                         confirmButtonText: 'Aceptar',
+                    //                         allowOutsideClick: () => false
+                    //                     })
+                    //                     $(valores[index - 1]).val("");
+                }
+            }
+        }
+
+        let resultado = new Big("0");
+
+        for (let index = 1; index <= 5; index++) {
+            if (document.getElementById('idRecursoAnualizarPot' + index) && document.getElementById('idRecursoAnualizarPot' + index).value != "" && document.getElementById('idRecursoAnualizarPot' + index).value != "$") {
+
+                if (document.getElementById('idTotalValidacionMetaProducto' + index).value != "") {
+                    piso = new Big(document.getElementById('idTotalValidacionMetaProducto' + index).value);
+                } else {
+                    piso = new Big("0");
+                }
+                techo = new Big(document.getElementById('idTotalValidacionMetaProducto' + index + 'Tope').value);
+                valorActual = new Big(validarCampoMonedaBigJs(document.getElementById('idRecursoAnualizarPot' + index).value)[1]);
+               
+                piso = piso.add(valorActual);
+              
+                if (piso.cmp(techo) == 1) {
+                    $('.btnVerificarTopePestana3').attr('disabled', true);
+                    break;
+                } else {
+                    $('.btnVerificarTopePestana3').attr('disabled', false);
+                }
+
+
+            }
+        }
+        document.getElementById('idTotalRecursosPot').value = formatBigDecimalBigJs(totalizador.toString());
+    }
+
+    function cargarTablaAsociacionPot(idMpEntidad) {
+
+        $.ajax({
+            type: "GET",
+            url: "/Segplan/consultar-mp-entidad-anualizar/" + idMpEntidad,
+            success: function (response) {
+            	
+                let aux = 1;
+                sumaValidacionTotal = 0;
+                for (let i = 1; i <= 5; i++) {
+                    $('#idTotalValidacionMetaProducto' + i + 'Tope').val("0");
+                }
+
+                for (let index = 0; index < response.lstObjectsDTO.length; index++, aux++) {
+                    sumaValidacionTotal += response.lstObjectsDTO[index].valor;
+                    $('#idTotalValidacionMetaProducto' + aux).val("");
+                    $('#idTotalValidacionMetaProducto' + aux + 'Tope').val(response.lstObjectsDTO[index].valor);
+                }
+            }
+        });
+
+        if(planSeleccionado.version == "3" && esCoordinadorFormulacion != 1){
+            document.getElementById("btnAsociarPOTPestana4").disabled = true;
+        }else{
+            document.getElementById("btnAsociarPOTPestana4").disabled = false;
+        }
+        let datos = $(this).serialize();
+        let promise = $.ajax({
+            type: "GET",
+            url: "/Segplan/consultar-meta-producto-entidad-pot/" + idMpEntidad,
+            data: datos,
+            beforeSend: function () {
+                Swal.fire({
+                    title: 'Cargando...',
+                    position: 'top',
+                    allowOutsideClick: () => !Swal.isLoading(),
+                    onBeforeOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+            },
+            success: function (response) {
+                Swal.close();
+         
+                valorOriginalTablaPOT1 = "0";
+                valorOriginalTablaPOT2 = "0";
+                valorOriginalTablaPOT3 = "0";
+                valorOriginalTablaPOT4 = "0";
+                valorOriginalTablaPOT5 = "0";
+
+                let pots = response.lstObjectsDTO;
+                $('#idCantidadPots').val(pots.length);
+
+                let ths = "";
+                let tds = "";
+
+                let sumaRecursosProgramacion = new Big("0");
+                let sumaTotalProgramacion = new Big("0");
+                let contenido2 = "";
+
+                let array = llenarArrayTotalesVigencias(response);
+                tds += `<tr style="background-color: #51338880" id = "footTableComponentesProgPot">
+                                <td style="padding: 10px 18px 6px 18px;" colspan="3">
+                                    <div class="total_2 text-nowrap">Total</div>
+                                </td>`;
+
+                if (pots.length != 0) {
+
+                    for (let i = 0; i <= anioFin - anioInicio; i++) {
+                        // ths += '<th rowspan="1" colspan="1" class="color-head estilo_aux_table_millones_vigencia_inicial">' + pots[0].listaEntidadPotAnualiza[i].vigencia + '<br></th>';
+                        
+                        if (array[i] != null) {
+                            tds += '<td class = "total_2 text-nowrap">' + formatBigDecimalBigJs(array[i].toString()) + '</td>'
+                        } else {
+                            tds += '<td class = "total_2 text-nowrap">' + formatBigDecimalBigJs("0") + '</td>'
+                        }
+                    }
+
+                } else {
+                    for (let i = 0; i <= (anioFin - anioInicio); i++) {
+                        tds += '<td class = "total_2 text-nowrap">' + formatBigDecimalBigJs("0") + '</td>'
+                    }
+                }
+
+                if (pots.length != 0) {
+                    for (let i = 0; i < pots.length; i++) {
+                        if (estadoPlan == idLsEstadoFo) {
+                            if(planSeleccionado.version == "3" && esCoordinadorFormulacion != 1){
+                                var btnEditar = `
+                                <button disabled type="button" id="editar-pots-${pots[i].idMpEntPot}" class="btnAction edit contenedor-botones-acciones__btn-accion" onclick="editarPot(${pots[i].idMpEntPot})">
+                                    <img src="css/img/icono-1-azul.png" class="editar contenedor-botones-acciones__img" style="margin-left: 0px; opacity:0.5">
+                                </button>`;
+                                var btnEliminar = `
+                                <button disabled type="button" id="eliminar-pots-${pots[i].idMpEntPot}" class="btnAction delete contenedor-botones-acciones__btn-accion" onclick="eliminarPot(${pots[i].idMpEntPot}, ${pots[i].idMpEntidad})">
+                                    <img src="css/img/icono-eliminar.png" class="eliminar-asociacion contenedor-botones-acciones__img" style="opacity:0.5">
+                                </button>`;
+                                var acciones = `
+                                <div class="contenedor-botones-acciones">
+                                    ${btnEditar}
+                                    ${btnEliminar}
+                                </div>`;
+                            }else{
+                                var btnEditar = `
+                                <button  type="button" id="editar-pots-${pots[i].idMpEntPot}" class="btnAction edit contenedor-botones-acciones__btn-accion" onclick="editarPot(${pots[i].idMpEntPot})">
+                                    <img src="css/img/icono-1-azul.png" class="editar contenedor-botones-acciones__img" style="margin-left: 0px;">
+                                </button>`;
+                                var btnEliminar = `
+                                <button  type="button" id="eliminar-pots-${pots[i].idMpEntPot}" class="btnAction delete contenedor-botones-acciones__btn-accion" onclick="eliminarPot(${pots[i].idMpEntPot}, ${pots[i].idMpEntidad})">
+                                    <img src="css/img/icono-eliminar.png" class="eliminar-asociacion contenedor-botones-acciones__img">
+                                </button>`;
+                                var acciones = `
+                                <div class="contenedor-botones-acciones">
+                                    ${btnEditar}
+                                    ${btnEliminar}
+                                </div>`;
+                            }
+                        } else {
+                            var btnEditar = `
+                                <button  type="button" id="editar-pots-${pots[i].idMpEntPot}" class="btnAction edit contenedor-botones-acciones__btn-accion" onclick="editarPot(${pots[i].idMpEntPot})">
+                                    <img src="css/img/icono-1-azul.png" class="editar contenedor-botones-acciones__img" style="margin-left: 0px; opacity:0.5">
+                                </button>`;
+                            var btnEliminar = `
+                                <button  type="button" id="eliminar-pots-${pots[i].idMpEntPot}" class="btnAction delete contenedor-botones-acciones__btn-accion" onclick="eliminarPot(${pots[i].idMpEntPot}, ${pots[i].idMpEntidad})">
+                                    <img src="css/img/icono-eliminar.png" class="eliminar-asociacion contenedor-botones-acciones__img" style="opacity:0.5">
+                                </button>`;
+                            var acciones = `
+                                <div class="contenedor-botones-acciones">
+                                    ${btnEditar}
+                                    ${btnEliminar}
+                                </div>`;
+                        }
+
+                     
+                        sumaRecursosProgramacion = new Big("0");
+                        contenido2 += '<tr>';
+                        contenido2 += '<td class="derechaPresupuesto"> ' + pots[i].codigoPot + '</td>';
+                        contenido2 += '<td>' + pots[i].stringObraProyPot + '</td>';
+                        contenido2 += '<td>' + pots[i].stringLsPlazo + '</td>';
+                        for (let j = 0; j <= anioFin - anioInicio; j++) {
+                        	console.log("iterando---")
+                            contenido2 += '<td class="derechaPresupuesto">' + formatBigDecimalBigJs(pots[i].listaEntidadPotAnualiza[j].recursos.toString()) + '</td>';
+                            sumaRecursosProgramacion = sumaRecursosProgramacion.add(pots[i].listaEntidadPotAnualiza[j].recursos.toString());
+                        }
+                        contenido2 += '<td class="derechaPresupuesto">' + formatBigDecimalBigJs(sumaRecursosProgramacion.toString()) + '</td>';
+                        contenido2 += '<td>' + acciones + '</td>'
+                        contenido2 += '</tr>';
+                        sumaTotalProgramacion = sumaTotalProgramacion.add(sumaRecursosProgramacion.toString());
+                    }
+                } else {
+
+                }
+                $('#idTablaPotsProgramacion').append(contenido2);
+
+
+                tds += '<td class = "total_2 text-nowrap">' + formatBigDecimalBigJs(sumaTotalProgramacion.toString()) + '</td>'
+                tds += '<td></td>';
+                tds += '</tr>'
+
+                $('#footTableComponentesProgPot2').empty();
+                $('#footTableComponentesProgPot2').append(tds);
+
+
+                inicializarTablaAsociacionesPot();
+            }
+        });
+
+        $.when(promise).done(function (datos) {
+            totalPot = datos.lstObjectsDTO.length;
+            if (datos.lstObjectsDTO.length != 0) {
+                $.ajax({
+                    type: "GET",
+                    url: "/Segplan/obtenerPot/" + datos.lstObjectsDTO[0].idPot,
+                    success: function (response) {
+
+                        document.getElementById("idPot2").value = response.idPot;
+                        document.getElementById("codigoPot2").value = response.codigoPot;
+                        document.getElementById("actoAdministrativo2").value = response.actoAdministrativo;
+                        document.getElementById("fecha2").value = response.fecha;
+                        document.getElementById("nombreAdoptado2").value = response.nombreAdoptado;
+                        document.getElementById("estadoPotAux").value = response.estado;
+
+                    }
+                });
+            }
+        })
+
+    }
+    function eliminarPot(idMpEntPot, idMpEntidad) {
+        let mensajeRespuesta = "";
+        if (estadoPlan != idLsEstadoFo) {
+            Swal.fire({
+                title: '¡Información!',
+                text: 'El programa de gobierno se encuentra inactivo',
+                confirmButtonText: 'Aceptar',
+                allowOutsideClick: () => false
+            });
+
+            return false;
+        } else {
+
+            Swal.fire({
+                title: '!Advertencia!',
+                text: "¿Está seguro que desea eliminar este registro?",
+                showCancelButton: true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'Aceptar',
+                cancelButtonText: 'Cancelar'
+            }).then((result) => {
+                if (result.value) {
+                    $.ajax({
+                        type: "GET",
+                        url: "/Segplan/eliminar-entidad-pot/" + idMpEntPot,
+                        data: "data",
+                        beforeSend: function () {
+                            Swal.fire({
+                                title: 'Cargando...',
+                                position: 'top',
+                                allowOutsideClick: () => !Swal.isLoading(),
+                                onBeforeOpen: () => {
+                                    Swal.showLoading();
+                                }
+                            });
+                        },
+                        success: function (response) {
+                            mensajeRespuesta = response.msgRespuesta;
+                        }, complete: function (response) {
+                            Swal.close();
+                            Swal.fire({
+                                title: "¡Información!",
+                                text: mensajeRespuesta,
+                                confirmButtonText: 'Aceptar',
+                                allowOutsideClick: () => false
+                            }).then((result) => {
+                                if (result.value) {
+                                    limpiarTablaAsociacionesPot();
+                                    cargarTablaAsociacionPot(idMpEntidad)
+                                }
+                            })
+
+                        }
+                    });
+                }
+            });
+        }
+    }
+    function editarPot(idMpEntPot) {
+
+        if (estadoPlan != idLsEstadoFo) {
+            Swal.fire({
+                title: '¡Información!',
+                text: 'El programa de gobierno se encuentra inactivo',
+                confirmButtonText: 'Aceptar',
+                allowOutsideClick: () => false
+            });
+
+            return false;
+        } else {
+
+            limpiarCamposAsociacionPot();
+            let datos = $(this).serialize();
+            let promise = $.ajax({
+                type: "GET",
+                url: "/Segplan/consultar-pot-por-id/" + idMpEntPot,
+                data: datos,
+                beforeSend: function () {
+                    Swal.fire({
+                        title: 'Cargando...',
+                        allowOutsideClick: () => !Swal.isLoading(),
+                        onBeforeOpen: () => {
+                            Swal.showLoading();
+                        }
+                    });
+                },
+
+                success: function (response) {
+                    Swal.close();
+                }
+            });
+
+            $.when(promise).done(function (datos) {
+
+                let totalPot = new Big("0")
+
+                $("#select_obra_proyecto_pot_formulacion_estructura_pdd").val(datos.idObraProyPot).trigger('change');
+                Totalizador();
+                let valor;
+                let valorRestar;
+                if (datos.recursos1 != null) {
+                    totalPot = totalPot.add(datos.recursos1);
+                    $("#idRecursoAnualizarPot1").val(formatBigDecimalBigJs(datos.recursos1.toString()));
+
+                    valor = new Big($("#idTotalValidacionMetaProducto1").val());
+                    valorRestar = new Big(validarCampoMonedaBigJs(document.getElementById('idRecursoAnualizarPot1').value)[1]);
+                    $("#idTotalValidacionMetaProducto1").val(valor.minus(valorRestar));
+                }
+                if (datos.recursos2 != null) {
+                    totalPot = totalPot.add(datos.recursos2)
+                    $("#idRecursoAnualizarPot2").val(formatBigDecimalBigJs(datos.recursos2.toString()));
+
+                    valor = new Big($("#idTotalValidacionMetaProducto2").val());
+                    valorRestar = new Big(validarCampoMonedaBigJs(document.getElementById('idRecursoAnualizarPot2').value)[1]);
+                    $("#idTotalValidacionMetaProducto2").val(valor.minus(valorRestar));
+                }
+                if (datos.recursos3 != null) {
+                    totalPot = totalPot.add(datos.recursos3)
+                    $("#idRecursoAnualizarPot3").val(formatBigDecimalBigJs(datos.recursos3.toString()));
+                    valor = new Big($("#idTotalValidacionMetaProducto3").val());
+                    valorRestar = new Big(validarCampoMonedaBigJs(document.getElementById('idRecursoAnualizarPot3').value)[1]);
+                    $("#idTotalValidacionMetaProducto3").val(valor.minus(valorRestar));
+                }
+                if (datos.recursos4 != null) {
+                    totalPot = totalPot.add(datos.recursos4)
+                    $("#idRecursoAnualizarPot4").val(formatBigDecimalBigJs(datos.recursos4.toString()));
+                    valor = new Big($("#idTotalValidacionMetaProducto4").val());
+                    valorRestar = new Big(validarCampoMonedaBigJs(document.getElementById('idRecursoAnualizarPot4').value)[1]);
+                    $("#idTotalValidacionMetaProducto4").val(valor.minus(valorRestar));
+                }
+                if (datos.recursos5 != null) {
+                    totalPot = totalPot.add(datos.recursos5)
+                    $("#idRecursoAnualizarPot5").val(formatBigDecimalBigJs(datos.recursos5.toString()));
+                    valor = new Big($("#idTotalValidacionMetaProducto5").val());
+                    valorRestar = new Big(validarCampoMonedaBigJs(document.getElementById('idRecursoAnualizarPot5').value)[1]);
+                    $("#idTotalValidacionMetaProducto5").val(valor.minus(valorRestar));
+                }
+                $("#idTotalRecursosPot").val(formatBigDecimalBigJs(totalPot.toString()))
+                $("#idMpEntPotAsociar").val(idMpEntPot);
+                $('#asociarProgramaEjecucionPorModalFormulacionEstructuraPdd').modal('show');
+            });
+        }
+    }
+
+    function limpiarTablaAsociacionesPot() {
+        $('#idTablaPotsProgramacion').DataTable().clear().destroy();
+    }
+
+
+    function inicializarTablaAsociacionesPot() {
+
+        $('#idTablaPotsProgramacion thead th').each(function () {
+            var title_1 = $(this).text();
+            if (title_1 == "Código" || title_1 == "Programa de ejecución de Obras POT - (Obras / Proyecto Priorizados)" || title_1 == "Plazo ejecución" || title_1 == "Total") {
+                $(this).html('<div class="form-group" id="centrado2">' + '<label for="th" class="blanco">' + title_1 + '</label>' + '<div class="centrado">' + '<input class="form-control filter" style="min-width:250px;" id="nombre1" type="text"   placeholder="&#xf0b0; Filtrar ' + title_1 + '" />' + '</div>' + '</div>');
+
+            }
+        });
+        var tablaActividad = $('#idTablaPotsProgramacion').DataTable({
+
+            "orderCellsTop": true,
+            "order": [0, 'desc'],
+
+            "processing": true,
+            "ordering": true,
+            "destroy": true,
+            "language": {
+                "info": '<div class="formato">_END_ de _TOTAL_ registros</div>',
+                "infoEmpty": '<div class="formato">0 de 0.</div>',
+                "infoFiltered": "(filtrados de un total de _MAX_ registros)",
+                "zeroRecords": "No se han encontrado coincidencias.",
+                "responsive": true,
+                "paginate": {
+                    "first": '<img src="css/img/icono-flecha-doble-izquierda.png" class="flecha-paginador">',
+                    "last": '<img src="css/img/icono-flecha-doble-derecha.png" class="flecha-paginador">',
+                    "next": '<img src="css/img/icono-flecha-derecha.png" class="flecha-paginador">',
+                    "previous": '<img src="css/img/icono-flecha-izquierda.png" class="flecha-paginador">'
+                },
+                "lengthMenu": "_MENU_",
+            },
+
+
+            "lengthMenu": [[5, 10, 20, 50, -1],
+            [ 5, 10, 20, 50, "Todos" ] ],
+            "pageLength": 5,
+            "pagingType": "full_numbers",
+            "dom": "<'row'<'col-sm-5 col-md-7'>>" +
+                "<'row'<'col-sm-8 col-md-7'tr>>" +
+                "<'row'<'col-sm-8 col-md-6'><'col-sm-2 col-md-1'l><'col-sm-1 col-md-2 text-nowrap'i><'col-sm-1 col-md-3 text-nowrap'p>>",
+
+        });
+        $('div.dataTables_length select').addClass("formato-2");
+        tablaActividad.columns().every(function () {
+            var that = this;
+
+            $('input', this.header()).on('keyup change clear', function () {
+                if (that.search() !== this.value) {
+                    that
+                        .search(this.value)
+                        .draw();
+                }
+            });
+        });
+
+        accionFila("#idTablaPotsProgramacion tbody", tablaActividad);
+
+        $('.filter').on('click', function (e) {
+            e.stopPropagation();
+        });
+
+        $('#idTablaPotsProgramacion tbody').on('mouseover', 'tr', function () {
+
+            //Clase del botón, clase de la imagen
+            $(this).find('.delete').find('.eliminar-asociacion').attr("src", "css/img/eliminar-rollover.png");
+
+            $(this).find('.edit').find('.editar').attr("src", "css/img/editar-rollover.png");
+        });
+        $('#idTablaPotsProgramacion tbody').on('mouseleave', 'tr', function () {
+
+            $(this).find('.delete').find('.eliminar-asociacion').attr("src", "css/img/icono-eliminar.png");
+
+            $(this).find('.edit').find('.editar').attr("src", "css/img/icono-1-azul.png");
+        });
+
+
+        $("#idThVerEstructuraPot").removeClass("sorting");
+    }
+    function llenarArrayTotalesVigencias(response) {
+        let array = [];
+        if (response.total1 != 0) {
+            array.push(response.total1);
+            $('#idTotalValidacionMetaProducto1').val(response.total1);
+            valorOriginalTablaPOT1 = $('#idTotalValidacionMetaProducto1').val();
+        }
+        if (response.total2 != 0) {
+            array.push(response.total2);
+            $('#idTotalValidacionMetaProducto2').val(response.total2);
+            valorOriginalTablaPOT2 = $('#idTotalValidacionMetaProducto2').val();
+        }
+        if (response.total3 != 0) {
+            array.push(response.total3);
+            $('#idTotalValidacionMetaProducto3').val(response.total3);
+            valorOriginalTablaPOT3 = $('#idTotalValidacionMetaProducto3').val();
+        }
+        if (response.total4 != 0) {
+            array.push(response.total4);
+            $('#idTotalValidacionMetaProducto4').val(response.total4);
+            valorOriginalTablaPOT4 = $('#idTotalValidacionMetaProducto4').val();
+        }
+        if (response.total5 != 0) {
+            array.push(response.total5);
+            $('#idTotalValidacionMetaProducto5').val(response.total5);
+            valorOriginalTablaPOT5 = $('#idTotalValidacionMetaProducto5').val();
+        }
+
+        return array;
+    }
+    function accionFila(tbody, table) {
+
+        $(tbody).on("click", 'tr', function () {
+            var data = table.row(this).data();
+            $.when(data).done(function (datos) {
+                if (data != undefined) {
+                }
+            });
+            $(tbody).children().removeClass('seleccionada-fila-aux-taba-dtabla');
+            $(this).addClass('seleccionada-fila-aux-taba-dtabla');
+        })
+    }
+    function limpiarCamposAsociacionPot() {
+        $("#idMetaProductoAsociarPotNombre").removeClass('requerido');
+        $("#idEntidadAsociarPotNombre").removeClass('requerido');
+        $('#select_obra_proyecto_pot_formulacion_estructura_pdd').next().find('.select2-selection').removeClass('vacio');
+        let camposPot = $('.requeridoValorPot');
+
+        let contador = 1;
+
+        for (var j = 0; j < camposPot.length; j++) {
+            $(camposPot[j]).removeClass('requerido');
+        }
+
+        $(".requeridoValorPot").val("");
+        $("#idTotalRecursosPot").val("")
+        $('#select_obra_proyecto_pot_formulacion_estructura_pdd').val("").trigger('change');
+    }
+
+    function dibujarTablaMetaProductoPep(response) {
+        let mpEntidades = response.lstObjectsDTO;
+        let a = "";
+        let b = "";
+        let contenido = "";
+        for (let i = 0; i < mpEntidades.length; i++) {
+
+            contenido += '<tr>';
+            contenido += '<td style="width: 68%">' + mpEntidades[i].datosConcatenados.replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '</td>';
+            contenido += '<td style="width: 29%" class = "derechaPresupuesto">' + formatBigDecimalBigJsV2(mpEntidades[i].totalMagnitudIndicador.toString()).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '</td>';
+            contenido += '<td>' + mpEntidades[i].complemento + '</td>'
+            contenido += '<td>' + mpEntidades[i].idMetaProducto + '</td>';
+            contenido += '<td>' + mpEntidades[i].nombreIdTipoAnualizacion + '</td>';
+            contenido += '</tr>';
+
+        }
+        $('#idTablaMetaProductoPep').css('width', '178%');
+        $('#idTablaMetaProductoPep').append(contenido);
+    }
+
+    function inicializarDataTableMetaProductoPep(idTabla) {
+        $(idTabla + ' thead th').each(function () {
+            var title_1 = $(this).text();
+
+            if (title_1 !== "Acciones" && title_1 !== "Acción") {
+                $(this).html('<div class="form-group" id="centrado2">' + '<label for="th" class="blanco">' + title_1 + '</label>' + '<div class="centrado">' + '<input class="form-control filter" id="nombre1" type="text" placeholder="&#xf0b0; Filtrar ' + title_1 + '" />' + '</div>' + '</div>');
+            }
+
+        });
+        var tablaLinea = $(idTabla).DataTable({
+            "orderCellsTop": true,
+            "order": [0, 'desc'],
+            "processing": true,
+            "destroy": true,
+            "ordering": true,
+            "columnDefs": [
+                {
+                    "targets": [2, 3, 4],
+                    "visible": false,
+                    "searchable": false
+                },
+                { "orderable": false, "targets": 2 }
+            ],
+            "language": {
+                "info": '<div class="formato">_END_ de _TOTAL_ registros</div>',
+                "infoEmpty": '<div class="formato">0 de 0.</div>',
+                "infoFiltered": "(filtrados de un total de _MAX_ registros)",
+                "zeroRecords": "No se han encontrado coincidencias.",
+                "responsive": true,
+                "paginate": {
+                    "first": '<img src="css/img/icono-flecha-doble-izquierda.png" class="flecha-paginador">',
+                    "last": '<img src="css/img/icono-flecha-doble-derecha.png" class="flecha-paginador">',
+                    "next": '<img src="css/img/icono-flecha-derecha.png" class="flecha-paginador">',
+                    "previous": '<img src="css/img/icono-flecha-izquierda.png" class="flecha-paginador">'
+                },
+                "lengthMenu": "_MENU_",
+            }, "lengthMenu": [[5, 10, 25, 50, -1],
+            [ 5, 10, 25, 50, "Todos" ] ],
+            "pageLength": 5,
+            "pagingType": "full_numbers",
+            "dom": "<'row'<'col-sm-5 col-md-7'>>" +
+                "<'row'<'col-sm-8 col-md-7'tr>>" +
+                "<'row'<'col-sm-8 col-md-6'><'col-sm-2 col-md-1'l><'col-sm-1 col-md-2'i><'col-sm-1 col-md-3'p>>",
+
+        });
+        $('div.dataTables_length select').addClass("formato-2");
+        tablaLinea.columns().every(function () {
+            var that = this;
+
+            $('input', this.header()).on('keyup change clear', function () {
+                if (that.search() !== this.value) {
+                    that
+                        .search(this.value)
+                        .draw();
+                }
+            });
+        });
+        verTabla("#idTablaMetaProductoPep tbody", tablaLinea);
+        $('.filter').on('click', function (e) {
+            e.stopPropagation();
+        });
+
+    }
+</script>
+
+</html>

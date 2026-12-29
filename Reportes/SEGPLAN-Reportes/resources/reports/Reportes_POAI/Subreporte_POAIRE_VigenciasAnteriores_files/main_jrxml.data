@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.20.5.final using JasperReports Library version 6.4.3  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="VigenciasAnteriores" pageWidth="300" pageHeight="50" columnWidth="300" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="e123169d-dabb-4dd9-b757-e54e385035b0">
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="ireport.jasperserver.url" value="http://10.5.49.3:8081/jasperserver/"/>
+	<property name="ireport.jasperserver.user" value="jasperadmin"/>
+	<property name="ireport.jasperserver.report.resource" value="/reports/Reportes_POAI/Subreporte_POAIRE_VigenciasAnteriores_files/main_jrxml"/>
+	<property name="ireport.jasperserver.reportUnit" value="/reports/Reportes_POAI/Subreporte_POAIRE_VigenciasAnteriores"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="SPDD_PRUEBAS"/>
+	<property name="net.sf.jasperreports.export.xls.detect.cell.type" value="true"/>
+	<property name="net.sf.jasperreports.export.jxl.cell.complex.format" value="true"/>
+	<parameter name="ID_PDD" class="java.math.BigDecimal"/>
+	<parameter name="ANIO" class="java.math.BigDecimal"/>
+	<parameter name="ID_ENTIDAD" class="java.lang.String"/>
+	<parameter name="ID_PROYECTO" class="java.math.BigDecimal"/>
+	<parameter name="output" class="java.lang.String"/>
+	<queryString language="SQL">
+		<![CDATA[WITH APROPIACION AS (SELECT SUM(DES.RECURSOS) AS RECURSOS, AN.VIGENCIA 
+FROM SPDD_PA_ACT_UBI_DESAGREGAC_HIS DES
+INNER JOIN SPDD_PA_ACT_UBI_DESAG_ANUA_HIS AN ON AN.ID_DESAGREGA = DES.ID_DESAGREGA AND AN.VERSION = DES.VERSION_DESAG_ANUA  
+INNER JOIN SPDD_PA_ACT_UBICACION_HIS UBI ON UBI.ID_PA_UBICACION = AN.ID_PA_UBICACION AND UBI.VERSION = AN.VERSION_UBI 
+INNER JOIN SPDD_PA_ACTIVIDAD_ASOCIADA_HIS PA ON PA.ID_PA_ACTIVIDAD = UBI.ID_PA_ACTIVIDAD AND UBI.VERSION_ACT = PA.VERSION 
+INNER JOIN SPDD_BP_PROY_INV_ACTIVIDAD AC ON AC.ID_ACTIVIDAD = PA.ID_ACTIVIDAD 
+INNER JOIN SPDD_BP_PROY_INV_PRODUCTO P ON P.ID_PRODUCTO = AC.ID_PRODUCTO 
+INNER JOIN SPDD_BP_PROY_INV_META_PLAN M ON M.ID_PROY_META_PLAN = P.ID_PROY_META_PLAN 
+INNER JOIN SPDD_BP_PROY_INV_ESPECIF O ON O.ID_PROY_OBJ_ESPECIF = M.ID_PROY_OBJ_ESPECIF 
+INNER JOIN SPDD_BP_PROYECTO_INVERSION PRO ON PRO.ID_PROY_INVERSION = O.ID_PROY_INVERSION 
+INNER JOIN SPDD_PA_AFS_PLAN_APERTURA APE ON APE.ID_APERTURA = UBI.VERSION 
+INNER JOIN SPDD_PA_AFS_PLANIFICACION PLAN ON PLAN.ID_PLANIFICACION = APE.ID_PLANIFICACION 
+WHERE PRO.CODIGO = (SELECT CODIGO FROM SPDD_BP_PROYECTO_INVERSION WHERE ID_PROY_INVERSION = $P{ID_PROYECTO})
+AND PRO.CODIGO_ENTIDAD = (SELECT CODIGO_ENTIDAD FROM SPDD_BP_PROYECTO_INVERSION WHERE ID_PROY_INVERSION = $P{ID_PROYECTO})
+AND PRO.ID_PLAN_DESARROLLO = (SELECT ID_PLAN_DESARROLLO FROM SPDD_BP_PROYECTO_INVERSION WHERE ID_PROY_INVERSION = $P{ID_PROYECTO})
+AND UBI.VERSION = (SELECT MAX(W.VERSION) FROM SPDD_PA_ACT_UBICACION_HIS W 
+					INNER JOIN SPDD_PA_AFS_PLAN_APERTURA AA ON AA.ID_APERTURA= W.VERSION
+					INNER JOIN SPDD_PA_AFS_PLANIFICACION PP ON PP.ID_PLANIFICACION = AA.ID_PLANIFICACION
+					WHERE PP.VIGENCIA = AN.VIGENCIA AND AA.CODIGO_ENTIDAD = PRO.CODIGO_ENTIDAD)
+AND AN.VIGENCIA < $P{ANIO}
+GROUP BY AN.VIGENCIA),
+EJECUCION AS (SELECT SUM(RECURSOS) AS RECURSOS,VIGENCIA, MES FROM(
+SELECT DISTINCT AC.CONSECUTIVO, VH.VIGENCIA AS VIGENCIA_DES, VH.RECURSOS AS RECURSOS, MAG.YEAR_FINANCIACION AS VIGENCIA , MAG.ID_PA_UBICACION , MAG.VERSION,
+TO_CHAR(TO_DATE(EXTRACT(YEAR FROM PLAN.FECHA_REPORTE)||'-'||EXTRACT(MONTH FROM PLAN.FECHA_REPORTE)||'-'||'02', 'YYYY-MM-DD'), 'MONTH') AS MES 
+FROM SPDD_PA_ACT_UBI_SEG_MAG_HIS MAG
+INNER JOIN SPDD_PA_ACT_UBI_SEG_MAG_VI_HIS VH ON VH.ID_UBI_SEG = MAG.ID_UBI_SEG AND VH.VERSION_SEG_MAG = MAG.VERSION 
+INNER JOIN SPDD_PA_ACT_UBICACION_HIS UBI ON UBI.ID_PA_UBICACION = MAG.ID_PA_UBICACION AND UBI.VERSION = MAG.VERSION_UBI 
+INNER JOIN SPDD_PA_ACTIVIDAD_ASOCIADA_HIS PA ON PA.ID_PA_ACTIVIDAD = UBI.ID_PA_ACTIVIDAD AND UBI.VERSION_ACT = PA.VERSION 
+INNER JOIN SPDD_BP_PROY_INV_ACTIVIDAD AC ON AC.ID_ACTIVIDAD = PA.ID_ACTIVIDAD 
+INNER JOIN SPDD_BP_PROY_INV_PRODUCTO P ON P.ID_PRODUCTO = AC.ID_PRODUCTO 
+INNER JOIN SPDD_BP_PROY_INV_META_PLAN M ON M.ID_PROY_META_PLAN = P.ID_PROY_META_PLAN 
+INNER JOIN SPDD_BP_PROY_INV_ESPECIF O ON O.ID_PROY_OBJ_ESPECIF = M.ID_PROY_OBJ_ESPECIF 
+INNER JOIN SPDD_BP_PROYECTO_INVERSION PRO ON PRO.ID_PROY_INVERSION = O.ID_PROY_INVERSION 
+INNER JOIN SPDD_PA_AFS_PLAN_APERTURA APE ON APE.ID_APERTURA = UBI.VERSION 
+INNER JOIN SPDD_PA_AFS_PLANIFICACION PLAN ON PLAN.ID_PLANIFICACION = APE.ID_PLANIFICACION 
+WHERE PRO.CODIGO = (SELECT CODIGO FROM SPDD_BP_PROYECTO_INVERSION WHERE ID_PROY_INVERSION = $P{ID_PROYECTO})
+AND PRO.CODIGO_ENTIDAD = (SELECT CODIGO_ENTIDAD FROM SPDD_BP_PROYECTO_INVERSION WHERE ID_PROY_INVERSION = $P{ID_PROYECTO})
+AND PRO.ID_PLAN_DESARROLLO = (SELECT ID_PLAN_DESARROLLO FROM SPDD_BP_PROYECTO_INVERSION WHERE ID_PROY_INVERSION = $P{ID_PROYECTO})
+AND MAG.VERSION = (SELECT MAX(W.VERSION) FROM SPDD_PA_ACT_UBI_SEG_MAG_HIS W 
+					INNER JOIN SPDD_PA_AFS_PLAN_VALIDACION AA ON AA.ID_VALIDACION= W.VERSION
+					INNER JOIN SPDD_PA_AFS_PLANIFICACION PP ON PP.ID_PLANIFICACION = AA.ID_PLANIFICACION
+					WHERE PP.VIGENCIA = MAG.YEAR_FINANCIACION  AND AA.CODIGO_ENTIDAD = PRO.CODIGO_ENTIDAD)
+AND MAG.ID_PLANIFICACION = (SELECT MAX(W.ID_PLANIFICACION) FROM SPDD_PA_ACT_UBI_SEG_MAG_HIS W 
+					INNER JOIN SPDD_PA_AFS_PLAN_VALIDACION AA ON AA.ID_VALIDACION= W.VERSION
+					INNER JOIN SPDD_PA_AFS_PLANIFICACION PP ON PP.ID_PLANIFICACION = AA.ID_PLANIFICACION
+					WHERE PP.VIGENCIA = MAG.YEAR_FINANCIACION  AND AA.CODIGO_ENTIDAD = PRO.CODIGO_ENTIDAD
+					AND W.ID_PA_UBICACION = MAG.ID_PA_UBICACION AND VH.VIGENCIA = PP.VIGENCIA)
+AND MAG.YEAR_FINANCIACION < $P{ANIO} AND MAG.YEAR_FINANCIACION = VH.VIGENCIA)
+GROUP BY VIGENCIA, MES)
+SELECT APROPIACION.VIGENCIA AS vigencias_anteriores, EJECUCION.RECURSOS AS EJECUCION_VIGENCIA, APROPIACION.RECURSOS AS APROPIACION_DEFINITIVA,
+EJECUCION.MES
+FROM APROPIACION,EJECUCION
+WHERE APROPIACION.VIGENCIA = EJECUCION.VIGENCIA
+ORDER BY vigencias_anteriores, MES]]>
+	</queryString>
+	<field name="VIGENCIAS_ANTERIORES" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="VIGENCIAS_ANTERIORES"/>
+		<property name="com.jaspersoft.studio.field.label" value="VIGENCIAS_ANTERIORES"/>
+	</field>
+	<field name="EJECUCION_VIGENCIA" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="EJECUCION_VIGENCIA"/>
+		<property name="com.jaspersoft.studio.field.label" value="EJECUCION_VIGENCIA"/>
+	</field>
+	<field name="APROPIACION_DEFINITIVA" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="APROPIACION_DEFINITIVA"/>
+		<property name="com.jaspersoft.studio.field.label" value="APROPIACION_DEFINITIVA"/>
+	</field>
+	<field name="MES" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="MES"/>
+		<property name="com.jaspersoft.studio.field.label" value="MES"/>
+	</field>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<detail>
+		<band height="19" splitType="Stretch">
+			<textField>
+				<reportElement x="30" y="0" width="50" height="19" uuid="9b4c5235-b152-4138-b25e-f863f41a7f32">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box>
+					<topPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{MES}==null? " ":$F{MES}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="-1" y="0" width="31" height="19" uuid="3cb83e83-6d0e-400f-96bb-2edaf83c58f2">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{VIGENCIAS_ANTERIORES}==null? " ":$F{VIGENCIAS_ANTERIORES}]]></textFieldExpression>
+			</textField>
+			<textField pattern="¤ #,##0.00;¤-#,##0.00">
+				<reportElement x="80" y="0" width="110" height="19" uuid="0a09907c-84d6-4950-9717-ed82a3ba0ced">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					<property name="com.jaspersoft.studio.unit.rightIndent" value="px"/>
+					<property name="net.sf.jasperreports.export.xls.pattern" value="$ #,##0.00"/>
+				</reportElement>
+				<box>
+					<topPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<paragraph rightIndent="3"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{APROPIACION_DEFINITIVA}==null?"  ":
+($P{output}.contains("PDF"))?new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($F{APROPIACION_DEFINITIVA}):$F{APROPIACION_DEFINITIVA}]]></textFieldExpression>
+			</textField>
+			<textField pattern="¤ #,##0.00;¤-#,##0.00">
+				<reportElement x="190" y="0" width="109" height="19" uuid="c7c66f6a-85cb-4930-ac64-1f71f4de858b">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					<property name="com.jaspersoft.studio.unit.rightIndent" value="px"/>
+					<property name="net.sf.jasperreports.export.xls.pattern" value="$ #,##0.00"/>
+				</reportElement>
+				<box>
+					<topPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<paragraph rightIndent="3"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{EJECUCION_VIGENCIA}==null?"  ":
+($P{output}.contains("PDF"))?new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($F{EJECUCION_VIGENCIA}):$F{EJECUCION_VIGENCIA}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:include="/header :: headFragment">
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title id="pageTitle">Inconsistencias POAI</title>
+</head>
+<link th:href="@{/css/modal/select2.css}" rel="stylesheet">
+<link rel="stylesheet" type="text/css" th:href="@{/css/pa/programacion.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/ip/arbol-pg.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/modal/modal.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/afs/listas.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/ip/modal.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/ip/programa-gobierno-arbol.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/ip/tabs-pb.css}">
+<script src="js/ext/select2.min.js"></script>
+
+<body>
+	<header th:replace="/home:: header"></header>
+
+	<nav aria-label="breadcrumb">
+		<ul class="breadcrumb" id="migas">
+			<li class="breadcrumb-item"><em class="fa fa-home">&nbsp;&nbsp;|&nbsp;&nbsp;</em>Plan
+				de acción</li>
+			<li class="breadcrumb-item " aria-current="page">POAI</li>
+			<li class="breadcrumb-item active" aria-current="page" id="act">Inconsistencias</li>
+
+		</ul>
+	</nav>
+	<div class="form-container3 mt-3">
+
+		<div class="row mt-3">
+			<div class="col-sm-2 texto-programacion">
+				<label>Plan de desarollo</label>
+			</div>
+			<div class="col-sm-3">
+				<select class="selectPOAI" style="width: 100%;" id="selectPddPoai">
+					<option value="">Seleccione una opción</option>
+					<option th:each="listaPDD: ${listaPDD}" th:value="${listaPDD.idPlanDesarrollo}"
+						th:text="${listaPDD.idPlanDesarrollo}+' - '+${listaPDD.nombrePlan}"></option>
+				</select>
+			</div>
+			<div class="col-sm-1 texto-programacion" style="padding-right: 10px !important">
+				<label>Año</label>
+			</div>
+			<div class="col-sm-1" style="padding-left: 10px !important; text-align: right;">
+				<input type="text" disabled class="disenioInput form-control" id="idVigencia">
+			</div>
+			<div class="col-sm-2 texto-programacion" style="padding-right: 10px !important">
+				<label>Fecha de corte</label>
+			</div>
+			<div class="col-sm-2" style="padding-left: 10px !important">
+				<input type="text" disabled class="disenioInput form-control" id="idFechaCortePOAI">
+			</div>
+		</div>
+
+		<div class="row mt-3">
+			<div class="col-sm-2 texto-programacion mt-2">
+				<label>Entidad</label>
+			</div>
+			<div class="row col-sm-4">
+				<select class="selectPOAI" style="width: 100%;" id="idCodigoEntidad">
+					<option value="">Seleccione una opción</option>
+				</select>
+			</div>
+			<div class="col-sm-2 texto-programacion mt-2">
+				<label>Nombre proyecto</label>
+			</div>
+			<div class="row col-sm-4">
+				<select class="selectPOAI" style="width: 100%;" id="selectProyectoPoai">
+					<option value="">Seleccione una opción</option>
+				</select>
+			</div>
+		</div>
+		<div class="row mt-3">
+			<div class="col-sm-6 mt-2 texto-programacion">
+				<label>Inconsistencias</label>
+			</div>
+			<div class="col-sm-6">
+				<button class="boton-agregar mr-5" style="width: auto;" onclick="consultarInconsistencias()">
+					Consultar inconsistencias</button>
+				<button class="boton-agregar" onclick="limpiarInconsistencias()">Limpiar</button>
+				<input id="proyConcatenados" name="proyConcatenados" type="hidden">
+			</div>
+
+		</div>
+		<div class="table-responsive mt-3">
+			<table class="table-striped dtabla-hover-aux-tablas-dtabla" id="idTablaInconsistenciasPoai"
+				style="width: 175%">
+				<thead>
+					<tr>
+						<th class="color-head text-nowrap" style="width: 5%">Consecutivo<br></th>
+						<th class="color-head text-nowrap" style="width: 50%">Descripción<br></th>
+						<th class="color-head text-nowrap" style="width: 5%">Acción<br></th>
+					</tr>
+				</thead>
+				<tbody>
+				</tbody>
+			</table>
+		</div>
+	</div>
+	<input id="concatenados" name="concatenados" type="hidden">
+</body><br><br>
+
+<footer th:replace="/home:: footer"></footer>
+<div th:include="afs/autenticacion/modal-cambiar-contrasena.html"></div>
+
+<script th:inline="javascript">
+	$(document).ready(function () {
+		$('.selectPOAI').select2({
+			language: {
+				noResults: function () {
+
+					return "No hay resultado";
+				},
+				searching: function () {
+
+					return "Buscando..";
+				}
+			}
+		});
+		/*<![CDATA[*/
+		let pdd = /*[[${listaPDD}]]*/;
+		let anioVigente = /*[[${anioVigente}]]*/;
+		let entidadesInconsistencia = /*[[${entidadesInconsistencia}]]*/;
+		limpiarInconsistencias();
+		let entidadesConcatenadas = "";
+		let opcionTodos = "todos";
+		//    	$('#idCodigoEntidad').append('<option value ="' + entidadesConcatenadas + '">Todos</option>');	    	
+
+		/*]]>*/
+
+		$("#selectPddPoai").on('change', function () {
+
+			let idPdd = $(this).val();
+			let codigoEntidad = $("#idCodigoEntidad").val();
+			$("#idVigencia").val(anioVigente.vigencia);
+			let vigencia = $('#idVigencia').val();
+			let fechaCorte = $('#idFechaCortePOAI').val();
+			console.log("vigencia", anioVigente.vigencia);
+
+			$("#idFechaCortePOAI").val(anioVigente.fechaReporte);
+
+			entidadesInconsistencia.forEach(element => {
+				entidadesConcatenadas += element.codigoEntidad + ";";
+				console.log(element);
+				$('#idCodigoEntidad').append('<option value ="' + element.codigoEntidad + '">' + element.codigoEntidad + '-' + element.nombreEntidad + '</option>');
+			});
+			if (idPdd != "" || codigoEntidad != "" || vigencia != "") {
+				ajaxCargarProyectos();
+			}
+		});
+
+		$("#idCodigoEntidad").on('change', function () {
+			let codigoEntidad = $(this).val();
+			let idPdd = $("#select_plan_desarrollo").val();
+			let vigencia = $('#idVigencia').val();
+			if (idPdd != "" || codigoEntidad != "" || vigencia != "") {
+				ajaxCargarProyectos();
+			}
+		});
+
+
+
+	});
+	function ajaxCargarProyectos() {
+		let idPdd = $('#selectPddPoai').val();
+		let codigoEntidad = $('#idCodigoEntidad').val();
+		let vigencia = $('#idVigencia').val();
+		$('#selectProyectoPoai').empty();
+		$('#selectProyectoPoai').append('<option>Seleccione una opción</option>');
+		var data = $(this).serialize();
+
+		let promesaProyecto = $.ajax({
+			type: "POST",
+			url: "/Segplan/obtenerProyectosInconsistenciasPoai",
+			data: { codigoEntidad: codigoEntidad, idPlanDesarrollo: idPdd, vigencia: vigencia },
+			beforeSend: function () {
+				Swal.fire({
+					title: 'Cargando...',
+					position: 'top',
+					allowOutsideClick: () => !Swal.isLoading(),
+					onBeforeOpen: () => {
+						Swal.showLoading();
+					}
+				});
+			},
+			success: function (response) {
+
+			}
+		});
+		$.when(promesaProyecto).done(function (datos) {
+			Swal.close();
+			lista = datos.lstObjectsDTO;
+			let proyectosConcatenados = "";
+
+
+			for (var i = 0; i < lista.length; i++) {
+				GenerarInconsistencias(lista[i].idProyInversion, codigoEntidad, idPdd, 2020);
+
+				proyectosConcatenados += lista[i].idProyInversion + ",";
+				console.log(proyectosConcatenados);
+				$('#concatenados').val(proyectosConcatenados);
+
+				$('#selectProyectoPoai').append('<option value ="' + lista[i].idProyInversion + '">' + lista[i].codigoProyecto + '-' + lista[i].nombreProyecto + '</option>');
+			}
+
+			$('#proyConcatenados').val(proyectosConcatenados);
+			console.log("proyectos concatenados", proyectosConcatenados);
+			$('#selectProyectoPoai').append('<option value ="' + proyectosConcatenados + '">Todos</option>');
+
+		})
+	}
+
+	function consultarInconsistencias() {
+
+
+		let codigoEntidad = $("#idCodigoEntidad").val();
+		let proyectos = $("#selectProyectoPoai").val()
+		let vigencia = $('#idVigencia').val();
+		let idPdd = $('#selectPddPoai').val();
+		let proyConca = $('#proyConcatenados').val();
+		console.log("codigoEntidad", codigoEntidad);
+		console.log("proyectos", proyectos);
+		console.log("vigencia", vigencia);
+		console.log("idPdd", idPdd);
+
+
+		var combo = document.getElementById("selectProyectoPoai");
+		var selected = combo.options[combo.selectedIndex].text;
+
+		console.log("Select", selected);
+
+// 		if (selected != "Todos") {
+
+			cargarInconsistencias(proyectos, vigencia);
+// 		} 
+// 		else {
+
+// 			cargarInconsistenciasTodos(proyConca, vigencia);
+// 		}
+
+	}
+
+
+
+	function inicializarDatatableInconsistencias() {
+		$('#idTablaInconsistenciasPoai thead th').each(function () {
+			var title_1 = $(this).text();
+			if (title_1 != "Acción") {
+				$(this).html('<div class="form-group" id="centrado2">' + '<label for="th" class="blanco">' + title_1 + '</label>' + '<div class="centrado">' + '<input class="form-control filter" id="nombre1" type="text"   placeholder="&#xf0b0; Filtrar ' + title_1 + '" />' + '</div>' + '</div>');
+			}
+		});
+		var tablaActividad = $('#idTablaInconsistenciasPoai').DataTable({
+
+			"orderCellsTop": true,
+			"order": [0, 'desc'],
+			"processing": true,
+			"ordering": true,
+			"columnDefs": [
+				{ "orderable": false, "targets": 2 }
+			],
+			"destroy": true,
+			"language": {
+				"info": '<div class="formato">_END_ de _TOTAL_ registros</div>',
+				"infoEmpty": '<div class="formato">0 de 0.</div>',
+				"infoFiltered": "(filtrados de un total de _MAX_ registros)",
+				"zeroRecords": "No se han encontrado coincidencias.",
+				"responsive": true,
+				"paginate": {
+					"first": '<img src="css/img/icono-flecha-doble-izquierda.png" class="flecha-paginador">',
+					"last": '<img src="css/img/icono-flecha-doble-derecha.png" class="flecha-paginador">',
+					"next": '<img src="css/img/icono-flecha-derecha.png" class="flecha-paginador">',
+					"previous": '<img src="css/img/icono-flecha-izquierda.png" class="flecha-paginador">'
+				},
+				"lengthMenu": "_MENU_",
+			},
+
+			"lengthMenu": [[5, 10, 25, 50, -1],
+			[5, 10, 25, 50]],
+			"pageLength": 5,
+			"pagingType": "full_numbers",
+			"dom": "<'row'<'col-sm-5 col-md-7'>>" +
+				"<'row'<'col-sm-8 col-md-7'tr>>" +
+				"<'row'<'col-sm-7 col-md-5'><'col-sm-2 col-md-2'l><'col-sm-1 col-md-2'i><'col-sm-1 col-md-3'p>>",
+
+		});
+		$('div.dataTables_length select').addClass("formato-2");
+		tablaActividad.columns().every(function () {
+			var that = this;
+
+			$('input', this.header()).on('keyup change clear', function () {
+				if (that.search() !== this.value) {
+					that
+						.search(this.value)
+						.draw();
+				}
+			});
+		});
+
+		$('.filter').on('click', function (e) {
+			e.stopPropagation();
+		});
+	}
+
+
+    function GenerarInconsistencias(proyectos,entidad,idPdd,vigencia){
+    	var data = $(this).serialize();
+       if(proyectos!=null){
+    	let promesaProyecto = $.ajax({
+			type: "POST",
+			url: "/Segplan/generarInconsistencias",
+
+
+			data: {idProyInversion: proyectos, codigoEntidad: entidad, idPlanDesarrollo: idPdd, vigencia: vigencia},
+
+			beforeSend: function () {
+				Swal.fire({
+					title: 'Cargando...',
+					position: 'top',
+					allowOutsideClick: () => !Swal.isLoading(),
+					onBeforeOpen: () => {
+						Swal.showLoading();
+					}
+				});
+			},
+			success: function (response) {
+      
+      },
+      
+		});
+
+				},
+
+			});
+
+			$.when(promesaProyecto).done(function (datos) {
+				Swal.close();
+				console.log("inconsistencias", datos);
+
+			})
+		}
+	}
+	function cargarInconsistencias(proyectos, vigencia) {
+		$('#idTablaInconsistenciasPoai').DataTable().clear().destroy();
+
+		if (proyectos != "") {
+			var data = $(this).serialize();
+			console.log("Prueba vigencia ", vigencia);
+			let promesaProyecto = $.ajax({
+				type: "POST",
+				url: "/Segplan/obtenerFiltradosInconsistenciasPoai",
+				data: { idProyInversion: proyectos, vigencia: vigencia },
+				beforeSend: function () {
+					Swal.fire({
+						title: 'Cargando...',
+						position: 'top',
+						allowOutsideClick: () => !Swal.isLoading(),
+						onBeforeOpen: () => {
+							Swal.showLoading();
+						}
+					});
+				},
+				success: function (response) {
+
+				},
+
+			});
+			$.when(promesaProyecto).done(function (datos) {
+				Swal.close();
+
+				lista = datos.lstObjectsDTO;
+				const repetidos = new Set();
+				//                 console.log("Prueba Datos ",lista);
+				//                 console.log("proyectos",proyectos);
+				lista.forEach(inconsistencia => {
+					//console.log("inconsistencia.idPOAIProyecto",inconsistencia.idPOAIProyecto);
+					if (inconsistencia.idProyInversion == proyectos && !repetidos.has(inconsistencia.consecutivo)) {
+						repetidos.add(inconsistencia.consecutivo);
+						let escapeDescripcion = escape(inconsistencia.descripcion);
+						let nombreEscapeProyecto = escape(inconsistencia.nombreProyecto);
+						contenido = `<tr>
+						<td style="width: 5%" class="derechaPresupuesto"> ${inconsistencia.consecutivo}  </td>
+						<td  style="width: 50%"> ${inconsistencia.descripcion}</td>
+						<td  style="width: 5%"><div class="m-0 p-0 contenedor-botones-acciones">
+							
+							<img src="css/img/pdf-over.png" class="editar  m-0 p-0 contenedor-botones-acciones__img" alt="Icono pdf" onclick=generarReporte(${inconsistencia.idProyInversion},${inconsistencia.codigoProyInversion},"${nombreEscapeProyecto}",${inconsistencia.vigencia},${inconsistencia.idPlan},"${escape(inconsistencia.nombrePlan)}","${inconsistencia.codigoEntidad}","${escapeDescripcion}")>
+						</button></td>
+						</tr>
+					`;
+						$('#idTablaInconsistenciasPoai').append(contenido);
+					}
+				});
+
+
+				inicializarDatatableInconsistencias();
+
+			})
+
+		}
+	}
+	function cargarInconsistenciasTodos(proyectos, vigencia) {
+		$('#idTablaInconsistenciasPoai').DataTable().clear().destroy();
+
+		if (proyectos != "") {
+			var data = $(this).serialize();
+			console.log("Prueba vigencia ", vigencia);
+			let promesaProyecto = $.ajax({
+				type: "POST",
+				url: "/Segplan/consultarInconsistenciasPoai",
+				data: { idProyInversionConcatenados: proyectos, vigencia: vigencia },
+				beforeSend: function () {
+					Swal.fire({
+						title: 'Cargando...',
+						position: 'top',
+						allowOutsideClick: () => !Swal.isLoading(),
+						onBeforeOpen: () => {
+							Swal.showLoading();
+						}
+					});
+
+				},
+
+			}); 
+    		
+		$.when(promesaProyecto).done(function (datos) {
+			Swal.close();
+
+			lista = datos.lstObjectsDTO;
+
+			lista.forEach(inconsistencia => {
+				//console.log("inconsistencia.idPOAIProyecto",inconsistencia.idPOAIProyecto);
+
+				let escapeDescripcion = escape(inconsistencia.descripcion);
+				let nombreEscapeProyecto = escape(inconsistencia.nombreProyecto);
+				contenido = `<tr>
+						<td style="width: 5%" class="derechaPresupuesto"> ${inconsistencia.consecutivo}  </td>
+						<td  style="width: 50%"> ${inconsistencia.descripcion}</td>
+						<td  style="width: 5%"><div class="m-0 p-0 contenedor-botones-acciones">
+							
+							<img src="css/img/pdf-over.png" class="editar  m-0 p-0 contenedor-botones-acciones__img" alt="Icono pdf" onclick=generarReporte(${inconsistencia.idProyInversion},${inconsistencia.codigoProyInversion},"${nombreEscapeProyecto}",${inconsistencia.vigencia},${inconsistencia.idPlan},"${escape(inconsistencia.nombrePlan)}","${inconsistencia.codigoEntidad}","${escapeDescripcion}")>
+						</button></td>
+						</tr>
+					`;
+				$('#idTablaInconsistenciasPoai').append(contenido);
+
+			});
+
+
+			inicializarDatatableInconsistencias();
+
+		})
+
+	}
+    }
+	function generarReporte(idProyInversion,
+		codigoProyInversion, nombreProyecto,
+		vigencia,
+		idPlan, nombrePlan
+		, codigoEntidad
+		, descripcion) {
+		let descripcion2 = unescape(descripcion);
+		console.log("codigoEntidad", codigoEntidad);
+		console.log("sads");
+		let promesa = $.ajax({
+			type: "POST",
+			url: "/Segplan/generacion-reportes-general",
+			data: {
+				idProyInversion: idProyInversion, codigoProyectoInversion: codigoProyInversion, nombreProyectoInversion: unescape(nombreProyecto),
+				momento: 5, vigencia: vigencia, descripcion: descripcion2, idPlanDesarrollo: idPlan, nombrePlanDesarrollo: unescape(nombrePlan),
+				codigoEntidad: codigoEntidad, nombreEntidadLocalidad: "", idPlanAperturaAnterior: 0
+			},
+			beforeSend: function () {
+				Swal.fire({
+					title: 'Cargando...',
+					position: 'top',
+					allowOutsideClick: () => !Swal.isLoading(),
+					onBeforeOpen: () => {
+						Swal.showLoading();
+					}
+				});
+			},
+			success: function (response) {
+			}
+		});
+		$.when(promesa).done(function (datos) {
+			Swal.close();
+
+			if (datos.reporteEnBytes == null && datos.reporteEnBytes == undefined) {
+				Swal.fire({
+					title: '¡Información!',
+					text: datos.mensajeRespuesta,
+					confirmButtonText: 'Aceptar',
+					allowOutsideClick: () => false
+				});
+			} else {
+				console.log(datos.mensajeRespuesta)
+				console.log(datos.reporteEnBytes)
+				var arrrayBuffer = base64ToArrayBuffer(datos.reporteEnBytes); //data is the base64 encoded string
+				function base64ToArrayBuffer(base64) {
+					var binaryString = window.atob(base64);
+					var binaryLen = binaryString.length;
+					var bytes = new Uint8Array(binaryLen);
+					for (var i = 0; i < binaryLen; i++) {
+						var ascii = binaryString.charCodeAt(i);
+						bytes[i] = ascii;
+					}
+					return bytes;
+				}
+				var blob = new Blob([arrrayBuffer], { type: "application/pdf" });
+				var link = document.createElement('a');
+				link.href = window.URL.createObjectURL(blob);
+				link.download = datos.nombrePlantilla;
+				link.click();
+			}
+		});
+
+	}
+	function limpiarInconsistencias() {
+		$('#idTablaInconsistenciasPoai').DataTable().clear().destroy();
+		inicializarDatatableInconsistencias();
+	}
+</script>
+
+</html>

@@ -1,0 +1,604 @@
+<meta charset="UTF-8">
+<div class="form-group">
+    <br>
+    <div class="texto-programacion">
+        <label>Anualización </label>
+    </div>
+    <br>
+    <div class="table-responsive" style="overflow: hidden" id="">
+        <table class="table-striped dtabla-hover-aux-tablas-dtabla" id="idTablaAnualizacionUbicaciones" style="width:174%">
+            <thead>
+                <tr>
+                    <th></th>
+                    <th class="color-head text-left">Vigencia<br></th>
+                    <th class="color-head text-nowrap">Magnitud<br></th>
+                    <th class="color-head text-nowrap">Recursos<br></th>
+                </tr>
+            </thead>
+            <tbody id="idTablaAnualizacionUbicacionesBody">
+            </tbody>
+            <tfoot>
+                <tr id="trDinamicoAnualizacionUbicacion">
+                    <td></td>
+                    <td class="total-anualizacion-ubicacion text-nowrap">Total</td>
+                    <td class="total-anualizacion-ubicacion text-nowrap" id="totalMagnitud">0</td>
+                    <td class="total-anualizacion-ubicacion text-nowrap" id="totalRecursos">0</td>
+                </tr>
+                <tr>
+                    <td></td>
+                    <td class="total-anualizacion-ubicacion" style="word-break: break-word;text-align: inherit;">Total magnitud distribuida en las ubicaciones de inversión:</td>
+                    <td class="total-anualizacion-ubicacion" id="idTotalMagnitudDistribuida"></td>
+                    <td class="total-anualizacion-ubicacion"></td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+    <br>
+    <br>
+    <div class="texto-programacion">
+        <label>Desagregación</label>
+    </div>
+    <div align="right">
+        <button type="button" id="idBotonAgregarDesagregacion" class="boton-agregar mb-2" data-toggle="modal"
+            onclick="agregarDesagregacion()" disabled>
+            <img src="css/img/icono-agregar.png" class="agregar" alt="Icono agregar" style="width: 25px;"> Agregar
+        </button>
+
+        <button type="button" id="idBotonEditarDesagregacion" class="boton-editar-eliminar-anualizacion-ubicacion"
+            onclick="editarDesagregacion()" data-toggle="modal" disabled>
+            <img src="css/img/icono-1-azul.png" class="editar-eliminar" style="width: 25px;"></button>
+
+        <button type="button" id="idBotonEliminarDesagregacion" class="boton-editar-eliminar-anualizacion-ubicacion"
+            onclick="eliminarDesagregacionUbicacion();" disabled>
+            <img src="css/img/icono-eliminar.png" class="editar-eliminar" style="width: 25px;"></button>
+    </div>
+
+    <div class="table-responsive" style="overflow: hidden" id="">
+        <table class="table-striped" id="idTablaDesagregacionUbicaciones" style="width:174%">
+            <thead>
+                <tr>
+                    <th class="color-head" >Vigencia<br></th>
+                    <th class="color-head">Magnitud<br></th>
+                    <th class="color-head">Recursos<br></th>
+                </tr>
+            </thead>
+            <tbody id="idTablaDesagregacionUbicacionesBody">
+            </tbody>
+            <tfoot>
+                <tr id="footTableComponentes">
+                    <td class="total-anualizacion-ubicacion">Total</td>
+                    <td class="total-anualizacion-ubicacion" id="totalMagnitudDesagregacion">0,00</td>
+                    <td class="total-anualizacion-ubicacion"></td>
+                </tr>
+                <tr id="footTableComponentes">
+                    <td class="total-anualizacion-ubicacion" style="word-break: break-word;text-align: inherit;">Total Recursos distribuido por Ubicaciones del Proy, Vigencia actual:</td>
+                    <td class="total-anualizacion-ubicacion"></td>
+                    <td class="total-anualizacion-ubicacion" id="totalRecursosDistribuidoPorProyecto">$0,00</td>
+                </tr>
+
+                <tr id="footTableComponentes">
+                    <td class="total-anualizacion-ubicacion" style="word-break: break-word;text-align: inherit;">Total Recursos distribuido por Ubicaciones del Proy, Reservas: </td>
+                    <td class="total-anualizacion-ubicacion"></td>
+                    <td class="total-anualizacion-ubicacion">$0,00</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+    <input type="hidden" id="idTipoProgramacionActividad" name="idTipoProgramacionActividad">
+</div>
+<div th:include="pa/programacion/programacion-ubicacion/modales/modal-editar-desagregacion-ubicacion.html"></div>
+<div th:include="pa/programacion/programacion-ubicacion/modales/modal-agregar-desagregacion-ubicacion.html"></div>
+<script>
+
+    let idTipoAnuPoblacionGlobal;
+    let idDesagregaGlobal;
+
+    $(document).ready(function () {
+        construirTablaAnualizacion();
+        construirTablaDesagregacion();
+    });
+
+    function cargarTablaAnualizacion(idPaUbicacion, idLsTipoProgr) {
+        let vigenciaOrigen = $('#select_anio_programacion').val();
+        $.ajax({
+            type: "POST",
+            url: "/Segplan/obtener-todos-pa-act-ubi-desagrega-anua-por-id-pa-ubicacion-y-vig-origen",
+            data: { idPaUbicacion: idPaUbicacion, vigOrigen: vigenciaOrigen, tipoPlanAccion: 'PA_AFS_PLANIFICACION_PROGRAMACION', idPlanAperturaAnterior: idPlanAperturaAnterior },
+            beforeSend: function () {
+                Swal.fire({
+                    title: 'Cargando...',
+                    allowOutsideClick: () => !Swal.isLoading(),
+                    onBeforeOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+            },
+            success: function (response) {
+                Swal.close();
+                let contenido = "";
+                let aux;
+                let sumatoriaMagnitud=new Big("0");
+                let sumatoriaRecursos=new Big("0");
+                for (let index = 0; index < GLOBAL_ANIOS_VIGENCIA_PDD.length; index++) {
+                    aux = false;
+                    response.lstObjectsDTO.forEach(element => {
+                        if (element.vigencia == GLOBAL_ANIOS_VIGENCIA_PDD[index]) {
+                            aux = true;
+                            let recursos = "";
+                            let magnitud = "";
+                            if(element.recursos == null){
+                                recursos = ""
+                            }else{
+                                recursos = formatBigDecimalBigJs(element.recursos.toString())
+                            }
+                            if(element.magnitud == null){
+                                magnitud = ""
+                            }else{
+                                magnitud = formatBigDecimalBigJsV3(element.magnitud.toString()).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+                            }
+                            contenido += '<tr>';
+                            contenido += '<td>' + element.idDesagrega + '</td>';
+                            contenido += '<td class="derechaPresupuesto">' + element.vigencia + '</td>';
+                            contenido += '<td class="derechaPresupuesto">' + magnitud + '</td>';
+                            contenido += '<td class="derechaPresupuesto">' + recursos  + '</td>';
+                            contenido += '</tr>';
+                            if(element.magnitud != null){
+                                sumatoriaMagnitud =sumatoriaMagnitud.add(new Big(element.magnitud));
+                            }
+                            if(element.recursos != null){
+                                sumatoriaRecursos =sumatoriaRecursos.add(new Big(element.recursos));
+                            }
+                        }
+                    });
+                    if (!aux) {
+                        contenido += '<tr>';
+                        contenido += '<td></td>';
+                        contenido += '<td class="derechaPresupuesto">' + GLOBAL_ANIOS_VIGENCIA_PDD[index] + '</td>';
+                        contenido += '<td class="derechaPresupuesto"></td>';
+                        contenido += '<td class="derechaPresupuesto"></td>';
+                        contenido += '</tr>';
+                    }
+                }
+                $('#idTablaAnualizacionUbicaciones').DataTable().clear().destroy();
+                $('#idTablaAnualizacionUbicacionesBody').append(contenido);
+                construirTablaAnualizacion();
+                GLOBAL_ANUALIZACION_ACTIVIDAD = idLsTipoProgr;
+                obtenerTotalMagnitudDistribuida();
+                if(tipoAnualizacionActividad != idLsTipoProgr){ //Si tipologia suma es diferente a la anualización de la actividad
+                    document.getElementById("totalMagnitud").innerHTML = "";
+                    document.getElementById("totalRecursos").innerHTML = formatBigDecimalBigJs(sumatoriaRecursos.toFixed(2));
+                    document.getElementById('idTotalMagnitudAgregarDesagregacionUbicacion').style.display='none';
+                    document.getElementById('idTotalMagnitudEditarDesagregacionUbicacion').style.display='none';
+                }else{
+                    document.getElementById("totalMagnitud").innerHTML = formatBigDecimalBigJsV3(sumatoriaMagnitud.toFixed(2)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+                    document.getElementById("totalRecursos").innerHTML = formatBigDecimalBigJs(sumatoriaRecursos.toFixed(2));
+                    document.getElementById('idTotalMagnitudAgregarDesagregacionUbicacion').style.display='block';
+                    document.getElementById('idTotalMagnitudEditarDesagregacionUbicacion').style.display='block';
+                }
+                if(esProducto){
+                    $('#recursosAgregarDesagregacion').attr('readonly',true);
+                    $('#recursosEditarDesagregacion').attr('readonly',true);
+                } else{
+                    $('#recursosAgregarDesagregacion').attr('readonly',false);
+                    $('#recursosEditarDesagregacion').attr('readonly',false);
+                }
+                if(esRecurso){
+                    $('#magnitudAgregarDesagregacion').attr('readonly',true);
+                    $('#magnitudEditarDesagregacion').attr('readonly',true);
+                } else{
+                    $('#magnitudAgregarDesagregacion').attr('readonly',false);
+                    $('#magnitudEditarDesagregacion').attr('readonly',false);
+                }
+            }
+        });
+    }
+
+    function obtenerTotalMagnitudDistribuida(){
+        let promise = $.ajax({
+            type: "GET",
+            url: "/Segplan/obtener-total-magnitud-distribuida-ubicaciones-inversion-por-actividad/".concat(GLOBAL_id_pa_actividad_seleccionada)+"/"+idPlanAperturaAnterior,
+            beforeSend: function () {
+                Swal.fire({
+                    title: 'Cargando...',
+                    position: 'top',
+                    allowOutsideClick: () => !Swal.isLoading(),
+                    onBeforeOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+            },
+            success: function (response) {
+            }
+        });
+        $.when(promise).done(function (response) {
+            Swal.close();
+            if(tipoAnualizacionActividad == GLOBAL_ANUALIZACION_ACTIVIDAD){
+                if(response.auxtotalMagnitud){
+                    document.getElementById("idTotalMagnitudDistribuida").innerHTML = formatBigDecimalBigJsV3(response.totalMagnitudDistribuida.toString()).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+                    document.getElementById("idTotalMagnitudDistribuida").style.color = 'white';
+                } else{
+                    document.getElementById("idTotalMagnitudDistribuida").innerHTML = formatBigDecimalBigJsV3(response.totalMagnitudDistribuida.toString()).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+                    document.getElementById("idTotalMagnitudDistribuida").style.color = 'red';
+                }
+            }else{
+                document.getElementById("idTotalMagnitudDistribuida").innerHTML = "";
+            }
+
+        });
+    }
+
+    function construirTablaAnualizacion() {
+        $('#idTablaAnualizacionUbicaciones thead th').each(function () {
+            var title_1 = $(this).text();
+            $(this).html('<div class="form-group" id="centrado2">' + '<label for="th" class="blanco">' + title_1 + '</label>' + '<div class="centrado">' + '<input class="form-control filter" id="nombre1" type="text"   placeholder="&#xf0b0; Filtrar ' + title_1 + '" />' + '</div>' + '</div>');
+        });
+        let tablaEntidades = $("#idTablaAnualizacionUbicaciones").DataTable({
+            "orderCellsTop": true,
+            "order": [1, 'asc'],
+            "columnDefs": [
+                { "orderable": false, "targets": 0 },
+                {
+                    "targets": [0],
+                    "visible": false,
+                    "searchable": false
+                },
+                { "width": "20%", "targets": [1] },
+                { "width": "40%", "targets": [2,3] }
+            ],
+            "processing": true,
+            "ordering": true,
+            "destroy": true,
+            "language": {
+                "info": '<div class="formato">_END_ de _TOTAL_ registros</div>',
+                "infoEmpty": '<div class="formato">0 de 0.</div>',
+                "infoFiltered": "(filtrados de un total de _MAX_ registros)",
+                "zeroRecords": "No se han encontrado coincidencias.",
+                "responsive": true,
+                "paginate": {
+                    "first": '<img src="css/img/icono-flecha-doble-izquierda.png" class="flecha-paginador">',
+                    "last": '<img src="css/img/icono-flecha-doble-derecha.png" class="flecha-paginador">',
+                    "next": '<img src="css/img/icono-flecha-derecha.png" class="flecha-paginador">',
+                    "previous": '<img src="css/img/icono-flecha-izquierda.png" class="flecha-paginador">'
+                },
+                "lengthMenu": "_MENU_",
+            },
+            "lengthMenu": [[5, 10, 25, 50, -1],
+            [ 5, 10, 25, 50, "Todos" ] ],
+            "pageLength": 5,
+            "pagingType": "full_numbers",
+            "dom": "<'row'<'col-sm-5 col-md-7'>>" +
+                "<'row'<'col-sm-8 col-md-7'tr>>" +
+                "<'row'<'col-sm-7 col-md-1'><'col-sm-2 col-md-2'l><'col-sm-1 col-md-3'i><'col-sm-1 col-md-4'p>>",
+        });
+        $('div.dataTables_length select').addClass("formato-2");
+        verTablaDesagregacion("#idTablaAnualizacionUbicaciones tbody", tablaEntidades);
+        tablaEntidades.columns().every(function () {
+            var that = this;
+            $('input', this.header()).on('keyup change clear', function () {
+                if (that.search() !== this.value) {
+                    that
+                        .search(this.value)
+                        .draw();
+                }
+            });
+        });
+        $('.filter').on('click', function (e) {
+            e.stopPropagation();
+        });
+    }
+
+    function verTablaDesagregacion(tbody, table) {
+        $(tbody).off("click").on("click", 'tr', function () {
+            var data = table.row(this).data();
+            document.getElementById("totalMagnitudDesagregacion").innerHTML = "";
+            document.getElementById("totalRecursosDistribuidoPorProyecto").innerHTML = "";
+            let idPlanLocal = $('#select_plan-desarrollo_programacion_ubicacion').val().split(";");
+            document.getElementById("idPlanLocalDesagregacionUbicacionEdit").value = idPlanLocal[0];
+            document.getElementById("idPlanLocalDesagregacionUbicacion").value = idPlanLocal[0];
+            if (data[0] != "") {
+                document.getElementById("editarDesagregacionUbicacionIdDesagrega").value = data[0];
+                document.getElementById("vigenciaEditarDesagregacion").value = data[1];
+                document.getElementById("magnitudEditarDesagregacion").value = data[2];
+                document.getElementById("recursosEditarDesagregacion").value = data[3];
+                document.getElementById("idTotalMagnitudEditarDesagregacionUbicacion").value = data[2];
+                document.getElementById("idTotalRecursoEditarDesagregacionUbicacion").value = data[3];
+                $("#idBotonAgregarDesagregacion").prop("disabled", true);
+                $("#idBotonEditarDesagregacion").prop("disabled", false);
+                $("#idBotonEliminarDesagregacion").prop("disabled", false);
+                cargarTablaDesagregacion(data[0]);
+                idDesagregaGlobal = data[0];
+            } else {
+                document.getElementById("vigenciaAgregarDesagregacion").value = data[1];
+                document.getElementById("agregarDesagregacionUbicacionVigencia").value = data[1];
+                document.getElementById("agregarDesagregacionUbicacionVigOrigen").value = $('#select_anio_programacion').val();
+                document.getElementById("agregarDesagregacionUbicacionIdPaUbicacion").value = GLOBAL_id_pa_ubicacion_seleccionada;
+                $("#idBotonAgregarDesagregacion").prop("disabled", false);
+                $("#idBotonEditarDesagregacion").prop("disabled", true);
+                $("#idBotonEliminarDesagregacion").prop("disabled", true);
+                idDesagregaGlobal = -1;
+                $('#idTablaDesagregacionUbicaciones').DataTable().clear().destroy();
+                construirTablaDesagregacion();
+            }
+            if (data[1] <= GLOBAL_ANIO_VIGENTE && $('#idTipoProgramacionActividad').val() == TIPO_PROGRAMACION_VIGENCIA_POSTERIOR) {
+                $("#idBotonAgregarDesagregacion").prop("disabled", true);
+            }
+            $(tbody).children().removeClass('seleccionada-fila-aux-taba-dtabla');
+            $(this).addClass('seleccionada-fila-aux-taba-dtabla');
+        });
+    }
+
+    function agregarDesagregacion() {
+        if((esAdmin || tienePermisosModificarDatos) && tieneGestionCrudHabilitada){
+            document.getElementById("idTotalRecursoAgregarDesagregacionUbicacion").value = "";
+            document.getElementById("idTotalMagnitudAgregarDesagregacionUbicacion").value = "";
+            document.getElementById("magnitudAgregarDesagregacion").value = "";
+            document.getElementById("recursosAgregarDesagregacion").value = "";
+            $('#modalAgregarDesagregacionUbicacion').modal('show');
+        }else if(!esAdmin && !tienePermisosModificarDatos){
+            let mensaje = "";
+            if (clasificiacionALEntidad == clasificiacionAL ){
+                mensaje = "No tiene permisos para modificar datos de la alcaldía seleccionada";
+            }else{
+                mensaje = "No tiene permisos para modificar datos de la entidad seleccionada";
+            }
+            Swal.fire({
+                title: "¡Información!",
+                text: mensaje,
+                confirmButtonText: 'Aceptar',
+                allowOutsideClick: () => false
+            })
+        }else{
+            let mensaje = "La entidad ya se encuentra cerrada para gestionar información";
+            Swal.fire({
+                title: "¡Información!",
+                text: mensaje,
+                confirmButtonText: 'Aceptar',
+                allowOutsideClick: () => false
+            })
+        }
+    }
+
+    function editarDesagregacion() {
+        if((esAdmin || tienePermisosModificarDatos) && tieneGestionCrudHabilitada){
+            document.getElementById("idTotalRecursoAgregarDesagregacionUbicacion").value = "";
+            $('#modalEditarDesagregacionUbicacion').modal('show');
+        }else if(!esAdmin && !tienePermisosModificarDatos){
+            let mensaje = "";
+            if (clasificiacionALEntidad == clasificiacionAL ){
+                mensaje = "No tiene permisos para modificar datos de la alcaldía seleccionada";
+            }else{
+                mensaje = "No tiene permisos para modificar datos de la entidad seleccionada";
+            }
+            Swal.fire({
+                title: "¡Información!",
+                text: mensaje,
+                confirmButtonText: 'Aceptar',
+                allowOutsideClick: () => false
+            })
+        }else{
+            let mensaje = "La entidad ya se encuentra cerrada para gestionar información";
+            Swal.fire({
+                title: "¡Información!",
+                text: mensaje,
+                confirmButtonText: 'Aceptar',
+                allowOutsideClick: () => false
+            })
+        }
+    }
+
+    function eliminarDesagregacionUbicacion() {
+        if((esAdmin || tienePermisosModificarDatos) && tieneGestionCrudHabilitada){Swal.fire({
+            title: '¡Advertencia!',
+            text: "¿Está seguro que desea eliminar este registro?",
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Aceptar',
+            cancelButtonText: 'Cancelar'
+        }).then((result) => {
+            if (result.value) {
+                $.ajax({
+                    type: "GET",
+                    url: "/Segplan/eliminar-desagregacion-por-ubicacion/" + idDesagregaGlobal + "/"+$('#idProyCopiarAsociacion').val() +"/" + 'PA_AFS_PLANIFICACION_PROGRAMACION'+"/"+$('#select_plan-desarrollo_programacion_ubicacion').val()+"/0",
+                        beforeSend: function () {
+                            Swal.fire({
+                                title: 'Cargando...',
+                                allowOutsideClick: () => !Swal.isLoading(),
+                                onBeforeOpen: () => {
+                                    Swal.showLoading();
+                                }
+                            });
+                        },
+                        success: function (response) {
+                            Swal.close();
+                            if (response.codigoRespuesta == 600) {
+                            Swal.fire({
+                                title: '¡Información!',
+                                text: response.msgRespuesta,
+                                confirmButtonText: 'Aceptar',
+                                allowOutsideClick: () => false
+                            }).then((result) => {
+                                if (result.value) {
+                                    window.location.href="/Segplan/home"
+                                }
+                            });
+                            }else if(response.codigoRespuesta == 500){
+                                Swal.fire({
+                                    title: '¡Información!',
+                                    text: response.msgRespuesta,
+                                    confirmButtonText: 'Aceptar',
+                                    allowOutsideClick: () => false
+                                })
+                            }
+                        else if (response.codigoRespuesta == 200) {
+                            Swal.fire({
+                                title: '¡Información!',
+                                text: "Registro eliminado con exito!",
+                                confirmButtonText: 'Aceptar',
+                                allowOutsideClick: () => false
+                            }).then((result) => {
+                                if (result.value) {
+                                    idDesagregaGlobal = "";
+                                    cargarTablaDesagregacion(-1);
+                                    cargarTablaAnualizacion(GLOBAL_id_pa_ubicacion_seleccionada, GLOBAL_ANUALIZACION_ACTIVIDAD);
+                                    $("#idBotonAgregarDesagregacion").prop("disabled", true);
+                                    $("#idBotonEditarDesagregacion").prop("disabled", true);
+                                    $("#idBotonEliminarDesagregacion").prop("disabled", true);
+                                    document.getElementById("totalMagnitudDesagregacion").innerHTML = "";
+                                    document.getElementById("totalRecursosDistribuidoPorProyecto").innerHTML = "";
+                                }
+                            });
+                        } else {
+                            Swal.fire({
+                                title: '¡Información!',
+                                text: "Ha ocurrido un error",
+                                confirmButtonText: 'Aceptar',
+                                allowOutsideClick: () => false
+                            });
+                        }
+                    }
+                });
+            }
+        });}else if(!esAdmin && !tienePermisosModificarDatos){
+            let mensaje = "";
+            if (clasificiacionALEntidad == clasificiacionAL ){
+                mensaje = "No tiene permisos para modificar datos de la alcaldía seleccionada";
+            }else{
+                mensaje = "No tiene permisos para modificar datos de la entidad seleccionada";
+            }
+            Swal.fire({
+                title: "¡Información!",
+                text: mensaje,
+                confirmButtonText: 'Aceptar',
+                allowOutsideClick: () => false
+            })
+        }else{
+            let mensaje = "La entidad ya se encuentra cerrada para gestionar información";
+            Swal.fire({
+                title: "¡Información!",
+                text: mensaje,
+                confirmButtonText: 'Aceptar',
+                allowOutsideClick: () => false
+            })
+        }
+    }
+
+    function cargarTablaDesagregacion(idDesagrega) {
+        $.ajax({
+            type: "GET",
+            url: "/Segplan/obtener-todos-pa-act-ubi-desagregacion-por-id-desagrega/".concat(idDesagrega)+"/"+idPlanAperturaAnterior,
+            beforeSend: function () {
+                Swal.fire({
+                    title: 'Cargando...',
+                    allowOutsideClick: () => !Swal.isLoading(),
+                    onBeforeOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+            },
+            success: function (response) {
+                Swal.close();
+                let contenido = "";
+                response.lstObjectsDTO.forEach(element => {
+                    contenido += '<tr>';
+                    contenido += '<td class="derechaPresupuesto">' + element.vigencia + '</td>';
+                    if (element.magnitud != null){
+                        contenido += '<td class="derechaPresupuesto">' + formatBigDecimalBigJsV3(element.magnitud.toString()).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + '</td>';
+                        document.getElementById("totalMagnitudDesagregacion").innerHTML = formatBigDecimalBigJsV3(element.magnitud.toString()).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+                    } 
+                    else{
+                        contenido += '<td class="derechaPresupuesto"></td>';
+                        document.getElementById("totalMagnitudDesagregacion").innerHTML = "";
+                    }   
+                    if (element.recursos != null && element.recursos != "null")
+                        contenido += '<td class="derechaPresupuesto">' + formatBigDecimalBigJs(element.recursos.toString()) + '</td>';
+                    else
+                        contenido += '<td class="derechaPresupuesto"></td>';
+                    contenido += '</tr>';
+                });
+                $('#idTablaDesagregacionUbicaciones').DataTable().clear().destroy();
+                $('#idTablaDesagregacionUbicacionesBody').append(contenido);
+                construirTablaDesagregacion();
+                obtenerTotalRecursosDistribuidoPorProyecto();
+            }
+        });
+    }
+
+    function construirTablaDesagregacion() {
+        $('#idTablaDesagregacionUbicaciones thead th').each(function () {
+            var title_1 = $(this).text();
+            $(this).html('<div class="form-group" id="centrado2">' + '<label for="th" class="blanco">' + title_1 + '</label>' + '<div class="centrado">' + '<input class="form-control filter" id="nombre1" type="text"   placeholder="&#xf0b0; Filtrar ' + title_1 + '" />' + '</div>' + '</div>');
+        });
+        let tablaEntidades = $("#idTablaDesagregacionUbicaciones").DataTable({
+            "orderCellsTop": true,
+            "order": [0, 'asc'],
+            "columnDefs": [
+                { "width": "10%", "targets": [0,1,2] }
+            ],
+            "processing": true,
+            "ordering": true,
+            "destroy": true,
+            "language": {
+                "info": '<div class="formato">_END_ de _TOTAL_ registros</div>',
+                "infoEmpty": '<div class="formato">0 de 0.</div>',
+                "infoFiltered": "(filtrados de un total de _MAX_ registros)",
+                "zeroRecords": "No se han encontrado coincidencias.",
+                "responsive": true,
+                "paginate": {
+                    "first": '<img src="css/img/icono-flecha-doble-izquierda.png" class="flecha-paginador">',
+                    "last": '<img src="css/img/icono-flecha-doble-derecha.png" class="flecha-paginador">',
+                    "next": '<img src="css/img/icono-flecha-derecha.png" class="flecha-paginador">',
+                    "previous": '<img src="css/img/icono-flecha-izquierda.png" class="flecha-paginador">'
+                },
+                "lengthMenu": "_MENU_",
+            },
+            "lengthMenu": [[5, 10, 25, 50, -1],
+            [ 5, 10, 25, 50, "Todos" ] ],
+            "pageLength": 5,
+            "pagingType": "full_numbers",
+            "dom": "<'row'<'col-sm-5 col-md-7'>>" +
+                "<'row'<'col-sm-8 col-md-7'tr>>" +
+                "<'row'<'col-sm-7 col-md-1'><'col-sm-2 col-md-2'l><'col-sm-1 col-md-3'i><'col-sm-1 col-md-4'p>>",
+        });
+        $('div.dataTables_length select').addClass("formato-2");
+        tablaEntidades.columns().every(function () {
+            var that = this;
+            $('input', this.header()).on('keyup change clear', function () {
+                if (that.search() !== this.value) {
+                    that
+                        .search(this.value)
+                        .draw();
+                }
+            });
+        });
+        $('.filter').on('click', function (e) {
+            e.stopPropagation();
+        });
+    }
+
+    function obtenerTotalRecursosDistribuidoPorProyecto(){
+        let promise = $.ajax({
+            type: "GET",
+            url: "/Segplan/obtener-total-recursos-distribuido-por-proyecto/".concat(GLOBAL_id_proyecto_inversion) + "/".concat($('#select_anio_programacion').val()),
+            beforeSend: function () {
+                Swal.fire({
+                    title: 'Cargando...',
+                    position: 'top',
+                    allowOutsideClick: () => !Swal.isLoading(),
+                    onBeforeOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+            },
+            success: function (response) {
+            }
+        });
+        $.when(promise).done(function (response) {
+            Swal.close();
+            if(response.totalProyectoString != null)
+                console.log('Total obtenido: ' + response.totalProyectoString);
+                document.getElementById("totalRecursosDistribuidoPorProyecto").innerHTML = formatBigDecimalBigJs(response.totalProyectoString.toString());
+        });
+    }
+
+</script>

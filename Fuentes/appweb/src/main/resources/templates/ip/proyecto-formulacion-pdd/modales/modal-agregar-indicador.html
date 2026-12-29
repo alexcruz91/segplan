@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+	content="width=device-width, initial-scale=1, shrink-to-fit=no">
+</head>
+<link th:href="@{/css/ip/select.css}" rel="stylesheet" />
+
+<link th:href="@{/css/modal/select2.css}" rel="stylesheet">
+<script
+	src="js/ext/select2.min.js"></script>
+
+
+
+<div class="modal fade" id="agregarIndicadorModal" tabindex="-1"
+	role="dialog" aria-labelledby="exampleModalCenterTitle"
+	aria-hidden="true">
+
+	<div class="modal-dialog modal-dialog-centered" role="document">
+		<div class="modal-content">
+			<div class="modal-header bg2">
+				<div class="row">
+					<div class="col-4 col-sm-3 col-md-4 col-lg-4">
+						<img style="margin-left: -5px" id="logo-segPlan"
+							th:src="@{/css/img/icono-seg.png}">
+					</div>
+					<div class="col-8 col-sm-3 col-md-8 col-lg-8">
+
+						<span style="font-size: 18px; margin-left: -2px" id="labelIndicadorPbr"
+							class="tituloMeta">Agregar indicador de problemática</span>
+
+					</div>
+				</div>
+				<button type="button" class="close" data-dismiss="modal"
+					aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+			</div>
+			<div class="modal-body">
+				<div class="form-container2">
+					<form id="formAgregarIndicador">
+						<input type="hidden" name="idProblematica"
+							id="idProblematicaIndicador"> <input type="hidden"
+							name="idProbInd" id="idProbIndEditar"> <input
+							type="hidden" name="idIndicador" id="idIndicadorEditar">
+						<input type="hidden" th:value="${pddDTO.idPlanDesarrollo}"
+							name="idPlanDesarrollo">
+						<!-- 				<input type="hidden" id="" name="idArchivo"> -->
+						<div class="row mt-2">
+							<div class="col-sm-12">
+								<div class="texto-archivo-plano">
+									<label for="codigo_comp"> Indicador:*</label>
+								</div>
+
+							</div>
+							<div class="col-sm-12">
+								<input type="text" name="nombre"
+									class="form-control disenioInput requiredIndicador"
+									maxlength="250" placeholder="longitud 250" id="nombreIndicador">
+							</div>
+						</div>
+						<div class="row mt-2">
+							<div class="col-sm-12">
+								<div class="texto-archivo-plano">
+									<label for="codigo_comp"> Línea Base:*</label>
+								</div>
+
+							</div>
+							<div class="col-sm-12">
+								<input type="text" name="magnitudLb" style="text-align: right;"
+									class="form-control disenioInput requiredIndicador number"
+									maxlength="20" placeholder="longitud 20" id="magnitudLb">
+							</div>
+						</div>
+						<div class="row mt-2">
+							<div class="col-sm-12">
+								<div class="texto-archivo-plano">
+									<label for="codigo_comp"> Fuente:*</label>
+								</div>
+
+							</div>
+							<div class="col-sm-12">
+								<input type="text" name="fuente" id="fuenteIndicador"
+									class="form-control disenioInput requiredIndicador "
+									maxlength="500" placeholder="longitud 500">
+							</div>
+						</div>
+						<div class="row mt-2">
+							<div class="col-sm-12">
+								<div class="texto-archivo-plano">
+									<label for="codigo_comp"> Año Línea Base:*</label>
+								</div>
+
+							</div>
+							<div class="col-sm-12">
+								<input type="text" style="text-align: right;"
+									class="form-control disenioInput requiredIndicador number"
+									id="yearLineaBase" name="yearLineaBase" maxlength="4"
+									placeholder="longitud 4">
+							</div>
+						</div>
+						<div class="row mt-2">
+							<div class="col-sm-12">
+								<div class="texto-archivo-plano">
+									<label for="codigo_comp"> Origen del Indicador:*</label>
+								</div>
+
+							</div>
+							<div class="col-sm-12">
+								<input type="text"
+									class="form-control disenioInput requiredIndicador"
+									name="origen" id="origenIndicador" readonly="readonly"
+									value="otro Origen">
+							</div>
+						</div>
+						<div class="col-md-12">
+							<div class="hr"></div>
+						</div>
+						<br>
+						<div align="right">
+							<a href="#" data-dismiss="modal" id="cancelar">Cancelar</a> <span>&nbsp;&nbsp;</span>
+							<button type="submit" class="btnAgregarMeta" name="save"
+								id="btn-modal">
+								<i class="fa fa-save" id="volver"></i>Guardar
+							</button>
+						</div>
+				</div>
+				</form>
+			</div>
+		</div>
+	</div>
+</div>
+<script type="text/javascript">
+$(document).ready(function () {
+	$('.js-example-basic-single').select2({
+		minimumResultsForSearch : Infinity
+	})
+	 $('.number').on('input', function() {
+				this.value = this.value.replace(/[^0-9]/g, '');
+			});
+	$('#formAgregarIndicador').submit(function(e) {
+		e.preventDefault();
+		var campos = $('.requiredIndicador');
+		let bandera = false;
+		var data = $(this).serialize();
+
+		for (var i = 0; i < campos.length; i++) {
+			if($(campos[i]).val()==""){
+				$(campos[i]).addClass('requerido');
+			
+				bandera = true;
+			}else{
+				$(campos[i]).removeClass('requerido');
+			}
+		}
+		if(bandera){
+
+			Swal.fire({
+				title: 'Información',
+				text: 'Existen campos obligatorios que no se han registrado',
+				confirmButtonText: 'Aceptar',
+				allowOutsideClick: () => false
+			});
+		}else{
+			var promesa =$.ajax({
+				type: 'POST',
+				url: '/Segplan/' + 'crear-prb-indicador',
+				data: data,
+				beforeSend: function () {
+					Swal.fire({
+						title: 'Cargando...',
+						position: 'top',
+						allowOutsideClick: () => !Swal.isLoading(),
+						onBeforeOpen: () => {
+							Swal.showLoading();
+						}
+					});
+				},
+
+				success: function (data) {
+					
+					
+					mensajeRespuesta = data.msgRespuesta;
+					if(data.codigoRespuesta===200){
+
+						$('#dTablaIndicadoresQ').DataTable().clear();
+        				$('#dTablaIndicadoresQ').empty();
+						cargarIndicadoresSintesis(idProblematica);
+
+					}
+				},
+				error:
+					function () {
+						
+
+					},
+
+				complete: function () {
+					
+
+					
+
+				}
+			});
+			$.when (promesa).done(function (datos) {
+				$("#agregarIndicadorModal").modal('hide');
+				Swal.close();
+				Swal.fire({
+					title: "¡Información!",
+					text: datos.msgRespuesta,
+					confirmButtonText: 'Aceptar',
+					allowOutsideClick: () => false
+				}).then((result) => {
+					if (result.value) {
+						$('#dTablaIndicadoresQ').DataTable().clear();
+               			 $('#dTablaIndicadoresQ').empty();
+                
+                obtenerIndicadores($('#idProblematicaIndicador').val());
+				llenarTablaMetaResultadoComoSolucionar($('#idProblematicaIndicador').val());
+				
+					}
+				})
+				
+                
+                
+			})
+		}
+	})	 
+	
+});
+</script>

@@ -1,0 +1,18 @@
+--------------------------------------------------------
+--  DDL for Trigger TRG_SPDD_BP_PROY_INV_ETNICO_ID
+--------------------------------------------------------
+
+  CREATE OR REPLACE NONEDITIONABLE TRIGGER "SPDD"."TRG_SPDD_BP_PROY_INV_ETNICO_ID" 
+	BEFORE INSERT 
+	ON SPDD."SPDD_BP_PROY_INV_ETNICO" 
+	FOR EACH ROW 
+	BEGIN 
+		SELECT SPDD."SEQ_SPDD_BP_PROY_INV_ETNICO_ID".NEXTVAL 
+		INTO :NEW."ID_ETNICO" 
+		FROM DUAL; 
+	END;
+
+
+
+
+ALTER TRIGGER "SPDD"."TRG_SPDD_BP_PROY_INV_ETNICO_ID" ENABLE

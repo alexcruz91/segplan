@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+	content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<link th:href="@{/css/modal/select2.css}" rel="stylesheet">
+<script src="js/ext/select2.min.js"></script>
+</head>
+
+
+<div class="modal fade" id="modalFiltroCompromiso" tabindex="-1" role="dialog"
+	aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+	<div class="modal-dialog modal-dialog-centered" role="document">
+		<div class="modal-content">
+			<div class="modal-header bg2">
+				<div class="row">
+					<div class="col-5 col-sm-3 col-md-5 col-lg-5">
+						<img id="logo-segPlan" th:src="@{/css/img/icono-seg.png}">
+					</div>
+					<div class="col-7 col-sm-3 col-md-7 col-lg-7">
+						<span class="tituloEsp" style="font-size: 20px; margin-left: 15px;">Filtrar compromiso</span>
+					</div>
+				</div>
+				<button type="button" class="close" data-dismiss="modal"
+					aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+			</div>
+			<div class="modal-body">
+				<div class="form-container2">
+					<form id="form" name="form" th:object="${filtro}"
+						method="post" th:action="@{/consultar-especifico}">
+						<input type="hidden" id="idComproFiltro" name="idCompromiso"> 
+						
+						<div class="col-lg-12 col-md-15">
+							<div class="form-group">
+								<div class="texto">
+									<label for="codigo_comp">Temática:*</label>
+								</div>
+								<select style="width: 100%;" class="form-control js-example-basic-single-filtrar-compromiso-top" id="idTematicaFiltro" name="idTematica">
+									<option value="">Seleccione una opción</option>	
+									<option th:each="tematica: ${tematicaCompromiso}"
+										th:value="${tematica.idArgumento}"
+										th:text="${tematica.resultado}"></option>
+								</select>
+							</div>
+						</div>
+						<div class="col-lg-12 col-md-15">
+							<div class="form-group">
+								<div class="texto">
+									<label for="nombre_componente">Compromiso estratégico:</label>
+								</div>
+								<select style="width: 100%;" class="form-control js-example-basic-single-filtrar-compromiso-top" id="idCompromisoFiltro"
+									name="idLsEstrategico">
+								<option value="">Seleccione una opción</option>	
+								</select>
+
+							</div>
+							<input type="hidden" name="pestana" id="pestanaPG">
+						</div>
+						
+						<div class="col-md-12">
+							<div class="hr"></div>
+						</div>
+						<br>
+						<div align="right">
+							<a href="#" data-dismiss="modal" id="cancelar">Cancelar</a> <span>&nbsp;&nbsp;</span>
+							<button type="submit" class="myFormButton button_filtro_compromiso" name="save"
+								id="btn-modal">Aplicar</button>
+						</div>
+
+					</form>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+<script th:inline="javascript">
+$(document).ready(function() {
+
+	
+	$(".button_filtro_compromiso").click(function () { 
+		
+		  /*<![CDATA[*/
+ 		 var compromisos = /*[[${compromisoDTO}]]*/;	
+		 var tematicas = /*[[${tematicaCompromiso}]]*/;	
+		 /*]]>*/
+
+		let selectedValueText_tematica = $("#idTematicaFiltro").val();
+		let selectedValueText__compromisoEstrategico = $("#idCompromisoFiltro").val();
+		let validacionFormulario = true;
+
+
+		if(selectedValueText_tematica === ""){
+			$("#idTematicaFiltro").next().find(".select2-selection").addClass("requerido");
+			validacionFormulario = false
+		}else{
+			$("#idTematicaFiltro").next().find(".select2-selection").removeClass("requerido");
+		}
+
+		
+
+		if(!validacionFormulario){
+			Swal.close();
+			Swal.fire({
+									title: 'Información',
+									text: "Debe ingresar como mínimo un filtro para generar la búsqueda",
+									confirmButtonText: 'Aceptar',
+									allowOutsideClick: () => false
+								});
+			return false;
+		}else{
+			if(selectedValueText_tematica!="" && selectedValueText__compromisoEstrategico==""){
+				var despliego = $("#tematica"+selectedValueText_tematica).parent();
+				despliego = $(despliego).find('.compromiso');
+				
+				var todos = $('.tematicas');
+				
+				for (var i = 0; i < todos.length; i++) {
+					if($(todos[i]).hasClass('tematicaArbol'+selectedValueText_tematica)==false){
+						$(todos[i]).find('.titulo').css('color', '#00529C');
+						$(todos[i]).find('.titulo').find('img').attr("src",'css/img/arbol-azul.png');
+						$(todos[i]).find('.compromiso').hide();
+					}else{
+						$("#tematica"+selectedValueText_tematica).css('color', '#A079E6');
+						
+						$("#tematica"+selectedValueText_tematica).find('img').attr("src",'css/img/arbol-morado.png')
+						
+						despliego.slideDown();
+					}
+					
+				}
+				
+				
+				$('#modalFiltroCompromiso').modal('hide');
+				return false;
+	
+				
+				
+			}else if(selectedValueText_tematica!="" && selectedValueText__compromisoEstrategico!=""){
+				if($('#tab002').hasClass('is-active')){
+					$('#pestanaPG').val("2");
+					console.log("entro")
+					return true;
+				}
+				if($('#tab003').hasClass('is-active')){
+					$('#pestanaPG').val("3");
+					console.log("entro 3")
+					return true;
+				}
+				
+			}
+			}
+		
+	});
+	$.fn.modal.Constructor.prototype._enforceFocus = function() {};
+	$('.js-example-basic-single-filtrar-compromiso-top').select2({
+						
+						language: {
+									
+
+									noResults: function() {
+
+									return "No hay resultado";        
+									},
+									searching: function() {
+
+									return "Buscando..";
+									}
+								}
+					});
+	
+	/*<![CDATA[*/
+		
+	$("#idTematicaFiltro").change(function() {
+        var tematica = $(this).val();
+        var compromisos = /*[[${compromisoDTO}]]*/;	
+        var select = document.getElementById("idCompromisoFiltro");
+        var idCompromiso = "";
+        select.innerHTML = '<option value="">Seleccione una opcion</option>'
+        for (var j = 0; j < compromisos.length; j++ ){
+        	
+        	if (compromisos[j].idTematica == tematica){
+        		let opcion = document.createElement('option')
+        		
+        		 opcion.value = compromisos[j].idCompromiso;
+        		 opcion.text = compromisos[j].nombreCompromisoEstrategico;
+        	     select.add(opcion);
+        	     
+        	}
+        }
+    });
+	
+    $("#idCompromisoFiltro").change(function() { 
+    	var compromiso = $(this).val();
+    	document.getElementById("idComproFiltro").value = compromiso;
+    });
+	/*]]>*/
+	
+	
+});
+</script>

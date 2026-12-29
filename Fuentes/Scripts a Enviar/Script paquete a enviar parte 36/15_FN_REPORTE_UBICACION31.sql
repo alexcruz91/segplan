@@ -1,0 +1,65 @@
+CREATE OR REPLACE FUNCTION SPDD."FN_REPORTE_UBICACION31" 
+(
+P_ID_PLAN_DESARROLLO SPDD_PDD.ID_PLAN_DESARROLLO%type,
+P_VIGENCIA spdd_pa_inconsistencia.vigencia%type,
+P_CODIGO_ENTIDAD SPDD_BP_PROYECTO_INVERSION.CODIGO_ENTIDAD%type
+)
+RETURN INT
+AS
+/*
+Módulo: Inconsistencias
+Creado por: Andrés Morales - SoftManagement S.A
+Fecha Creación: 28/09/2021
+Fecha Actualización:
+Función: Consulta y registra  las inconsistencias reporte 31
+Nombre: Anualización de indicadores no corresponde con el tipo de anualización
+*/
+V_RETORNO INT:=1;
+BEGIN
+  INSERT INTO spdd_pa_inconsistencia (
+SELECT DISTINCT
+        0,                                  
+        'Indicadores', 
+        'Anualización',                                  
+        0,
+        1,
+        2,
+        'Anualización de indicadores no corresponde con el tipo de anualización',
+        (SELECT VALOR FROM SPDD.SPDD_REGLA_NEGOCIO_LS WHERE LLAVE  = 'PA_INCONSISTENCIA_ACTIVA'),
+        '',
+        SPDD_PA_INDICADOR.VIGENCIA,
+        null,
+        1
+FROM 
+        SPDD_PDD_INDICADOR
+        INNER JOIN SPDD_PDD_MP_INDICADOR
+        ON SPDD_PDD_MP_INDICADOR.ID_INDICADOR = SPDD_PDD_INDICADOR.ID_INDICADOR
+        INNER JOIN SPDD_PDD_MP_INDICADOR_ENTIDAD
+        ON spdd_pdd_mp_indicador_entidad.id_meta_prod_ind = spdd_pdd_mp_indicador.id_meta_prod_ind
+        INNER JOIN SPDD_PA_INDICADOR
+        ON SPDD_PA_INDICADOR.ID_MP_IND_ENTIDAD = SPDD_PDD_MP_INDICADOR_ENTIDAD.ID_MP_IND_ENTIDAD
+        INNER JOIN SPDD_PDD_META_PRODUCTO
+        ON spdd_pdd_meta_producto.id_meta_producto = SPDD_PDD_MP_INDICADOR.ID_META_PRODUCTO
+        INNER JOIN SPDD_PDD_META_RESULTADO
+        ON SPDD_PDD_META_RESULTADO.ID_META_RESULTADO = spdd_pdd_meta_producto.id_meta_resultado
+        INNER JOIN SPDD_PDD_NIVEL_ATRIBUTO
+        ON SPDD_PDD_NIVEL_ATRIBUTO.ID_ATRIBUTO = spdd_pdd_meta_resultado.id_proy_estrategico
+        INNER JOIN SPDD_PDD_NIVEL
+        ON SPDD_PDD_NIVEL.ID_PDD_NIVEL = spdd_pdd_nivel_atributo.id_pdd_nivel
+        INNER JOIN SPDD_PDD
+        ON SPDD_PDD.ID_PLAN_DESARROLLO = spdd_pdd_nivel.id_plan_desarrollo
+WHERE 
+    SPDD_PA_INDICADOR.ID_PA_INDICADOR IN (SELECT ID_PA_INDICADOR FROM SPDD_PA_INDICADOR_ANUALIZA)
+    AND FN_REPORTE_ANUALIZACION31(SPDD_PA_INDICADOR.VIGENCIA,SPDD_PDD.ID_PLAN_DESARROLLO, SPDD_PDD_MP_INDICADOR_ENTIDAD.CODIGO_ENTIDAD, SPDD_PA_INDICADOR.ID_LS_TIPO_ANUALIZA, SPDD_PA_INDICADOR.ID_PA_INDICADOR) = 0
+    AND SPDD_PDD.ID_PLAN_DESARROLLO = P_ID_PLAN_DESARROLLO
+    AND SPDD_PA_INDICADOR.VIGENCIA = P_VIGENCIA
+    AND SPDD_PDD_MP_INDICADOR_ENTIDAD.CODIGO_ENTIDAD = P_CODIGO_ENTIDAD
+);
+    RETURN V_RETORNO;
+
+ EXCEPTION
+ WHEN OTHERS THEN 
+    V_RETORNO := 0;
+    RETURN V_RETORNO;
+END FN_REPORTE_UBICACION31;
+/

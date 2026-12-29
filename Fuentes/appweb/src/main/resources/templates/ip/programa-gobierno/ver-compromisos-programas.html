@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:include="/header :: headFragment">
+<meta charset="UTF-8">
+<meta name="viewport"
+	content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<title id="pageTitle">Compromisos</title>
+</head>
+
+<link rel="stylesheet" type="text/css" th:href="@{/css/afs/listas.css}">
+<link rel="stylesheet" type="text/css"
+	th:href="@{/css/filtros/yadcf-programa-gobierno.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/ip/modal.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/ip/tabs-pg.css}">
+<link rel="stylesheet" type="text/css"
+	th:href="@{/css/ip/programa-gobierno-arbol.css}">
+<link rel="stylesheet" type="text/css"
+	th:href="@{/css/modal/select2.css}">
+<script
+	src="js/ext/select2.min.js"></script>
+<body>
+
+	<header th:replace="/home:: header"></header>
+
+	<nav aria-label="breadcrumb">
+		<ul class="breadcrumb" id="migas">
+			<li class="breadcrumb-item"><em class="fa fa-home">&nbsp;&nbsp;|&nbsp;&nbsp;</em>Instrumentos
+				de planeación</li>
+			<li class="breadcrumb-item" aria-current="page">Formulación
+				plan de desarrollo</li>
+			<li class="breadcrumb-item" aria-current="page"><a
+				th:href="@{/consultar-compromisos}">Programa de gobierno</a></li>
+			<li class="breadcrumb-item active" aria-current="page" id="act">Consultar compromisos</li>
+		</ul>
+	</nav>
+	<div class="form-containerIp">
+		<div class="abs-center">
+			<span>Programa de gobierno </span><br>
+		</div>
+		<div class="hr-1"></div>
+		<br>
+
+		<div class="row ">
+			<div class="col-md-2 ">
+
+				<div class="arbol-pg " style="height: 100% !important;">
+					<form id="peticionArbol" name="peticionArbol" method="post"
+						th:object="${compromiso}" th:action="@{consultar-especifico}">
+						<div id="menuBase">
+							<ul class="nav">
+							</ul>
+						</div>
+						<input type="hidden" id="idCompromiso" name="idCompromiso">
+						<input type="hidden" id="idCompro"> <input type="hidden"
+							name="pestana" value="">
+					</form>
+				</div>
+			</div>
+			<div class="col-md-10">
+				<div class="row">
+					<div class="col-md-3">
+						<label class="texto-ip">Programa de gobierno |</label>
+					</div>
+					<div class="col-md-9">
+						<input type="text" class="form-control" readonly="readonly"
+							id="programaGobierno" th:value="${pddDTO.programaGobierno}">
+						<input type="hidden" id="estadoPdd"
+							th:value="${pddDTO.argumentoEstadoPlan}">
+					</div>
+				</div>
+
+
+					
+					<div class="row col-md-12">
+					<div class="col-md-3"></div>
+						<div class="col-md-2">
+							<button type="button" class="boton" id="btnAgregarCompromiso"
+								th:attr="onclick=|crearCompromiso()|"
+									th:disabled="${planSeleccionado.version.equals('3') && esCoordinadorFormulacion != 1 ? 'true' : 'false'}">
+								<img src="css/img/icono-agregar.png" class="agregar"
+									alt="Icono agregar">Agregar Compromiso
+							</button>
+						</div>
+						<div class="col-md-3 mr-2">
+							<button type="button" class="boton" id="btnEditarCompromiso"
+								th:attr="onclick=|editarCompromiso()|"
+									th:disabled="${planSeleccionado.version.equals('3') && esCoordinadorFormulacion != 1 ? 'true' : 'false'}">
+								<img src="css/img/editar-over-claro.png" class="agregar"
+									alt="Icono agregar">Editar Compromiso
+							</button>
+						</div>
+						<div class="col-1 col-sm-4 col-md-1 col-lg-1">
+							<button type="button" class="boton-filtro"
+								th:attr="onclick=|filtrarCompromiso()|">
+								<i class="fa fa-filter"></i>&nbsp;&nbsp;Filtrar
+							</button>
+						</div>
+					</div>
+
+				
+				<br>
+				<div class="tabs">
+					<div class="tab-button-outer">
+						<ul id="tab-button" style="width: 50%">
+
+							<li id="tab001"><a href="#tab01">Datos generales</a></li>
+							<li id="tab002"><a href="#tab02" id="componenteGes">Metas&nbsp;&nbsp;&nbsp;</a></li>
+							<li id="tab003"><a href="#tab03">Obras concretas</a></li>
+
+						</ul>
+					</div>
+					<div class="tab-select-outer">
+						<select id="tab-select">
+							<option value="#tab01">Datos generales</option>
+							<option value="#tab02">Metas</option>
+							<option value="#tab03">Obras concretas</option>
+						</select>
+					</div>
+
+					<div id="tab01" class="tab-contents nh">
+						<div th:include="ip/programa-gobierno/datos-generales.html"></div>
+					</div>
+					<div id="tab02" class="tab-contents">
+						<div th:include="ip/programa-gobierno/metas.html"></div>
+					</div>
+					<div id="tab03" class="tab-contents">
+						<div th:include="ip/programa-gobierno/obras-concretas.html"></div>
+					</div>
+				</div>
+			</div>
+
+		</div>
+	</div>
+
+
+	<br>
+	<br>
+	<footer th:replace="/home:: footer"></footer>
+	<div th:include="ip/programa-gobierno/modal-compromiso-agregar.html"></div>
+	<div th:include="ip/programa-gobierno/modal-compromiso-editar.html"></div>
+	<div th:include="ip/programa-gobierno/modal-filtro.html"></div>
+	<div th:include="afs/autenticacion/modal-cambiar-contrasena.html"></div>
+</body>
+<script type="text/javascript">
+	let casa = "casa;"
+</script>
+<script th:inline="javascript">
+	let radio;
+	let estadoTo;
+	var comproAuxiliar = "";
+	var datosMetas = [];
+	var compromisosEstrategicos = "";
+	let planSeleccionado = /*[[${planSeleccionado}]]*/;
+	let esCoordinadorFormulacion = /*[[${esCoordinadorFormulacion}]]*/;
+	let estadoPddFo;
+	let estadoPddFi;
+	
+	$(function() {
+		var $tabButtonItem = $('#tab-button li'), $tabSelect = $('#tab-select'), $tabContents = $('.tab-contents'), activeClass = 'is-active';
+		$tabButtonItem.first().addClass(activeClass);
+		$tabContents.not(':first').hide();
+		$tabButtonItem.find('a').on('click', function(e) {
+			var target = $(this).attr('href');
+			$tabButtonItem.removeClass(activeClass);
+			$(this).parent().addClass(activeClass);
+			// console.log($(this).parent().addClass(activeClass));
+			$tabSelect.val(target);
+			$tabContents.hide();
+			$(target).show();
+			e.preventDefault();
+		});
+
+		$tabSelect.on('change', function() {
+			var target = $(this).val(), targetSelectNum = $(this).prop(
+					'selectedIndex');
+
+			$tabButtonItem.removeClass(activeClass);
+			$tabButtonItem.eq(targetSelectNum).addClass(activeClass);
+			$tabContents.hide();
+			$(target).show();
+		});
+	});
+
+	function eliminarMetaSelect2(idMeta){
+
+		$(`#txtTematica option[value="${idMeta}"]`).remove();
+		$("#txtTematica").trigger('change');
+	}
+
+	/*permite ordenar alfabeticamente el arraglo datosMetas por la propiedad .meta*/
+	function ordenarDatosMetas(){
+		datosMetas.sort(function (a, b) {
+		if (a.meta > b.meta) {
+			return 1;
+		}
+		if (a.meta < b.meta) {
+			return -1;
+		}
+		// a must be equal to b
+		return 0;
+		});
+	}
+    
+	function cargarDatosMetasEnSelect(){
+		$("#txtTematica").empty();
+		
+		let newOption = new Option("Seleccione una opción", "", false, false);
+		$("#txtTematica").append(newOption).trigger('change');
+		datosMetas.forEach(function (item) {
+			let data = {
+				id: item.idMeta,
+				text: item.meta
+			}
+			let newOption = new Option(data.text, data.id, false, false);
+			$("#txtTematica").append(newOption).trigger('change');
+		});
+	}
+
+	/**
+	permite actualizar el select de agregar obra concreta que carga las metas
+	@param agregar, BOOLEAN que indica si se agrego una meta (true: se agregó // false: se actualizó una meta existente)
+	@param metaEditada, objeto que contiene la informacion de la meta editada
+	*/
+	function actualizarSelectMeta(agregar, metaEditada){
+		if(agregar){
+			ordenarDatosMetas();
+			cargarDatosMetasEnSelect();
+		}else{
+			for (let i = 0; i < datosMetas.length; i++) {
+				const element = datosMetas[i];
+				if(element.idMeta === metaEditada.idMeta){
+					datosMetas.splice(i, 1);
+					datosMetas.push(metaEditada);
+				}
+			}
+
+			ordenarDatosMetas();
+			cargarDatosMetasEnSelect();
+			
+		}
+
+		
+	}
+	
+
+	function mostrarMetasSelect2(data){
+			data.forEach(function(item){
+				let data = {
+					id: item.idMeta,
+					text: item.meta
+				}
+				let newOption = new Option(data.text, data.id, false, false);
+				$("#idMeta2").append(newOption).trigger('change');
+			});
+		}
+
+	
+	$(document).ready(
+			function() {
+				var totalMenus = 10;
+                
+				   /*<![CDATA[*/
+		  		 var compromisos = /*[[${compromisoDTO}]]*/;	
+				 var tematicas = /*[[${tematicaCompromiso}]]*/;	
+				 radio = /*[[${radioSeleccionado}]]*/;
+				 var pestana = /*[[${pestana2}]]*/;
+				 var mensajeCompromiso =  /*[[${messageCompromiso}]]*/;
+				 comproAuxiliar = /*[[${compromisoAuxiliar}]]*/;
+				 compromisosEstrategicos = /*[[${listaCompromisos}]]*/;
+				 estadoPddFo = /*[[${estadoPddFoPdd}]]*/;
+				 estadoPddFi = /*[[${estadoPddFiPdd}]]*/;
+				 
+				 
+				 estadoTo = document.getElementById("estadoPdd").value;
+				 
+				 if(pestana!=null){
+					 if(pestana=="2"){
+						 $('#tab001').removeClass('is-active');
+						  	$('#tab002').addClass('is-active');
+						    $('#tab01').hide();
+						    $('#tab02').show();
+						    
+					 }else if(pestana == "3"){
+						 $('#tab001').removeClass('is-active');
+						  	$('#tab003').addClass('is-active');
+						    $('#tab01').hide();
+						    $('#tab03').show();
+						    
+					 }
+				 }
+				 //editar compromiso
+				 if (comproAuxiliar != null){
+				 document.getElementById("idTematica").value = comproAuxiliar.idTematica;
+				 document.getElementById("idLsEstrategico").value = comproAuxiliar.idLsEstrategico;
+				 //trigger change
+				 $("#idTematica").trigger('change');
+				 $("#idLsEstrategico").trigger('change');
+				 //		
+				 document.getElementById("idEstrategic").value = comproAuxiliar.idEstrategico;
+				 }
+				 //
+				 
+				 
+		  		 document.getElementById("idCompro").value= radio;
+		  		 var idCompro = "";
+		  		 for (var i = 0; i < tematicas.length; i++) {
+				 var contenido = '';
+				 
+				 contenido += '<ul id="menuBase1" class="tematicaArbol'+tematicas[i].idArgumento+' tematicas" ><li class="alinearTematica">';
+				 contenido += '<span class="titulo" id="tematica'+tematicas[i].idArgumento+'" ><img src="css/img/arbol-azul.png" class="flechas-despliegue" id="'+tematicas[i].idArgumento+'" >&nbsp;&nbsp;Temática: '+tematicas[i].resultado+'</span>';
+				 contenido += '<ul>';
+				
+				 
+				 for (var j = 0; j < compromisos.length; j++ ){
+				
+				 if (compromisos[j].idTematica == tematicas[i].idArgumento){
+				 idCompro = compromisos[j].idCompromiso; 	 
+				 
+				 contenido += '<li class="compromiso">';	 
+				 //contenido += '<span class="texto-plano">&nbsp;Compromiso:</span>';
+				 contenido += '<span class="titulo-compromiso  desplegado" id="' + compromisos[j].idCompromiso + '"><img src="css/img/arbol-azul.png" id="icon">&nbsp;Compromiso</span><br>';
+				 contenido += '<input type="radio" class="compro" id="rad-'+idCompro+'" name="compromiso" value="'+idCompro+'">';
+				 contenido += '<span class="texto-plano">&nbsp;'+compromisos[j].nombreCompromisoEstrategico+'</span>';
+				 contenido += '</li>';
+				 
+				 }
+			   }
+                 contenido += '</ul></li></ul>';
+				 $('#menuBase').append(contenido);
+		  		}
+		  		 
+		  		$("input[name=compromiso]").click(function () {    
+                    var idCompromiso = $(this).val();
+			        document.getElementById("idCompromiso").value = idCompromiso;
+			        
+			           Swal.fire({
+	 	                    title: 'Cargando...',
+	 	                    position: 'top',
+	 	                    allowOutsideClick: () => !Swal.isLoading(),
+	 	                    onBeforeOpen: () => {
+	 	                        Swal.showLoading();
+	 	                    }
+	 	                });   
+			        
+			        
+			        $("#peticionArbol").submit();
+			    });
+                if (mensajeCompromiso != null){
+                	Swal.fire({
+				        title:"¡Información!",
+					    text: mensajeCompromiso,
+				        icon: "warning",
+				        confirmButtonText: 'Aceptar',
+				        allowOutsideClick: () => false
+			   })
+                }
+               
+				if (radio != null){	
+					$("#rad-"+radio).prop("checked", true);
+					var father = $("#"+radio).parent();
+					var titulo = $(father).parent().parent().find('.titulo');
+					var son = $("#"+radio).parent().find('.texto-plano').text();
+					document.getElementById("tematicaEspe").value = titulo.text();
+					document.getElementById("compromiso").value = son;
+					$(titulo).css('color', '#A079E6');
+					$(titulo).find('img').attr("src",'css/img/arbol-morado.png');
+					$(father).parent().find('.compromiso').css('display', 'block');
+				} else {
+					  $('#btnAgregarEspecifico').attr("disabled", true);
+					  $('#btnAgregarMeta').attr("disabled", true); 
+					  $('#btnAgregarObra').attr("disabled", true); 
+				}
+		  		
+				/*]]>*/
+				
+				
+				
+				//Funcionalidad de desplegar el arbol
+				$('.titulo').click(function(e) {
+						
+					var padre = $(this).parent();
+					var consola = $(padre).find('.compromiso');
+					
+					if ($(consola).is(':visible')) {
+						$(consola).slideUp();
+						$(this).css('color', '#00529C');
+						$(padre).find('#radio').prop('checked', false);
+						var im = $(this).find('img').attr('id');
+						imagensrc = document.getElementById(im);
+						imagensrc.src = 'css/img/arbol-azul.png';
+					
+						
+
+					} else {
+
+						$(this).css('color', '#A079E6');
+						
+ 						var im = $(this).find('img').attr('id');
+ 				        
+						imagensrc = document.getElementById(im);
+						imagensrc.src = 'css/img/arbol-morado.png';
+					   
+						$(padre).find('#radio').prop('checked', true);
+						$(consola).slideDown();
+					}
+					
+				});
+				// Funcionalidad del arbol
+
+
+			   if(radio !== undefined && radio != null){
+
+				$.ajax({
+					type: "post",
+					url: "/Segplan/obtener-metas/"+radio,
+					success: function (response) {
+						mostrarMetasSelect2(response.lstObjectsDTO)
+					},
+					error: function(){
+					},
+					complete: function(){
+					}
+				});
+
+					cargarMetas(estadoTo);
+					
+					 $('#dtablaMetas tbody').on('mouseover','tr',function(){
+				 	 	    $(this).find('.icon').find('.edit').find('.editar').attr("src","css/img/editar-rollover.png");
+				 	 	    $(this).find('.icon').find('.delete').find('.eliminar').attr("src","css/img/eliminar-rollover.png");
+				 	 	 });
+				 	 	 $('#dtablaMetas tbody').on('mouseleave','tr',function(){
+				 	 	    $(this).find('.icon').find('.edit').find('.editar').attr("src","css/img/icono-1-azul.png") ;
+				 	 	    $(this).find('.icon').find('.delete').find('.eliminar').attr("src","css/img/icono-eliminar.png");
+				 	 	 });
+				 	 	 
+					cargarObras(estadoTo);
+
+					 $('#dtablaObras tbody').on('mouseover','tr',function(){
+				 	 	    $(this).find('.icon').find('.edit').find('.editar').attr("src","css/img/editar-rollover.png");
+				 	 	    $(this).find('.icon').find('.delete').find('.eliminar').attr("src","css/img/eliminar-rollover.png");
+				 	 	 });
+				 	 	 $('#dtablaObras tbody').on('mouseleave','tr',function(){
+				 	 	    $(this).find('.icon').find('.edit').find('.editar').attr("src","css/img/icono-1-azul.png") ;
+				 	 	    $(this).find('.icon').find('.delete').find('.eliminar').attr("src","css/img/icono-eliminar.png");
+				 	 	 });
+						
+				}
+
+				
+			});
+	
+	function crearCompromiso() {
+		
+		if (estadoTo == estadoPddFo){
+			$('#tematicaCompromiso').val("").trigger('change');
+			$('#compromisoCompromiso').val("").trigger('change');
+			$("#tematicaCompromiso").next().find(".select2-selection").removeClass("requerido");
+			$("#compromisoCompromiso").next().find(".select2-selection").removeClass("requerido");
+			$('#crearCompromisoModal').modal('show');
+		}else {
+			Swal.fire({
+		        title: 'Información',
+		        text: 'El programa de gobierno se encuentra inactivo',
+		        confirmButtonText: 'Aceptar',
+		        allowOutsideClick: () => false
+		    });
+		}
+	}
+	function editarCompromiso() {
+		if (estadoTo == estadoPddFo){
+			$("#idTematica").next().find(".select2-selection").removeClass("requerido");
+			$("#idLsEstrategico").next().find(".select2-selection").removeClass("requerido");
+			$('#idTematica').val(comproAuxiliar.idTematica).trigger('change');
+			$('#idLsEstrategico').val(comproAuxiliar.idLsEstrategico).trigger('change');
+			var idCompromiso = document.getElementById("idCompro").value;
+			document.getElementById("idCompromi").value = idCompromiso;
+			$('#editarCompromisoModal').modal('show');
+		}else {
+			Swal.fire({
+		        title: '¡Información!',
+		        text: 'El programa de gobierno se encuentra inactivo',
+		        confirmButtonText: 'Aceptar',
+		        allowOutsideClick: () => false
+		    });
+		}
+	
+	}
+	function filtrarCompromiso() {
+		$("#idTematicaFiltro").next().find(".select2-selection").removeClass("requerido");
+		$('#idTematicaFiltro').val("").trigger('change');
+		$('#idCompromisoFiltro').val("").trigger('change');
+		$('#modalFiltroCompromiso').modal('show');
+	}
+	function funcionArbol(idTematica) {
+		var tematicaArbol = $('#tematica'+idTematica);
+		var padre = $(tematicaArbol).parent();
+		var consola = $(padre).find('.compromiso');
+		
+		if ($(consola).is(':visible')) {
+			$(consola).slideUp();
+			$(tematicaArbol).css('color', '#00529C');
+			$(padre).find('#radio').prop('checked', false);
+			var im = $(tematicaArbol).find('img').attr('id');
+			imagensrc = document.getElementById(im);
+			imagensrc.src = 'css/img/arbol-azul.png';
+		
+			
+
+		} else {
+
+			$(this).css('color', '#A079E6');
+			
+				var im = $(tematicaArbol).find('img').attr('id');
+		        
+			imagensrc = document.getElementById(im);
+			imagensrc.src = 'css/img/arbol-morado.png';
+		
+			$(padre).find('#radio').prop('checked', true);
+			$(consola).slideDown();
+		}
+	}
+	function funcionRadio(idCompro) {
+		
+	        document.getElementById("idCompromiso").value = idCompro;
+	        
+	           Swal.fire({
+                   title: 'Cargando...',
+                   position: 'top',
+                   allowOutsideClick: () => !Swal.isLoading(),
+                   onBeforeOpen: () => {
+                       Swal.showLoading();
+                   }
+               });   
+	        
+	        
+	        $("#peticionArbol").submit();
+	}
+	function validarMagnitud(id){
+		 var valor = document.getElementById(id).value;
+		 let aux = "";
+		 if (valor.includes(',')){
+			aux = valor.substr(0, valor.indexOf(','))
+			if (aux.length >20){
+				 Swal.fire({
+				        title:"¡Advertencia!",
+					    text: "La longitud del campo supera lo establecido en base de datos (longitud entera = 20, longitud decimal = 2), intente nuevamente",
+				        icon: "warning",
+				        confirmButtonText: 'Aceptar',
+				        allowOutsideClick: () => false
+			   }) 
+			   document.getElementById(id).value = "";
+			}
+		}else{
+			if (valor.length > 20){
+			 Swal.fire({
+			        title:"¡Advertencia!",
+				    text: "La longitud del campo supera lo establecido en base de datos (longitud entera = 20, longitud decimal = 2), intente nuevamente",
+			        icon: "warning",
+			        confirmButtonText: 'Aceptar',
+			        allowOutsideClick: () => false
+		   }) 
+		   document.getElementById(id).value = "";	
+			}
+		}
+	}
+	function validarMagnitudEdit(id){
+		 var valor = document.getElementById(id).value;
+		 let aux = "";
+		 if (valor.includes(',')){
+			aux = valor.substr(0, valor.indexOf(','))
+			if (aux.length >20){
+				 Swal.fire({
+				        title:"¡Advertencia!",
+					    text: "La longitud del campo supera lo establecido en base de datos (longitud entera = 20, longitud decimal = 2), intente nuevamente",
+				        icon: "warning",
+				        confirmButtonText: 'Aceptar',
+				        allowOutsideClick: () => false
+			   }) 
+			   document.getElementById(id).value = "";
+			}
+		}else{
+			if (valor.length > 20){
+			 Swal.fire({
+			        title:"¡Advertencia!",
+				    text: "La longitud del campo supera lo establecido en base de datos (longitud entera = 20, longitud decimal = 2), intente nuevamente",
+			        icon: "warning",
+			        confirmButtonText: 'Aceptar',
+			        allowOutsideClick: () => false
+		   }) 
+		   document.getElementById(id).value = "";	
+			}
+		}
+	}
+</script>
+<script type="text/javascript" th:src="@{/js/nhspdd/formato-magnitud.js}"></script>
+</html>

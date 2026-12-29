@@ -1,0 +1,38 @@
+--  1 | VC_AVANCE_RECURSOS_PROYECTO_PG
+        --1.1 |FK_VC_AVAN_REC_PG_PDD_GEO_01    | ID_GEO_UBI_PG
+            INSERT INTO SPDD_GEO_UBICACION_PG (OBJECTID, TIPO_UB) 
+            (
+                SELECT DISTINCT ID_GEO_UBIC_PG, 1 FROM VC_AVANCE_RECURSOS_PROYECTO_PG
+                    WHERE ID_GEO_UBIC_PG NOT IN (
+                        SELECT OBJECTID FROM SPDD_GEO_UBICACION_PG
+                    )
+            );
+
+-- 2 | VC_AVANCE_RECURSOS_PROYECTO_PG_VISOR
+        --2.01|FK_VC_AVAN_REC_V_PG_PDD_GEO_01         | ID_GEO_UBI_PG
+            INSERT INTO SPDD_GEO_UBICACION_PG (OBJECTID, TIPO_UB) 
+            (
+                SELECT DISTINCT ID_GEO_UBIC_PG, 1 FROM VC_AVANCE_RECURSOS_PROYECTO_PG_VISOR
+                    WHERE ID_GEO_UBIC_PG NOT IN (
+                        SELECT OBJECTID FROM SPDD_GEO_UBICACION_PG
+                    )
+            );
+
+-- 4 | VC_AVANCE_RECURSOS_PROYECTO_PL_VISOR
+        --4.01|FK_VC_AVAN_R_VIS_PDD_GEO_01            | ID_GEO_UBI_PG  
+            INSERT INTO   SPDD_GEO_UBICACION_PL (OBJECTID, TIPO_UB) 
+            (
+                SELECT DISTINCT ID_GEO_UBIC_PL, 1 FROM VC_AVANCE_RECURSOS_PROYECTO_PL_VISOR
+                    WHERE ID_GEO_UBIC_PL NOT IN (
+                        SELECT OBJECTID FROM SPDD_GEO_UBICACION_PL
+                    )
+            );
+-- 6 | VC_AVANCE_RECURSOS_PROYECTO_PT_VISOR
+        --6.01|FK_VC_AVAN_PRO_PT_V_PDD_GEO_1            | ID_GEO_UBI_PG
+              INSERT INTO   SPDD_GEO_UBICACION_PT (OBJECTID, TIPO_UB) 
+            (
+                SELECT DISTINCT ID_GEO_UBIC_PT, 1 FROM VC_AVANCE_RECURSOS_PROYECTO_PT_VISOR
+                    WHERE ID_GEO_UBIC_PT NOT IN (
+                        SELECT OBJECTID FROM SPDD_GEO_UBICACION_PT
+                    )
+            );

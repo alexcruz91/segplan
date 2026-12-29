@@ -1,0 +1,120 @@
+--------------------------------------------------------
+--  DDL for Function FN_REPORTE_UBICACION_POAI
+--------------------------------------------------------
+
+  CREATE OR REPLACE EDITIONABLE FUNCTION "SPDD"."FN_REPORTE_UBICACION_POAI" (
+P_ID_PLAN_DESARROLLO SPDD_PDD.ID_PLAN_DESARROLLO%TYPE,
+P_VIGENCIA spdd_pa_inconsistencia.vigencia%TYPE,
+P_CODIGO_ENTIDAD SPDD_BP_PROYECTO_INVERSION.CODIGO_ENTIDAD%TYPE,
+P_ID_PROY_INVERSION spdd_pa_inconsistencia.id_proy_inversion%TYPE,
+P_MOMENTO spdd_pa_inconsistencia.momento%TYPE
+)
+RETURN INT
+AS
+/*
+Modulo: Inconsistencias
+Creado por: Leonardo Cruz
+Fecha Creacion: 12/03/2026
+
+Fecha Modificacion :
+1.
+2.
+3.
+
+Autor Modificacion :
+1.
+2.
+3.
+
+Objeto Modificacion:
+1.
+2.
+3.
+
+Funcion: RQ-308-2025: Consulta y registra la inconsistencia reporte POAI.
+Nombre: Ubicación de la inversión con diferencia entre anualización de recursos y POAI
+*/
+
+V_RETORNO INT := 1;
+
+BEGIN
+
+INSERT INTO SPDD_PA_INCONSISTENCIA
+(
+ID_INCONSISTENCIA,
+MODULO,
+SUBMODULO,
+TIPO,
+BLOQUEANTE,
+CONSECUTIVO,
+DESCRIPCION,
+ID_LS_ESTADO_INC,
+JUSTIFICACION,
+VIGENCIA,
+ID_PROY_INVERSION,
+MOMENTO,
+ID_PDD,
+CODIGO_ENTIDAD
+)
+SELECT
+0,
+'Ubicación de la inversión',
+'Anualización',
+1, -- inconsistencia bloqueante
+1,
+32,
+'La información del plan de acción es diferente a la que tiene el POAI',
+(SELECT VALOR 
+FROM SPDD_REGLA_NEGOCIO_LS 
+WHERE LLAVE = 'PA_INCONSISTENCIA_ACTIVA'),
+'',
+proyecto.VIGENCIA,
+proyecto.ID_PROY_INVERSION,
+P_MOMENTO,
+P_ID_PLAN_DESARROLLO,
+proyecto.CODIGO_ENTIDAD
+FROM SPDD_BP_PROYECTO_INVERSION bppi
+INNER JOIN SPDD_PA_POAI_V_PROYECTO proyecto
+ON bppi.ID_PROY_INVERSION = proyecto.ID_PROY_INVERSION
+INNER JOIN SPDD_PA_POAI_V_ACTIVIDAD actividad
+ON actividad.ID_PA_POAI_V_PROY = proyecto.ID_PA_POAI_V_PROY
+WHERE proyecto.VIGENCIA = P_VIGENCIA + 1
+AND proyecto.CODIGO_ENTIDAD = P_CODIGO_ENTIDAD
+AND proyecto.ID_PLAN_DESARROLLO = P_ID_PLAN_DESARROLLO
+AND (proyecto.ID_PROY_INVERSION = P_ID_PROY_INVERSION OR P_ID_PROY_INVERSION = 0)
+AND NOT EXISTS (
+SELECT 1
+FROM SPDD_PA_INCONSISTENCIA inc
+WHERE inc.ID_PROY_INVERSION = proyecto.ID_PROY_INVERSION
+AND inc.CONSECUTIVO = 32
+AND inc.MODULO = 'Ubicación de la inversión'
+AND inc.VIGENCIA = proyecto.VIGENCIA
+)
+GROUP BY
+proyecto.ID_PROY_INVERSION,
+proyecto.VIGENCIA,
+proyecto.CODIGO_ENTIDAD,
+proyecto.ID_PLAN_DESARROLLO,
+FN_RECURSOS_DISTRIBUIDOS_POAI(
+proyecto.CODIGO_ENTIDAD,
+proyecto.ID_PLAN_DESARROLLO,
+proyecto.ID_PROY_INVERSION,
+proyecto.VIGENCIA
+)
+HAVING
+SUM(actividad.RECURSOS) <>
+FN_RECURSOS_DISTRIBUIDOS_POAI(
+proyecto.CODIGO_ENTIDAD,
+proyecto.ID_PLAN_DESARROLLO,
+proyecto.ID_PROY_INVERSION,
+proyecto.VIGENCIA
+);
+
+RETURN V_RETORNO;
+
+EXCEPTION
+WHEN OTHERS THEN
+RETURN 0;
+END FN_REPORTE_UBICACION_POAI;
+  GRANT EXECUTE ON "SPDD"."FN_REPORTE_UBICACION_POAI" TO "SPDD_ADMIN"
+  GRANT EXECUTE ON "SPDD"."FN_REPORTE_UBICACION_POAI" TO "SPDD_CONSULTA"

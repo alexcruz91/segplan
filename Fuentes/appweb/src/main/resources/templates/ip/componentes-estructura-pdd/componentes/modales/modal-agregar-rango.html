@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+	<title>Insert title here</title>
+</head>
+<link rel="stylesheet" type="text/css" th:href="@{/css/afs/archivo-plano.css}">
+
+<body>
+	<div class="modal fade" id="agregarMedicion" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle"
+		aria-hidden="true">
+		<div class="modal-dialog modal-dialog-centered" role="document">
+			<div class="modal-content">
+				<div class="modal-header bg2">
+					<div class="row">
+						<div class="col-sm-5">
+							<img id="logo-segPlan" src="/Segplan/css/img/icono-seg.png">
+						</div>
+						<div class="col-sm-7">
+							<span class="titulo">Registrar Rango</span>
+						</div>
+					</div>
+
+
+					<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+						<span aria-hidden="true">&times;</span>
+					</button>
+				</div>
+				<div class="modal-body">
+
+					<form id="peticionAgregar"  th:object="${pddRangoPonderacionDTO}"
+						enctype="multipart/form-data" method="post">
+						<input type="hidden" name="idPlanDesarrollo" id="idPlan" th:value="${pddDTO.idPlanDesarrollo}">
+						<input type="hidden" id="idRango2" name="idRango">
+						<div class="row mt-2">
+							<div class="col-sm-3">
+								<label class="texto">Logo: *</label>
+							</div>
+							<div class="col-sm-8">
+								<div class="form-group">
+									<div class="texto-archivo-plano">
+										<label for="periodo">Seleccionar archivo</label>
+									</div>
+
+									<div class="input__row uploader" id="archivoAgregarRango">
+										<div id="inputval" class="input-value"></div>
+										<label for="file_1"><img src="css/img/examinar-over.png" class="cargar"
+												alt="Icono para examinar archivos del equipo y cargarlos">&nbsp;Examinar</label><input
+											id="file_1" class="upload valObligaRango" type="file" name="file" >
+									</div>
+
+
+								</div>
+							</div>
+						</div>
+						<div class="row mt-2">
+							<div class="col-sm-12">
+								<label class="texto">Rangos: *</label>
+							</div>
+						</div>
+						<div class="row mt-2">
+							<div class="col-sm-3">
+								<select class="form-control " id="rango1">
+									<option value=""></option>
+									<option value=">=">>= </option>
+									<option value=">">> </option>
+
+								</select>
+							</div>
+							<div class="col-sm-2">
+								<input type="text" class="form-control " id="rango2" maxlength="10">
+							</div>
+							<div class="col-sm-1">
+								<span>Y</span>
+							</div>
+							<div class="col-sm-3">
+								<select class="form-control " id="rango3">
+									<option value=""></option>
+									<option value="<=">
+										<= </option>
+									<option value="<">
+										< </option>
+								</select>
+							</div>
+							<div class="col-sm-2">
+								<input type="text" class="form-control " id="rango4" maxlength="10">
+							</div>
+						</div>
+						<input type="hidden" id="rango" name="rango">
+						<div class="row mt-2">
+							<div class="col-sm-12">
+								<label class="texto">Descripción: *</label>
+							</div>
+						</div>
+						<div class="row mt-2">
+							<div class="col-sm-12">
+								<textarea rows="3" cols="3" class="form-control valObligaRango" id="descripcion"
+									name="descripcion" maxlength="250"></textarea>
+							</div>
+						</div>
+						<br>
+						<div class="col-md-12">
+							<div class="hr"></div>
+						</div>
+						<br>
+						<div class="float-right">
+							<a href="#" data-dismiss="modal" id="cancelar">Cancelar</a><span>&nbsp;&nbsp;</span>
+
+							<button  type="submit" class="myFormButton agregar"
+								name="save" id="boton-modal">
+								<img style="width: 25px;padding: 0px;" src="css/img/icono-guardar.png" class="guardar"
+										alt="Icono guardar">&nbsp;&nbsp;
+								Guardar</button>
+						</div>
+					</form>
+
+
+				</div>
+			</div>
+		</div>
+	</div>
+
+</body>
+<script type="text/javascript">
+	$(document).ready(function () {
+
+		$("#rango2").on('input', function () {
+			this.value = this.value.replace(/[^0-9]/g, '');
+
+		});
+		$("#rango4").on('input', function () {
+			this.value = this.value.replace(/[^0-9]/g, '');
+
+		});
+
+
+
+		$('#peticionAgregar').submit(function (e) {
+			let validadorCampos = $('.valObligaRango');
+			let contador = validadorCampos.length;
+			var bandera = false;
+			e.preventDefault();
+			
+			if($('#rango2').val() == '' && $('#rango4').val() == '' && $('#rango1').val()=='' && $('#rango3').val()==''){
+				$('#rango1').addClass('requerido');
+				$('#rango2').addClass('requerido');
+				$('#rango3').addClass('requerido');
+				$('#rango4').addClass('requerido');
+				bandera = true;
+			}else if($('#rango1').val()!='' && $('#rango2').val()==''){
+				$('#rango2').addClass('requerido');
+				$('#rango1').removeClass('requerido');
+				$('#rango3').removeClass('requerido');
+				$('#rango4').removeClass('requerido');
+				bandera = true;
+			}else if($('#rango1').val()=='' && $('#rango2').val()!=''){
+				$('#rango1').addClass('requerido');
+				$('#rango2').removeClass('requerido');
+				$('#rango3').removeClass('requerido');
+				$('#rango4').removeClass('requerido');
+				bandera = true;
+			}else if($('#rango3').val()!='' && $('#rango4').val()==''){
+				$('#rango4').addClass('requerido');
+				$('#rango1').removeClass('requerido');
+				$('#rango2').removeClass('requerido');
+				$('#rango3').removeClass('requerido');
+				bandera = true;
+			}else if($('#rango3').val()=='' && $('#rango4').val()!=''){
+				$('#rango3').addClass('requerido');
+				$('#rango1').removeClass('requerido');
+				$('#rango2').removeClass('requerido');
+				$('#rango4').removeClass('requerido');
+				bandera = true;
+			}else if($('#rango1').val()!='' && $('#rango2').val()!='' && $('#rango3').val()!='' && $('#rango4').val()==''){
+				$('#rango4').addClass('requerido');
+				$('#rango1').removeClass('requerido');
+				$('#rango2').removeClass('requerido');
+				$('#rango3').removeClass('requerido');
+				bandera = true;
+			}else if($('#rango1').val()!='' && $('#rango2').val()!='' && $('#rango3').val()=='' && $('#rango4').val()!=''){
+				$('#rango3').addClass('requerido');
+				$('#rango1').removeClass('requerido');
+				$('#rango2').removeClass('requerido');
+				$('#rango4').removeClass('requerido');
+				bandera = true;
+			}else if($('#rango1').val()!='' && $('#rango2').val()=='' && $('#rango3').val()!='' && $('#rango4').val()!=''){
+				$('#rango2').addClass('requerido');
+				$('#rango1').removeClass('requerido');
+				$('#rango4').removeClass('requerido');
+				$('#rango3').removeClass('requerido');
+				bandera = true;
+			}else if($('#rango1').val()=='' && $('#rango2').val()!='' && $('#rango3').val()!='' && $('#rango4').val()!=''){
+				$('#rango1').addClass('requerido');
+				$('#rango4').removeClass('requerido');
+				$('#rango2').removeClass('requerido');
+				$('#rango3').removeClass('requerido');
+				bandera = true;
+			}
+			for (var i = 0; i < validadorCampos.length; i++) {
+				if ($(validadorCampos[i]).val() == '' || $(validadorCampos[i]).val() == undefined) {
+					$(validadorCampos[i]).addClass('requerido');
+					contador--;
+				} else {
+					$(validadorCampos[i]).removeClass('requerido');
+				}
+
+			}
+			var rango = $('#rango1').val();
+			rango += $('#rango2').val();
+			if($('#rango2').val() != '' && $('#rango4').val() != ''){
+			if(parseInt($('#rango4').val()) <= parseInt($('#rango2').val())){
+				Swal.fire({
+					title: 'Información',
+					text: "Existen inconsistencias en los rangos, por favor modifique e intente de nuevo",
+					icon: 'info',
+					confirmButtonText: 'Aceptar',
+					allowOutsideClick: () => false
+				})
+				return false;
+				e.preventDefault()
+			}
+				
+			}
+			if ($('#rango3').val() != '' && $('#rango2').val() != '') {
+				
+				rango += 'y';
+			}
+			rango += $('#rango3').val();
+			rango += $('#rango4').val();
+
+			if ($('#file_1').get(0).files.length === 0 && $('#file_1').hasClass('valObligaRango')) {
+				bandera = true;
+				$('#archivoAgregarRango').addClass('requerido')
+			} else {
+				$('#archivoAgregarRango').removeClass('requerido')
+			}
+
+			if (contador != validadorCampos.length || bandera) {
+				Swal.fire({
+					title: 'Información',
+					text: "Existen campos obligatorios que no se han registrado",
+					icon: 'info',
+					confirmButtonText: 'Aceptar',
+					allowOutsideClick: () => false
+				})
+				return false;
+
+				
+			}
+			
+			
+			
+
+			$('#rango').val(rango);
+			var fd2 = new FormData();
+			fd2.append('idRango',$('#idRango2').val());
+			fd2.append('idPlanDesarrollo',$('#idPlan').val());
+			fd2.append('file',$( '#file_1' )[0].files[0]);
+			fd2.append('descripcion',$('#descripcion').val());
+			fd2.append('rango',$('#rango').val());
+			console.log(fd2);
+			console.log("dsadds");
+			$.ajax({
+				type: "post",
+				url: "/Segplan/agregarRangoAjax",
+				data:fd2,
+	            contentType: false,
+	            processData: false,
+				beforeSend: function(){
+					Swal.fire({
+				            title: 'Cargando...',
+				            allowOutsideClick: () => !Swal.isLoading(),
+				            onBeforeOpen: () => {
+				              Swal.showLoading();
+				            }
+				          });
+				},
+				success: function (response) {
+					Swal.close();
+					console.log(response);
+					if(response.codigoRespuesta==200){
+						Swal.fire({
+				            title: "¡Información!",
+				            text: response.msgRespuesta,
+				            confirmButtonText: 'Aceptar',
+				            allowOutsideClick: () => false
+				          }).then((result)=>{
+				        	  $('#agregarMedicion').modal('hide');
+				        	  $('#dtablaRangos').DataTable().clear().destroy();
+				        	 cargarRangos(idPdd);
+				        	 	
+				          })
+					}else{
+						Swal.fire({
+				            title: "¡Información!",
+				            text: response.msgRespuesta,
+				            confirmButtonText: 'Aceptar',
+				            allowOutsideClick: () => false
+				          })
+					}
+					
+						 
+				},complete: function () {
+					
+				}
+				,error: function () { 
+					Swal.close();
+				 }
+			});
+
+		});
+	})
+</script>
+
+</html>

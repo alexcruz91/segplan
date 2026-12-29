@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+	content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<link th:href="@{/css/modal/select2.css}" rel="stylesheet">
+<script
+	src="js/ext/select2.min.js"></script>
+</head>
+
+<div class="modal fade" id="editarCompetenciaModal" tabindex="-1"
+	role="dialog" aria-labelledby="editarEquipamientoModal"
+	aria-hidden="true">
+	<div class="modal-dialog modal-dialog-centered" role="document">
+		<div class="modal-content">
+			<div class="modal-header bg2">
+				<div class="row">
+					<div class="col-5 col-sm-3 col-md-5 col-lg-5">
+						<img id="logo-segPlan" th:src="@{/css/img/icono-seg.png}"
+							alt="icono seg">
+					</div>
+					<div class="col-7 col-sm-3 col-md-7 col-lg-7">
+						<span style="font-size: 18px; margin-left: -10px;" class="tituloEq">Editar sector-competencia PI</span>
+					</div>
+				</div>
+
+				<button type="button" class="close" data-dismiss="modal"
+					aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+			</div>
+			<div class="modal-body">
+				<div class="form-container2">
+					<form id="form" class="formCompetenciaEditar" th:object="${PddCompetenciaAsociada}"
+						method="post" th:action="@{/crearCompetenciaAsociada}">
+	
+						<div class="col-lg-12 col-md-15">
+							<div class="form-group">
+								<div class="texto">
+									<label >Sector:*</label>
+								</div>
+								<input type="hidden" id="idCompetencia" name="idCompetencia">
+								<select style="width: 100% !important" name="idLsSector" id="idLsSectorE"
+									class="form-control js-example-basic-single-4 ">
+									<option value="">Seleccione una opción</option>
+									<option th:each="sector : ${sectores}" th:value="${sector.idArgumento}"
+									th:text="${sector.resultado}">
+									
+								</select>
+							</div>
+						</div>
+						
+						<div class="col-lg-12 col-md-15">
+							<div class="form-group">
+								<div class="texto">
+									<label >Competencia:*</label>
+								</div>
+
+								<select style="width: 100% !important" name="idLsCompetencia"
+									id="idLsCompetenciaE"
+									class="form-control js-example-basic-single-3">
+									<option value="">Seleccione una opción</option>
+									<option th:each="competencia : ${competencias}" th:value="${competencia.idArgumento}"
+									th:text="${competencia.resultado}">
+								</select>
+							</div>
+						</div>
+
+
+						<div class="col-md-12">
+							<div class="hr"></div>
+						</div>
+						<br>
+						<div class="float-right">
+							<a href="#" data-dismiss="modal" id="cancelar">Cancelar</a>
+							<button type="submit" class="myFormButton" name="edit"
+								id="boton-modal">
+								<img src="css/img/icono-guardar.png" class="guardar"
+									alt="icono gurdar">Guardar
+							</button>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+<script type="text/javascript">
+$(document).ready(function() {
+	$.fn.modal.Constructor.prototype._enforceFocus = function() {};
+	$('.js-example-basic-single-3').select2({
+		language: {
+
+		    noResults: function() {
+
+		      return "No hay resultado";        
+		    },
+		    searching: function() {
+
+		      return "Buscando..";
+		    }
+		  }
+	});
+	$('.js-example-basic-single-4').select2({
+		language: {
+
+		    noResults: function() {
+
+		      return "No hay resultado";        
+		    },
+		    searching: function() {
+
+		      return "Buscando..";
+		    }
+		  }
+	});
+	$('.formCompetenciaEditar').submit(function(e) {
+		console.log("entro");
+		var selected_value = $('#idLsSectorE').val();
+		var selected_value2 = $('#idLsCompetenciaE').val();
+		var valido = true;
+	    if (selected_value==0 || selected_value=='') {
+	        $('#idLsSectorE').next().find('.select2-selection').addClass('requerido');
+	        valido = false;
+	    }else{
+	    	$('#idLsSectorE').next().find('.select2-selection').removeClass('requerido');
+	    }
+	    if (selected_value2==0 || selected_value2=='') {
+	        $('#idLsCompetenciaE').next().find('.select2-selection').addClass('requerido');
+	        valido = false;
+	    }else{
+	    	$('#idLsCompetenciaE').next().find('.select2-selection').removeClass('requerido');
+	    }
+	    if(!valido){
+	    	e.preventDefault();
+			  Swal.fire({
+			        title: 'Información',
+			        text: "Existen campos obligatorios que no se han registrado",
+			        icon: 'warning',
+			        confirmButtonText: 'Aceptar',
+			        allowOutsideClick: () => false
+			    })
+	    }
+	})
+})
+</script>
+</html>

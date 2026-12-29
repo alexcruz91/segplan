@@ -1,0 +1,5 @@
+--------------------------------------------------------
+--  DDL for Index MEASURE_FOLDER_MEAS_FK_IDX
+--------------------------------------------------------
+
+  CREATE INDEX "SPDD"."MEASURE_FOLDER_MEAS_FK_IDX" ON "SPDD"."DMRS_MEASURE_FOLDER_MEASURES" ("MEASURE_FOLDER_OVID") PCTFREE 10 INITRANS 2 MAXTRANS 255 COMPUTE STATISTICS NOLOGGING  TABLESPACE "USERS"

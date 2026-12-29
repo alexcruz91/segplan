@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport"
+	content="width=device-width, initial-scale=1, shrink-to-fit=no">
+</head>
+<link th:href="@{/css/ip/select.css}" rel="stylesheet" />
+
+<link th:href="@{/css/modal/select2.css}" rel="stylesheet">
+<script src="js/ext/select2.min.js"></script>
+
+
+
+<div class="modal fade" id="agregarMetasModal"  role="dialog"
+	aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+
+	<div class="modal-dialog modal-dialog-centered" role="document">
+		<div class="modal-content">
+			<div class="modal-header bg2">
+				<div class="row">
+					<div class="col-5 col-sm-3 col-md-5 col-lg-5">
+						<img id="logo-segPlan" th:src="@{/css/img/icono-seg.png}">
+					</div>
+					<div class="col-7 col-sm-3 col-md-7 col-lg-7">
+						<span class="tituloMeta" style="font-size: 20px">Agregar metas</span>
+					</div>
+				</div>
+				<button type="button" class="close" data-dismiss="modal"
+					aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+			</div>
+			<div class="modal-body">
+				<div class="form-container2">
+					<form id="formAgregarMeta" th:object="${componenteGasto}"
+						>
+						<div class="col-lg-12 col-md-15">
+							<div class="form-group">
+								<div class="texto">
+									<label for="codigo_comp">Compromiso específico:*</label>
+								</div>
+
+
+								<select style="width: 100% !important" class="form-control requeridoMeta selection js-example-basic-single-select-agregar-meta" id="idEspecMeta"
+									name="idEspecifico">
+									<option value="">Seleccione una opción</option>
+									<option th:each="lista: ${compromisoEspecifico}"
+										th:if="${compromisoEspecifico != null}"
+										th:value="${lista.idEspecifico}"
+										th:text="${lista.descripcion}">
+									</option>
+							
+	
+								</select>
+
+
+							</div>
+						</div>
+
+						<div class="col-lg-12 col-md-15">
+							<div class="form-group">
+								<div class="texto">
+									<label for="periodo">Meta:*</label>
+								</div>
+								<textarea class="form-control requeridoMeta" id="idMeta" name="meta"
+									maxlength="300"></textarea>
+
+							</div>
+						</div>
+						<div class="col-lg-12 col-md-15">
+							<div class="form-group">
+								<div class="texto">
+									<label for="nombre_componente">Tipo de meta:*</label>
+								</div>
+								<select style="width: 100% !important"  class="form-control requeridoMeta js-example-basic-single-select-agregar-meta" id="idTipoMeta" name="idTipoMetaLs">
+									<option value="" selected>Seleccione una opción</option>
+									<option th:each="meta: ${tipoMeta}" th:if="${tipoMeta != null}"
+										th:value="${meta.idArgumento}" th:text="${meta.resultado}"></option>
+								</select>
+
+							</div>
+						</div>
+						<div class="col-lg-12 col-md-15">
+							<div class="form-group">
+								<div class="texto">
+									<label for="periodo">Magnitud:*</label>
+								</div>
+								<input type="text" class="form-control requeridoMeta" id="idMagnitud" name="magnitud"
+									 data-type="currencyMagnitud" onkeyup="validarMagnitud('idMagnitud')" style="text-align: right;">
+
+							</div>
+						</div>
+						<div class="col-md-12">
+							<div class="hr"></div>
+						</div>
+						<br>
+						<div align="right">
+							<a href="#" data-dismiss="modal" id="cancelar">Cancelar</a> <span>&nbsp;&nbsp;</span>
+							<button type="submit" class="btnAgregarMeta" name="save"
+								id="btn-modal"><i class="fa fa-save" id="volver"></i>Guardar</button>
+						</div>
+
+					</form>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+<script type="text/javascript">
+$(document).ready(function () {
+	$('.js-example-basic-single-select-agregar-meta').select2({
+						
+						language: {
+									
+
+									noResults: function() {
+
+									return "No hay resultado";        
+									},
+									searching: function() {
+
+									return "Buscando..";
+									}
+								}
+					});
+	
+	
+	
+	 $('.btnAgregarMeta').click(function () {
+		//campos select2
+		
+		// 
+		let campoMeta = $("#idMeta").val();
+		let campoMagnitud = $("#idMagnitud").val().replace(',','.');
+		$("#idMagnitud").val(campoMagnitud);
+		let validacionFormulario = true;
+		
+		
+		  let variables = $('.requeridoMeta');
+		   var contador = variables.length;
+		   for (var i = 0; i < variables.length; i++) {
+	   	 		if($(variables[i]).val()=='' || $(variables[i]).val()==undefined){
+	   	 			$(variables[i]).addClass('requerido');
+	   	 	    	$(variables[i]).next().find('.select2-selection').addClass('requerido');
+	   	 			contador = contador-1;
+	   	 		}else{
+	   	 			$(variables[i]).removeClass('requerido');
+	   	 		    $(variables[i]).next().find('.select2-selection').removeClass('requerido');
+	   	 		}
+	   	 	}
+		
+		
+        
+		if(contador!=variables.length){
+			Swal.close();
+			Swal.fire({
+									title: 'Información',
+									text: "Existen campos obligatorios que no se han registrado",
+									confirmButtonText: 'Aceptar',
+									allowOutsideClick: () => false
+								});
+			return false;
+		}else{
+			return true
+		}
+		 
+	 });
+	$(document).on('submit','#formAgregarMeta',function (e){
+		e.preventDefault();
+		var data = $(this).serialize();
+		var promesa =$.ajax({
+			type: 'POST',
+			url: '/Segplan/' + 'agregar-metas',
+			data: data,
+			beforeSend: function () {
+				Swal.fire({
+					title: 'Cargando...',
+					position: 'top',
+					allowOutsideClick: () => !Swal.isLoading(),
+					onBeforeOpen: () => {
+						Swal.showLoading();
+					}
+				});
+			},
+
+			success: function (data) {
+
+				
+				datosMetas.push(data);
+
+				actualizarSelectMeta(true, null);
+				
+				mensajeRespuesta = data.msgRespuesta;
+				
+			},
+			error:
+				function () {
+					
+
+				},
+
+			complete: function () {
+				
+
+				
+
+			}
+		});
+		$.when (promesa).done(function (datos) {
+			$("#agregarMetasModal").modal('hide');
+			Swal.close();
+			Swal.fire({
+				title: "¡Información!",
+				text: datos.msgRespuesta,
+				confirmButtonText: 'Aceptar',
+				allowOutsideClick: () => false
+			});
+			$('#dtablaMetas').DataTable().clear();
+            $('#dtablaMetas').empty();
+            cargarMetas(estadoTo);
+			
+		})
+		
+			
+		
+	})
+});
+</script>

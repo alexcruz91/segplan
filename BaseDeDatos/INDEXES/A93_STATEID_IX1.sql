@@ -1,0 +1,5 @@
+--------------------------------------------------------
+--  DDL for Index A93_STATEID_IX1
+--------------------------------------------------------
+
+  CREATE INDEX "SPDD"."A93_STATEID_IX1" ON "SPDD"."A93" ("SDE_STATE_ID") PCTFREE 10 INITRANS 4 MAXTRANS 255 COMPUTE STATISTICS NOLOGGING  STORAGE( INITIAL 65536 NEXT 1048576 MAXEXTENTS 2147483645) TABLESPACE "USERS"

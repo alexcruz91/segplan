@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:include="/header :: headFragment">
+<meta charset="UTF-8">
+<title id="pageTitle">Buzón mensajería interno</title>
+</head>
+<link rel="stylesheet" type="text/css" th:href="@{/css/afs/listas.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/modal/modal.css}">
+
+<link rel="stylesheet" type="text/css" th:href="@{/css/filtros/yadcf-consultar-todos.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/ip/componentes.css}">
+<link rel="stylesheet" th:href="@{/css/ext/jquery-ui.min.css}" />
+<script
+	src="js/ext/moment-with-locales.min.js"
+	integrity="sha256-ZykW30UBCXWkPGsVyVPdJlUrce9/PawgYCEzinA4pnU="
+	crossorigin="anonymous"></script>
+<style>
+.rojo {
+	color: red !important;
+}
+</style>
+<body>
+	<header th:replace="/home:: header"></header>
+
+	<nav aria-label="breadcrumb">
+		<ul class="breadcrumb" id="migas">
+			<li class="breadcrumb-item"><em class="fa fa-home">&nbsp;&nbsp;|&nbsp;&nbsp;</em><a>Administración
+					funcional</a></li>
+			<li class="breadcrumb-item">Mensajería y notificaciones</li>
+			<li class="breadcrumb-item active" aria-current="page" id="act">Administrar notificaciones</li>
+		</ul>
+	</nav>
+
+	<div class="form-container3">
+
+		<div class="abs-center">
+			<span>Buzón de mensajería interno</span> <br>
+		</div>
+		<div class="hr-1"></div>
+
+		<br> <input type="hidden" th:value="${boton}" id="boton-crear">
+		<input type="hidden" th:value="${boton2}" id="boton-vertodos">
+		<div class="row">
+			<div class="col-lg-1 col-md-1">
+				<div >
+					<button type="button" class="boton-agregar" data-toggle="modal"
+						data-target="#modalCrearMensaje" id="btn_crear">
+						<img src="css/img/icono-agregar.png" class="agregar"
+							alt="icono agregar">&nbsp;&nbsp;Crear
+					</button>
+				</div>
+			</div>
+			<div class="col-lg-1 col-md-1">
+				<div >
+					<a th:href="@{/consultar_buzon_admin}"><button type="button"
+							class="boton-todos" id="btn_vertodos">Ver todos</button></a>
+				</div>
+			</div>
+		</div>
+		<br>
+		<div class="table-responsive">
+                    <div class="col-md-12">
+			<table id="dtabla" class="table-striped" style="width: 100%">
+				<caption>
+					<div class="hr-2"></div>
+				</caption>
+				<thead>
+					<tr>
+					    <th class="color-head">Id <br></th>
+						<th class="color-head">Código <br></th>
+						<th class="color-head" style="word-break: normal;">Nombre entidad <br></th>
+						<th class="color-head">Nombre usuario <br></th>
+						<th class="color-head">Asunto <br></th>
+						<th class="color-head">Acción requerida <br></th>
+						<th class="color-head">Operación que lo origina <br></th>
+						<th class="color-head">Acciones tomadas <br></th>
+						<th class="color-head">Fecha de la notificación <br></th>
+						<th class="color-head">Fecha limite de atención <br></th>
+						<th class="color-head">Fecha de acción <br></th>
+						<th class="color-head" style="word-break: normal;">Estado <br></th>
+						<th ><div class="subir">Acción</div></th>
+					</tr>
+				</thead>
+				<tbody>
+
+				</tbody>
+			</table>
+                    </div>       
+		</div>
+		<br>
+	</div>
+	<br>
+	<footer th:replace="/home:: footer"></footer>
+</body>
+<div th:include="afs/buzon-notificaciones/modal-crear-mensaje.html"></div>
+<div th:include="afs/buzon-notificaciones/modal-respuesta-mensaje.html"></div>
+<div
+	th:include="afs/buzon-notificaciones/modal-respuesta-confirmar.html"></div>
+<div th:include="afs/buzon-notificaciones/modal-consultar-mensaje.html"></div>
+<div th:include="afs/autenticacion/modal-cambiar-contrasena.html"></div>
+
+<script th:inline="javascript">
+var idConfig= "";
+let token = "";
+let codigoEntidadUsuarioSolicitud = /*[[${codigoEntidadUsuarioBuzon}]]*/;
+var notificaciones = "";
+var contador = 0;
+var esAdmin = /*[[${esAdmin}]]*/;
+$(document).ready(function() {
+		iniciarSocket();
+
+		   /*<![CDATA[*/
+ 		 var mensajeRes = /*[[${messageExito}]]*/;
+		 token = /*[[${token}]]*/;
+ 		   if (mensajeRes != null){
+ 		   Swal.fire({
+ 				        title: 'Información',
+ 				        text: mensajeRes,
+ 				        icon: 'warning',
+ 				        confirmButtonText: 'Aceptar',
+ 				        allowOutsideClick: () => false
+ 				    })
+ 	}
+
+ 		/*]]>*/
+
+		$('.btn-modal-cerrar').click(function() {
+			$('#modalResBuzonConsultar').modal('hide');
+		})
+
+		cargarDatos();
+		 var texto = $('#notificaciones');
+			console.log(texto);
+
+
+		var btn_crear = document.getElementById("boton-crear").value;
+		var btn_ver = document.getElementById("boton-vertodos").value;
+
+		if (btn_crear != 1){
+			$("#btn_crear").css('display', 'none');
+
+		}
+		if (btn_ver != 1){
+			$("#btn_vertodos").css('display', 'none');
+		}
+
+
+		$('#btn_crear').click(function(){
+
+			$('.required').removeClass('requerido');
+			$('#nombreAsunto').val("");
+			$('#concatena').val("");
+			$('#accion').val("");
+			$(".select-pure__option").value("");
+			$('.requiredRole').removeClass('requerido');
+
+
+		});
+
+
+	});
+	function cargarDatos() {
+		'use strict';
+		var opts = [ {
+			value : 1,
+			label : "Atendido"
+		}, {
+			value : 0,
+			label : "Pendiente"
+		} ];
+		$.fn.DataTable.ext.pager.numbers_length = 5;
+		var table = $('#dtabla')
+				.DataTable(
+						{
+							"colReorder" : true,
+							"processing" : true,
+							"serverSide" : true,
+							"lengthChange" : true,
+							"searching" : true,
+							"ordering" : true,
+							"info" : true,
+							"destroy": true,
+							"autoWidth" : true,
+							"lengthMenu" : [ [ 5, 10, 25, 50, -1 ],
+									[ 5, 10, 25, 50, "Todos" ] ],
+
+							"pageLength" : 5,
+							"language" : {
+								"processing" : 'Cargando...',
+								"info" : '<div class="formato">_END_ de _TOTAL_ registros</div>',
+								"infoEmpty" : '<div class="formato">0 de 0.</div>',
+								"infoFiltered" : "(filtrados de un total de _MAX_ registros)",
+								"zeroRecords" : "No se han encontrado coincidencias.",
+								"responsive" : true,
+								"paginate" : {
+									"first" : '<img src="css/img/icono-flecha-doble-izquierda.png" class="flecha-paginador">',
+									"last" : '<img src="css/img/icono-flecha-doble-derecha.png" class="flecha-paginador">',
+									"next" : '<img src="css/img/icono-flecha-derecha.png" class="flecha-paginador">',
+									"previous" : '<img src="css/img/icono-flecha-izquierda.png" class="flecha-paginador">'
+								},
+								"lengthMenu" : "_MENU_",
+							},
+							"pagingType" : "full_numbers",
+							"dom" : "<'row'<'col-sm-5 col-md-12'>>"
+									+ "<'row'<'col-sm-8 col-md-12'tr>>"
+									+ "<'row'<'col-sm-8 col-md-6'><'col-sm-2 col-md-1'l><'col-sm-1 col-md-2'i><'col-sm-1 col-md-3'p>>",
+									"order": [1, 'desc'],
+									"ajax" : {
+								"url" : "/Segplan/listaBuzonNotificacionesByPage",
+								"type" : "POST"
+							},
+
+							"columns" : [
+								    {
+								    	data: "idConfigNotificacion","render": function (data, type, row) {
+                                            idConfig = data;
+                                            return data;
+
+     										}
+								    },
+									{
+										data : "idNotificacion", className: 'derechaPresupuesto'
+									},
+									{
+										data : "nombreEntidad", "visible": esAdmin, "width":"18%"
+									},
+									{
+										data : "codigoUsuarioDestino"
+									},
+									{
+										data : "asunto"
+									},
+									{
+										data : "mensaje"
+									},
+									{
+										data : "nombreOperacionOrigen"
+									},
+									{
+									    data: "stringEstado", "render": function (data, type, row) {
+
+                                       if (idConfig === -1){
+                                    	  return "";
+                                       }else {
+                                    	   if (data== 'Pendiente') {
+                                    		   return '<p class="rojo">Pendiente</p>';
+                                    	   }else {
+                                    		   return '<p class="azul">Atendido</p>';
+                                    	   }
+                                       }
+
+                                       }
+
+									},
+									{
+										data : "fechaEscritura"
+									},
+									{
+										data : "fechaRespuesta"
+									},
+									{
+										data : "fechaLectura",
+									},
+									{
+										data : "colorEstado","orderable":false,"render": function (data, type, row) {
+											return data === "amarillo"?'<span class="circleamarillo"></span>':data === "rojo"?'<span class="circlerojo"></span>':'<span class="circleverde"></span>'
+
+										}
+									},
+									{
+										"render" : function(data, type, full, meta) {
+											if(full.estado == 0){
+												return '<button href="" type="button" id="ButtonEditar" class="edit"><img src="css/img/icono-ojo.png" class="ojo"></button>';
+											}else{
+												return '<button href="" type="button" id="ButtonEditar" class="edit"><img src="css/img/ojo-abierto-rollover.png" class="ojo"></button>';
+											}
+
+										},  "orderable": false, className: "icon text-nowrap"
+									},
+
+							],
+
+
+
+						})
+		yadcf.init(table, [ {
+			column_number : 0,
+			filter_type : "text",
+			filter_reset_button_text : false,
+			filter_delay : 500
+
+		} ,
+
+			{
+			column_number : 1,
+			filter_type : "text",
+			filter_reset_button_text : false,
+			filter_delay : 500
+
+		}, {
+			column_number : 3,
+			filter_type : "text",
+			filter_reset_button_text : false,
+			filter_delay : 500
+		}, {
+			column_number : 4,
+			filter_type : "text",
+			filter_reset_button_text : false,
+			filter_delay : 500
+		}, {
+			column_number : 5,
+			filter_type : "text",
+			filter_reset_button_text : false,
+			filter_delay : 500
+		}, {
+			column_number : 6,
+			filter_type : "text",
+			filter_reset_button_text : false,
+			filter_delay : 500
+		}, {
+			data: opts,
+			column_number: 7,
+	        select_type: 'select',
+	        filter_reset_button_text: false,
+	        select_type_options: {
+	            width: '150px',
+	            minimumResultsForSearch: -1 // remove search box
+	        }
+		}, {
+			column_number : 8,
+			filter_type : "date",
+			filter_reset_button_text : "X",
+			filter_reset_button_date : true,
+			filter_delay : 500,
+
+		}, {
+			column_number : 9,
+			filter_type : "date",
+			filter_reset_button_text : "X",
+			filter_reset_button_date : true,
+			filter_delay : 500
+		}, {
+			column_number : 10,
+			filter_type : "date",
+			filter_reset_button_text : "X",
+			filter_reset_button_date : true,
+		}
+
+		]);
+		table.column(0).visible(false);
+
+		$('div.dataTables_length select').addClass("formato-2");
+
+		$('.yadcf-filter-date').attr('readonly', true);
+
+// 		 $('#dtabla tbody').on('mouseover','tr',function(){
+// 	    	    $(this).find('.icon').find('.edit').find('.ojo').attr("src","css/img/ojo-abierto-rollover.png");
+// 	    		});
+// 	    	    $('#dtabla tbody').on('mouseleave','tr',function(){
+// 	    	    $(this).find('.icon').find('.edit').find('.ojo').attr("src","css/img/icono-ojo.png") ;		 	 
+// 	    		 });
+		editar("#dtabla tbody", table);
+                $("#dtabla_wrapper").css("width","99%");
+	}
+	function editar(tbody, table) {
+		$(tbody).on("click", "button.edit", function() {
+			if (table.row(this).child.isShown()) {
+				var data = table.row(this).data();
+			} else {
+				var data = table.row($(this).parents("tr")).data();
+			}
+			var data = table.row($(this).parents("tr")).data();
+			console.log(data);
+			idConfig = data.idConfigNotificacion;
+			if(data.idConfigNotificacion===-1){
+				$('#modalResBuzonConsultar').modal('show');
+				$('#asuntoConsultar').val(data.asunto);
+				$('#mensajeConsultar').val(data.mensaje);
+				peticionLeerInformativo(data.idNotificacion);
+			}else{
+				if(data.urlUbicacion!=null){
+					if(data.urlUbicacion.includes('reporte-consolidado-fichasEBI-bp')){
+						$('#urlUbicacion').prop('href',data.urlUbicacion);
+					}else{
+						$('#urlUbicacion').prop('href',data.urlUbicacion+'&token='+token+'&codigoEntidadUsuarioSolicitud='+codigoEntidadUsuarioSolicitud);
+					}
+					$('.url').show();
+				}else{
+					$('.url').hide();
+				}
+				if(data.rutaReporteBackground != null){
+					$('.reporteBackground').show();
+					$('#nombreReporte').val(data.nombreReporteBackground);
+					$('#rutaReporte').val(data.rutaReporteBackground);
+				}else{
+					$('#nombreReporte').val('');
+					$('#rutaReporte').val('');
+					$('.reporteBackground').hide();
+				}
+				editarBuzon(data.idNotificacion, data.mensaje, data.accionRequerida, data.respuesta, data.asunto);
+			}
+
+		})
+	}
+
+	function descargarReporte() {
+		const nombre = $('#nombreReporte').val();
+		const ruta = $('#rutaReporte').val().replace(nombre, "");
+		$.ajax({
+			type: 'GET',
+			url: '/Segplan/' + 'obtenerArchivoTemporal',
+			headers: {
+				"name": nombre,
+				"ruta": ruta
+			},
+			xhrFields: {
+				responseType: 'blob'
+			},
+			beforeSend: function () {
+				Swal.fire({
+					title: 'Cargando...',
+					position: 'top',
+					allowOutsideClick: () => !Swal.isLoading(),
+					onBeforeOpen: () => {
+						Swal.showLoading();
+					}
+				});
+			},
+			success: function (data) {
+				Swal.close();
+				let indicePunto = nombre.lastIndexOf('.');
+				let extension = nombre.substring(indicePunto + 1); // Parte de la extensión
+				let type = "";
+				switch (extension.toLowerCase()) {
+					case "pdf":
+						type = "application/pdf";
+						break;
+					case "xlsx":
+						type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+						break;
+					case "csv":
+						type = "text/csv";
+						break;
+				}
+				var blob = new Blob([data], {type: type});
+				var link = document.createElement('a');
+				link.href = window.URL.createObjectURL(blob);
+				link.download = nombre;
+				link.click();
+				console.log(link)
+			}
+		});
+	}
+
+
+	function editarBuzon(id, mensaje, accion, respue, asunto) {
+		$('#modalResBuzon').modal('show');
+		$('#idNotificacion').text($('#idNotificacion').val(id));
+		$('#mensaje').text($('#mensaje').val(mensaje));
+		$('#accion').text($('#accion').val(accion));
+		$('#asunto').text($('#asunto').val(asunto));
+		$('#respues').text($('#respues').val(respue));
+
+
+	}
+	function confirmarRespuesta(){
+		$('#modalResConfirmaBuzon').modal('show');
+		$('#modalResBuzon').modal('hidden');
+	}
+	function peticionLeerInformativo(idNotificacion) {
+		data = $(this).serialize();
+		$.ajax({
+			 type: 'GET',
+             url: '/Segplan/'+'leerMensaje/'+idNotificacion,
+             data: data,
+             success: function (data) {
+            	 console.log(data);
+             },
+             complete: function (data){
+            		iniciarSocket();
+            		$('#dtabla').DataTable().ajax.reload();
+
+
+             }
+		})
+	}
+	function iniciarSocket() {
+		var name = "";
+		var ws = null;
+		connect();
+		function setConnected(connected) {
+			var status = "disconnected";
+			if (connected) {
+				status = "connected";
+				connect();
+			}
+		}
+
+		/* Connect to topic using web sockets */
+		function connect() {
+			name = document.getElementById("usuarioSesion").value;
+			var aux = document.getElementById("socket").value;
+			var socket = new WebSocket(aux);
+			ws = Stomp.over(socket);
+			ws.connect({}, function(frame) {
+				console.log('Connected: ' + frame);
+				ws.subscribe('/topic/notificacion/' + name, function(
+						notificacion) {
+
+					showNotificacion(JSON.parse(notificacion.body));
+				});
+				sendPlace();
+
+			});
+		}
+
+		/* Disconnect */
+		function disconnect() {
+			if (ws != null) {
+				ws.disconnect();
+			}
+		}
+
+		/* Send place */
+		function sendPlace() {
+			ws.send("/app/mensaje/" + name, {}, JSON.stringify({
+				'usuario' : name
+			}));
+
+		}
+
+		/* Show weather info */
+		function showNotificacion(wInfo) {
+
+			console.log(wInfo);
+
+			$("#notificaciones").replaceWith(
+					'<div id="notificaciones" class="color-azul"><tr><td>'
+							+ wInfo.notificaciones + "</td></tr></div>");
+			console.log(wInfo.notificaciones);
+			notificaciones = wInfo.notificaciones;
+			if(notificaciones > 0 && contador==0){
+				contador = contador +1;
+				   Swal.fire({
+				        title: 'Información',
+				        text: 'Hay notificaciones pendientes por leer o procesar',
+				        confirmButtonText: 'Aceptar',
+				        allowOutsideClick: () => false
+				    })
+			}else if(wInfo.notificaciones == -1){
+				Swal.close();
+				Swal.fire({
+					title: 'Información',
+					text: wInfo.mensaje,
+					confirmButtonText: 'Aceptar',
+					allowOutsideClick: () => false
+				}).then((result) => {
+					if (result.value) {
+						window.location = 'cerrar-sesion-pub'
+					}
+				});
+			}
+			// disconnect();
+		}
+	}
+
+</script>
+
+<script type="text/javascript"
+	src="js/ext/jquery-ui.min.js"></script>
+<script type="text/javascript" th:src="@{/js/src/jquery.dataTables.yadcf.js}"></script>
+</html>

@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:include="/header :: headFragment">
+	<meta charset="UTF-8">
+	<title id="pageTitle">Administrar techos de hacienda</title>
+</head>
+<link rel="stylesheet" type="text/css" th:href="@{/css/afs/listas.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/ip/tabs-pb.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/modal/modal.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/filtros/yadcf-consultar-ls.css}">
+<link rel="stylesheet" type="text/css"
+	th:href="@{/css/modal/select2.css}">
+<script
+	src="js/ext/select2.min.js"></script>
+<body>
+	<header th:replace="/home:: header"></header>
+
+	<style>
+		.version-techos-hacienda {
+			background-color: #e9ecef;
+			color: rgb(73, 80, 87);
+			font-weight: 400;
+			margin-right: 15px;
+			padding: 5px 10px;
+			font-family: inherit;
+		}
+
+		.fila-hover-etario {
+			cursor: pointer;
+		}
+
+
+		.formato-2 {
+			font-family: Apex new book;
+			font-size: 12px;
+			background: #FFFFFF 0% 0% no-repeat padding-box;
+			border: 1px solid #00529C;
+			border-radius: 6px;
+			color: #00529C;
+			padding-left: 6px;
+			padding-right: 5px;
+			height: 36px;
+			width: 65px;
+			opacity: 1;
+		}
+
+		.fila-hover-etario:hover {
+			opacity: .9;
+		}
+
+		.total-footer1 {
+			background-color: #51338880;
+			color: #fff;
+			text-align: right;
+			font-family: Apex new bold;
+			padding: 5px 10px;
+		}
+
+		.centrarItems {
+			width: 100%;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+		}
+
+		.eliminar-pp {
+			width: 20px;
+			margin-left: -5px;
+		}
+
+		#editar {
+			width: 20px;
+		}
+
+		.btnAction {
+			background-color: transparent !important;
+			border: 2px solid transparent !important;
+		}
+	</style>
+	<nav aria-label="breadcrumb">
+		<ul class="breadcrumb" id="migas">
+			<li class="breadcrumb-item"><i class="fa fa-home">&nbsp;&nbsp;|&nbsp;&nbsp;</i>
+				<a>Instrumentos de planeación</a></li>
+			<li class="breadcrumb-item"><i class="">&nbsp;&nbsp;&nbsp;</i>
+				<a>Formulación plan de desarrollo</a></li>
+			<li class="breadcrumb-item active" aria-current="page" id="act"><a
+					th:href="@{/ver-techos-hacienda}">Parametrización techos hacienda</a></li>
+			<li class="breadcrumb-item active" aria-current="page" id="act">Consulta parametrización techos hacienda</li>
+		</ul>
+	</nav>
+	<form action="submit" id="idFormEliminar">
+		<input type="hidden" id="idTechoEliminar" name="idTecho"> <input type="hidden" id="idTechoEliminar1"
+			name="idTecho1"> <input type="hidden" id="idTechoEliminar2" name="idTecho2"> <input type="hidden"
+			id="idTechoEliminar3" name="idTecho3"> <input type="hidden" id="idTechoEliminar4" name="idTecho4"> <input
+			type="hidden" id="idTechoEliminar5" name="idTecho5">
+		<input type="hidden" id="nombreEntidadEliminar" name="nombreEntidad">
+		<input type="hidden" id="codigoEntidadEliminar" name="codigoEntidad">
+	</form>
+
+	<div class="form-container3">
+
+		<div class="form-group">
+			<br>
+			<div class="form-row">
+				<label for="nombre" class="nombre-ls col-md-3">Plan de desarrollo |</label>
+				<input type="text" class="form-control col-md-9" id="pdd" th:value="${pddDTO.idPlanDesarrollo + ' - ' + pddDTO.nombrePlan}" disabled> <br>
+			</div>
+			<div class="row pull-right">
+				<span class="badge spamInfo mt-2 ml-2 mr-2 estadoPG"
+					th:text="${'Versión: '+pddDTO.stringVersion}"></span> <span
+					class="badge spamInfo mt-2 ml-2 mr-2 estadoPG" th:text="${'Estado: '+pddDTO.estadoPlan}"></span>
+			</div>
+			<br>
+
+		</div>
+
+		<div class="abs-center">
+			<span>Techos presupuestales</span><br>
+		</div>
+
+		<div class="hr-1"></div>
+		<br>
+		<div class="float-left">
+			<button type="button" id="btn_agregar_recusrsos_pdd" class="boton-agregar-argu">
+				<img src="css/img/icono-agregar.png" class="agregar" alt="Icono agregar"> Agregar </button>
+		</div>
+		<br> <br> <br>
+		<div class="table-responsive">
+			<table id="dtabla" class="table-striped" style="width: 175%">
+				<caption>
+					<div class="hr-2"></div>
+				</caption>
+				<thead>
+					<tr style="border-radius:0;" class="color" id="trTableHeader">
+						<th colspan="1" rowspan="2" scope="col" style="width: 20%" class="color-head">Entidad<br></th>
+						<th id="idThRecursosConstantes" rowspan="1" scope="col"
+							style="width: 40%; border-bottom:1px solid #00529C;" class="color-head text-nowrap">Recursos
+							pesos constantes<br>
+						</th>
+						<th colspan="1" rowspan="2" scope="col" style="width: 20%" class="color-head">Total entidad<br>
+						</th>
+						<th id="idThAccion" colspan="1" rowspan="2" scope="col" style="width: 20%">
+							<div class="subir">Acción</div>
+						</th>
+					</tr>
+
+					<tr style="border-bottom:0px;" id="trTableHeaderAnios">
+
+					</tr>
+
+				</thead>
+				<tbody id="idTableBody">
+
+				</tbody>
+				<tfoot>
+					<tr id="trTableFooter">
+					</tr>
+				</tfoot>
+
+			</table>
+		</div>
+	</div>
+	<br>
+
+	<footer th:replace="/home:: footer"></footer>
+	<div th:include="/ip/techos-hacienda/modal-agregar-editar-recursos.html"></div>
+	<div th:include="afs/autenticacion/modal-cambiar-contrasena.html"></div>
+	
+
+</body>
+<script th:inline="javascript">
+	let numColumnsGlobal;
+	let estadoPdd;
+	let estadoPlan;
+	let idLsEstadoFo;
+	$(document).ready(function () {
+		/*<![CDATA[*/
+		var listaVigencias =/*[[${listaVigencias}]]*/;
+		var pddDTO =/*[[${pddDTO}]]*/;
+		var listaEntidades =/*[[${listaEntidades}]]*/;
+
+		estadoPdd = /*[[${pddDTO.idLsEstadoPlan}]]*/;
+		estadoPlan = /*[[${pddDTO.estadoPlan}]]*/;
+		idLsEstadoFo = /*[[${idLsEstadoFo}]]*/;
+		/*]]>*/
+
+	
+		document.getElementById("argumentoEstadoPlan").value = pddDTO.idLsEstadoPlan;
+		$('#argumentoEstado').text(pddDTO.idLsEstadoPlan);
+		var tipoModal = false;
+
+		iniciarCampos();
+		ajaxConsultarRecursosPddTechos();
+		$.fn.modal.Constructor.prototype._enforceFocus = function() {};
+		$('.js-example-basic-single').select2({
+			language : {
+
+						noResults : function() {
+
+							return "No hay resultado";
+						},
+						searching : function() {
+
+							return "Buscando..";
+						}
+					}
+		})
+
+		$('.recursos-totalizar-input').on("change", function () {
+
+			var inputs = $(".recursos-totalizar-input");
+			var total = new Big("0");
+			var validar = false;
+			for (var i = 0; i < inputs.length; i++) {
+				if (inputs[i].value != "") {
+					var validacion = validarCampoMonedaBigJs($("#idStrInput" + (i + 1)).val());
+
+					if (validacion[0]) {
+						$("#idInput" + (i + 1)).val(validacion[1]);
+						total = total.add(new Big(validacion[1]));
+
+					} else {
+						$("#idStrInput" + (i + 1)).val("0");
+						total = total.add(new Big("0"));
+						$("#idInput" + (i + 1)).val("0");
+						validar = true;
+					}
+
+				}
+			}
+
+			if (validar) {
+				Swal.fire({
+					title: "¡Advertencia!",
+
+					text: "Existen campos que excedieron la longitud permitida en la base de datos",
+					type: "warning",
+
+
+					confirmButtonText: 'Aceptar',
+					allowOutsideClick: () => false
+				}).then(() => { });
+			}
+
+			$("#inputStrTotalRecursos").val(formatBigDecimalBigJs(total.toString()));
+			document.getElementById("inputTotalRecursos").value = total;
+			//}
+
+		});
+
+
+
+		$(document).on('submit', '#formAgregarRecursosIp', function (e) {
+			e.preventDefault();
+			var variables = $(".recursos-input-required");
+			var contador = variables.length;
+			var selectList = document.getElementById("idSelectorEntidad");
+			let select1= $('#idSelectorEntidad').val();
+			if(select1 == "-1" || select1 == undefined){
+				$('#idSelectorEntidad').next().find('.select2-selection').addClass('requerido');
+			}else{
+				$('#idSelectorEntidad').next().find('.select2-selection').removeClass('requerido');
+			}
+			var validacion = true;
+			var selectItem = selectList.options[selectList.selectedIndex].value;
+			var selectItem2 = selectList.options[selectList.selectedIndex].text;
+			if (selectItem == -1) {
+				validacion = false;
+				selectList.classList.add("requerido");
+			}
+
+			for (var i = 0; i < variables.length; i++) {
+				if ($(variables[i]).val() === '' || $(variables[i]).val() === undefined) {
+					$(variables[i]).addClass("requerido");
+					validacion = false;
+				} else {
+					$(variables[i]).removeClass("requerido");
+				}
+			}
+			
+			if ($("#inputTotalRecursos").val() === "0" && validacion === true) {
+				Swal.fire({
+					title: "¡Información!",
+					text: "El total de recursos programados debe ser mayor a cero",
+					confirmButtonText: 'Aceptar',
+					allowOutsideClick: () => false
+				}).then(() => { });
+			} else if (!validacion) {
+				Swal.fire({
+					title: '¡Información!',
+					text: "Existen campos obligatorios que no se han registrado",
+					confirmButtonText: 'Aceptar',
+					allowOutsideClick: () => false
+				});
+			} else {
+				document.getElementById("idPlanDesarrollo").value = pddDTO.idPlanDesarrollo;
+				document.getElementById("codigoEntidad").value = selectItem;
+				document.getElementById("nombreEntidad").value = selectItem2;
+				let data = $(this).serialize();
+				ajaxAgregarActualizarRecrusos(data);
+			}
+		});
+
+		function limpiarCamposModal() {
+			var aniosVigencia = pddDTO.vigencia.split("-");
+			var numColumns = (aniosVigencia[1] - aniosVigencia[0]) + 1;
+			$("#idPlanDesarrollo").val("");
+			$("#idSelectorEntidad").removeClass("requerido");
+			$('#idSelectorEntidad').val(-1).trigger('change');
+			$("#codigoEntidad").val("");
+			$("#idTecho").val("");
+			$("#vigencia").val("");
+			$("#recursos").val("");
+			$('#idSelectorEntidad').next().find('.select2-selection').removeClass('requerido');
+			for (var i = 0; i < numColumns; i++) {
+				$("#idInput" + (i + 1)).val("");
+				$("#idStrInput" + (i + 1)).val("");
+				$("#idStrInput" + (i + 1)).removeClass("requerido");
+			}
+			$("#inputStrTotalRecursos").val("");
+			$("#inputTotalRecursos").val("");
+			$("#agregarEditarRecursos").modal("hide");
+			$("#idSelectorEntidad").prop("selectedIndex", 0);
+		}
+
+		function limpiarCamposModalCrear() {
+			var aniosVigencia = pddDTO.vigencia.split("-");
+			var numColumns = (aniosVigencia[1] - aniosVigencia[0]) + 1;
+			$("#idSelectorEntidad").removeClass("requerido");
+			for (var i = 0; i < numColumns; i++) {
+				$("#idStrInput" + (i + 1)).removeClass("requerido");
+			}
+		}
+
+		function ajaxConsultarRecursosPddTechos() {
+
+			$.ajax({
+				type: "GET",
+				url: "/Segplan/obtener-recursos-techos-hacienda/" + pddDTO.idPlanDesarrollo,
+				beforeSend: function () {
+					Swal.fire({
+						title: 'Cargando...',
+						allowOutsideClick: () => !Swal.isLoading(),
+						onBeforeOpen: () => {
+							Swal.showLoading();
+						}
+					});
+				},
+				success: function (data) {
+					Swal.close();
+					var aniosVigencia = pddDTO.vigencia.split("-");
+					var numColumns = (aniosVigencia[1] - aniosVigencia[0]) + 1;
+					numColumnsGlobal = numColumns;
+					var row;
+					var totalesTabla = new Array(numColumns + 1);
+					$('#dtabla').DataTable().clear();
+					$('#dtabla').DataTable().destroy();
+
+
+					for (var i = 0; i < numColumns + 1; i++) {
+						totalesTabla[i] = new Big("0");
+					}
+
+					data.lstObjectsDTO.forEach(function (item) {
+						var contenido = "";
+						if (estadoPdd == idLsEstadoFo){
+							var btnEditar = `
+								<button  type="button" id="editar-recurso-${item.idTecho}" class="btnAction edit">
+									<img src="css/img/icono-1-azul.png" class="editar edita" style="margin-left: 0px;">
+								</button>`;
+						var btnEliminar = '<button  type="button" id="eliminar-recurso-' + item.idTecho + '" onclick="eliminarTecho(\'' + item.nombreEntidad + '\', \'' + item.codigoEntidad + '\',' + item.idTecho + ')" class="btnAction delete"><img src="css/img/icono-eliminar.png" class="eliminar-pp elimina"></button>';
+						}else{
+							var btnEditar = `
+								<button  type="button" id="editar-recurso-${item.idTecho}" class="btnAction edit">
+									<img src="css/img/icono-1-azul.png"  class="editar" style="margin-left: 0px; opacity:0.5">
+								</button>`;
+						var btnEliminar = '<button  type="button" id="eliminar-recurso-' + item.idTecho + '" onclick="eliminarTecho(\'' + item.nombreEntidad + '\', \'' + item.codigoEntidad + '\',' + item.idTecho + ')" class="btnAction delete"><img src="css/img/icono-eliminar.png" style="opacity:0.5" class="eliminar-pp"></button>';
+						}
+					
+						var acciones = `
+								<div class="centrarItems">
+									${btnEditar}
+									${btnEliminar}
+								</div>`;
+
+						var columns = `<td>` + item.codigoEntidad+ ' - ' +item.nombreEntidad + `</td>`;
+						var totalRecursos = new Big("0");
+						for (var i = 0; i < numColumns; i++) {
+							 let cadena = formatBigDecimalBigJs(item['strRecursos' + (i + 1)].toString());
+		        				
+		        				if (cadena != null && !cadena.includes(',')){
+		        					cadena = cadena +',00';
+		        				}
+		                      
+		        				if (cadena!=null  &&  cadena.indexOf(",") > -1 && cadena.split(',')[1].toString().length == 1) {
+		        					cadena = cadena + '0';
+		        				}else if(cadena==null){
+		        					cadena ="";
+		        				}
+							
+							
+							columns += `<td class="text-nowrap" style="text-align: right;">` +cadena + `</td>`;
+							totalRecursos = totalRecursos.add(new Big(item['strRecursos' + (i + 1)]));
+							totalesTabla[i] = totalesTabla[i].add(new Big(item['strRecursos' + (i + 1)]));
+						}
+
+						totalesTabla[numColumns] = totalesTabla[numColumns].add(new Big(totalRecursos.toString()));
+                        
+                        
+                        let cadena = formatBigDecimalBigJs(totalRecursos.toString());
+        				
+        				if (cadena != null && !cadena.includes(',')){
+        					cadena = cadena +',00';
+        				}
+                      
+        				if (cadena!=null  &&  cadena.indexOf(",") > -1 && cadena.split(',')[1].toString().length == 1) {
+        					cadena = cadena + '0';
+        				}else if(cadena==null){
+        					cadena ="";
+        				}
+                        
+                        
+                        
+                        
+						columns += `<td class="text-nowrap" style="text-align: right;">` +cadena+ `</td>`;
+						columns += `<td>${acciones}</td>`;
+						row = `<tr >
+							${columns}	
+							</tr>`;
+
+							 $("#idTableBody").append(row);
+							 
+							 $(`#editar-recurso-${item.idTecho}`).click((e) => {
+								e.stopPropagation();
+								if (estadoPdd == idLsEstadoFo){
+									limpiarCamposModal();
+									tipoModal=true;
+									$('#idSelectorEntidad').prop('disabled', true);
+									$('#idTituloModalTechosHacienda').text("Editar recursos")
+									var value=$("#idSelectorEntidad option[value='"+item.codigoEntidad+"']").val();
+									$('#idSelectorEntidad').val(item.codigoEntidad).trigger('change');
+									$("#idSelectorEntidad").val(value);
+									for (var i=0;i<numColumns; i++){
+										
+										
+										 let cadena = formatBigDecimalBigJs(item['strRecursos'+(i+1)].toString());
+					        				
+					        				if (cadena != null && !cadena.includes(',')){
+					        					cadena = cadena +',00';
+					        				}
+					                      
+					        				if (cadena!=null  &&  cadena.indexOf(",") > -1 && cadena.split(',')[1].toString().length == 1) {
+					        					cadena = cadena + '0';
+					        				}else if(cadena==null){
+					        					cadena ="";
+					        				}	
+										
+										
+									
+									$("#idStrInput"+(i+1)).val(cadena);
+									
+									$("#idInput"+(i+1)).val(item['strRecursos'+(i+1)]);
+									$("#idTecho"+(i+1)).val(item['idTecho'+(i+1)]);
+									}
+								
+									$("#inputTotalRecursos").val(item.strTotal);
+									
+									$("#inputStrTotalRecursos").val( formatBigDecimalBigJs( item.strTotal.toString() ) );
+									$("#idTecho").val(item.idTecho);
+									$("#vigencia").val(item.vigencia);
+									$("#recursos").val(item.recursos);
+									
+									$('#agregarEditarRecursos').modal('show');
+								}else{
+									Swal.fire({
+								        title: 'Información',
+								        text: 'El plan de desarrollo se encuentra '+estadoPlan.toLowerCase(),
+								        confirmButtonText: 'Aceptar',
+								        allowOutsideClick: () => false
+								    });
+								}
+								
+							});
+							
+							$(`#eliminar-recurso-${item.idTecho}`).click((e) => {
+								e.stopPropagation();
+								$("#idTechoEliminar").val(item.idTecho);
+								if (estadoPdd == idLsEstadoFo){
+								Swal.fire({
+									  title: '¡Advertencia!',
+									  text: "¿Está seguro que desea eliminar este registro?",
+									  showCancelButton: true,
+									  confirmButtonColor: '#3085d6',
+									  cancelButtonColor: '#d33',
+									  confirmButtonText: 'Aceptar',
+									  cancelButtonText: 'Cancelar'
+									}).then((result) => {
+									  if (result.value) {
+										  
+			 							for (var i=0; i< numColumns; i++){
+											$("#idTechoEliminar"+(i+1)).val(item['idTecho'+(i+1)]);
+										}
+										
+										 $("#idFormEliminar").submit();
+									  }
+								})
+								}else{
+									Swal.fire({
+								        title: 'Información',
+								        text: 'El plan de desarrollo se encuentra '+estadoPlan.toLowerCase(),
+								        confirmButtonText: 'Aceptar',
+								        allowOutsideClick: () => false
+								    });
+								}
+								
+							});
+					 });
+					 
+				for(var i=0; i<  numColumns;i++){
+					let cadena = formatBigDecimalBigJs(totalesTabla[i].toString());
+					
+					if (cadena != null && !cadena.includes(',')){
+						cadena = cadena +',00';
+					}
+	              
+					if (cadena!=null  &&  cadena.indexOf(",") > -1 && cadena.split(',')[1].toString().length == 1) {
+						cadena = cadena + '0';
+					}else if(cadena==null){
+						cadena ="";
+					}
+		
+					$("#idFooter"+(i+1)).text(cadena);
+				}
+				
+				let cadena = formatBigDecimalBigJs(totalesTabla[numColumns].toString());
+				
+				if (cadena != null && !cadena.includes(',')){
+					cadena = cadena +',00';
+				}
+              
+				if (cadena!=null  &&  cadena.indexOf(",") > -1 && cadena.split(',')[1].toString().length == 1) {
+					cadena = cadena + '0';
+				}else if(cadena==null){
+					cadena ="";
+				}
+					$("#idTotalFooter").text(cadena);
+					 inicializarDatatableActividad();
+								 
+
+						$("#idTableBody").append(row);
+
+					for (var i = 0; i < numColumns; i++) {
+						
+						let cadena = formatBigDecimalBigJs(totalesTabla[i].toString());
+						
+						if (cadena != null && !cadena.includes(',')){
+							cadena = cadena +',00';
+						}
+		              
+						if (cadena!=null  &&  cadena.indexOf(",") > -1 && cadena.split(',')[1].toString().length == 1) {
+							cadena = cadena + '0';
+						}else if(cadena==null){
+							cadena ="";
+						}
+						
+						
+						$("#idFooter" + (i + 1)).text(cadena);
+					}
+					
+					let cadena1 = formatBigDecimalBigJs(totalesTabla[numColumns].toString());
+					
+					if (cadena1 != null && !cadena1.includes(',')){
+						cadena1 = cadena1+',00';
+					}
+	              
+					if (cadena1!=null  &&  cadena1.indexOf(",") > -1 && cadena1.split(',')[1].toString().length == 1) {
+						cadena1 = cadena1 + '0';
+					}else if(cadena1==null){
+						cadena1 ="";
+					}
+					
+					$("#idTotalFooter").text(cadena1);
+					inicializarDatatableActividad();
+
+
+				},
+				error: function () {
+					Swal.close();
+					Swal.fire({
+						title: 'Oops...',
+						text: 'Algo salio mal',
+					})
+				},
+				complete: function (data) { },
+			});
+
+
+		}
+
+		$(document).on('submit', '#idFormEliminar', function (e) {
+
+			e.preventDefault();
+			var data = $(this).serialize();
+			ajaxEliminarTecho(data);
+
+		});
+
+		function inicializarDatatableActividad() {
+			$('#dtabla thead th').each(function () {
+				
+				var title_1 = $(this).text();
+
+				if (title_1 !== "Acción" && $(this).attr('id') !== "idThRecursosConstantes" && $(this).attr('id') !== "idThAccion") {
+					$(this).html('<div class="form-group" id="centrado2">' + '<label for="th" class="blanco">' + title_1 + '</label>' + '<div class="centrado">' + '<input class="form-control filter" id="nombre1" type="text"   placeholder="&#xf0b0; Filtrar ' + title_1 + '" />' + '</div>' + '</div>');
+				}
+			});
+			var tablaActividad = $('#dtabla').DataTable({
+
+				"orderCellsTop": true,
+				"order": [0, 'desc'],
+				"processing": true,
+				"ordering": true,
+				"destroy": true,
+				"language": {
+					"info": '<div class="formato">_END_ de _TOTAL_ registros</div>',
+					"infoEmpty": '<div class="formato">0 de 0.</div>',
+					"infoFiltered": "(filtrados de un total de _MAX_ registros)",
+					"zeroRecords": "No se han encontrado coincidencias.",
+					"responsive": true,
+					"paginate": {
+						"first": '<img src="css/img/icono-flecha-doble-izquierda.png" class="flecha-paginador">',
+						"last": '<img src="css/img/icono-flecha-doble-derecha.png" class="flecha-paginador">',
+						"next": '<img src="css/img/icono-flecha-derecha.png" class="flecha-paginador">',
+						"previous": '<img src="css/img/icono-flecha-izquierda.png" class="flecha-paginador">'
+					},
+					"lengthMenu": "_MENU_",
+				},
+
+
+				"lengthMenu": [[5, 10, 20, 50, -1], [ 5, 10, 20, 50, "Todos" ] ],
+				"pageLength": 5,
+				"pagingType": "full_numbers",
+				"dom": "<'row'<'col-sm-5 col-md-7'>>" +
+					"<'row'<'col-sm-8 col-md-7'tr>>" +
+					"<'row'<'col-sm-8 col-md-6'><'col-sm-2 col-md-1'l><'col-sm-1 col-md-2'i><'col-sm-1 col-md-3'p>>",
+
+			});
+			$('div.dataTables_length select').addClass("formato-2");
+			tablaActividad.columns().every(function () {
+				var that = this;
+
+				$('input', this.header()).on('keyup change clear', function () {
+					if (that.search() !== this.value) {
+						that
+							.search(this.value)
+							.draw();
+					}
+				});
+			});
+
+			$('.filter').on('click', function (e) {
+				e.stopPropagation();
+			});
+
+			 $('#dtabla tbody').on('mouseover','tr',function(){
+		 	 	    $(this).find('.edit').find('.edita').attr("src","css/img/editar-rollover.png");
+		 	 	    $(this).find('.delete').find('.elimina').attr("src","css/img/eliminar-rollover.png");
+		 	 });
+		 	 $('#dtabla tbody').on('mouseleave','tr',function(){
+		 	 	    $(this).find('.edit').find('.edita').attr("src","css/img/icono-1-azul.png") ;
+		 	 	    $(this).find('.delete').find('.elimina').attr("src","css/img/icono-eliminar.png");
+		 	 });
+			$("#idThAccion").removeClass("sorting");
+
+		}
+
+		function ajaxEliminarTecho(data) {
+			$.ajax({
+				type: "POST",
+				url: '/Segplan/eliminar-techo-pdd',
+				data: data,
+				beforeSend: function () {
+					Swal.fire({
+						title: 'Cargando...',
+						allowOutsideClick: () => !Swal.isLoading(),
+						onBeforeOpen: () => {
+							Swal.showLoading();
+						}
+					});
+				},
+				success: function (response) {
+
+					switch (response.codigoRespuesta) {
+						case 200:
+							Swal.close();
+							Swal.fire({
+								title: 'Operación exitosa!',
+								text: response.msgRespuesta,
+								allowOutsideClick: () => false
+							}).then(() => {
+								ajaxConsultarRecursosPddTechos();
+							})
+							break;
+
+						default:
+							Swal.close();
+							Swal.fire({
+								title: "¡Información!",
+								text: response.msgRespuesta,
+								confirmButtonText: 'Aceptar',
+								allowOutsideClick: () => false
+							}).then(() => {
+								ajaxConsultarRecursosPddTechos();
+
+							})
+							break;
+					}
+
+				}, error: function () {
+					Swal.close();
+					Swal.fire({
+						title: 'Oops...',
+						text: 'Algo salio mal',
+
+					})
+				},
+				complete: function (data) {
+
+				},
+			});
+		}
+
+		function ajaxAgregarActualizarRecrusos(dataSerializable) {
+			console.log(dataSerializable)
+			$.ajax({
+
+				type: "POST",
+				url: '/Segplan/registrar-editar-recursos',
+				data: dataSerializable,
+				beforeSend: function () {
+					Swal.fire({
+						title: 'Cargando...',
+						allowOutsideClick: () => !Swal.isLoading(),
+						onBeforeOpen: () => {
+							Swal.showLoading();
+						}
+					});
+				},
+				success: function (response) {
+
+					switch (response.codigoRespuesta) {
+
+						case 200:
+							Swal.close();
+							Swal.fire({
+								title: 'Operación exitosa!',
+								text: response.msgRespuesta,
+								allowOutsideClick: () => false
+							}).then(() => {
+								limpiarCamposModal();
+								ajaxConsultarRecursosPddTechos();
+							})
+							break;
+
+						default:
+							Swal.close();
+							Swal.fire({
+								title: "¡Información!",
+								text: response.msgRespuesta,
+								confirmButtonText: 'Aceptar',
+								allowOutsideClick: () => false
+							})
+							break;
+					}
+
+				}, error: function () {
+					Swal.close();
+					Swal.fire({
+						title: 'Oops...',
+						text: 'Algo salio mal',
+
+					})
+				},
+				complete: function (data) {
+
+				},
+			});
+		}
+
+
+		/**inicia los campos dinámicos de la tabla y los input del modal de acuerdo a los años de vigencia*/
+		function iniciarCampos() {
+			var aniosVigencia = pddDTO.vigencia.split("-");
+			var numColumns = (aniosVigencia[1] - aniosVigencia[0]) + 1;
+			$("#idThRecursosConstantes").attr('colspan', numColumns);
+
+			var tableHeader = document.getElementById("trTableHeader");
+			var tableFooter = document.getElementById("trTableFooter");
+			var modalDiv = document.getElementById("divCampos");
+
+			var headerAniosValue = ``;
+			var footerValue = `<td colspan="1" class= "total-footer1"><div class="total_2 ">TOTAL</div></td>`;
+			var modalDivValue = ``;
+
+
+			for (var i = 0; i < numColumns; i++) {
+				var anio = (parseInt(aniosVigencia[0]) + i);
+				headerAniosValue += `<th style="border-radius:0; border-left:1px solid #00529C;"; id="idHeader` + anio + `" scope="col" class="color-head">` + anio + `<br></th>`;
+				footerValue += `<td class="total-footer1 text-nowrap" id="idFooter` + (i + 1) + `"></td>`;
+				modalDivValue += `
+			<div class="form-row">
+				<div class="form-group col-md-6">
+					<input id= "idInputVigencia`+ (i + 1) + `" type="text" class="form-control" name="vigencia` + (i + 1) + `" readonly="readonly" value="` + anio + `">
+				</div>
+				<div class="form-group col-md-6">
+					<input id="idStrInput`+ (i + 1) + `"  maxlength="27" type="text" style="text-align: right;" class="form-control recursos-totalizar-input recursos-input-required campo_formato_moneda_recursos" 
+					 >
+					<input id="idInput`+ (i + 1) + `" type="hidden" name="strRecursos` + (i + 1) + `" > 
+					
+					
+				</div>
+			</div>`;
+
+
+			}
+
+			footerValue += `<td  class="total-footer1 text-nowrap"  id="idTotalFooter"></td ><td class="total-footer1" />`;
+			modalDivValue += `
+		<div class="form-row">
+			<div class="form-group col-md-6">
+				<div class="texto-archivo-plano row pull-right" style="margin-right: 15px;">
+					<label >Total: </label>
+				</div>
+			</div>
+			<div class="form-group col-md-6">
+				<input id="inputStrTotalRecursos" maxlength="27" type="text" style="text-align: right;" class="form-control campo_formato_moneda_recursos" readonly="readonly">
+				<input id="inputTotalRecursos" type="hidden" name="strTotal"> 		
+			</div>
+		</div>`;
+
+
+			tableFooter.innerHTML = footerValue;
+			modalDiv.innerHTML = modalDivValue;
+			$("#trTableHeaderAnios").append(headerAniosValue);
+
+			agregarEventosInputsFormatoMonedaBigJs("campo_formato_moneda_recursos");
+		}
+
+
+
+		$('#btn_agregar_recusrsos_pdd').click(function () {
+			$('#idSelectorEntidad').prop('disabled', false);
+  
+			if (estadoPdd == idLsEstadoFo){
+				limpiarCamposModal();
+				$('#idTituloModalTechosHacienda').text("Agregar recursos")
+				$('#agregarEditarRecursos').modal('show');
+			}else{
+				Swal.fire({
+			        title: 'Información',
+			        text: 'El plan de desarrollo se encuentra '+estadoPlan.toLowerCase(),
+			        confirmButtonText: 'Aceptar',
+			        allowOutsideClick: () => false
+			    });
+			}
+		
+
+		});
+	});
+	function eliminarTecho(nombre, codigo, item) {
+		$("#idTechoEliminar").val(item);
+		
+		if (estadoPdd == idLsEstadoFo){
+			Swal.fire({
+				title: '¡Advertencia!',
+				text: "¿Está seguro que desea eliminar este registro?",
+				showCancelButton: true,
+				confirmButtonColor: '#3085d6',
+				cancelButtonColor: '#d33',
+				confirmButtonText: 'Aceptar',
+				cancelButtonText: 'Cancelar'
+			}).then((result) => {
+				if (result.value) {
+
+					for (var i = 0; i < numColumnsGlobal; i++) {
+						$("#idTechoEliminar" + (i + 1)).val(item + (i));
+					}
+					$('#nombreEntidadEliminar').val(nombre);
+					$('#codigoEntidadEliminar').val(codigo);
+
+					$("#idFormEliminar").submit();
+				}
+			})
+		}else {
+			Swal.fire({
+		        title: 'Información',
+		        text: 'El plan de desarrollo se encuentra '+estadoPlan.toLowerCase(),
+		        confirmButtonText: 'Aceptar',
+		        allowOutsideClick: () => false
+		    });
+		}
+		
+	}
+</script>
+<script type="text/javascript" th:src="@{/js/src/big.min.js}"></script>
+<script type="text/javascript" th:src="@{/js/src/metodos-validacion-moneda.js}"></script>
+
+</html>

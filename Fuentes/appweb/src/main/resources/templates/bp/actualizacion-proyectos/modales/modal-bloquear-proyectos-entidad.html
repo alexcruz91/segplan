@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<title></title>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+	<link th:href="@{/css/modal/select2.css}" rel="stylesheet">
+	<script src="js/ext/select2.min.js"></script>
+</head>
+<!--modal-->
+<div class="modal fade" id="bloquearProyectosXEntidad" tabindex="-1" role="dialog"
+	aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+	<div class="modal-dialog modal-dialog-centered" role="document">
+		<div class="modal-content">
+			<div class="modal-header bg2">
+				<div class="row">
+					<div class="col-5 col-sm-5 col-md-5 col-lg-5">
+						<img id="logo-segPlan" th:src="@{/css/img/icono-seg.png}" alt="icono seg">
+					</div>
+					<div class="col-7 col-sm-7 col-md-7 col-lg-7">
+						<span class="tituloPresupuesto">Bloqueo de Proyectos por Entidad/AL</span>
+					</div>
+				</div>
+				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+			</div>
+			<div class="modal-body">
+				<div class="form-container2">
+
+					<form id="idFormBloquearProyInv" th:action="@{/bloquear-proyectos-inversion-actualizacion}"
+						method="GET">
+						<input type="hidden" id="idEntidad" name="id">
+						<div>
+							<div class="form-group">
+								<div class="texto-archivo-plano">
+									<label>Entidad:*</label>
+								</div>
+								<select style="width: 100% !important" class="form-control" id="idSelectorEntidad">
+									<option value="">Seleccione una opción</option>
+									<!-- En la lista se muestra el código y el nombre de la entidad con el siguiente formato:
+										<código dristrital> - <nombre entidad> -->
+									<option th:each="entidad : ${listaEntidades.objetos}"
+										th:value="${entidad.codigoDistrital}" th:text="${entidad.codigoDistrital} + ' - ' + ${entidad.nombre}">
+									</option>
+								</select>
+							</div>
+						</div>
+						<br>
+
+						<div class="col-md-12">
+							<div class="hr"></div>
+						</div>
+						<br>
+
+						<div class="float-right">
+							<a href="#" data-dismiss="modal" id="cancelar">Cancelar</a> <span>&nbsp;&nbsp;</span>
+
+							<button type="submit" class="myFormButton agregar boton_modal_estilo_generico_1" name="save"
+								id="idFormBloquearProyInv__botonGuardar"><img src="css/img/icono-guardar.png"
+									class="guardar" alt="Icono guardar">&nbsp;&nbsp;Guardar</button>
+							<button id="botonAuxGuardar" type="button" class="boton_modal_estilo_generico_1 d-none">
+								<img src="css/img/icono-guardar.png" class="guardar" alt="Icono guardar">
+								<span>Guardar</span>
+							</button>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+<script>
+	$(document).ready(function () {
+
+		$.fn.modal.Constructor.prototype._enforceFocus = function () { };
+		$("#idSelectorEntidad").select2({
+			language: {
+				noResults: function () {
+					return "No hay resultado";
+				},
+				searching: function () {
+					return "Buscando..";
+				}
+			}
+		});
+
+
+		$("#idSelectorEntidad").change(function () {
+			let idEntidad = $(this).val();
+			$("#idEntidad").val(idEntidad)
+		});
+
+		$("#idFormBloquearProyInv__botonGuardar").click(function () {
+			let idEntidad = $("#idSelectorEntidad").children("option:selected").val();
+			if (idEntidad === "") {
+				$("#idSelectorEntidad").next().find(".select2-selection").addClass("requerido");
+				Swal.fire({
+					title: "¡Información!",
+					text: "Existen campos obligatorios que no se han registrado",
+					confirmButtonText: 'Aceptar',
+					allowOutsideClick: () => false
+				})
+				return false;
+			} else {
+				$("#idSelectorEntidad").next().find(".select2-selection").removeClass("requerido");
+				$("#botonAuxGuardar").removeClass("d-none");
+				$("#idFormBloquearProyInv__botonGuardar").addClass("d-none");
+			}
+			Swal.fire({
+				title: 'Cargando...',
+				position: 'top',
+				allowOutsideClick: () => !Swal.isLoading(),
+				onBeforeOpen: () => {
+					Swal.showLoading();
+				}
+			});
+		});
+	});
+</script>

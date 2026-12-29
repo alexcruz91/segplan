@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.17.0.final using JasperReports Library version 6.17.0-6d93193241dd8cc42629e188b94f9e0bc5722efd  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="VigenciasAnteriores" pageWidth="300" pageHeight="50" columnWidth="300" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="e123169d-dabb-4dd9-b757-e54e385035b0">
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="ireport.jasperserver.url" value="http://10.8.14.46:8080/jasperserver/"/>
+	<property name="ireport.jasperserver.user" value="admin_reportes"/>
+	<property name="ireport.jasperserver.report.resource" value="/reports/Reportes_POAI/SR_VigenciasAnteriores_VA.jrxml_files/main_jrxml"/>
+	<property name="ireport.jasperserver.reportUnit" value="/reports/Reportes_POAI/SR_VigenciasAnteriores_VA.jrxml"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="SPDD"/>
+	<property name="net.sf.jasperreports.export.xls.detect.cell.type" value="true"/>
+	<property name="net.sf.jasperreports.export.jxl.cell.complex.format" value="true"/>
+	<parameter name="ID_PDD" class="java.math.BigDecimal"/>
+	<parameter name="ANIO" class="java.math.BigDecimal"/>
+	<parameter name="ID_ENTIDAD" class="java.lang.String"/>
+	<parameter name="ID_PROYECTO" class="java.math.BigDecimal"/>
+	<parameter name="output" class="java.lang.String"/>
+	<queryString language="SQL">
+		<![CDATA[SELECT proyecto_inversion.ID_PROY_INVERSION , informacion_presupuestal."YEAR" AS vigencias_anteriores,
+       informacion_presupuestal.mes,
+	TO_CHAR(TO_DATE(informacion_presupuestal."YEAR"||'-'||informacion_presupuestal.MES||'-'||'02', 'YYYY-MM-DD'), 'MONTH') AS MES,
+	informacion_presupuestal.EJECUCION_VIGENCIA, informacion_presupuestal.APROPIACION_DEFINITIVA
+FROM SPDD_INFORMACION_PRESUPUESTAL informacion_presupuestal
+INNER JOIN SPDD_BP_PROYECTO_INVERSION proyecto_inversion	
+	ON proyecto_inversion.CODIGO = informacion_presupuestal.CODIGO_PROYECTO
+	AND proyecto_inversion.CODIGO_ENTIDAD = informacion_presupuestal.CODIGO_DISTRITAL
+INNER JOIN SPDD_PA_POAI_V_PROYECTO poai_proyecto
+	ON poai_proyecto.ID_PROY_INVERSION = proyecto_inversion.ID_PROY_INVERSION
+WHERE poai_proyecto.VIGENCIA > informacion_presupuestal."YEAR"
+AND poai_proyecto.ID_PLAN_DESARROLLO =$P{ID_PDD}
+AND poai_proyecto.VIGENCIA = $P{ANIO}
+AND poai_proyecto.CODIGO_ENTIDAD = $P{ID_ENTIDAD}
+AND poai_proyecto.ID_PROY_INVERSION  = $P{ID_PROYECTO}
+AND informacion_presupuestal.mes >= 1 AND informacion_presupuestal.mes <= 12
+AND informacion_presupuestal.ID_INFO_PRESUPUESTAL = (SELECT MAX(W.ID_INFO_PRESUPUESTAL) FROM SPDD_INFORMACION_PRESUPUESTAL W
+WHERE W.CODIGO_DISTRITAL = informacion_presupuestal.CODIGO_DISTRITAL AND w.CODIGO_PROYECTO=informacion_presupuestal.CODIGO_PROYECTO
+AND w.ID_PLAN_DESARROLLO = informacion_presupuestal.ID_PLAN_DESARROLLO AND w.YEAR = informacion_presupuestal.YEAR)
+ORDER BY informacion_presupuestal."YEAR",vigencias_anteriores,informacion_presupuestal.mes]]>
+	</queryString>
+	<field name="ID_PROY_INVERSION" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="ID_PROY_INVERSION"/>
+		<property name="com.jaspersoft.studio.field.label" value="ID_PROY_INVERSION"/>
+	</field>
+	<field name="VIGENCIAS_ANTERIORES" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="VIGENCIAS_ANTERIORES"/>
+		<property name="com.jaspersoft.studio.field.label" value="VIGENCIAS_ANTERIORES"/>
+	</field>
+	<field name="MES" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="MES"/>
+		<property name="com.jaspersoft.studio.field.label" value="MES"/>
+	</field>
+	<field name="EJECUCION_VIGENCIA" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="EJECUCION_VIGENCIA"/>
+		<property name="com.jaspersoft.studio.field.label" value="EJECUCION_VIGENCIA"/>
+	</field>
+	<field name="APROPIACION_DEFINITIVA" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="APROPIACION_DEFINITIVA"/>
+		<property name="com.jaspersoft.studio.field.label" value="APROPIACION_DEFINITIVA"/>
+	</field>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<detail>
+		<band height="19" splitType="Stretch">
+			<textField>
+				<reportElement x="30" y="0" width="50" height="19" uuid="9b4c5235-b152-4138-b25e-f863f41a7f32">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box>
+					<topPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{MES}==null? " ":$F{MES}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="-1" y="0" width="31" height="19" uuid="3cb83e83-6d0e-400f-96bb-2edaf83c58f2">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
+				</reportElement>
+				<box>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<paragraph leftIndent="3"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{VIGENCIAS_ANTERIORES}==null? " ":$F{VIGENCIAS_ANTERIORES}]]></textFieldExpression>
+			</textField>
+			<textField pattern="¤ #,##0.00;¤-#,##0.00">
+				<reportElement x="80" y="0" width="110" height="19" uuid="0a09907c-84d6-4950-9717-ed82a3ba0ced">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					<property name="com.jaspersoft.studio.unit.rightIndent" value="px"/>
+					<property name="net.sf.jasperreports.export.xls.pattern" value="$ #,##0.00"/>
+				</reportElement>
+				<box>
+					<topPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<paragraph rightIndent="3"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{APROPIACION_DEFINITIVA}==null?"  ":
+($P{output}.contains("PDF"))?new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($F{APROPIACION_DEFINITIVA}):$F{APROPIACION_DEFINITIVA}]]></textFieldExpression>
+			</textField>
+			<textField pattern="¤ #,##0.00;¤-#,##0.00">
+				<reportElement x="190" y="0" width="109" height="19" uuid="c7c66f6a-85cb-4930-ac64-1f71f4de858b">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					<property name="com.jaspersoft.studio.unit.rightIndent" value="px"/>
+					<property name="net.sf.jasperreports.export.xls.pattern" value="$ #,##0.00"/>
+				</reportElement>
+				<box>
+					<topPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<paragraph rightIndent="3"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{EJECUCION_VIGENCIA}==null?"  ":
+($P{output}.contains("PDF"))?new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($F{EJECUCION_VIGENCIA}):$F{EJECUCION_VIGENCIA}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

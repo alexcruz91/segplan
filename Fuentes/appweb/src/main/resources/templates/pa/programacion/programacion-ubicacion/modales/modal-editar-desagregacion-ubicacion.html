@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+</head>
+<div class="modal fade" id="modalEditarDesagregacionUbicacion" tabindex="-1" role="dialog"
+	aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+	<div class="modal-dialog modal-dialog-centered" role="document">
+		<div class="modal-content">
+			<div class="modal-header bg2">
+				<div class="row">
+					<div class="col-5 col-sm-3 col-md-5 col-lg-5">
+						<img id="logo-segPlan" th:src="@{/css/img/icono-seg.png}">
+					</div>
+					<div class="col-7 col-sm-3 col-md-7 col-lg-7">
+						<span class="tituloEsp" style="font-size: 20px;">Anualización/ Magnitudes - Recursos </span>
+					</div>
+				</div>
+				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+			</div>
+			<div class="modal-body">
+				<div class="form-container2">
+					<form id="formEditarDesagregacionUbicacion" method="post"
+						object="formAgregarDesagregacionUbicacion">
+						<div class="row">
+							<div class="col-4 texto">
+								<span>Vigencia:</span>
+							</div>
+							<div class="col-4 texto">
+								<span>Magnitud:</span>
+							</div>
+							<div class="col-4 texto">
+								<span>Recursos:</span>
+							</div>
+						</div>
+						<input type="hidden" id="planificacionActual" name="planificacionActual">
+						<div class="mt-2"></div>
+						<div class="row">
+							<div class="col-4 texto">
+								<input type="text" class="form-control input-borde-programacion derechaPresupuesto"
+									id="vigenciaEditarDesagregacion" name="vigencia1" readonly>
+							</div>
+							<div class="col-4 texto">
+								<input type="text"
+									class="form-control input-borde-programacion derechaPresupuesto requiredDesagregacionTabUno"
+									id="magnitudEditarDesagregacion" onkeyup="totalModalEditarDesagregacionMagnitud()" data-type="currencyMagnitud">
+							</div>
+							<div class="col-4 texto">
+								<input type="text"
+									class="form-control input-borde-programacion derechaPresupuesto requiredDesagregacionTabUno"
+									id="recursosEditarDesagregacion" onkeyup="totalModalEditarDesagregacion()"
+									data-type='currency'>
+							</div>
+						</div>
+						<div class="mt-2"></div>
+						<input type="hidden" class="form-control" id="editarDesagregacionUbicacionIdDesagrega"
+							name="idDesagrega">
+						<input type="hidden" class="form-control" id="idPlanLocalDesagregacionUbicacionEdit"
+							   name="idPlanLocal">
+						<input type="hidden" class="form-control" id="editarDesagregacionUbicacionMagnitud1"
+							name="magnitud1">
+						<input type="hidden" class="form-control" id="editarDesagregacionUbicacionRecursos1"
+							name="recursos1">
+						<input type="hidden" name="idProyInv" id="idProyInvEditDesag">
+						<input type="hidden" name="tipoPlanAccion" id="idTipPlanEditDesag">
+						<div class="row">
+							<div class="col-4 texto" style="text-align: right;">
+								<span>Total:</span>
+							</div>
+							<div class="col-4">
+								<input type="text" class="form-control input-borde-programacion" disabled
+									id="idTotalMagnitudEditarDesagregacionUbicacion">
+							</div>
+							<div class="col-4">
+								<input type="text" class="form-control input-borde-programacion derechaPresupuesto"
+									disabled id="idTotalRecursoEditarDesagregacionUbicacion">
+							</div>
+						</div>
+						<br>
+						<div class="col-md-12">
+							<div class="hr"></div>
+						</div>
+						<br>
+						<div align="right">
+							<a href="#" data-dismiss="modal" id="cancelar">Cancelar</a> <span>&nbsp;&nbsp;</span>
+							<button class="btn-guardar-programacion" type="submit"
+								id="btnIdEditarDesagregacionUbicacion" onclick="auxiliarDatos2()">
+								<img src="css/img/icono-guardar.png" class="guardar"
+									alt="Icono guardar">&nbsp;&nbsp;Guardar
+							</button>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+<script type="text/javascript">
+
+	$(document).ready(function () {
+		$(document).on('submit', '#formEditarDesagregacionUbicacion', function (e) {
+			e.preventDefault();
+			let idProyInv = $('#idProyCopiarAsociacion').val();
+			$('#idProyInvEditDesag').val(idProyInv);
+			$('#planificacionActual').val("0");
+			$('#idTipPlanEditDesag').val('PA_AFS_PLANIFICACION_PROGRAMACION');
+			if($("#recursosEditarDesagregacion").val()==null || $("#recursosEditarDesagregacion").val()===""){
+				$("#editarDesagregacionUbicacionRecursos1").val("");
+			}
+			if($("#magnitudEditarDesagregacion").val()==null || $("#magnitudEditarDesagregacion").val()===""){
+				$("#editarDesagregacionUbicacionMagnitud1").val("");
+			}
+			var data = $(this).serialize();
+			let promesa = $.ajax({
+				type: "POST",
+				url: "/Segplan/modificar-pa-act-ubi-desagregacion",
+				data: data,
+				beforeSend: function () {
+					Swal.fire({
+						title: 'Cargando...',
+						position: 'top',
+						allowOutsideClick: () => !Swal.isLoading(),
+						onBeforeOpen: () => {
+							Swal.showLoading();
+						}
+					});
+				},
+				success: function (response) {
+				}
+			});
+			$.when(promesa).done(function (datos) {
+				Swal.close();
+				console.log(datos)
+				if(datos.codigoRespuesta == 600){
+					Swal.fire({
+						title: '¡Información!',
+						text: datos.msgRespuesta,
+						confirmButtonText: 'Aceptar',
+						allowOutsideClick: () => false
+					}).then((result) => {
+						if (result.value) {
+							window.location.href="/Segplan/home"
+						}
+					});
+				}else{
+					Swal.fire({
+						title: '¡Información!',
+						text: 'Información registrada correctamente',
+						confirmButtonText: 'Aceptar',
+						allowOutsideClick: () => false
+					}).then((result) => {
+						if (result.value) {
+							cargarTablaAnualizacion(GLOBAL_id_pa_ubicacion_seleccionada, GLOBAL_ANUALIZACION_ACTIVIDAD);
+							cargarTablaDesagregacion(idDesagregaGlobal);
+							$('#modalEditarDesagregacionUbicacion').modal('hide');
+						}
+					});
+				}
+			});
+		});
+	});
+
+	function auxiliarDatos2() {
+		console.log("auxiliar datos")
+		if (document.getElementById("magnitudEditarDesagregacion").value != "")
+			document.getElementById("editarDesagregacionUbicacionMagnitud1").value = validarCampoMonedaBigJs(document.getElementById("magnitudEditarDesagregacion").value)[1];
+		if (document.getElementById("recursosEditarDesagregacion").value != "")
+			document.getElementById("editarDesagregacionUbicacionRecursos1").value = validarCampoMonedaBigJs(document.getElementById("recursosEditarDesagregacion").value)[1];
+	}
+
+	function totalModalEditarDesagregacion() {
+        let num = document.getElementById("recursosEditarDesagregacion").value;
+        if (num == "" || num == "$")
+            document.getElementById("idTotalRecursoEditarDesagregacionUbicacion").value = "";
+        else if (num.substr(num.indexOf(','), num.length - 1).length <= 3) {
+            console.log(num)
+            num = validarCampoMonedaBigJs(num)[1];
+            console.log(num)
+            document.getElementById("idTotalRecursoEditarDesagregacionUbicacion").value = formatBigDecimalBigJs((parseFloat(num).toFixed(2)).toString());
+        }
+    }
+
+	function totalModalEditarDesagregacionMagnitud() {
+		let num = document.getElementById("magnitudEditarDesagregacion").value;
+		if (num == "" || num == "$")
+			document.getElementById("idTotalMagnitudEditarDesagregacionUbicacion").value = "";
+		else if (num.substr(num.indexOf(','), num.length - 1).length <= 3) {
+			console.log(num)
+			num = validarCampoMonedaBigJs(num)[1];
+			console.log(num)
+			document.getElementById("idTotalMagnitudEditarDesagregacionUbicacion").value = formatBigDecimalBigJsV2((parseFloat(num).toFixed(2)).toString());
+		}
+	}
+
+</script>

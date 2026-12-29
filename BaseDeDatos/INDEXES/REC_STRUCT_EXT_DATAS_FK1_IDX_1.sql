@@ -1,0 +1,5 @@
+--------------------------------------------------------
+--  DDL for Index REC_STRUCT_EXT_DATAS_FK1_IDX
+--------------------------------------------------------
+
+  CREATE INDEX "SPDD"."REC_STRUCT_EXT_DATAS_FK1_IDX" ON "SPDD"."DMRS_RECORD_STRUCT_EXT_DATAS" ("RECORD_STRUCTURE_OVID") PCTFREE 10 INITRANS 2 MAXTRANS 255 COMPUTE STATISTICS NOLOGGING  TABLESPACE "USERS"

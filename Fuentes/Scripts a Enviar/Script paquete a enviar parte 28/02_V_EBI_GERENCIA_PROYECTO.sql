@@ -1,0 +1,14 @@
+CREATE OR REPLACE VIEW "SPDD"."V_EBI_GERENCIA_PROYECTO" AS 
+  select 
+ID_PROY_INVERSION,
+codigo,
+version,
+codigo_entidad,
+NOMBRE_GERENTE ,
+Correo,
+Telefono,
+Cargo,
+area,
+fecha_estado as fecha
+from SPDD_BP_PROYECTO_INVERSION
+WHERE id_ls_estado <> (SELECT V.VALOR FROM SPDD_REGLA_NEGOCIO_LS V WHERE V.LLAVE= 'BP_PROY_INV_ESTADO_ELIMINADO');

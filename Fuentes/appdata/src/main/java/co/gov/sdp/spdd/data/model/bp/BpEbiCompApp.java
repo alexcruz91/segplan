@@ -1,0 +1,55 @@
+package co.gov.sdp.spdd.data.model.bp;
+
+import java.io.Serializable;
+import java.math.BigDecimal;
+import javax.persistence.Basic;
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.FetchType;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.ManyToOne;
+import javax.persistence.NamedQueries;
+import javax.persistence.NamedQuery;
+import javax.persistence.Table;
+import javax.xml.bind.annotation.XmlRootElement;
+
+import lombok.Data;
+
+/**
+ * Clase que contiene la estructura de la tabla en el repositorio para el modulo de Reporte Bp Ebi Comp App
+ * @author Daniel Trujillo
+ * @version 1.0 18/08/20
+ */
+//@Entity
+//@Table(name = "SPDD_BP_EBI_COMP_APP")
+@Data
+public class BpEbiCompApp implements Serializable {
+
+    private static final long serialVersionUID = 1L;
+    @Id
+    @Basic(optional = false)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "ID_COMP_APP")
+    private Long idCompApp;
+    
+    // @Max(value=?)  @Min(value=?)//if you know range of your decimal fields consider using these annotations to enforce field validation
+    @Basic(optional = false)
+    @Column(name = "CAPEX")
+    private BigDecimal capex;
+    
+    @Basic(optional = false)
+    @Column(name = "OPEX")
+    private BigDecimal opex;
+    
+    @Basic(optional = false)
+    @Column(name = "PLAZO_INICIAL")
+    private Long plazoInicial;
+    
+    @JoinColumn(name = "ID_EBI", referencedColumnName = "ID_EBI")
+    @ManyToOne(optional = false)
+    private BpEbiProyInv idEbi;
+    
+}

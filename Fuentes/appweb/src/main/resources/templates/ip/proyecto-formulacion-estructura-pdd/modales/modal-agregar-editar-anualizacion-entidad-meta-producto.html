@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<meta charset="UTF-8">
+<div class="modal fade"
+	id="agregarEditarAnualizacionEntidadMetaProductoModalFormulacionEstructuraPdd"
+	tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle"
+	aria-hidden="true">
+
+	<div class="modal-dialog modal-lg" role="document">
+		<div class="modal-content">
+			<div class="modal-header bg2">
+				<!-- <div>
+                    <img id="logo-segPlan" th:src="@{/css/img/icono-seg.png}">
+                    <span class="tituloMeta"></span>
+                </div> -->
+				<div class="row">
+					<div class="col-3 col-sm-3 col-md-3 col-lg-3">
+						<img id="logo-segPlan" th:src="@{/css/img/icono-seg.png}">
+					</div>
+					<div class="col-9 col-sm-9 col-md-9 col-lg-9">
+						<span class="tituloMeta" id="idTituloAnualizarEntidad"
+							style="margin-left: 50px; font-size: 20px;"></span>
+					</div>
+				</div>
+				<button type="button" class="close" data-dismiss="modal"
+					aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+			</div>
+			<div class="modal-body">
+				<div class="form-container2">
+					<!-- <form action=""> -->
+					<form id="idFormularioAnualizarMetaproductoEntidad" method="post">
+                        <input type="hidden" name="isEditar" id="isEditarMpEntidadAnualizar">
+						<div class="form-group">
+							<div class="texto">
+								<label>Entidad</label>
+							</div>
+							<input id="idNombreEntidadAnualizarMp" name="" type="text"
+								class="form-control input_aux_style_programacion_meta_producto"
+								disabled> <input id="idMpEntidadAgregarAnualizar"
+								name="idMpEntidad" type="hidden"> <input
+								id="idTotalMagnitudAnualizarEntidad" name="" type="hidden">
+
+
+						</div>
+
+						<div class="form-group">
+							<div class="texto">
+								<label>Tipo de Anualización:</label>
+							</div>
+							<input id="idTipoDeAnualizacionMpEntidadAgregarAnualizar" name=""
+								type="text"
+								class="form-control input_aux_style_programacion_meta_producto"
+								disabled>
+						</div>
+
+						<div class="form-group">
+							<div class="row">
+								<div class="col-2 d-flex align-items-end justify-content-center">
+									<div class="texto">
+										<label>Vigencia:</label>
+									</div>
+								</div>
+
+								<div class="col-5 d-flex align-items-end justify-content-center">
+									<div class="texto">
+										<label>Magnitud:</label>
+									</div>
+								</div>
+
+								<div class="col-4 d-flex align-items-end justify-content-center">
+									<div class="texto">
+										<label>Recursos (Pesos Constantes):</label>
+									</div>
+								</div>
+							</div>
+
+						</div>
+
+						<div id="inputsVigencias"></div>
+
+
+						<div class="form-group">
+							<div class="row">
+								<div class="col-2"
+									style="display: flex; align-items: center; justify-content: flex-end;">
+									<div class="texto">Total:</div>
+								</div>
+								<div class="col-5">
+									<input id="idTotalMagnitudes" name="" type="text"
+										class="form-control input_aux_style_programacion_meta_producto derechaPresupuesto"
+										readonly>
+								</div>
+								<div class="col-5">
+									<input id="idTotalRecursos" name="" type="text"
+										class="form-control input_aux_style_programacion_meta_producto derechaPresupuesto"
+										readonly>
+								</div>
+							</div>
+						</div>
+
+						<!-- </form> -->
+
+						<div class="col mt-4">
+							<div class="hr"></div>
+						</div>
+						<br>
+						<div class="float-right">
+							<a id="cancelar" href="#" data-dismiss="modal">Cancelar</a><span>&nbsp;&nbsp;</span>
+
+							<button type="submit" class="myFormButton agregar" name="save"
+								id="boton-modal">
+								<img src="css/img/icono-guardar.png" class="guardar"
+									alt="Icono guardar">&nbsp;&nbsp;Guardar
+							</button>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+</html>
+<script type="text/javascript">
+    $(document).on('submit', '#idFormularioAnualizarMetaproductoEntidad', function (e) {
+        e.preventDefault();
+
+        var mensajeRespuesta = "";
+
+        // let sumaValor = 0;
+        let sumaMagnitudes = new Big("0");
+
+        let arrayRequeridoM = $('.requeridoMagnitud');
+        let arrayRequeridoV = $('.requeridoValor');
+        let validador = true;
+        let validadorMagnitud = true;
+        let array;
+        let arrar1;
+        let magnitud;
+        let valor;
+        let tipoAnualizacion = document.getElementById('idTipoDeAnualizacionMpEntidadAgregarAnualizar').value;
+        tipoAnualizacion = tipoAnualizacion.split(" ").join("");
+        let validadorObliatorios = true;
+
+        let valores = $('.requeridoValor');
+        let magnitudes = $('.requeridoMagnitud');
+        let iterador = 1;
+        let sumaValor = new Big("0");
+        for (var j = 0; j < magnitudes.length; j++) {
+            magnitud = $(magnitudes[j]).val();
+            valor = $(valores[j]).val();
+            array = validarCampoMonedaBigJs(magnitud);
+            array1 = validarCampoMonedaBigJs(valor);
+            /*
+            if (magnitud == "" || magnitud == null) {
+                $(magnitudes[j]).addClass('requerido');
+                validadorObliatorios = false;
+            } else {
+                $('#idMagnitudAnualizarHidden' + iterador).val(validarCampoMonedaBigJs(magnitud)[1]);
+                //     sumaMagnitudes = sumaMagnitudes.add(array1[1])
+                $(magnitudes[j]).removeClass('requerido');
+            }
+            if (valor == "" || valor == null) {
+                $(valores[j]).addClass('requerido');
+                validadorObliatorios = false;
+            } else {
+                $('#idRecursosAnualizarHidden' + iterador).val(validarCampoMonedaBigJs(valor)[1]);
+                $(valores[j]).removeClass('requerido');
+            }
+            */
+
+            iterador++;
+
+        }
+
+        for (let i = 0; i < arrayRequeridoV.length; i++) {
+            // sumaValor += parseInt($(arrayRequeridoV[i]).val());
+            if ($(arrayRequeridoV[i]).val() != null && $(arrayRequeridoV[i]).val() != "") {
+
+
+                sumaValor = sumaValor.add(validarCampoMonedaBigJs($(arrayRequeridoV[i]).val())[1]);
+            }
+
+            if ($(arrayRequeridoM[i]).val() != "") {
+                sumaMagnitudes = sumaMagnitudes.add(validarCampoMonedaBigJs($(arrayRequeridoM[i]).val())[1]);
+            }
+
+        }
+
+
+        let sumaSuma = new Big("0");
+        let totalMagnitud = $('#idTotalMagnitudAnualizarEntidad').val();
+        totalMagnitud = totalMagnitud.split(".00").join("");
+        
+        let arrayMagnitud = $('.sumaMagnitud');
+
+        let validadorCreciente = true;
+
+
+        
+        
+
+
+        
+        
+        // document.getElementById('idTotalRecursos').value = "";
+        // document.getElementById('idTotalMagnitudes').value = "";
+        if (!validadorObliatorios) {
+            Swal.fire({
+                title: "¡Información!",
+                text: "Existen campos obligatorios que no se han registrado",
+                confirmButtonText: 'Aceptar',
+                allowOutsideClick: () => false
+            })
+        }
+        else {
+
+            var mensajeRespuesta = "";        
+            let codigoRespuesta = "";
+
+                    var prueba = $("#idMagnitudAnualizarHidden1").val();
+                    var prueba1 = $("#idMagnitudAnualizarHidden2").val();
+
+                    var prueba2 = $("#idRecursosAnualizarHidden1").val();
+                    var prueba3 = $("#idRecursosAnualizarHidden2").val();
+                    var data = $(this).serialize();
+
+                    //AJAX
+                    $.ajax({
+                        type: 'POST',
+                        url: '/Segplan/guardar-pdd-mp-entidad-anualizar',
+                        data: data,
+                        beforeSend: function () {
+                            Swal.fire({
+                                title: 'Cargando...',
+                                position: 'top',
+                                allowOutsideClick: () => !Swal.isLoading(),
+                                onBeforeOpen: () => {
+                                    Swal.showLoading();
+                                }
+                            });
+
+
+
+                        },
+                        success: function (data) {
+                            mensajeRespuesta = data.msgRespuesta;
+                            codigoRespuesta = data.codigoRespuesta;
+                        },
+                        error: function () {
+
+                        },
+                        complete: function (data) {
+                            Swal.close();
+                            Swal.fire({
+                                title: "¡Información!",
+                                text: mensajeRespuesta,
+                                confirmButtonText: 'Aceptar',
+                                allowOutsideClick: () => false
+                            }).then((result)=>{
+                            	if(result.value){
+                            	    if (codigoRespuesta == 200){
+                            	      $("#agregarEditarAnualizacionEntidadMetaProductoModalFormulacionEstructuraPdd").modal('hide');
+                                      auxiliar9 =true;
+                                      var codigoEntidad = "null";
+                                      LlamadoALaTablaEstructuraSectorEntidad(codigoEntidad);
+                                      document.getElementById("buttonEditarMP").disabled = false;
+                                      document.getElementById("idBtnAnualizarEntidadMetaProducto").disabled = true;
+										$('#idTablaEntidadMP').DataTable().clear().destroy();
+									  consultarEntidadesMp(idMetaProductoGlobal);
+                                      obtenerMpEntidadAnu(idMpEntidadGlobal);
+                            	    }
+                            		
+                                    
+                            	}
+                            })
+                            
+                            //CAMBIAR A TODOS ID ANU
+                            // document.getElementById('idMpEntAnualiza').value = null;
+                        }
+                    });
+
+                    return false;         
+                
+            
+
+
+        }
+
+    });
+   
+</script>

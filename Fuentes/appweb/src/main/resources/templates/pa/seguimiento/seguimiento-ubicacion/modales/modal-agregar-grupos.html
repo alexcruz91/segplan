@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+<title>Agregar magnitud/recursos</title>
+<meta charset="UTF-8">
+<meta name="viewport"
+	content="width=device-width, initial-scale=1, shrink-to-fit=no">
+</head>
+<div class="modal fade" id="modalAgregarGrupos" tabindex="-1"
+	role="dialog" aria-labelledby="exampleModalCenterTitle"
+	aria-hidden="true">
+	<div class="modal-dialog modal-dialog-centered" role="document">
+		<div class="modal-content">
+			<div style="height: auto;" class="modal-header bg2">
+				<div class="row">
+						<div class="col-sm-4">
+							<img id="logo-segPlan" src="/Segplan/css/img/icono-seg.png">
+						</div>
+						<div class="col-sm-8" style="margin-top: 10px;">
+							<span class="titulo"style="font-size: 16px; margin-left: 0px;" id="idTituloGrupoEtnico">Agregar
+								Grupos/situaciones/condiciones/sectores</span>
+						</div>
+					</div>
+				<button id="" type="button" class="close m-0 p-0 pr-2 pt-3"
+					data-dismiss="modal" aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+			</div>
+			<div class="modal-body">
+				<div class="form-container2">
+					<form id="formAgregarGrupoAtendido" method="post">
+						<div class="row">
+							<div class="col-12 col-md-6 d-flex align-items-end">
+								<div class="form-group w-100">
+									<label class="texto"
+										   for="selectTipologiaCondicionPoblacional">Tipología:
+										* </label>
+									<select
+											class="form-control inputGenerico js-example-basic-single js-example-basic-single-modal-agregar-grupo "
+											style="width: 100%;" name="idEtGrupo" id="selectTipologiaCondicionPoblacional">
+										<option value="">Seleccione una opción</option>
+									</select>
+								</div>
+							</div>
+							<input type="hidden" class="form-control" id="agregarIdSegPobGrupo"
+								   name="idSegPob">
+							<input type="hidden" class="form-control" id="agregarIdSegCond"
+								   name="idSegCond">
+							<div class="col-12 col-md-6">
+								<div class="form-group">
+									<label class="texto" for="inputTotalPersonasAtendidasGrupo">Población
+										atendida: * </label> <input
+										class="inputGenerico w-100 requiredUbiEtarioPoblacion derechaPresupuesto"
+										id="inputTotalPersonasAtendidasGrupo" name="cantidad" type="text"
+										data-type="currencyMagnitud" maxlength="10">
+								</div>
+							</div>
+						</div>
+						<br>
+						<div class="hr"></div>
+						<br>
+						<div class="float-right">
+							<a id="cancelar" href="#" data-dismiss="modal">Cancelar</a><span>&nbsp;&nbsp;</span>
+							<button type="submit" class="agregarGrupoAtendido" name="save"
+									id="boton-modal" onclick="">
+								<img src="css/img/icono-guardar.png" class="guardar"
+									 alt="Icono guardar">&nbsp;&nbsp;Guardar
+							</button>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+<script th:inline="javascript">
+	$('.agregarGrupoAtendido').click(function () {
+		let cantidadIngresada = $("#inputTotalPersonasAtendidasGrupo").val();
+		if(cantidadIngresada === null || cantidadIngresada === undefined || cantidadIngresada === ""){
+			Swal.fire({
+				title: 'Información',
+				text: 'La cantidad de población atendida es obligatoria',
+				confirmButtonText: 'Aceptar',
+				allowOutsideClick: () => false
+			})
+			return false;
+		}
+		if(cantidadIngresada !== ""){
+			let cantidad = $("#inputTotalPersonasAtendidasGrupo").val();
+			$("#inputTotalPersonasAtendidasGrupo").val(cantidad.replace(/\./g, "").replace(',', "."))
+		}
+	});
+
+	$(document).on('submit', '#formAgregarGrupoAtendido',function (e) {
+		e.preventDefault();
+
+		var data = $(this).serialize();
+		var mensajeRespuesta = "";
+		var codigoRespuesta = "";
+		$.ajax({
+			type: 'POST',
+			url: '/Segplan/' + 'registrarGrupoAtendido',
+			data: data,
+			beforeSend: function () {
+				Swal.fire({
+					title: 'Cargando...',
+					position: 'top',
+					allowOutsideClick: () => !Swal.isLoading(),
+					onBeforeOpen: () => {
+						Swal.showLoading();
+					}
+				});
+			},
+			success: function (response) {
+				mensajeRespuesta = response.msgRespuesta;
+				codigoRespuesta = response.codigoRespuesta;
+			},
+			error: function () {
+				Swal.close();
+			},
+			complete: function (data) {
+				Swal.close();
+				if(codigoRespuesta == 200){
+					Swal.fire({
+						title: "¡Información!",
+						text: mensajeRespuesta,
+						icon: "warning",
+						confirmButtonText: 'Aceptar',
+						allowOutsideClick: () => false
+					}).then((result) => {
+						if (result.value) {
+							$("#modalAgregarGrupos").modal('hide');
+							let idSegPob = $("#agregarIdSegPob").val();
+							obtenerGrupoAtendido(idSegPob);
+						}
+					})
+				}else{
+					Swal.fire({
+						title: "¡Información!",
+						text: mensajeRespuesta,
+						icon: "warning",
+						confirmButtonText: 'Aceptar',
+						allowOutsideClick: () => false
+					})
+				}
+			}
+		});
+	});
+</script>
+</html>

@@ -1,0 +1,5 @@
+--------------------------------------------------------
+--  DDL for Index CHANGE_REQ_ELEMENTS_FK1_IDX
+--------------------------------------------------------
+
+  CREATE INDEX "SPDD"."CHANGE_REQ_ELEMENTS_FK1_IDX" ON "SPDD"."DMRS_CHANGE_REQUEST_ELEMENTS" ("CHANGE_REQUEST_OVID") PCTFREE 10 INITRANS 2 MAXTRANS 255 COMPUTE STATISTICS NOLOGGING  TABLESPACE "USERS"

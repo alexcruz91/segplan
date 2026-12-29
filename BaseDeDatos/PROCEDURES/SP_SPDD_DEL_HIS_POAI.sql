@@ -1,0 +1,30 @@
+--------------------------------------------------------
+--  DDL for Procedure SP_SPDD_DEL_HIS_POAI
+--------------------------------------------------------
+set define off;
+
+  CREATE OR REPLACE EDITIONABLE PROCEDURE "SPDD"."SP_SPDD_DEL_HIS_POAI" (P_IDAPERTURA NUMBER )
+AS
+
+BEGIN
+
+	/*Elimina los datos de la tabla SPDD_PA_POAI_V_ACTIVIDAD_HIS*/
+    DELETE FROM SPDD_PA_POAI_V_UBICACION_HIS
+    WHERE ID_APERTURA = P_IDAPERTURA;  
+
+
+	/*Elimina los datos de la tabla SPDD_PA_POAI_V_ACTIVIDAD_HIS*/
+    DELETE FROM SPDD_PA_POAI_V_ACTIVIDAD_HIS
+    WHERE  ID_APERTURA = P_IDAPERTURA;
+
+
+
+	/*Elimina los datos de la tabla SPDD_PA_POAI_V_PROYECTO_HIS*/
+    DELETE FROM SPDD_PA_POAI_V_PROYECTO_HIS
+    WHERE  ID_APERTURA = P_IDAPERTURA;
+
+
+    COMMIT;
+END;
+  GRANT EXECUTE ON "SPDD"."SP_SPDD_DEL_HIS_POAI" TO "SPDD_ADMIN"
+  GRANT EXECUTE ON "SPDD"."SP_SPDD_DEL_HIS_POAI" TO "SPDD_CONSULTA"

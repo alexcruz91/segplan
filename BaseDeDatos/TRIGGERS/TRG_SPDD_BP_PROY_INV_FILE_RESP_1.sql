@@ -1,0 +1,18 @@
+--------------------------------------------------------
+--  DDL for Trigger TRG_SPDD_BP_PROY_INV_FILE_RESP
+--------------------------------------------------------
+
+  CREATE OR REPLACE NONEDITIONABLE TRIGGER "SPDD"."TRG_SPDD_BP_PROY_INV_FILE_RESP" 
+	BEFORE INSERT 
+	ON SPDD."SPDD_BP_PROY_INV_FILE_RESP" 
+	FOR EACH ROW 
+	BEGIN 
+		SELECT SPDD."SEQ_SPDD_BP_PROY_INV_FILE_RESP".NEXTVAL 
+		INTO :NEW."ID_VIAB_RESP" 
+		FROM DUAL; 
+	END;
+
+
+
+
+ALTER TRIGGER "SPDD"."TRG_SPDD_BP_PROY_INV_FILE_RESP" ENABLE

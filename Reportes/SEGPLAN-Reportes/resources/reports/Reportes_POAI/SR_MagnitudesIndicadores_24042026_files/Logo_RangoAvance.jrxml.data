@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.19.1.final using JasperReports Library version 6.4.3  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Logo_RangoAvance" pageWidth="30" pageHeight="842" columnWidth="30" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="64648578-b520-4a55-80ce-3b5890c8a61f">
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w1" value="209"/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w2" value="785"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="SPDD"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="com.jaspersoft.studio.property.dataset.dialog.DatasetDialog.sash.w1" value="697"/>
+	<property name="com.jaspersoft.studio.property.dataset.dialog.DatasetDialog.sash.w2" value="293"/>
+	<parameter name="PDD" class="java.math.BigDecimal"/>
+	<parameter name="AVANCE" class="java.math.BigDecimal"/>
+	<queryString>
+		<![CDATA[WITH first_condition AS(
+	SELECT 
+		ID_RANGO, RANGO, TO_CHAR(DBMS_LOB.SUBSTR(LOGO)) AS LOGO,
+		(
+			select regexp_substr(RANGO, '[^y^]+',1) 
+			from dual  
+			FETCH FIRST 1 ROWS ONLY
+		) AS first_condition
+	FROM SPDD_PDD_RANGO_PONDERACION rango
+	WHERE rango.ID_PLAN_DESARROLLO = $P{PDD}
+	ORDER BY ID_RANGO ASC
+),
+second_condition AS (
+	select first_condition.*, 
+	REPLACE(REPLACE(first_condition.rango, first_condition.first_condition, ''), 'y', '') AS second_condition
+	FROM first_condition
+),
+define_ranges AS (
+	select second_condition.*, 
+	(
+		CASE 
+			WHEN SUBSTR(second_condition.first_condition, 1, 2) = '>=' THEN CAST(REPLACE(second_condition.first_condition, '>=', '') AS float) + 0 
+			WHEN SUBSTR(second_condition.first_condition, 1, 1) = '>' THEN CAST(REPLACE(second_condition.first_condition, '>', '') AS float) + 0.01 
+			WHEN (SUBSTR(second_condition.first_condition, 1, 2) = '<=' OR $P{AVANCE} IS NULL) THEN 0 
+			WHEN (SUBSTR(second_condition.first_condition, 1, 1) = '<' OR $P{AVANCE} IS NULL) THEN 0
+			ELSE CAST(-5.0 AS float) END
+	) AS start_, 
+	(
+		CASE 
+			WHEN SUBSTR(second_condition.first_condition, 1, 2) = '<=' THEN CAST(REPLACE(second_condition.first_condition, '<=', '') AS float) + 0 
+			WHEN SUBSTR(second_condition.first_condition, 1, 1) = '<' THEN CAST(REPLACE(second_condition.first_condition, '<', '') AS float) - 0.01
+			WHEN second_condition.second_condition IS NULL THEN 1000 
+			WHEN SUBSTR(second_condition.second_condition, 1, 2) = '>=' THEN CAST(REPLACE(second_condition.second_condition, '>=', '') AS float) + 0 
+			WHEN SUBSTR(second_condition.second_condition, 1, 1) = '>' THEN CAST(REPLACE(second_condition.second_condition, '>', '') AS float) + 0.01 
+			WHEN SUBSTR(second_condition.second_condition, 1, 2) = '<=' THEN CAST(REPLACE(second_condition.second_condition, '<=', '') AS float) + 0 
+			WHEN SUBSTR(second_condition.second_condition, 1, 1) = '<' THEN CAST(REPLACE(second_condition.second_condition, '<', '') AS float) - 0.01 
+			ELSE CAST(-5.0 AS float) END
+	) AS end_
+	FROM second_condition
+)
+SELECT *
+FROM define_ranges 
+WHERE $P{AVANCE} BETWEEN define_ranges.start_ AND define_ranges.end_]]>
+	</queryString>
+	<field name="ID_RANGO" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="ID_RANGO"/>
+		<property name="com.jaspersoft.studio.field.label" value="ID_RANGO"/>
+	</field>
+	<field name="RANGO" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="RANGO"/>
+		<property name="com.jaspersoft.studio.field.label" value="RANGO"/>
+	</field>
+	<field name="LOGO" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="LOGO"/>
+		<property name="com.jaspersoft.studio.field.label" value="LOGO"/>
+	</field>
+	<field name="FIRST_CONDITION" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="FIRST_CONDITION"/>
+		<property name="com.jaspersoft.studio.field.label" value="FIRST_CONDITION"/>
+	</field>
+	<field name="SECOND_CONDITION" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="SECOND_CONDITION"/>
+		<property name="com.jaspersoft.studio.field.label" value="SECOND_CONDITION"/>
+	</field>
+	<field name="START_" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="START_"/>
+		<property name="com.jaspersoft.studio.field.label" value="START_"/>
+	</field>
+	<field name="END_" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="END_"/>
+		<property name="com.jaspersoft.studio.field.label" value="END_"/>
+	</field>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<detail>
+		<band height="15" splitType="Stretch">
+			<image>
+				<reportElement x="8" y="1" width="14" height="14" uuid="a28d9948-502e-47d5-b913-aba59fb5252d">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<imageExpression><![CDATA[net.sf.jasperreports.engine.util.JRImageLoader.getInstance(new SimpleJasperReportsContext()).loadAwtImageFromBytes(Base64.getDecoder().decode($F{LOGO}))]]></imageExpression>
+			</image>
+		</band>
+	</detail>
+</jasperReport>

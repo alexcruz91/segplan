@@ -1,0 +1,5 @@
+--------------------------------------------------------
+--  DDL for Index TRANSFORM_FLOWS_PK_IDX
+--------------------------------------------------------
+
+  CREATE INDEX "SPDD"."TRANSFORM_FLOWS_PK_IDX" ON "SPDD"."DMRS_TRANSFORMATION_FLOWS" ("TRANSFORMATION_FLOW_OVID") PCTFREE 10 INITRANS 2 MAXTRANS 255 COMPUTE STATISTICS NOLOGGING  TABLESPACE "USERS"

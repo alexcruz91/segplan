@@ -1,0 +1,17 @@
+--------------------------------------------------------
+--  DDL for Trigger TRG_SPDD_PA_ACT_UBI_ET_GR_ANUA
+--------------------------------------------------------
+
+  CREATE OR REPLACE NONEDITIONABLE TRIGGER "SPDD"."TRG_SPDD_PA_ACT_UBI_ET_GR_ANUA" 
+	BEFORE INSERT 
+	ON SPDD."SPDD_PA_ACT_UBI_ET_GR_ANUAL" 
+	FOR EACH ROW 
+	BEGIN 
+		SELECT SPDD."SEQ_SPDD_PA_ACT_UBI_ET_GR_ANUA".NEXTVAL 
+		INTO :NEW."ID_UBI_GR_ANUAL" 
+		FROM DUAL; 
+	END;
+
+
+
+ALTER TRIGGER "SPDD"."TRG_SPDD_PA_ACT_UBI_ET_GR_ANUA" ENABLE

@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<title></title>
+<meta charset="UTF-8">
+<meta name="viewport"
+	content="width=device-width, initial-scale=1, shrink-to-fit=no">
+</head>
+
+<div class="modal fade" id="editarPresupuestoAL" tabindex="-1"
+	role="dialog" aria-labelledby="exampleModalCenterTitle"
+	aria-hidden="true">
+	<div class="modal-dialog modal-lg" role="document">
+		<div class="modal-content">
+			<div class="modal-header bg2">
+				<div class="row">
+					<div class="col-3 col-sm-3 col-md-3 col-lg-3">
+						<img id="logo-segPlan" th:src="@{/css/img/icono-seg.png}"
+							alt="icono seg">
+					</div>
+					<div class="col-9 col-sm-9 col-md-9 col-lg-9">
+						<span class="tituloPresupuesto" style="margin-left: 30px;">Editar
+							información presupuestal entidades y AL</span>
+					</div>
+				</div>
+				<button type="button" class="close" data-dismiss="modal"
+					aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+			</div>
+			<div class="modal-body">
+				<div class="form-container2">
+					<form id="editarInfoPresAlForm" name="editarAL" method="post">
+						<input type="hidden" id="idPlanDesarro" name="idPlanDesarrollo">
+						<input type="hidden" id="idInfor" name="idInfoPresupuestal">
+						<input type="hidden" id="idClasificacionAlEdit"
+							name="auxClasificacion">
+						<div class="form-row">
+							<div class="form-group col-md-6">
+								<div class="texto">
+									<label for="tipoIdent">Plan de desarrollo:</label>
+								</div>
+								<input type="text" class="form-control" id="idTxtDesarro"
+									readonly="readonly">
+							</div>
+							<div class="form-group col-md-6">
+								<div class="texto">
+									<label for="tipoIdent">Código distrital:</label>
+								</div>
+								<input type="text" class="form-control" id="codigoDistrit"
+									readonly="readonly" name="codigoDistrital" maxlength="4">
+							</div>
+						</div>
+						<div class="form-row">
+							<div class="form-group col-md-6">
+								<div class="texto">
+									<label for="tipoIdent">Año:*</label>
+								</div>
+								<input type="text" class="form-control requiredAlEdit" id="anio"
+									name="year" maxlength="4"
+									onkeypress='return event.charCode >= 48 && event.charCode <= 57'>
+							</div>
+							<div class="form-group col-md-6">
+								<div class="texto">
+									<label for="identif">Mes:*</label>
+								</div>
+								<input type="text" class="form-control requiredAlEdit" id="month"
+									name="mes" maxlength="2"
+									onkeypress='return validacionMesAl(event)'>
+							</div>
+						</div>
+
+						<div class="form-row">
+							<div class="form-group col-md-6">
+								<div class="texto">
+									<label for="tipoIdent">Código clasificación
+										presupuestal:*</label>
+								</div>
+								<input type="text" class="form-control requiredAlEdit" id="codClasi"
+									maxlength="30"  onkeypress='return event.charCode >= 48 && event.charCode <= 57'
+									name="codigoClasificacionPresupuestal">
+							</div>
+
+						</div>
+
+						<div class="form-row">
+							<div class="form-group col-md-6">
+								<div class="texto">
+									<label for="tipoIdent">Código del plan de nivel 1:*</label>
+								</div>
+								<input type="text" class="form-control requiredAlEdit"
+									id="nivel1ALEdit" readonly="readonly" name="codigoN1Aux">
+							</div>
+							<div class="form-group col-md-6">
+								<div class="texto">
+									<label for="tipoIdent">Código del plan de nivel 2:* </label>
+								</div>
+								<input type="text" class="form-control requiredAlEdit"
+									id="nivel2ALEdit" readonly="readonly" name="codigoN2Aux">
+							</div>
+						</div>
+
+						<div class="form-row">
+							<div class="form-group col-md-6 containNivel3ALEdit">
+								<div class="texto">
+									<label for="tipoIdent">Código del plan de nivel 3:*</label>
+								</div>
+								<input type="text" class="form-control requiredAlEdit"
+									id="nivel3ALEdit" readonly="readonly" name="codigoN3Aux">
+							</div>
+							<div class="form-group col-md-6">
+								<div class="texto">
+									<label for="tipoIdent">Giros vigencia:*</label>
+								</div>
+								<input style="text-align: right;" type="text"
+									class="form-control" readonly="readonly" id="girosVig"
+									value="0" maxlength="23"> <input type="hidden"
+									id="inputGiroVigencia" name="girosVigencia">
+							</div>
+						</div>
+
+						<div class="form-row">
+							<div class="form-group col-md-6">
+								<div class="texto">
+									<label for="tipoIdent">Código proyecto:*</label>
+								</div>
+								<input type="text" class="form-control requiredAlEdit" id="codigoProy"
+									name="codigoProyecto" maxlength="6"
+									onkeypress='return event.charCode >= 48 && event.charCode <= 57'>
+							</div>
+							<div class="form-group col-md-6">
+								<div class="texto">
+									<label for="identif">Recursos suspendidos:*</label>
+								</div>
+								<input style="text-align: right;" type="text"
+									class="form-control inputGenericoPresupuesto"
+									id="recursosSuspen" maxlength="23" readonly="readonly"
+									value="0"> <input type="hidden"
+									id="inpuRecursosSuspendidos" name="recursosSuspendidos">
+							</div>
+						</div>
+						<div class="form-row">
+							<div class="form-group col-md-6">
+								<div class="texto">
+									<label for="tipoIdent">Código interno:*</label>
+								</div>
+								<input type="text" class="form-control requiredAlEdit"
+									id="codigoInter" name="codigoInterno" maxlength="6"
+									onkeypress='return event.charCode >= 48 && event.charCode <= 57'>
+							</div>
+							<div class="form-group col-md-6">
+								<div class="texto">
+									<label for="identif">Constitución reservas(CxP):*</label>
+								</div>
+								<input style="text-align: right;" type="text"
+									class="form-control inputGenericoPresupuesto"
+									id="constitucionReserva" maxlength="23" readonly="readonly"
+									value="0"> <input type="hidden" id="inputConstitucion"
+									name="constitucionReserva">
+							</div>
+						</div>
+
+						<div class="form-row">
+							<div class="form-group col-md-6">
+								<div class="texto">
+									<label for="tipoIdent">Nombre proyecto:</label>
+								</div>
+								<input type="text" class="form-control requiredAlEdit"
+									id="nombreProyec" name="nombreProyecto" maxlength="500">
+							</div>
+							<div class="form-group col-md-6">
+								<div class="texto">
+									<label for="identif">Apropiación reservas(CxP):*</label>
+								</div>
+								<input style="text-align: right;" type="text"
+									class="form-control inputGenericoPresupuesto"
+									id="apropiacionReserva" maxlength="23" readonly="readonly"
+									value="0"> <input type="hidden" id="inputApropiacion"
+									name="apropiacionReserva">
+							</div>
+						</div>
+						<div class="form-row">
+							<div class="form-group col-md-6">
+								<div class="texto">
+									<label for="tipoIdent">Apropiación definitiva:*</label>
+								</div>
+								<input style="text-align: right;" type="text"
+									class="form-control inputGenericoPresupuesto"
+									id="aprobacionDefinitiva" maxlength="23" readonly="readonly"
+									value="0"> <input type="hidden"
+									id="inputApropiacionDefinitiva" name="apropiacionDefinitiva">
+							</div>
+							<div class="form-group col-md-6">
+								<div class="texto">
+									<label for="identif">Ejecución giro reservas(CxP):*</label>
+								</div>
+								<input style="text-align: right;" type="text"
+									class="form-control inputGenericoPresupuesto"
+									id="ejecucionGiroReservas" maxlength="23" readonly="readonly"
+									value="0"> <input type="hidden" id="inputGiroReserva"
+									name="ejecucionGiroReservas">
+							</div>
+						</div>
+						<div class="form-row">
+							<div class="form-group col-md-6">
+
+								<div class="texto">
+									<label for="identif">Ejecución vigencia (Compromisos):*</label>
+								</div>
+								<input style="text-align: right;" type="text"
+									class="form-control inputGenericoPresupuesto"
+									id="ejecucionVigencia" maxlength="23" readonly="readonly"
+									value="0"> <input type="hidden"
+									id="inputEjecucionVigencia" name="ejecucionVigencia">
+							</div>
+						</div>
+						<br>
+						<div class="col-md-12">
+							<div class="hr"></div>
+						</div>
+						<br>
+
+						<div class="float-right">
+							<a href="#" data-dismiss="modal" id="cancelar">Cancelar</a> <span>&nbsp;&nbsp;</span>
+
+							<button type="submit" class="btnEditarAl" name="save"
+								id="boton-modal">
+								<img src="css/img/icono-guardar.png" class="guardar"
+									alt="icono guardar">Guardar
+							</button>
+						</div>
+					</form>
+
+
+
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+<script type="text/javascript">
+$(document).ready(function() {
+	
+	$(document).on('submit', '#editarInfoPresAlForm', function (e) {
+		 e.preventDefault();
+		 var data = $(this).serialize();
+		  var mensajeRespuesta = "";
+		  let codigoRespuesta = "";
+			// AJAX.
+			$.ajax({
+				type: 'POST',
+				url: '/Segplan/' + 'editar_info_presupuestal',
+				data: data,
+				beforeSend: function () {
+					Swal.fire({
+						title: 'Cargando...',
+						position: 'top',
+						allowOutsideClick: () => !Swal.isLoading(),
+						onBeforeOpen: () => {
+							Swal.showLoading();
+						}
+					});
+				},
+
+				success: function (data) {
+					Swal.close();
+					
+					mensajeRespuesta = data.msgRespuesta;
+					codigoRespuesta = data.codigoRespuesta;
+					
+					if (data.codigoRespuesta == 200){
+						$("#editarPresupuestoAL").modal('hide');
+					}
+				},
+				error:
+					function () {
+						Swal.close();
+
+					},
+
+				complete: function () {
+					Swal.close();
+
+					Swal.fire({
+						title: "¡Información!",
+						text: mensajeRespuesta,
+						confirmButtonText: 'Aceptar',
+						allowOutsideClick: () => false
+					}).then((result) => {
+	 				  if (result.value) {
+                            if (codigoRespuesta == 200){
+                           	
+                           	 $('#dtablaPresupuesto').DataTable().destroy();
+							 $('#dtablaPresupuesto').empty();
+                           	 cargarDatos(planAux, codigoEntidadAux, clasificaEntidadAux)
+                            }
+		 			   }
+		      	 	});
+
+				}
+			});
+			return false;
+
+
+		 
+	});	
+	
+	
+	
+	
+	$('#codClasi').change(function() {
+		codigo = $(this).val();
+		var tamanio = codigo.length;
+		var nivel1 = "";
+		var nivel2 = "";
+		var nivel3 = "";
+		for (var i =0; i< codigo.length; i++){
+			if (i == 7 || i == 8){
+				nivel1  += codigo.charAt(i);
+			}
+			if (i == 9 || i == 10){
+				nivel2 += codigo.charAt(i);
+			}
+			if (i == 11 || i == 12 || i== 13 || i == 14){
+				nivel3 += codigo.charAt(i);
+			}
+		
+		}
+		document.getElementById("nivel1ALEdit").value = nivel1;
+		document.getElementById("nivel2ALEdit").value = nivel2;
+		document.getElementById("nivel3ALEdit").value = nivel3;
+
+
+	});
+	
+	
+	$('#codigoProy').on('change', function () {
+		   var codigo =  $(this).val();
+		   let codigoDistrital = document.getElementById("codigoDistrit").value;
+		
+		   if (codigo != ""){
+		   var data = $(this).serialize();
+			   // AJAX.
+		    $.ajax({
+		     type: 'GET',
+		     url: '/Segplan/' + 'obtenerNombreProyecto/'+codigo+"/"+codigoDistrital+"/"+idPlanProyecto,
+		     data: data,
+		     beforeSend: function () {
+					Swal.fire({
+						title: 'Cargando...',
+						position: 'top',
+						allowOutsideClick: () => !Swal.isLoading(),
+						onBeforeOpen: () => {
+							Swal.showLoading();
+						}
+					});
+				},
+		     success: function (data) {
+		         Swal.close(); 	
+		     },
+		     error:
+		             function () {
+		                 Swal.close();
+
+		             },
+		             
+		     complete: function (data) {
+		    	         Swal.close();
+
+		                 if (data.responseJSON.codigoRespuesta === 200){
+		        	         document.getElementById("nombreProyec").value = data.responseJSON.nombreProyecto;
+		        	         
+		        	         }else {
+		        	        	 document.getElementById("nombreProyec").value = "";
+		        	        	 Swal.fire({
+		        				        title: 'Información',
+		        				        text: data.responseJSON.msgRespuesta,
+		        				        icon: 'warning',
+		        				        confirmButtonText: 'Aceptar',
+		        				        allowOutsideClick: () => false
+		        				    })
+		        	         }
+			            
+		             }
+		 });
+		  return false;
+		   }
+
+		});
+	
+	$('.btnEditarAl').click(function () {
+		 var anio = document.getElementById("anio").value; 
+		 var mes = document.getElementById("month").value;
+		 var clasificacion = document.getElementById("codClasi").value;
+		 var codigo = document.getElementById("codigoProy").value;
+		 var interno = document.getElementById("codigoInter").value;
+		 var nombre = document.getElementById("nombreProyec").value;
+		 var nivel1 =  document.getElementById("nivel1ALEdit").value;
+	     var nivel2 =  document.getElementById("nivel2ALEdit").value;
+	     var nivel3 =  document.getElementById("nivel3ALEdit").value;
+	     
+	     
+	     var idGirosVigencia = document.getElementById("girosVig").value;
+	     var idRecursosSuspendidos = document.getElementById("recursosSuspen").value;
+	     var idConstitucion = document.getElementById("constitucionReserva").value;
+		 var idApropiacion = document.getElementById("apropiacionReserva").value;
+		 var idApropiacionDefinitiva = document.getElementById("aprobacionDefinitiva").value;
+		 var idGiroReserva = document.getElementById("ejecucionGiroReservas").value;
+		 var idEjecucionVigencia = document.getElementById("ejecucionVigencia").value;
+		
+		
+		 var aux1 = idGirosVigencia.replace(/\./g, "").replace('$', "").replace(/\,/g, "."); 
+		 var aux2 = idRecursosSuspendidos.replace(/\./g, "").replace('$', "").replace(/\,/g, ".");
+		 var aux3 = idConstitucion.replace(/\./g, "").replace('$', "").replace(/\,/g, ".");
+	     var aux4 = idApropiacion.replace(/\./g, "").replace('$', "").replace(/\,/g, ".");
+		 var aux5 = idApropiacionDefinitiva.replace(/\./g, "").replace('$', "").replace(/\,/g, ".");
+		 var aux6 = idGiroReserva.replace(/\./g, "").replace('$', "").replace(/\,/g, ".");
+		 var aux7 = idEjecucionVigencia.replace(/\./g, "").replace('$', "").replace(/\,/g, ".");
+		
+		 document.getElementById("inputGiroVigencia").value = aux1;
+		 document.getElementById("inpuRecursosSuspendidos").value = aux2;
+		 document.getElementById("inputConstitucion").value = aux3;
+		 document.getElementById("inputApropiacion").value = aux4;
+		 document.getElementById("inputApropiacionDefinitiva").value = aux5;
+		 document.getElementById("inputGiroReserva").value = aux6;
+		 document.getElementById("inputEjecucionVigencia").value = aux7;
+		 
+		
+		
+		
+		 
+	     var variables = $('.requiredAlEdit'); 
+		    var contador = variables.length;
+		 	for (var i = 0; i < variables.length; i++) {
+		 		if($(variables[i]).val()=='' || $(variables[i]).val()==undefined){
+		 			$(variables[i]).addClass('requerido');
+		 			contador = contador-1;
+		 		}else{
+		 			$(variables[i]).removeClass('requerido');
+		 		}
+		 	}
+		 	
+	     if (contador != variables.length){
+	 
+   	 Swal.fire({
+		        title: 'Información',
+		        text: "Existen campos obligatorios que no se han registrado",
+		        confirmButtonText: 'Aceptar',
+		        allowOutsideClick: () => false
+		    })
+		    return false;
+    }
+	 });
+	
+});
+function validacionMesAl(event){
+	var key = event.which || event.keyCode;
+	var mes = parseInt(editarAL.mes.value + String.fromCharCode(key));
+	
+	if (isNaN(mes) === true || mes < 1 ||  mes > 12) {
+		    return false;
+		  }
+		  return true;
+}
+</script>

@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.20.0.final using JasperReports Library version 6.4.3  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="subreporte2" pageWidth="595" pageHeight="842" columnWidth="595" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="587d0da2-007e-4a6b-99da-a785793c705f">
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="New Data Adapter "/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="ireport.jasperserver.url" value="http://10.5.49.3:8081/jasperserver/"/>
+	<property name="ireport.jasperserver.user" value="jasperadmin"/>
+	<property name="ireport.jasperserver.report.resource" value="/reports/ReportsNH/Historicos/ReportsPA/ReportesCUS137/Reporte1_files/subreporte2.jrxml"/>
+	<property name="ireport.jasperserver.reportUnit" value="/reports/ReportsNH/Historicos/ReportsPA/ReportesCUS137/Reporte1"/>
+	<parameter name="ID_PROY_INVERSION" class="java.math.BigDecimal"/>
+	<parameter name="ID_ACTIVIDAD" class="java.math.BigDecimal"/>
+	<parameter name="SUB_TEMPLATE2" class="net.sf.jasperreports.engine.JasperReport"/>
+	<parameter name="VIGENCIA" class="java.lang.Long"/>
+	<parameter name="PLAN_APERTURA_ANTERIOR" class="java.lang.Long"/>
+	<queryString>
+		<![CDATA[SELECT DISTINCT
+	spau.ID_PA_UBICACION,
+	spau.ID_PA_UBICACION || '-' ||
+	spau.DENOMINACION direccion
+	FROM SPDD_PA_ACT_UBI_ETARIO_HIS spaue
+	INNER JOIN SPDD_BP_PROY_INV_POBLACION sbpip ON sbpip.ID_POBLACION = spaue.ID_POBLACION
+	INNER JOIN SPDD_BP_PROYECTO_INVERSION sbpi ON sbpi.ID_PROY_INVERSION = sbpip.ID_PROY_INVERSION
+	INNER JOIN SPDD_PA_ACT_UBICACION_HIS spau ON spau.ID_PA_UBICACION = spaue.ID_PA_UBICACION AND spaue.VERSION_UBI = spau.VERSION 
+	INNER JOIN SPDD_PA_ACTIVIDAD_ASOCIADA_HIS spaaa ON spaaa.ID_PA_ACTIVIDAD = spau.ID_PA_ACTIVIDAD AND spau.VERSION_ACT = spaaa.VERSION 
+	INNER JOIN SPDD_BP_PROY_INV_ACTIVIDAD sbpia ON sbpia.ID_ACTIVIDAD = spaaa.ID_ACTIVIDAD
+	INNER JOIN SPDD_ARGUMENTO_LISTA_SIMPLE sals ON sals.ID_ARGUMENTO = sbpip.ID_LS_ETARIO
+	INNER JOIN SPDD_ARGUMENTO_LISTA_SIMPLE salss ON salss.ID_ARGUMENTO = spaaa.ID_LS_POBLACION
+    INNER JOIN SPDD_ENTIDAD se ON se.CODIGO_ENTIDAD = sbpi.CODIGO_ENTIDAD
+    INNER JOIN SPDD_INFORMACION_PRESUPUESTAL ON sbpi.CODIGO_ENTIDAD = SPDD_INFORMACION_PRESUPUESTAL.CODIGO_DISTRITAL 
+    AND sbpi.CODIGO = SPDD_INFORMACION_PRESUPUESTAL.CODIGO_PROYECTO AND sbpi.ID_PLAN_DESARROLLO = SPDD_INFORMACION_PRESUPUESTAL.ID_PLAN_DESARROLLO 
+	WHERE sbpi.ID_PROY_INVERSION =$P{ID_PROY_INVERSION}  AND sbpia.id_actividad = $P{ID_ACTIVIDAD}
+	AND spaaa.ID_LS_ESTADO  = (SELECT R.VALOR FROM SPDD_REGLA_NEGOCIO_LS R WHERE R.LLAVE = 'PA_ESTADO_ACTIVIDAD_EJECUCION')
+	AND spaue.ID_UBI_ETARIO NOT IN (SELECT DISTINCT spausp.ID_UBI_ETARIO FROM SPDD_PA_ACT_UBI_SEG_POB_HIS spausp WHERE spausp.VERSION = $P{PLAN_APERTURA_ANTERIOR} )
+	AND SPDD_INFORMACION_PRESUPUESTAL.YEAR = $P{VIGENCIA}
+	AND spau.ID_VALIDACION = $P{PLAN_APERTURA_ANTERIOR}]]>
+	</queryString>
+	<field name="ID_PA_UBICACION" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="ID_PA_UBICACION"/>
+		<property name="com.jaspersoft.studio.field.label" value="ID_PA_UBICACION"/>
+	</field>
+	<field name="DIRECCION" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="DIRECCION"/>
+		<property name="com.jaspersoft.studio.field.label" value="DIRECCION"/>
+	</field>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<detail>
+		<band height="83" splitType="Stretch">
+			<textField>
+				<reportElement mode="Transparent" x="0" y="0" width="320" height="20" forecolor="#000000" backcolor="#DEEBF7" uuid="c4e60392-a9b9-4f8b-95cc-5bc1db0dad1a"/>
+				<box leftPadding="5">
+					<pen lineWidth="0.5" lineColor="#4494CD"/>
+					<topPen lineWidth="0.5" lineColor="#4494CD"/>
+					<leftPen lineWidth="0.5" lineColor="#4494CD"/>
+					<bottomPen lineWidth="0.5" lineColor="#4494CD"/>
+					<rightPen lineWidth="0.5" lineColor="#4494CD"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="8" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{DIRECCION}]]></textFieldExpression>
+			</textField>
+			<subreport>
+				<reportElement x="120" y="30" width="360" height="40" uuid="55d72f57-4c15-4ad5-94d3-7c4fae9bf346"/>
+				<subreportParameter name="ID_PA_UBICACION">
+					<subreportParameterExpression><![CDATA[$F{ID_PA_UBICACION}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="ID_ACTIVIDAD">
+					<subreportParameterExpression><![CDATA[$P{ID_ACTIVIDAD}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="ID_PROY_INVERSION">
+					<subreportParameterExpression><![CDATA[$P{ID_PROY_INVERSION}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="VIGENCIA">
+					<subreportParameterExpression><![CDATA[$P{VIGENCIA}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="PLAN_APERTURA_ANTERIOR">
+					<subreportParameterExpression><![CDATA[$P{PLAN_APERTURA_ANTERIOR}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SUB_TEMPLATE2}]]></subreportExpression>
+			</subreport>
+		</band>
+	</detail>
+</jasperReport>

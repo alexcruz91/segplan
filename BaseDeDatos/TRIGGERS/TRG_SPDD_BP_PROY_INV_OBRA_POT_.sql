@@ -1,0 +1,18 @@
+--------------------------------------------------------
+--  DDL for Trigger TRG_SPDD_BP_PROY_INV_OBRA_POT_
+--------------------------------------------------------
+
+  CREATE OR REPLACE NONEDITIONABLE TRIGGER "SPDD"."TRG_SPDD_BP_PROY_INV_OBRA_POT_" 
+	BEFORE INSERT 
+	ON SPDD."SPDD_BP_PROY_INV_OBRA_POT" 
+	FOR EACH ROW 
+	BEGIN 
+		SELECT SPDD."SEQ_SPDD_BP_PROY_INV_OBRA_POT_".NEXTVAL 
+		INTO :NEW."ID_PI_OBRA_POT" 
+		FROM DUAL; 
+	END;
+
+
+
+
+ALTER TRIGGER "SPDD"."TRG_SPDD_BP_PROY_INV_OBRA_POT_" ENABLE

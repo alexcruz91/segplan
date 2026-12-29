@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport"
+	content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+</head>
+<body>
+	<div class="modal fade" id="editarPotModal" tabindex="-1"
+		role="dialog" aria-labelledby="exampleModalCenterTitle"
+		aria-hidden="true">
+		<div class="modal-dialog modal-dialog-centered" role="document">
+			<div class="modal-content">
+				<div class="modal-header bg2">
+					<div class="row">
+						<div class="col-sm-5">
+							<img id="logo-segPlan" src="/Segplan/css/img/icono-seg.png">
+						</div>
+						<div class="col-sm-7" style="margin-top: -3px;">
+							<span class="titulo"  style="margin-left: 0px; font-size: 17px;">Asociar plan de ordenamiento
+								territorial (POT)</span>
+						</div>
+					</div>
+
+
+					<button type="button" class="close" data-dismiss="modal"
+						aria-label="Close">
+						<span aria-hidden="true">&times;</span>
+					</button>
+				</div>
+				<div class="modal-body">
+					<div class="form-container2">
+                      <form id="formEditarPot" method="post">
+                      <input type="hidden" id="idProyInvPotObraEdit" name="idProyInversion">
+                      <input type="hidden" id="idProyPotEdit" name="idPiObraPot">
+						<div class="col-lg-12 col-md-15">
+							<div class="form-group">
+								<div class="texto">
+									<label for="tematica">Obra/proyecto: *</label>
+								</div>
+								<select style="width: 100% !important"
+									class="form-control select-potED" id="idSelectObraEdit"
+									name="idObraProyPot">
+									<option value="">Seleccione una opción</option>
+								</select>
+							</div>
+						</div>
+
+						<div class="col-md-12">
+							<div class="hr"></div>
+						</div>
+						<br>
+						<div class="float-right">
+							<a href="#" data-dismiss="modal" id="cancelar">Cancelar</a><span>&nbsp;&nbsp;</span>
+							<button class="btnEditarPot" name="btnAgregarNivel1"
+								type="submit" id="boton-modal">
+								<img src="css/img/icono-guardar.png" class="guardar"
+									alt="Icono guardar">&nbsp;&nbsp;Guardar
+							</button>
+						</div>
+                        </form>
+
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</body>
+<script type="text/javascript">
+$(document).ready(function() {
+	
+	$('.select-potED').select2({
+		language : {
+
+			noResults : function() {
+
+				return "No hay resultado";
+			},
+			searching : function() {
+
+				return "Buscando..";
+			}
+		}
+    });
+	$(document).on('submit', '#formEditarPot', function (e) {
+	   	 e.preventDefault();
+	        var data = $(this).serialize();
+	        var mensajeRespuesta = "";
+	        // AJAX.
+	        $.ajax({
+	            type: 'POST',
+	            url: '/Segplan/'+'modificarPot',
+	            data: data,
+	            beforeSend: function () {
+	                Swal.fire({
+	                    title: 'Cargando...',
+	                    position: 'top',
+	                    allowOutsideClick: () => !Swal.isLoading(),
+	                    onBeforeOpen: () => {
+	                        Swal.showLoading();
+	                    }
+	                });
+	            },
+	            success: function (data) {
+	                Swal.close();
+	                $("#editarPotModal").modal('hide');
+	                mensajeRespuesta = data.msgRespuesta;
+	          
+	               
+	                
+	            },
+	            error: function () {
+	                Swal.close();
+              },         
+	            complete: function (data) {
+	                        Swal.close();
+	                        Swal.fire({
+	    	 			        title:"¡Información!",
+	    	 				    text: mensajeRespuesta,
+	    	 			        icon: "warning",
+	    	 			        confirmButtonText: 'Aceptar',
+	    	 			        allowOutsideClick: () => false
+	    	 		       }).then((result) => {
+		    	 		    	  if (result.value) {
+		    	 		    		 $('#dtablaPot').DataTable().clear().destroy();
+		    	 		    		  cargarDatosPot(idProyectoDeInversion)
+			                      }
+			    	  		      })
+	            }
+	             });
+	        return false;
+		});
+	
+	 $('.btnEditarPot').click(function () {
+		  let pot = document.getElementById("idSelectObraEdit").value; 
+		  if (pot === ""){
+			  $("#idSelectObraEdit").next().find('.select2-selection').addClass('requerido');
+			  Swal.fire({
+			        title:"¡Advertencia!",
+				    text: "Existen campos obligatorios que no se han registrado",
+			        confirmButtonText: 'Aceptar',
+			        allowOutsideClick: () => false
+		   })
+		    return false;
+		  }else {
+			  $('#idSelectObraEdit').next().find('.select2-selection').removeClass('requerido');
+			  return true;
+		  }
+	  });
+	
+});
+</script>
+</html>

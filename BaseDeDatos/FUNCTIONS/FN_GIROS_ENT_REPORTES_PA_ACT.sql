@@ -1,0 +1,168 @@
+--------------------------------------------------------
+--  DDL for Function FN_GIROS_ENT_REPORTES_PA_ACT
+--------------------------------------------------------
+
+  CREATE OR REPLACE EDITIONABLE FUNCTION "SPDD"."FN_GIROS_ENT_REPORTES_PA_ACT" FUNCTION		     FN_GIROS_ENT_REPORTES_PA_ACT(
+    P_ID_PA_ACTIVIDAD   NUMBER, 
+    P_VIGENCIA          NUMBER, 
+    P_VALIDACION        VARCHAR,
+	P_ID_PLANIFICACION  VARCHAR
+) 
+RETURN NUMBER 
+IS
+    PRAGMA UDF;
+
+    V_RESULTADO             NUMBER := NULL;
+    V_MAX_VERSION           NUMBER;
+    V_MAX_PLANIFICACION     NUMBER;
+    V_MAX_PLANIFICACION_AP  NUMBER;
+    V_VIGENCIA              NUMBER;
+
+    V_TOTAL_UBICACIONES      NUMBER;
+    V_TOTAL_EN_PLANIFICACION NUMBER;
+
+BEGIN
+
+    BEGIN
+
+        SELECT DISTINCT P.VIGENCIA
+        INTO V_VIGENCIA
+        FROM SPDD.SPDD_PA_AFS_PLANIFICACION P
+        INNER JOIN SPDD.SPDD_PA_AFS_PLAN_VALIDACION V 
+            ON P.ID_PLANIFICACION = V.ID_PLANIFICACION
+        WHERE P.ID_PLANIFICACION = P_ID_PLANIFICACION;
+
+    EXCEPTION
+
+        WHEN NO_DATA_FOUND THEN
+            V_VIGENCIA := NULL;
+
+    END;
+
+    ------------------------------------------------------------------
+    -- Determinar planificaciones a usar
+    ------------------------------------------------------------------
+    --IF V_VIGENCIA = P_VIGENCIA THEN
+    --    V_MAX_PLANIFICACION := TO_NUMBER(NVL(P_ID_PLANIFICACION,0));
+    --ELSE
+
+        SELECT MAX(ID_PLANIFICACION)
+        INTO V_MAX_PLANIFICACION
+        FROM (SELECT DISTINCT W.ID_PLANIFICACION
+                FROM SPDD_PA_ACT_UBI_SEG_MAG_HIS W
+                INNER JOIN SPDD_PA_ACT_UBICACION_HIS UH2 ON UH2.ID_PA_UBICACION = W.ID_PA_UBICACION
+                    AND W.VERSION_UBI = UH2.VERSION
+                WHERE UH2.ID_PA_ACTIVIDAD = P_ID_PA_ACTIVIDAD
+                AND W.YEAR_FINANCIACION = P_VIGENCIA);
+
+
+        SELECT MAX(ID_PLANIFICACION)
+        INTO V_MAX_PLANIFICACION_AP
+        FROM (SELECT DISTINCT W.ID_PLANIFICACION
+                FROM SPDD_PA_ACT_UBI_SEG_MAG_HIS W
+                INNER JOIN SPDD_PA_ACT_UBICACION_HIS UH2 ON UH2.ID_PA_UBICACION = W.ID_PA_UBICACION 
+                    AND W.VERSION_UBI = UH2.VERSION
+                WHERE UH2.ID_PA_ACTIVIDAD   = P_ID_PA_ACTIVIDAD
+                AND W.YEAR_FINANCIACION     = P_VIGENCIA
+                AND W.ID_PLANIFICACION      < V_MAX_PLANIFICACION);
+
+
+        SELECT COUNT(DISTINCT SEGH.ID_PA_UBICACION)
+        INTO V_TOTAL_UBICACIONES
+        FROM SPDD_PA_ACT_UBI_SEG_MAG_VI_HIS H
+        INNER JOIN SPDD_PA_ACT_UBI_SEG_MAG_HIS SEGH 
+            ON H.ID_UBI_SEG = SEGH.ID_UBI_SEG
+        INNER JOIN SPDD_PA_ACT_UBICACION_HIS UH 
+            ON UH.ID_PA_UBICACION = SEGH.ID_PA_UBICACION
+            AND SEGH.VERSION_UBI = UH.VERSION
+        WHERE UH.ID_PA_ACTIVIDAD = P_ID_PA_ACTIVIDAD
+        AND H.VIGENCIA = SEGH.YEAR_FINANCIACION
+        AND SEGH.YEAR_FINANCIACION = P_VIGENCIA
+        AND SEGH.VERSION IN (SELECT CAST(COLUMN_VALUE AS NUMBER) FROM TABLE(fn_split_string(P_VALIDACION)));
+
+
+        SELECT COUNT(DISTINCT SEGH.ID_PA_UBICACION)
+        INTO V_TOTAL_EN_PLANIFICACION
+        FROM SPDD_PA_ACT_UBI_SEG_MAG_VI_HIS H
+        INNER JOIN SPDD_PA_ACT_UBI_SEG_MAG_HIS SEGH 
+            ON H.ID_UBI_SEG = SEGH.ID_UBI_SEG
+        INNER JOIN SPDD_PA_ACT_UBICACION_HIS UH 
+            ON UH.ID_PA_UBICACION = SEGH.ID_PA_UBICACION
+            AND SEGH.VERSION_UBI = UH.VERSION
+        WHERE UH.ID_PA_ACTIVIDAD = P_ID_PA_ACTIVIDAD
+        AND H.VIGENCIA = SEGH.YEAR_FINANCIACION
+        AND SEGH.YEAR_FINANCIACION = P_VIGENCIA
+        AND SEGH.ID_PLANIFICACION = V_MAX_PLANIFICACION
+        AND SEGH.VERSION IN (SELECT CAST(COLUMN_VALUE AS NUMBER) FROM TABLE(fn_split_string(P_VALIDACION)));
+
+
+        IF V_TOTAL_UBICACIONES = V_TOTAL_EN_PLANIFICACION THEN
+            V_MAX_PLANIFICACION_AP := 0;  -- no usar segunda
+        END IF;
+
+
+        SELECT  MAX(NVL(SEGH.VERSION,0))
+        INTO    V_MAX_VERSION     
+        FROM    SPDD_PA_ACT_UBI_SEG_MAG_VI_HIS H
+            INNER JOIN SPDD_PA_ACT_UBI_SEG_MAG_HIS SEGH ON H.ID_UBI_SEG = SEGH.ID_UBI_SEG
+            INNER JOIN SPDD_PA_ACT_UBICACION_HIS UH ON UH.ID_PA_UBICACION = SEGH.ID_PA_UBICACION AND SEGH.VERSION_UBI = UH.VERSION 
+            WHERE UH.ID_PA_ACTIVIDAD = P_ID_PA_ACTIVIDAD 
+                   AND H.VIGENCIA = SEGH.year_financiacion
+                   AND SEGH.year_financiacion = P_VIGENCIA
+                   AND (SEGH.ID_PLANIFICACION = V_MAX_PLANIFICACION
+                    OR (V_MAX_PLANIFICACION_AP > 0 
+                    AND SEGH.ID_PLANIFICACION = V_MAX_PLANIFICACION_AP))
+                    AND SEGH.VERSION IN (SELECT CAST(COLUMN_VALUE AS NUMBER) FROM TABLE(fn_split_string(P_VALIDACION)));
+
+
+    --END IF;
+
+
+    ------------------------------------------------------------------
+    -- Calcular suma
+    ------------------------------------------------------------------
+   -- IF V_MAX_VERSION > 0 THEN
+
+        WITH VGIROS AS (
+
+            SELECT  H.ID_SEG_MAG_VIG,
+                        H.VIGENCIA, 
+                        H.MAGNITUD_CONT,
+                        H.MAGNITUD_ENT,
+                        H.RECURSOS,
+                        NVL(H.GIROS,0) GIROS,
+                        H.ID_UBI_SEG, 
+                        SEGH.VERSION,
+                        SEGH.ID_PLANIFICACION
+            FROM    SPDD_PA_ACT_UBI_SEG_MAG_VI_HIS H
+            INNER JOIN SPDD_PA_ACT_UBI_SEG_MAG_HIS SEGH ON H.ID_UBI_SEG = SEGH.ID_UBI_SEG
+            INNER JOIN SPDD_PA_ACT_UBICACION_HIS UH ON UH.ID_PA_UBICACION = SEGH.ID_PA_UBICACION AND SEGH.VERSION_UBI = UH.VERSION 
+            WHERE UH.ID_PA_ACTIVIDAD = P_ID_PA_ACTIVIDAD 
+                   AND H.VIGENCIA = SEGH.year_financiacion
+                   AND SEGH.year_financiacion = P_VIGENCIA
+                   AND (SEGH.ID_PLANIFICACION = V_MAX_PLANIFICACION
+                    OR (V_MAX_PLANIFICACION_AP > 0 
+                    AND SEGH.ID_PLANIFICACION = V_MAX_PLANIFICACION_AP))
+                  AND SEGH.VERSION IN (V_MAX_VERSION)  --(SELECT MAX(CAST(COLUMN_VALUE AS NUMBER)) FROM TABLE(fn_split_string(P_VALIDACION)))
+             GROUP BY  H.ID_SEG_MAG_VIG,
+                        H.VIGENCIA, 
+                        H.MAGNITUD_CONT,
+                        H.MAGNITUD_ENT,
+                        H.RECURSOS,
+                        H.GIROS,
+                        H.ID_UBI_SEG, 
+                        SEGH.VERSION,
+                        SEGH.ID_PLANIFICACION
+            ) 
+
+        SELECT (SUM(VGIROS.GIROS)/1000000)
+        INTO    V_RESULTADO
+        FROM    VGIROS;
+
+   -- END IF;
+
+    RETURN V_RESULTADO;
+
+END;
+  GRANT EXECUTE ON "SPDD"."FN_GIROS_ENT_REPORTES_PA_ACT" TO "SPDD_ADMIN"
+  GRANT EXECUTE ON "SPDD"."FN_GIROS_ENT_REPORTES_PA_ACT" TO "SPDD_CONSULTA"

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+</head>
+
+<body>
+    <form id="formSolicitarAjuste" >
+        <div class="modal fade" id="solicitarAjusteModal" tabindex="-1" role="dialog"
+            aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content">
+                    <div class="modal-header bg2">
+                        <div class="row">
+                            <div class="col-sm-5">
+                                <img id="logo-segPlan" src="/Segplan/css/img/icono-seg.png">
+                            </div>
+                            <div class="col-sm-7">
+                                <span class="tituloCe" style="margin-left: 20px;">&nbsp;&nbsp;Solicitar ajuste</span>
+                            </div>
+                        </div>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                    	
+                    	<input type="hidden" name="idProyInversion"  th:value="${proyecto.idProyInversion}">
+                        <div class="row mt-2">
+                            <div class="col-sm-12">
+                                <div class="texto-archivo-plano">
+                                    <label for="tematica">Observaciones al operador para poder registrar:</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row mt-2">
+                            <div class="col-sm-12">
+                                <textarea class="form-control caja" name="mensaje" id="ajustesCap9" maxlength="1000" rows="2"
+                                placeholder="Longitud 1000" style="overflow-y: scroll;"></textarea>
+                            </div>
+                        </div>
+                        <div class="col-md-12 mt-4">
+                            <div class="hr"></div>
+                        </div>
+                        <div class="float-right mt-2">
+                            <a href="#" data-dismiss="modal" aria-label="Close"
+                                id="cancelar">Cancelar</a><span>&nbsp;&nbsp;</span>
+
+                            <button type="submit" class="myFormButton solicitudAjuste" name="save"
+                                id="boton-modal"><img src="css/img/icono-guardar.png" class="guardar"
+                                    alt="Icono guardar">Enviar</button>
+                        </div>
+                        
+                    </div>
+                </div>
+            </div>
+        </div>
+       
+    </form>
+</body>
+<script th:inline="javascript">
+$(document).ready(function() {
+	$('.solicitudAjuste').click(function() {
+		
+		if($('#ajustesCap9').val()==""){
+			$('#ajustesCap9').addClass('requerido');
+			Swal.fire({
+		        title: '¡Información!',
+		        text: "Existen campos obligatorios que no se han registrado",
+		        icon: 'warning',
+		        confirmButtonText: 'Aceptar',
+		        allowOutsideClick: () => false
+		    })
+		    return false;
+		}else{
+			$('#ajustesCap9').removeClass('requerido');
+			return true;
+		}
+	})
+
+	$('#formSolicitarAjuste').submit(function(e) {
+		e.preventDefault();
+		let data = $(this).serialize();
+		let promesa = $.ajax({
+			type: "POST",
+			url: "/Segplan/solicitudAjuste",
+			data: data,
+			beforeSend: function () {
+				Swal.fire({
+					title: 'Cargando...',
+					allowOutsideClick: () => !Swal.isLoading(),
+					onBeforeOpen: () => {
+						Swal.showLoading();
+					}
+				});
+			},
+    	});
+		$.when(promesa).done(function(datos) {
+			 Swal.fire({
+			        title:"¡Información!",
+				    text: datos.msgRespuesta,
+			        confirmButtonText: 'Aceptar',
+			        allowOutsideClick: () => false
+		       }).then((result) => {
+		    	   if(result.value){
+		    		   $('#solicitarAjusteModal').modal('hide');
+		    	   }
+		       })
+		})
+	})
+})
+</script>
+</html>

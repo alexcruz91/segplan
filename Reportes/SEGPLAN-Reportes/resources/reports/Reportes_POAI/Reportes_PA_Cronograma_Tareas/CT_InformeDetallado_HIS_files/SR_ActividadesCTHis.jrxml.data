@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.16.0.final using JasperReports Library version 6.16.0-48579d909b7943b64690c65c71e07e0b80981928  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="SR_ActividadesCTHis" pageWidth="630" pageHeight="842" columnWidth="630" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="89df4e3c-2cd3-4f0e-8d80-7db8a1bcc019">
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="SPDD"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w1" value="244"/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w2" value="751"/>
+	<property name="ireport.jasperserver.url" value="http://jasper.sdp.gov.co:8080/jasperserver/"/>
+	<property name="ireport.jasperserver.user" value="admin_reportes"/>
+	<property name="ireport.jasperserver.report.resource" value="/reports/Reportes_POAI/Reportes_PA_Cronograma_Tareas/CT_InformeDetallado_HIS_files/SR_ActividadesCTHis.jrxml"/>
+	<property name="ireport.jasperserver.reportUnit" value="/reports/Reportes_POAI/Reportes_PA_Cronograma_Tareas/CT_InformeDetallado_HIS"/>
+	<parameter name="PDD" class="java.math.BigDecimal"/>
+	<parameter name="ANIO" class="java.math.BigDecimal"/>
+	<parameter name="ID_ENTIDAD" class="java.lang.String"/>
+	<parameter name="ID_TAREA" class="java.math.BigDecimal"/>
+	<queryString>
+		<![CDATA[WITH TAREAS_BASE AS (
+    SELECT /*+ MATERIALIZE */
+           t.ID_TAREA,
+           t.VERSION,
+           c.ID_PROY_INVERSION,
+           p.ID_PLAN_DESARROLLO
+    FROM SPDD_PA_CRONOGRAMA_HIS c
+    INNER JOIN SPDD_PA_CRONOGRAMA_TAREA_HIS t
+        ON t.ID_PA_CRONOGRAMA = c.ID_PA_CRONOGRAMA
+       AND t.VERSION_CRONO = c.VERSION
+    INNER JOIN SPDD_BP_PROYECTO_INVERSION p
+        ON p.ID_PROY_INVERSION = c.ID_PROY_INVERSION
+    WHERE c.VIGENCIA = $P{ANIO}
+      AND p.ID_PLAN_DESARROLLO = $P{PDD}
+      AND p.CODIGO_ENTIDAD = $P{ID_ENTIDAD}
+), 
+VALIDA_ATRIBUTO AS (
+    SELECT /*+ MATERIALIZE */ DISTINCT
+           tb.ID_PROY_INVERSION,
+           tb.ID_TAREA,
+           tb.VERSION
+    FROM TAREAS_BASE tb
+    WHERE 
+        EXISTS (
+            SELECT 1
+            FROM SPDD_BP_PROY_INV_ATRIB_PDD ap
+            JOIN SPDD_PDD_NIVEL_ATRIBUTO n2
+                ON n2.ID_ATRIBUTO = ap.ID_ATRIBUTO
+            JOIN SPDD_PDD_NIVEL_ATRIBUTO n1
+                ON n1.ID_ATRIBUTO = n2.ID_ATRIBUTO_PADRE
+            JOIN SPDD_PDD_NIVEL n
+                ON n.ID_PDD_NIVEL = n1.ID_PDD_NIVEL
+            WHERE ap.ID_PROY_INVERSION = tb.ID_PROY_INVERSION
+              AND n.ID_PLAN_DESARROLLO = tb.ID_PLAN_DESARROLLO
+        )
+        OR EXISTS (
+            SELECT 1
+            FROM SPDD_BP_PROY_INV_ATRIB_PDL apl
+            JOIN SPDD_PDL_NIVEL_ATRIBUTO n2
+                ON n2.ID_ATRIBUTO = apl.ID_ATRIBUTO
+            JOIN SPDD_PDL pdl
+                ON pdl.ID_PLAN_LOCAL = (
+                    SELECT fn.ID_PLAN_LOCAL
+                    FROM SPDD_PDL_NIVEL fn
+                    WHERE fn.ID_PDL_NIVEL = n2.ID_PDL_NIVEL
+                    FETCH FIRST 1 ROWS ONLY
+                )
+            JOIN SPDD_PDD_NIVEL_ATRIBUTO pdd_n2
+                ON pdd_n2.NUMERO = n2.NUMERO
+            JOIN SPDD_PDD_NIVEL pdd_n
+                ON pdd_n.ID_PDD_NIVEL = pdd_n2.ID_PDD_NIVEL
+            WHERE apl.ID_PROY_INVERSION = tb.ID_PROY_INVERSION
+              AND pdd_n.ID_PLAN_DESARROLLO = tb.ID_PLAN_DESARROLLO
+        )
+)
+SELECT /*+ USE_NL */
+       DISTINCT
+       na.CONSECUTIVO,
+       na.CONSECUTIVO || ' - ' ||
+       na.PROCESO || ', ' ||
+       na.MAGNITUD || ' ' ||
+       ma.RESULTADO || ' ' ||
+       na.DESCRIPCION AS actividad
+FROM VALIDA_ATRIBUTO v
+INNER JOIN SPDD_PA_CRONOGRAMA_PROGAMA_HIS prog
+    ON prog.ID_TAREA = v.ID_TAREA
+   AND prog.VERSION = v.VERSION
+INNER JOIN SPDD_PA_CRONOGRA_TAREA_ACT_HIS ta
+    ON ta.ID_TAREA = v.ID_TAREA
+   AND ta.VERSION_TAREA = v.VERSION
+INNER JOIN SPDD_BP_PROY_INV_ACTIVIDAD na
+    ON na.ID_ACTIVIDAD = ta.ID_ACTIVIDAD
+INNER JOIN SPDD_ARGUMENTO_LISTA_SIMPLE ma
+    ON ma.ID_ARGUMENTO = na.ID_LS_UNIDAD_MEDIDA
+ORDER BY na.CONSECUTIVO]]>
+	</queryString>
+	<field name="CONSECUTIVO" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="CONSECUTIVO"/>
+		<property name="com.jaspersoft.studio.field.label" value="CONSECUTIVO"/>
+	</field>
+	<field name="ACTIVIDAD" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="ACTIVIDAD"/>
+		<property name="com.jaspersoft.studio.field.label" value="ACTIVIDAD"/>
+	</field>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<detail>
+		<band height="20" splitType="Stretch">
+			<textField>
+				<reportElement x="0" y="0" width="630" height="20" uuid="f7685b12-8613-4905-8701-5ba8b3e40cc8">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<paragraph leftIndent="3"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{ACTIVIDAD}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

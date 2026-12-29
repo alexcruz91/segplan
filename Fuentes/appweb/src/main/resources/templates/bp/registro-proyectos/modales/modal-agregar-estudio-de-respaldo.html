@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="utf-8">
+<meta name="viewport"
+	content="width=device-width, initial-scale=1, shrink-to-fit=no">
+</head>
+
+<body>
+	
+		<div class="modal fade" id="agregarEstudioRespaldoModal" tabindex="-1"
+			role="dialog" aria-labelledby="exampleModalCenterTitle"
+			aria-hidden="true">
+			<div class="modal-dialog modal-dialog-centered" role="document">
+				<div class="modal-content">
+					<div class="modal-header bg2">
+						<div class="row">
+							<div class="col-sm-5">
+								<img id="logo-segPlan" src="/Segplan/css/img/icono-seg.png">
+							</div>
+							<div class="col-sm-7">
+								<span class="tituloCe">Agregar/modificar estudios de respaldo</span>
+							</div>
+						</div>
+
+
+						<button type="button" class="close" data-dismiss="modal"
+							aria-label="Close">
+							<span aria-hidden="true">&times;</span>
+						</button>
+					</div>
+					<div class="modal-body">
+						<div class="form-container2">
+							<div class="row mt-2">
+
+								<div class="col-sm-12">
+									<div class="texto-archivo-plano">
+										<label for="tematica">Consecutivo</label>
+									</div>
+								</div>
+							</div>
+							<div id="seleccionFuentes" class="row">
+								<div class="col-sm-3 ">
+									 <input id="consecutivo" class="form-control formControl2" readonly="readonly" type="text">
+ 
+								</div>
+							</div>
+							<form id="formAgregarEstudioRespaldo" method="post">
+							<input type="hidden" id="idEstudioResp">
+							<div class="row mt-3">
+							
+								<div class="col-sm-12">
+									<div class="texto-archivo-plano">
+										<label for="tematica">Nombre del estudio de respaldo: *</label>
+									</div>
+								</div>
+							</div>
+							<div id="seleccionFuentes" class="row">
+								<div class="col-sm-12">
+									<input id="inputNombreER" class="form-control formControl2 requiredT1" type="text" maxlength="100"
+										placeholder="Longitud 100">
+							
+								</div>
+							</div>
+							
+							<div class="row mt-3">
+							
+								<div class="col-sm-6">
+									<div class="texto-archivo-plano">
+										<label for="tematica">Realizado por: *</label>
+									</div>
+								</div>
+								<div class="col-sm-6">
+									<div class="texto-archivo-plano">
+										<label for="tematica">Fecha de estudio: *</label>
+									</div>
+								</div>
+							
+							</div>
+							
+							<div class="row">
+							
+								<div class="col-sm-6">
+									<div >
+										<input id="RealizadoPorER" class="form-control formControl2 requiredT1" type="text" maxlength="100"
+											placeholder="Longitud 100">
+									</div>
+								</div>
+								<div class="col-sm-6">
+									<div>
+										<input type="date" id="fechaEstudioERR" class="form-control requiredT1" >
+									</div>
+								</div>
+							
+							</div>
+							</form>
+                            <div class="row mt-3">
+
+								<div class="col-sm-6">
+									<div class="texto-archivo-plano">
+										<label for="tematica">Examinar: *</label>
+									</div>
+                                </div>
+                                <div class="col-sm-6">
+									<div class="texto-archivo-plano">
+										<label for="tematica">Archivo relacionado</label>
+									</div>
+								</div>
+
+                            </div>
+                            
+                            <div class="row">
+
+								<div class="col-sm-6">
+									<div class="texto-archivo-plano">
+										<input type="file" name="userfile" style="display:none;" id="fileEstudioCampo">
+                                        <button class="btn-examinar" onclick="document.getElementById('fileEstudioCampo').click();">
+                                            <img src="css/img/examinar-over.png" class="agregar"
+                                                alt="Icono agregar">&nbsp;&nbsp;Examinar
+                                        </button>
+									</div>
+                                </div>
+                                <div class="col-sm-6">
+									<div>
+                                        <input id="NombreArchER" class="form-control formControl2" type="text" readonly="readonly">
+									</div>
+								</div>
+
+                            </div>
+	
+						</div>
+						<div class="col-md-12">
+							<div class="hr mt-2 md-2"></div>
+						</div>
+						<div class="float-right mt-2">
+							<a href="#" data-dismiss="modal" aria-label="Close" id="cancelar">Cancelar</a><span>&nbsp;&nbsp;</span>
+
+							<button type="submit" class="myFormButton agregar agregarEstudiosRespaldo" name="save"
+								id="boton-modal"><img src="css/img/icono-guardar.png" class="guardar" alt="Icono guardar">Guardar</button>
+						</div>
+
+
+					</div>
+				</div>
+			</div>
+		</div>
+	
+</body>
+<script th:inline="javascript">
+
+$(document).ready(function () {
+
+	/*<![CDATA[*/
+	proyectoT1 = /*[[${proyecto}]]*/;
+	/*]]>*/
+	cargarArchivoEstudio();
+	validacionCamposObligatorios();
+});
+
+let nameArchivoEstudio="";
+let fileT1 ="";
+// funcion que permite cargar el archivo
+function cargarArchivoEstudio(){
+	  // Cargue de archivo 
+	  $('#fileEstudioCampo').on('change', function(){
+        var ext = $( this ).val().split('.').pop();
+        var name = document.getElementById('fileEstudioCampo').files[0].name;
+        if ($( this ).val() != '') {
+			if(name.includes(' ',0)){
+				$( this ).val('');
+				Swal.fire({
+					title:"¡Información!",
+					text: "El nombre del archivo no debe contener espacios",
+					confirmButtonText: 'Aceptar',
+					allowOutsideClick: () => false
+				});
+			}else if(name.normalize("NFD").search(/[\u0300-\u036f]/g) >= 0){
+				Swal.fire({
+					title:"¡Información!",
+					text: "El nombre del archivo no debe contener tildes",
+					confirmButtonText: 'Aceptar',
+					allowOutsideClick: () => false
+				});
+			}else if(name.length > 50){
+				Swal.fire({
+					title:"¡Información!",
+					text: "El nombre del archivo no debe contener mas de 50 caracteres",
+					confirmButtonText: 'Aceptar',
+					allowOutsideClick: () => false
+				});
+			}else if(ext != null && ext.toLowerCase() == "pdf"){
+                // if($(this)[0].files[0].size > 1048576){
+                //     console.log("El documento excede el tamaño máximo");
+                //     $(this).val('');
+                // }
+                Swal.fire({
+ 			        title:"¡Información!",
+ 				    text: "El archivo se ha cargado con éxito",
+ 			        confirmButtonText: 'Aceptar',
+ 			        allowOutsideClick: () => false
+ 		       });
+				fileT1=$( this )[0].files[0];
+				nameArchivoEstudio=name;
+				$('#NombreArchER').val(name);
+
+            }else{
+                $( this ).val('');
+                Swal.fire({
+    	 			        title:"¡Información!",
+    	 				    text: "El tipo de archivo seleccionado no corresponde a una extensión permitida",
+    	 			        confirmButtonText: 'Aceptar',
+    	 			        allowOutsideClick: () => false
+    	 		       });
+
+            }
+  }else {
+	Swal.fire({
+                title:"¡Información!",
+                text: "No se ha seleccionado un archivo",
+                confirmButtonText: 'Aceptar',
+                allowOutsideClick: () => false
+           })
+  }
+});
+
+}
+
+
+
+function validacionCamposObligatorios(){
+
+$('.agregarEstudiosRespaldo').click(function() {
+
+	let variablesT1 = $('.requiredT1');
+	let contadorT1 = variablesT1.length;
+	let actualDate = new Date();
+
+	for (var j = 0; j < variablesT1.length; j++) {
+		if ($(variablesT1[j]).val() == '' || $(variablesT1[j]).val() == undefined) {
+			$(variablesT1[j]).addClass('requerido');
+			contadorT1 = contadorT1 - 1;
+		} else {
+			$(variablesT1[j]).removeClass('requerido');
+		}
+
+	}
+	if($('#fechaEstudioERR').val()==""){
+		$('#fechaEstudioERR').addClass('requerido');
+	}else{
+		$('#fechaEstudioERR').removeClass('requerido');
+	}
+
+	if(new Date($('#fechaEstudioERR').val()) > actualDate){
+		Swal.fire({
+			title: '¡Información!',
+			text: "La fecha no puede ser superior a la actual",
+			confirmButtonText: 'Aceptar',
+			allowOutsideClick: () => false
+		})
+
+		return false;
+	}
+
+	if($('#NombreArchER').val()==""){
+		$('#NombreArchER').addClass('requerido');
+	}else{
+		$('#NombreArchER').removeClass('requerido');
+	}
+
+	if (contadorT1 != variablesT1.length) {
+		Swal.fire({
+			title: '¡Información!',
+			text: "Existen campos obligatorios que no se han registrado",
+			confirmButtonText: 'Aceptar',
+			allowOutsideClick: () => false
+		})
+	
+		return false;
+	}
+
+	if($('#NombreArchER').val() == "" ){
+
+		Swal.fire({
+			title: '¡Información!',
+			text: "No se ha seleccionado ningún archivo",
+			confirmButtonText: 'Aceptar',
+			allowOutsideClick: () => false
+		})
+	
+		return false;
+
+	}
+
+	peticionGuardar();
+
+});
+}
+function peticionGuardar() {
+
+		var fd2 = new FormData();
+		fd2.append('idProyInv',proyectoT1.idProyInversion);
+		if($('#idEstudioResp').val() != ""){
+			fd2.append('idEstudioRes',$('#idEstudioResp').val());
+		}else{
+			fd2.append('idEstudioRes',"-1");
+		}
+		fd2.append('inputNombreER',$('#inputNombreER').val());
+		fd2.append('RealizadoPorER',$('#RealizadoPorER').val());
+		fd2.append('FechaEstudioER',$('#fechaEstudioERR').val());
+		fd2.append('consecutivo',$('#consecutivo').val());
+		fd2.append('version',proyectoT1.version);
+		if(fileT1 == ""){
+			fd2.append('file',new File([""], ""));
+		}else{
+			fd2.append('file',fileT1);
+		}
+
+		$.ajax({
+			type: "POST",
+			url: "/Segplan/registrar_bp_proy_inv_file_estudio",
+			data: fd2,
+            contentType: false,
+            processData: false,
+			beforeSend: function(){
+				Swal.fire({
+			            title: 'Cargando...',
+			            allowOutsideClick: () => !Swal.isLoading(),
+			            onBeforeOpen: () => {
+			              Swal.showLoading();
+			            }
+			          });
+			},
+			success: function (response) {
+				Swal.close();
+				Swal.fire({
+			            title: "¡Información!",
+			            text: response.msgRespuesta,
+			            confirmButtonText: 'Aceptar',
+			            allowOutsideClick: () => false
+			          })
+					  $('#tablaEstudiosDeRespaldo').DataTable().clear();
+       				  $('#tablaEstudiosDeRespaldo').empty();
+					  tablaEstudioRespaldo(proyectoT1.idProyInversion);
+					  limpiarCampos();
+					  $('#agregarEstudioRespaldoModal').modal('hide');
+			},complete: function () {
+				fileT1="";
+			}
+			,error: function () { 
+				Swal.close();
+			 }
+		});
+	}
+// metodo que permite limpiar campos del modal
+function limpiarCampos(){
+
+	$('#inputNombreER').val('');
+	$('#RealizadoPorER').val('');
+	$('#fechaEstudioERR').val('');
+	$('#NombreArchER').val('');
+	$('#fileEstudioCampo').val('');
+	$('#idEstudioResp').val('');
+	$('.requerido').removeClass('requerido');
+	nameArchivoEstudio="";
+	fileT1 ="";
+}
+
+</script>
+</html>

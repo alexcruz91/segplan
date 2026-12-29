@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:include="/header :: headFragment">
+<meta charset="UTF-8">
+<title id="pageTitle">Avance - Indicadores Meta Resultado</title>
+</head>
+<link rel="stylesheet" type="text/css" th:href="@{/css/afs/listas.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/modal/modal.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/ip/estructura-pdd.css}">
+<link th:href="@{/css/modal/select2.css}" rel="stylesheet">
+<script src="js/ext/select2.min.js"></script>
+
+<body>
+	<header th:replace="/home:: header"></header>
+	<nav aria-label="breadcrumb">
+		<ul class="breadcrumb" id="migas">
+			<li class="breadcrumb-item"><em class="fa fa-home">&nbsp;&nbsp;|&nbsp;&nbsp;</em><a>Instrumentos de Planeación</a></li>
+			<li class="breadcrumb-item" aria-current="page">Reportes</li>
+			<li class="breadcrumb-item active" aria-current="page" id="act">Avance - Indicadores Meta Resultado</li>
+		</ul>
+	</nav>
+	<div class="form-container3">
+		<div class="abs-center" style="font-size:25px">
+            <span>Avance - Indicadores Meta Resultado</span><br>
+            <div class="hr-1"></div>
+        </div>
+		<br> <br>
+			<div class="row mt-3">
+				<div class="col-sm-4">
+					<div class="texto-archivo-plano mt-2 input-2">
+						<label>PDD: <b style="color: grey">*</b></label>
+					</div>
+					<select id="select_pdd" style="width: 100% !important;" class="form-control js-example-basic-single">
+					</select>
+				</div>
+				<div class="col-sm-4">
+					<div class="texto-archivo-plano mt-2 input-2">
+						<label>Fecha Corte:</label>
+					</div>
+					<select id="select_fecha" style="width: 100% !important;" class="form-control js-example-basic-single">						
+					</select>
+				</div>
+				<div class="col-sm-4">
+					<div class="texto-archivo-plano mt-2 input-2">
+						<label>Meta Resultado:</label>
+					</div>
+					<select id="select_metar" style="width: 100% !important;" class="form-control js-example-basic-single">						
+					</select>
+				</div>
+			</div>
+		<br>
+		<div class="row containerButonReporteIP">
+			<div class="col-sm-12 ">
+				<button class="btnReporteIP mt-1" onclick="generarReportePDF()">PDF</button>
+				<button class="btnReporteIP mt-1" onclick="generarReporteExcel()">Excel</button>
+				<button class="btnReporteIP mt-1" onclick="generarReporteArchivoPlano()">Archivo Plano</button>
+			</div>
+		</div>
+
+		<br>
+		<br>
+<script th:inline="javascript">
+	let idPdd = 0;
+	let fecha = 0;
+	let idMetar = 0;
+ 
+    
+	$(document).ready(function() {
+        $('.js-example-basic-single').select2({
+            language : {
+                noResults : function() {return "No hay resultado";},
+                searching : function() {return "Buscando..";}
+            }
+        });
+	    cargarPdd();
+	    $('#select_pdd').next().find('.select2-selection').removeClass('requerido');
+		$("#select_pdd").on('change', function () {
+            fecha = 0; idMetar = 0;
+			$('#select_pdd').next().find('.select2-selection').removeClass('requerido');
+			idPdd = $(this).val();
+            cargarMetar(idPdd);
+            cargarFecha(idPdd);
+		});
+		$("#select_fecha").on('change', function () {
+			fecha = $(this).val();            
+		});
+		$("#select_metar").on('change', function () {
+			idMetar = $(this).val();            
+		});
+    });
+
+    function cargarPdd(){
+        console.log("/Segplan/obtener-todos-pdd-pddactivo-reportes-ip");
+        $.ajax({
+            type: "GET",
+         	url: "/Segplan/obtener-todos-pdd-pddactivo-reportes-ip",
+			beforeSend: msgCargando(),
+            success: function (response) {
+				Swal.close();                
+                llenarSelectPdd(response)
+            }
+        });
+	}
+
+	function llenarSelectPdd(response){
+        let opt = '<option value="0">Seleccione una opción</option>';
+        for (let i = 0; i < response.lstObjectsDTO.length; i++) {
+            if (i==0) { 
+                idPdd = response.lstObjectsDTO[i].valor; 
+            }
+            opt +='<option value="' + response.lstObjectsDTO[i].valor + '" >' + response.lstObjectsDTO[i].nombre + '</option>';
+        }
+        $("#select_pdd").html(opt);
+        $("#select_pdd option[value="+ idPdd +"]").attr("selected",true);
+        cargarMetar(idPdd);
+        cargarFecha(idPdd);
+	}
+	
+    function cargarMetar(pdd){
+        console.log("/Segplan/obtener-metas-resultado-reportes-ip/"+pdd);
+        $.ajax({
+            type: "GET",
+         	url: "/Segplan/obtener-metas-resultado-reportes-ip/"+pdd,
+			beforeSend: msgCargando(),
+            success: function (response) {
+				Swal.close();                
+                llenarSelect(response, 'select_metar');
+            }
+        });
+	}
+	
+    function cargarFecha(pdd){        
+        let para = pdd+'-1';
+        console.log("/Segplan/obtener-fechas-corte-reportes-ip/"+para);
+        $.ajax({
+            type: "GET",
+         	url: "/Segplan/obtener-fechas-corte-reportes-ip/"+para,
+			beforeSend: msgCargando(),
+            success: function (response) {
+				Swal.close();
+                llenarSelectFecha(response);
+            }
+        });
+	}
+
+	function llenarSelect(response, xid){
+        let opt = '<option value="0">Seleccione una opción</option>';
+        for (let i = 0; i < response.lstObjectsDTO.length; i++) {
+            opt+= '<option value="' + response.lstObjectsDTO[i].valor + '" >' + response.lstObjectsDTO[i].nombre + '</option>';
+        }
+        $("#"+xid).html(opt);
+	}
+
+	function llenarSelectFecha(response){
+        let opt = '<option value="0">Seleccione una opción</option>';
+        for (let i = 0; i < response.lstObjectsDTO.length; i++) {
+            opt+= '<option value="' + response.lstObjectsDTO[i].valor + '" >' + response.lstObjectsDTO[i].nombre + '</option>';
+        }
+        $("#select_fecha").html(opt);
+	}
+
+
+	function generarReportePDF() {
+		if(idPdd != 0){
+            console.log("/Segplan/generar_reporte_20_09/" +idPdd +"/"+ fecha +"/"+ idMetar +"/0");
+            $.ajax({
+                type: "GET",			
+                url: "/Segplan/generar_reporte_20_09/" +idPdd +"/"+ fecha +"/"+ idMetar +"/0",
+                responseType: 'Content-Type',
+                beforeSend: msgCargando(),
+                success: function (response) {
+                    Swal.close();
+                    if (response.codigoRespuesta == 200) {
+                        var arrrayBuffer = base64ToArrayBuffer(response.reporteEnBytes); //data is the base64 encoded string
+                        function base64ToArrayBuffer(base64) {
+                            var binaryString = window.atob(base64);
+                            var binaryLen = binaryString.length;
+                            var bytes = new Uint8Array(binaryLen);
+                            for (var i = 0; i < binaryLen; i++) {
+                                var ascii = binaryString.charCodeAt(i);
+                                bytes[i] = ascii;
+                            }
+                            return bytes;
+                        }
+                        var blob = new Blob([arrrayBuffer], {type: "application/pdf"});
+                        var link = document.createElement('a');
+                        link.href = window.URL.createObjectURL(blob);
+                        link.download = response.nombrePlantilla;
+                        link.click();
+                    } else {
+                        Swal.fire({
+                            title: "¡Información!",
+                            text: "No se encuentra información para los criterios de búsqueda ingresados",
+                            confirmButtonText: 'Aceptar',
+                            allowOutsideClick: () => false
+                        });
+                    }
+                }
+            });    
+        }else{
+            validarSeleccionPdd();
+        }
+	}
+
+	function generarReporteExcel() {
+		if(idPdd != 0){
+            console.log("/Segplan/generar_reporte_20_09/" +idPdd +"/"+ fecha +"/"+ idMetar +"/1");
+            $.ajax({
+                type: "GET",
+                url: "/Segplan/generar_reporte_20_09/" +idPdd +"/"+ fecha +"/"+ idMetar +"/1",
+                responseType: 'Content-Type',
+                beforeSend: msgCargando(),
+                success: function (response) {
+                    Swal.close();
+                    var arrrayBuffer = base64ToArrayBuffer(response.reporteEnBytes); //data is the base64 encoded string
+                    function base64ToArrayBuffer(base64) {
+                        var binaryString = window.atob(base64);
+                        var binaryLen = binaryString.length;
+                        var bytes = new Uint8Array(binaryLen);
+                        for (var i = 0; i < binaryLen; i++) {
+                            var ascii = binaryString.charCodeAt(i);
+                            bytes[i] = ascii;
+                        }
+                        return bytes;
+                    }
+                    var blob = new Blob([arrrayBuffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64," });
+                    var link=document.createElement('a');
+                    link.href = window.URL.createObjectURL(blob);
+                    link.download=response.nombrePlantilla;
+                    link.click();
+                },
+            });
+        }else{
+            validarSeleccionPdd();
+        }
+	}
+
+	function generarReporteArchivoPlano() {
+		if(idPdd != 0){
+            console.log("/Segplan/generar_reporte_20_09/" +idPdd +"/"+ fecha +"/"+ idMetar +"/2");
+            $.ajax({
+                type: "GET",
+                url: "/Segplan/generar_reporte_20_09/" +idPdd +"/"+ fecha +"/"+ idMetar +"/2",
+                responseType: 'Content-Type',
+                beforeSend: msgCargando(),
+                success: function (response) {
+                    Swal.close();
+                    var arrrayBuffer = base64ToArrayBuffer(response.reporteEnBytes); //data is the base64 encoded string
+                    function base64ToArrayBuffer(base64) {
+                        var binaryString = window.atob(base64);
+                        var binaryLen = binaryString.length;
+                        var bytes = new Uint8Array(binaryLen);
+                        for (var i = 0; i < binaryLen; i++) {
+                            var ascii = binaryString.charCodeAt(i);
+                            bytes[i] = ascii;
+                        }
+                        return bytes;
+                    }
+                    var blob = new Blob([arrrayBuffer], { type: "text/csv;charset=utf-8," });				
+                    var link=document.createElement('a');
+                    link.href = window.URL.createObjectURL(blob);
+                    link.download=response.nombrePlantilla+".csv";
+                    link.click();
+                },
+            });
+        }else{
+            validarSeleccionPdd();
+        }
+	}
+
+	function validarSeleccionPdd() {
+        $('#select_pdd').next().find('.select2-selection').addClass('requerido');
+        Swal.fire({
+            title: "¡Información!",
+            text: "Existen campos obligatorios que no se han registrado",
+            confirmButtonText: 'Aceptar',
+            allowOutsideClick: () => false
+        }); 
+    }
+
+    
+    function msgCargando(){
+        Swal.fire({
+            title: 'Cargando...',
+            position: 'top',
+            allowOutsideClick: () => !Swal.isLoading(),
+            onBeforeOpen: () => { Swal.showLoading(); }
+        });
+    }
+
+</script>
+	</div>
+	<br/>
+	<footer th:replace="/home:: footer"></footer>
+</body>
+</html>

@@ -1,0 +1,1851 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.17.0.final using JasperReports Library version 6.17.0-6d93193241dd8cc42629e188b94f9e0bc5722efd  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Subreporte_PA_Por_Vigencia" pageWidth="7280" pageHeight="595" orientation="Landscape" columnWidth="1180" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="1c5e8a22-eed0-47bf-9ff2-9ed300d8e0bd">
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="SEGPLAN_DESARROLLO_SDP"/>
+	<property name="ireport.jasperserver.url" value="http://jasper.sdp.gov.co:8080/jasperserver/"/>
+	<property name="ireport.jasperserver.user" value="admin_reportes"/>
+	<property name="ireport.jasperserver.report.resource" value="/reports/Reportes_POAI/Subreporte_PA_Todas_Vigencias_files/main_jrxml"/>
+	<property name="ireport.jasperserver.reportUnit" value="/reports/Reportes_POAI/Subreporte_PA_Todas_Vigencias"/>
+	<property name="net.sf.jasperreports.export.xls.ignore.graphics" value="false"/>
+	<property name="net.sf.jasperreports.export.xls.ignore.paginated" value="false"/>
+	<property name="net.sf.jasperreports.export.csv.write.bom" value="true"/>
+	<property name="net.sf.jasperreports.export.xls.remove.empty.space.between.rows" value="true"/>
+	<property name="net.sf.jasperreports.export.xls.one.page.per.sheet" value="false"/>
+	<property name="net.sf.jasperreports.print.create.bookmarks" value="false"/>
+	<property name="net.sf.jasperreports.export.xls.detect.cell.type" value="true"/>
+	<property name="net.sf.jasperreports.export.jxl.cell.complex.format" value="true"/>
+	<property name="com.jaspersoft.studio.unit." value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.pageHeight" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.pageWidth" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.topMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.bottomMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.leftMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.rightMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.columnWidth" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.columnSpacing" value="pixel"/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w1" value="163"/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w2" value="832"/>
+	<parameter name="VERSION" class="java.lang.String"/>
+	<parameter name="VALIDACION" class="java.lang.String"/>
+	<parameter name="PLANIFICACION" class="java.lang.String"/>
+	<parameter name="ID_PA_ACTIVIDAD" class="java.math.BigDecimal"/>
+	<parameter name="ANIO_FILTRO" class="java.math.BigDecimal"/>
+	<parameter name="output" class="java.lang.String"/>
+	<parameter name="REC_PROG_ACT_Y1" class="java.math.BigDecimal"/>
+	<parameter name="MAG_PROG_ACT_Y1" class="java.math.BigDecimal"/>
+	<parameter name="COMPROMISO_ACT_Y1" class="java.math.BigDecimal"/>
+	<parameter name="MAG_CONT_ACT_Y1" class="java.math.BigDecimal"/>
+	<parameter name="MAG_ENTREG_ACT_Y1" class="java.math.BigDecimal"/>
+	<parameter name="PORC_MAGNITUD_ENT_Y1" class="java.math.BigDecimal"/>
+	<parameter name="GIROS_ACT_Y1" class="java.math.BigDecimal"/>
+	<parameter name="PDD" class="java.lang.String"/>
+	<queryString language="SQL">
+		<![CDATA[SELECT DISTINCT
+finvact.CONSECUTIVO AS CONSECUTIVO_ACTIVIDAD,
+(SELECT RESULTADO FROM SPDD_ARGUMENTO_LISTA_SIMPLE WHERE ID_ARGUMENTO = factasoc.ID_LS_TIPO_ANUA) AS TIPOLOGIA,
+(SELECT LLAVE FROM SPDD_REGLA_NEGOCIO_LS WHERE VALOR = (SELECT DISTINCT P.ID_LS_PROCESO  FROM SPDD_PA_AFS_PLAN_APERTURA APE 
+INNER JOIN SPDD_PA_AFS_PLANIFICACION P ON P.ID_PLANIFICACION = APE.ID_PLANIFICACION 
+WHERE APE.CODIGO_ENTIDAD = fproy.CODIGO_ENTIDAD 
+AND APE.ID_APERTURA = (SELECT MAX(W.ID_APERTURA) FROM SPDD_PA_AFS_PLAN_APERTURA W WHERE W.CODIGO_ENTIDAD = fproy.CODIGO_ENTIDAD
+AND W.ID_APERTURA IN ($P!{VERSION})))) AS TIPO_PROCESO,
+(SELECT LLAVE FROM SPDD_REGLA_NEGOCIO_LS WHERE VALOR = factasoc.ID_LS_TIPO_ANUA) AS REGLA_LS_TIPOLOGIA,
+CASE WHEN factasoc.ID_LS_ESTADO <> (SELECT M.VALOR FROM SPDD_REGLA_NEGOCIO_LS M WHERE M.LLAVE = 'PA_ESTADO_ACTIVIDAD_EJECUCION')
+	THEN (finvact.CONSECUTIVO||' - '||finvact.PROCESO||' '||finvact.MAGNITUD||' '||(SELECT RESULTADO FROM SPDD_ARGUMENTO_LISTA_SIMPLE WHERE ID_ARGUMENTO = finvact.ID_LS_UNIDAD_MEDIDA)||' '||finvact.DESCRIPCION
+	|| ' ('||(SELECT estadoact.RESULTADO FROM SPDD_ARGUMENTO_LISTA_SIMPLE estadoact WHERE estadoact.ID_ARGUMENTO = factasoc.ID_LS_ESTADO) ||')')
+	ELSE (finvact.CONSECUTIVO||' - '||finvact.PROCESO||' '||finvact.MAGNITUD||' '||(SELECT RESULTADO FROM SPDD_ARGUMENTO_LISTA_SIMPLE WHERE ID_ARGUMENTO = finvact.ID_LS_UNIDAD_MEDIDA)||' '||finvact.DESCRIPCION)
+	END AS ACTIVIDAD,
+-- ***************** Year 1 ***************** --
+fpdd.YEAR_INICIO AS Y1,
+FN_PROGRAMADO_MAGNITUD_REPORTES_PA_ACT(fubica.ID_PA_ACTIVIDAD, fpdd.YEAR_INICIO, TO_CHAR($P{VERSION}))AS MAG_PROG_Y1,
+FN_PROGRAMADO_RECURSOS_REPORTES_PA_ACT(fubica.ID_PA_ACTIVIDAD, fpdd.YEAR_INICIO, TO_CHAR($P{VERSION}))AS REC_PROG_Y1,
+FN_MAGNITUD_CONTRATADA_REPORTES_PA_ACT(fubica.ID_PA_ACTIVIDAD, fpdd.YEAR_INICIO, TO_CHAR($P{VALIDACION}))AS MAG_CONTR_Y1,
+FN_COMPROMISO_REPORTES_PA_ACT(fubica.ID_PA_ACTIVIDAD, fpdd.YEAR_INICIO, TO_CHAR($P{VALIDACION}))AS COMPROMISO_Y1,
+FN_COMPROMISO_ENT_REPORTES_PA_ACT(fubica.ID_PA_ACTIVIDAD, fpdd.YEAR_INICIO, TO_CHAR($P{VALIDACION}), $P{PLANIFICACION})AS COMPROMISO_Y1_ENT,
+FN_MAGNITUD_ENTREGADA_REPORTES_PA_ACT(fubica.ID_PA_ACTIVIDAD, fpdd.YEAR_INICIO, TO_CHAR($P{VALIDACION}))AS MAG_ENTRE_Y1,	
+((CASE WHEN to_number(fproy.codigo_entidad) >= 100
+THEN FN_GIROS_ENT_REPORTES_PA_ACT(fubica.ID_PA_ACTIVIDAD, fpdd.YEAR_INICIO, TO_CHAR($P{VALIDACION}), $P{PLANIFICACION})
+ELSE 
+	FN_GIROS_AL_REPORTES_PA_ACT(fubica.ID_PA_ACTIVIDAD, fpdd.YEAR_INICIO, TO_CHAR($P{VALIDACION}))
+END))AS GIROS_Y1,
+--***************ACTUALIZACION YEAR 1*************--
+(FN_MAGNITUD_ACTUALIZACION_ACT_HIS(fproy.CODIGO_ENTIDAD,$P{PDD},fpdd.YEAR_INICIO,fubica.ID_PA_ACTIVIDAD, $P{ANIO_FILTRO}))AS MAG_PROG_Y1_ACT,
+-- ***************** Year 2 ***************** --
+fpdd.YEAR_INICIO+1 AS Y2,
+FN_PROGRAMADO_MAGNITUD_REPORTES_PA_ACT(fubica.ID_PA_ACTIVIDAD, fpdd.YEAR_INICIO+1, TO_CHAR($P{VERSION}))AS MAG_PROG_Y2,
+FN_PROGRAMADO_RECURSOS_REPORTES_PA_ACT(fubica.ID_PA_ACTIVIDAD, fpdd.YEAR_INICIO+1, TO_CHAR($P{VERSION}))AS REC_PROG_Y2,
+FN_MAGNITUD_CONTRATADA_REPORTES_PA_ACT(fubica.ID_PA_ACTIVIDAD, fpdd.YEAR_INICIO+1, TO_CHAR($P{VALIDACION}))AS MAG_CONTR_Y2,
+FN_COMPROMISO_REPORTES_PA_ACT(fubica.ID_PA_ACTIVIDAD, fpdd.YEAR_INICIO+1, TO_CHAR($P{VALIDACION}))AS COMPROMISO_Y2,
+FN_COMPROMISO_ENT_REPORTES_PA_ACT(fubica.ID_PA_ACTIVIDAD, fpdd.YEAR_INICIO+1, TO_CHAR($P{VALIDACION}), $P{PLANIFICACION})AS COMPROMISO_Y2_ENT,
+FN_MAGNITUD_ENTREGADA_REPORTES_PA_ACT(fubica.ID_PA_ACTIVIDAD, fpdd.YEAR_INICIO+1, TO_CHAR($P{VALIDACION}))AS MAG_ENTRE_Y2,	
+((CASE WHEN to_number(fproy.codigo_entidad) >= 100
+THEN FN_GIROS_ENT_REPORTES_PA_ACT(fubica.ID_PA_ACTIVIDAD, fpdd.YEAR_INICIO+1, TO_CHAR($P{VALIDACION}), $P{PLANIFICACION})
+ELSE 
+	FN_GIROS_AL_REPORTES_PA_ACT(fubica.ID_PA_ACTIVIDAD, fpdd.YEAR_INICIO+1, $P{VALIDACION})
+END))AS GIROS_Y2,
+--***************ACTUALIZACION YEAR 2*************--
+(FN_MAGNITUD_ACTUALIZACION_ACT_HIS(fproy.CODIGO_ENTIDAD,$P{PDD},fpdd.YEAR_INICIO+1,fubica.ID_PA_ACTIVIDAD, $P{ANIO_FILTRO}))AS MAG_PROG_Y2_ACT,
+-- ***************** Year 3 ***************** --
+fpdd.YEAR_INICIO+2 AS Y3,
+FN_PROGRAMADO_MAGNITUD_REPORTES_PA_ACT(fubica.ID_PA_ACTIVIDAD, fpdd.YEAR_INICIO+2, TO_CHAR($P{VERSION}))AS MAG_PROG_Y3,
+FN_PROGRAMADO_RECURSOS_REPORTES_PA_ACT(fubica.ID_PA_ACTIVIDAD, fpdd.YEAR_INICIO+2, TO_CHAR($P{VERSION}))AS REC_PROG_Y3,
+FN_MAGNITUD_CONTRATADA_REPORTES_PA_ACT(fubica.ID_PA_ACTIVIDAD, fpdd.YEAR_INICIO+2, TO_CHAR($P{VALIDACION}))AS MAG_CONTR_Y3,
+FN_COMPROMISO_REPORTES_PA_ACT(fubica.ID_PA_ACTIVIDAD, fpdd.YEAR_INICIO+2, TO_CHAR($P{VALIDACION}))AS COMPROMISO_Y3,
+FN_COMPROMISO_ENT_REPORTES_PA_ACT(fubica.ID_PA_ACTIVIDAD, fpdd.YEAR_INICIO+2, TO_CHAR($P{VALIDACION}), $P{PLANIFICACION})AS COMPROMISO_Y3_ENT,
+FN_MAGNITUD_ENTREGADA_REPORTES_PA_ACT(fubica.ID_PA_ACTIVIDAD, fpdd.YEAR_INICIO+2, TO_CHAR($P{VALIDACION}))AS MAG_ENTRE_Y3,	
+((CASE WHEN to_number(fproy.codigo_entidad) >= 100
+THEN FN_GIROS_ENT_REPORTES_PA_ACT(fubica.ID_PA_ACTIVIDAD, fpdd.YEAR_INICIO+2, TO_CHAR($P{VALIDACION}), $P{PLANIFICACION})
+ELSE 
+	FN_GIROS_AL_REPORTES_PA_ACT(fubica.ID_PA_ACTIVIDAD, fpdd.YEAR_INICIO+2, TO_CHAR($P{VALIDACION}))
+END))AS GIROS_Y3,
+--***************ACTUALIZACION YEAR 3*************--
+(FN_MAGNITUD_ACTUALIZACION_ACT_HIS(fproy.CODIGO_ENTIDAD,$P{PDD},fpdd.YEAR_INICIO+2,fubica.ID_PA_ACTIVIDAD, $P{ANIO_FILTRO}))AS MAG_PROG_Y3_ACT,
+-- ***************** Year 4 ***************** --
+fpdd.YEAR_INICIO+3 AS Y4,
+FN_PROGRAMADO_MAGNITUD_REPORTES_PA_ACT(fubica.ID_PA_ACTIVIDAD, fpdd.YEAR_INICIO+3, TO_CHAR($P{VERSION}))AS MAG_PROG_Y4,
+FN_PROGRAMADO_RECURSOS_REPORTES_PA_ACT(fubica.ID_PA_ACTIVIDAD, fpdd.YEAR_INICIO+3, TO_CHAR($P{VERSION}))AS REC_PROG_Y4,
+FN_MAGNITUD_CONTRATADA_REPORTES_PA_ACT(fubica.ID_PA_ACTIVIDAD, fpdd.YEAR_INICIO+3, TO_CHAR($P{VALIDACION}))AS MAG_CONTR_Y4,
+FN_COMPROMISO_REPORTES_PA_ACT(fubica.ID_PA_ACTIVIDAD, fpdd.YEAR_INICIO+3, TO_CHAR($P{VALIDACION}))AS COMPROMISO_Y4,
+FN_COMPROMISO_ENT_REPORTES_PA_ACT(fubica.ID_PA_ACTIVIDAD, fpdd.YEAR_INICIO+3, TO_CHAR($P{VALIDACION}), $P{PLANIFICACION})AS COMPROMISO_Y4_ENT,
+FN_MAGNITUD_ENTREGADA_REPORTES_PA_ACT(fubica.ID_PA_ACTIVIDAD, fpdd.YEAR_INICIO+3, TO_CHAR($P{VALIDACION}))AS MAG_ENTRE_Y4,	
+((CASE WHEN to_number(fproy.codigo_entidad) >= 100
+THEN FN_GIROS_ENT_REPORTES_PA_ACT(fubica.ID_PA_ACTIVIDAD, fpdd.YEAR_INICIO+3, TO_CHAR($P{VALIDACION}), $P{PLANIFICACION})
+ELSE 
+	FN_GIROS_AL_REPORTES_PA_ACT(fubica.ID_PA_ACTIVIDAD, fpdd.YEAR_INICIO+3, TO_CHAR($P{VALIDACION}))
+END))AS GIROS_Y4,
+--***************ACTUALIZACION YEAR 4*************--
+(FN_MAGNITUD_ACTUALIZACION_ACT_HIS(fproy.CODIGO_ENTIDAD,$P{PDD},fpdd.YEAR_INICIO+3,fubica.ID_PA_ACTIVIDAD, $P{ANIO_FILTRO}))AS MAG_PROG_Y4_ACT,
+-- ***************** Year 5 ***************** --
+fpdd.YEAR_INICIO+4 AS Y5,
+FN_PROGRAMADO_MAGNITUD_REPORTES_PA_ACT(fubica.ID_PA_ACTIVIDAD, fpdd.YEAR_INICIO+4, TO_CHAR($P{VERSION}))AS MAG_PROG_Y5,
+FN_PROGRAMADO_RECURSOS_REPORTES_PA_ACT(fubica.ID_PA_ACTIVIDAD, fpdd.YEAR_INICIO+4, TO_CHAR($P{VERSION}))AS REC_PROG_Y5,
+FN_MAGNITUD_CONTRATADA_REPORTES_PA_ACT(fubica.ID_PA_ACTIVIDAD, fpdd.YEAR_INICIO+4, TO_CHAR($P{VALIDACION}))AS MAG_CONTR_Y5,
+FN_COMPROMISO_REPORTES_PA_ACT(fubica.ID_PA_ACTIVIDAD, fpdd.YEAR_INICIO+4, TO_CHAR($P{VALIDACION}))AS COMPROMISO_Y5,
+FN_COMPROMISO_ENT_REPORTES_PA_ACT(fubica.ID_PA_ACTIVIDAD, fpdd.YEAR_INICIO+4, TO_CHAR($P{VALIDACION}), $P{PLANIFICACION})AS COMPROMISO_Y5_ENT,
+FN_MAGNITUD_ENTREGADA_REPORTES_PA_ACT(fubica.ID_PA_ACTIVIDAD, fpdd.YEAR_INICIO+4, TO_CHAR($P{VALIDACION}))AS MAG_ENTRE_Y5,	
+((CASE WHEN to_number(fproy.codigo_entidad) >= 100
+THEN FN_GIROS_ENT_REPORTES_PA_ACT(fubica.ID_PA_ACTIVIDAD, fpdd.YEAR_INICIO+4, TO_CHAR($P{VALIDACION}), $P{PLANIFICACION})
+ELSE 
+	FN_GIROS_AL_REPORTES_PA_ACT(fubica.ID_PA_ACTIVIDAD, fpdd.YEAR_INICIO+4, TO_CHAR($P{VALIDACION}))
+END))AS GIROS_Y5,
+--***************ACTUALIZACION YEAR 5*************--
+(FN_MAGNITUD_ACTUALIZACION_ACT_HIS(fproy.CODIGO_ENTIDAD,$P{PDD},fpdd.YEAR_INICIO+4,fubica.ID_PA_ACTIVIDAD, $P{ANIO_FILTRO}))AS MAG_PROG_Y5_ACT
+FROM SPDD_PDD fpdd 
+INNER JOIN SPDD_BP_PROYECTO_INVERSION fproy ON fproy.ID_PLAN_DESARROLLO  = fpdd.ID_PLAN_DESARROLLO
+INNER JOIN SPDD_BP_PROY_INV_ESPECIF finvesp ON finvesp.ID_PROY_INVERSION = fproy.ID_PROY_INVERSION 
+INNER JOIN SPDD_BP_PROY_INV_META_PLAN finvmetap ON finvmetap.ID_PROY_OBJ_ESPECIF = finvesp.ID_PROY_OBJ_ESPECIF
+INNER JOIN SPDD_BP_PROY_INV_PRODUCTO finvprod ON finvprod.ID_PROY_META_PLAN = finvmetap.ID_PROY_META_PLAN 
+INNER JOIN SPDD_BP_PROY_INV_ACTIVIDAD finvact ON finvact.ID_PRODUCTO = finvprod.ID_PRODUCTO 
+INNER JOIN SPDD_PA_ACTIVIDAD_ASOCIADA_HIS factasoc ON factasoc.ID_ACTIVIDAD = finvact.ID_ACTIVIDAD 
+INNER JOIN SPDD_PA_ACT_UBICACION_HIS fubica ON fubica.ID_PA_ACTIVIDAD = factasoc.ID_PA_ACTIVIDAD AND fubica.VERSION_ACT = factasoc.VERSION
+WHERE fpdd.ID_PLAN_DESARROLLO = $P{PDD} 
+AND factasoc.ID_PA_ACTIVIDAD = $P{ID_PA_ACTIVIDAD}
+AND (fubica.VERSION IN ($P!{VERSION}) OR fubica.ID_VALIDACION IN ($P!{VALIDACION}))
+AND fproy.ID_PROY_INVERSION = (SELECT MAX(vp.ID_PROY_INVERSION) FROM SPDD_PA_VERSION_PROYECTO vp
+INNER JOIN SPDD_BP_PROYECTO_INVERSION P ON P.ID_PROY_INVERSION = VP.ID_PROY_INVERSION 
+AND (vp.ID_APERTURA IN ($P!{VERSION}) OR VP.ID_VALIDACION IN($P!{VALIDACION}))
+AND P.CODIGO = fproy.CODIGO AND P.CODIGO_ENTIDAD = fproy.CODIGO_ENTIDAD AND P.ID_PLAN_DESARROLLO = fproy.ID_PLAN_DESARROLLO)]]>
+	</queryString>
+	<field name="CONSECUTIVO_ACTIVIDAD" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="CONSECUTIVO_ACTIVIDAD"/>
+		<property name="com.jaspersoft.studio.field.label" value="CONSECUTIVO_ACTIVIDAD"/>
+	</field>
+	<field name="TIPOLOGIA" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="TIPOLOGIA"/>
+		<property name="com.jaspersoft.studio.field.label" value="TIPOLOGIA"/>
+	</field>
+	<field name="TIPO_PROCESO" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="TIPO_PROCESO"/>
+		<property name="com.jaspersoft.studio.field.label" value="TIPO_PROCESO"/>
+	</field>
+	<field name="REGLA_LS_TIPOLOGIA" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="REGLA_LS_TIPOLOGIA"/>
+		<property name="com.jaspersoft.studio.field.label" value="REGLA_LS_TIPOLOGIA"/>
+	</field>
+	<field name="ACTIVIDAD" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="ACTIVIDAD"/>
+		<property name="com.jaspersoft.studio.field.label" value="ACTIVIDAD"/>
+	</field>
+	<field name="Y1" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="Y1"/>
+		<property name="com.jaspersoft.studio.field.label" value="Y1"/>
+	</field>
+	<field name="MAG_PROG_Y1" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="MAG_PROG_Y1"/>
+		<property name="com.jaspersoft.studio.field.label" value="MAG_PROG_Y1"/>
+	</field>
+	<field name="REC_PROG_Y1" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="REC_PROG_Y1"/>
+		<property name="com.jaspersoft.studio.field.label" value="REC_PROG_Y1"/>
+	</field>
+	<field name="MAG_CONTR_Y1" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="MAG_CONTR_Y1"/>
+		<property name="com.jaspersoft.studio.field.label" value="MAG_CONTR_Y1"/>
+	</field>
+	<field name="COMPROMISO_Y1" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="COMPROMISO_Y1"/>
+		<property name="com.jaspersoft.studio.field.label" value="COMPROMISO_Y1"/>
+	</field>
+	<field name="COMPROMISO_Y1_ENT" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="COMPROMISO_Y1_ENT"/>
+		<property name="com.jaspersoft.studio.field.label" value="COMPROMISO_Y1_ENT"/>
+	</field>
+	<field name="MAG_ENTRE_Y1" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="MAG_ENTRE_Y1"/>
+		<property name="com.jaspersoft.studio.field.label" value="MAG_ENTRE_Y1"/>
+	</field>
+	<field name="GIROS_Y1" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="GIROS_Y1"/>
+		<property name="com.jaspersoft.studio.field.label" value="GIROS_Y1"/>
+	</field>
+	<field name="MAG_PROG_Y1_ACT" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="MAG_PROG_Y1_ACT"/>
+		<property name="com.jaspersoft.studio.field.label" value="MAG_PROG_Y1_ACT"/>
+	</field>
+	<field name="Y2" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="Y2"/>
+		<property name="com.jaspersoft.studio.field.label" value="Y2"/>
+	</field>
+	<field name="MAG_PROG_Y2" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="MAG_PROG_Y2"/>
+		<property name="com.jaspersoft.studio.field.label" value="MAG_PROG_Y2"/>
+	</field>
+	<field name="REC_PROG_Y2" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="REC_PROG_Y2"/>
+		<property name="com.jaspersoft.studio.field.label" value="REC_PROG_Y2"/>
+	</field>
+	<field name="MAG_CONTR_Y2" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="MAG_CONTR_Y2"/>
+		<property name="com.jaspersoft.studio.field.label" value="MAG_CONTR_Y2"/>
+	</field>
+	<field name="COMPROMISO_Y2" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="COMPROMISO_Y2"/>
+		<property name="com.jaspersoft.studio.field.label" value="COMPROMISO_Y2"/>
+	</field>
+	<field name="COMPROMISO_Y2_ENT" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="COMPROMISO_Y2_ENT"/>
+		<property name="com.jaspersoft.studio.field.label" value="COMPROMISO_Y2_ENT"/>
+	</field>
+	<field name="MAG_ENTRE_Y2" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="MAG_ENTRE_Y2"/>
+		<property name="com.jaspersoft.studio.field.label" value="MAG_ENTRE_Y2"/>
+	</field>
+	<field name="GIROS_Y2" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="GIROS_Y2"/>
+		<property name="com.jaspersoft.studio.field.label" value="GIROS_Y2"/>
+	</field>
+	<field name="MAG_PROG_Y2_ACT" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="MAG_PROG_Y2_ACT"/>
+		<property name="com.jaspersoft.studio.field.label" value="MAG_PROG_Y2_ACT"/>
+	</field>
+	<field name="Y3" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="Y3"/>
+		<property name="com.jaspersoft.studio.field.label" value="Y3"/>
+	</field>
+	<field name="MAG_PROG_Y3" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="MAG_PROG_Y3"/>
+		<property name="com.jaspersoft.studio.field.label" value="MAG_PROG_Y3"/>
+	</field>
+	<field name="REC_PROG_Y3" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="REC_PROG_Y3"/>
+		<property name="com.jaspersoft.studio.field.label" value="REC_PROG_Y3"/>
+	</field>
+	<field name="MAG_CONTR_Y3" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="MAG_CONTR_Y3"/>
+		<property name="com.jaspersoft.studio.field.label" value="MAG_CONTR_Y3"/>
+	</field>
+	<field name="COMPROMISO_Y3" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="COMPROMISO_Y3"/>
+		<property name="com.jaspersoft.studio.field.label" value="COMPROMISO_Y3"/>
+	</field>
+	<field name="COMPROMISO_Y3_ENT" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="COMPROMISO_Y3_ENT"/>
+		<property name="com.jaspersoft.studio.field.label" value="COMPROMISO_Y3_ENT"/>
+	</field>
+	<field name="MAG_ENTRE_Y3" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="MAG_ENTRE_Y3"/>
+		<property name="com.jaspersoft.studio.field.label" value="MAG_ENTRE_Y3"/>
+	</field>
+	<field name="GIROS_Y3" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="GIROS_Y3"/>
+		<property name="com.jaspersoft.studio.field.label" value="GIROS_Y3"/>
+	</field>
+	<field name="MAG_PROG_Y3_ACT" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="MAG_PROG_Y3_ACT"/>
+		<property name="com.jaspersoft.studio.field.label" value="MAG_PROG_Y3_ACT"/>
+	</field>
+	<field name="Y4" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="Y4"/>
+		<property name="com.jaspersoft.studio.field.label" value="Y4"/>
+	</field>
+	<field name="MAG_PROG_Y4" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="MAG_PROG_Y4"/>
+		<property name="com.jaspersoft.studio.field.label" value="MAG_PROG_Y4"/>
+	</field>
+	<field name="REC_PROG_Y4" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="REC_PROG_Y4"/>
+		<property name="com.jaspersoft.studio.field.label" value="REC_PROG_Y4"/>
+	</field>
+	<field name="MAG_CONTR_Y4" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="MAG_CONTR_Y4"/>
+		<property name="com.jaspersoft.studio.field.label" value="MAG_CONTR_Y4"/>
+	</field>
+	<field name="COMPROMISO_Y4" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="COMPROMISO_Y4"/>
+		<property name="com.jaspersoft.studio.field.label" value="COMPROMISO_Y4"/>
+	</field>
+	<field name="COMPROMISO_Y4_ENT" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="COMPROMISO_Y4_ENT"/>
+		<property name="com.jaspersoft.studio.field.label" value="COMPROMISO_Y4_ENT"/>
+	</field>
+	<field name="MAG_ENTRE_Y4" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="MAG_ENTRE_Y4"/>
+		<property name="com.jaspersoft.studio.field.label" value="MAG_ENTRE_Y4"/>
+	</field>
+	<field name="GIROS_Y4" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="GIROS_Y4"/>
+		<property name="com.jaspersoft.studio.field.label" value="GIROS_Y4"/>
+	</field>
+	<field name="MAG_PROG_Y4_ACT" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="MAG_PROG_Y4_ACT"/>
+		<property name="com.jaspersoft.studio.field.label" value="MAG_PROG_Y4_ACT"/>
+	</field>
+	<field name="Y5" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="Y5"/>
+		<property name="com.jaspersoft.studio.field.label" value="Y5"/>
+	</field>
+	<field name="MAG_PROG_Y5" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="MAG_PROG_Y5"/>
+		<property name="com.jaspersoft.studio.field.label" value="MAG_PROG_Y5"/>
+	</field>
+	<field name="REC_PROG_Y5" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="REC_PROG_Y5"/>
+		<property name="com.jaspersoft.studio.field.label" value="REC_PROG_Y5"/>
+	</field>
+	<field name="MAG_CONTR_Y5" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="MAG_CONTR_Y5"/>
+		<property name="com.jaspersoft.studio.field.label" value="MAG_CONTR_Y5"/>
+	</field>
+	<field name="COMPROMISO_Y5" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="COMPROMISO_Y5"/>
+		<property name="com.jaspersoft.studio.field.label" value="COMPROMISO_Y5"/>
+	</field>
+	<field name="COMPROMISO_Y5_ENT" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="COMPROMISO_Y5_ENT"/>
+		<property name="com.jaspersoft.studio.field.label" value="COMPROMISO_Y5_ENT"/>
+	</field>
+	<field name="MAG_ENTRE_Y5" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="MAG_ENTRE_Y5"/>
+		<property name="com.jaspersoft.studio.field.label" value="MAG_ENTRE_Y5"/>
+	</field>
+	<field name="GIROS_Y5" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="GIROS_Y5"/>
+		<property name="com.jaspersoft.studio.field.label" value="GIROS_Y5"/>
+	</field>
+	<field name="MAG_PROG_Y5_ACT" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="MAG_PROG_Y5_ACT"/>
+		<property name="com.jaspersoft.studio.field.label" value="MAG_PROG_Y5_ACT"/>
+	</field>
+	<variable name="REC_PROG_ACT_Y1" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$F{REC_PROG_Y1}]]></variableExpression>
+	</variable>
+	<variable name="REC_PROG_ACT_Y2" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$F{REC_PROG_Y2}]]></variableExpression>
+	</variable>
+	<variable name="REC_PROG_ACT_Y3" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$F{REC_PROG_Y3}]]></variableExpression>
+	</variable>
+	<variable name="REC_PROG_ACT_Y4" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$F{REC_PROG_Y4}]]></variableExpression>
+	</variable>
+	<variable name="REC_PROG_ACT_Y5" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$F{REC_PROG_Y5}]]></variableExpression>
+	</variable>
+	<variable name="MAG_PROG_ACT_Y1" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$F{REGLA_LS_TIPOLOGIA}.equals("MP_ENT_ANUAL_SUMA")&& $F{MAG_PROG_Y1_ACT}.doubleValue()!=-1 
+&& $F{Y1}.compareTo($P{ANIO_FILTRO})<=0 && $F{TIPO_PROCESO}.equals("PA_AFS_PLANIFICACION_ACTUALIZACION")?$F{MAG_PROG_Y1_ACT}:$F{MAG_PROG_Y1}]]></variableExpression>
+	</variable>
+	<variable name="MAG_PROG_ACT_Y2" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$F{REGLA_LS_TIPOLOGIA}.equals("MP_ENT_ANUAL_SUMA")&& $F{MAG_PROG_Y2_ACT}.doubleValue()!=-1 
+&& $F{Y2}.compareTo($P{ANIO_FILTRO})<=0 && $F{TIPO_PROCESO}.equals("PA_AFS_PLANIFICACION_ACTUALIZACION")?$F{MAG_PROG_Y2_ACT}:$F{MAG_PROG_Y2}]]></variableExpression>
+	</variable>
+	<variable name="MAG_PROG_ACT_Y3" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$F{REGLA_LS_TIPOLOGIA}.equals("MP_ENT_ANUAL_SUMA")&& $F{MAG_PROG_Y3_ACT}.doubleValue()!=-1 
+&& $F{Y3}.compareTo($P{ANIO_FILTRO})<=0 && $F{TIPO_PROCESO}.equals("PA_AFS_PLANIFICACION_ACTUALIZACION")?$F{MAG_PROG_Y3_ACT}:$F{MAG_PROG_Y3}]]></variableExpression>
+	</variable>
+	<variable name="MAG_PROG_ACT_Y4" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$F{REGLA_LS_TIPOLOGIA}.equals("MP_ENT_ANUAL_SUMA")&& $F{MAG_PROG_Y4_ACT}.doubleValue()!=-1 
+&& $F{Y4}.compareTo($P{ANIO_FILTRO})<=0 && $F{TIPO_PROCESO}.equals("PA_AFS_PLANIFICACION_ACTUALIZACION")?$F{MAG_PROG_Y4_ACT}:$F{MAG_PROG_Y4}]]></variableExpression>
+	</variable>
+	<variable name="MAG_PROG_ACT_Y5" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$F{REGLA_LS_TIPOLOGIA}.equals("MP_ENT_ANUAL_SUMA")&& $F{MAG_PROG_Y5_ACT}.doubleValue()!=-1 
+&& $F{Y5}.compareTo($P{ANIO_FILTRO})<=0 && $F{TIPO_PROCESO}.equals("PA_AFS_PLANIFICACION_ACTUALIZACION")?$F{MAG_PROG_Y5_ACT}:$F{MAG_PROG_Y5}]]></variableExpression>
+	</variable>
+	<variable name="COMPROMISO_ACT_Y1" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$F{COMPROMISO_Y1}==null?$F{COMPROMISO_Y1_ENT}:$F{COMPROMISO_Y1}]]></variableExpression>
+	</variable>
+	<variable name="COMPROMISO_ACT_Y2" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$F{COMPROMISO_Y2}==null?$F{COMPROMISO_Y2_ENT}:$F{COMPROMISO_Y2}]]></variableExpression>
+	</variable>
+	<variable name="COMPROMISO_ACT_Y3" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$F{COMPROMISO_Y3}==null?$F{COMPROMISO_Y3_ENT}:$F{COMPROMISO_Y3}]]></variableExpression>
+	</variable>
+	<variable name="COMPROMISO_ACT_Y4" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$F{COMPROMISO_Y4}==null?$F{COMPROMISO_Y4_ENT}:$F{COMPROMISO_Y4}]]></variableExpression>
+	</variable>
+	<variable name="COMPROMISO_ACT_Y5" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$F{COMPROMISO_Y5}==null?$F{COMPROMISO_Y5_ENT}:$F{COMPROMISO_Y5}]]></variableExpression>
+	</variable>
+	<variable name="MAG_CONT_ACT_Y1" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$F{MAG_CONTR_Y1}]]></variableExpression>
+	</variable>
+	<variable name="MAG_CONT_ACT_Y2" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$F{MAG_CONTR_Y2}]]></variableExpression>
+	</variable>
+	<variable name="MAG_CONT_ACT_Y3" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$F{MAG_CONTR_Y3}]]></variableExpression>
+	</variable>
+	<variable name="MAG_CONT_ACT_Y4" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$F{MAG_CONTR_Y4}]]></variableExpression>
+	</variable>
+	<variable name="MAG_CONT_ACT_Y5" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$F{MAG_CONTR_Y5}]]></variableExpression>
+	</variable>
+	<variable name="PORC_COMPROMISO_ACT_Y1" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$V{REC_PROG_ACT_Y1} == null || $V{REC_PROG_ACT_Y1}.doubleValue()==0?null:$V{COMPROMISO_ACT_Y1}.divide($V{REC_PROG_ACT_Y1},new MathContext(10)).multiply(new BigDecimal(100))]]></variableExpression>
+	</variable>
+	<variable name="PORC_COMPROMISO_ACT_Y2" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$V{REC_PROG_ACT_Y2} == null || $V{REC_PROG_ACT_Y2}.doubleValue()==0?null:$V{COMPROMISO_ACT_Y2}.divide($V{REC_PROG_ACT_Y2},new MathContext(10)).multiply(new BigDecimal(100))]]></variableExpression>
+	</variable>
+	<variable name="PORC_COMPROMISO_ACT_Y3" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$V{REC_PROG_ACT_Y3} == null || $V{REC_PROG_ACT_Y3}.doubleValue()==0?null:$V{COMPROMISO_ACT_Y3}.divide($V{REC_PROG_ACT_Y3},new MathContext(10)).multiply(new BigDecimal(100))]]></variableExpression>
+	</variable>
+	<variable name="PORC_COMPROMISO_ACT_Y4" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$V{REC_PROG_ACT_Y4} == null || $V{REC_PROG_ACT_Y4}.doubleValue()==0?null:$V{COMPROMISO_ACT_Y4}.divide($V{REC_PROG_ACT_Y4},new MathContext(10)).multiply(new BigDecimal(100))]]></variableExpression>
+	</variable>
+	<variable name="PORC_COMPROMISO_ACT_Y5" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$V{REC_PROG_ACT_Y5} == null || $V{REC_PROG_ACT_Y5}.doubleValue()==0?null:$V{COMPROMISO_ACT_Y5}.divide($V{REC_PROG_ACT_Y5},new MathContext(10)).multiply(new BigDecimal(100))]]></variableExpression>
+	</variable>
+	<variable name="PORC_CONTRATADA_ACT_Y1" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$V{MAG_PROG_ACT_Y1} == null || $V{MAG_PROG_ACT_Y1}.doubleValue()==0?null:$V{MAG_CONT_ACT_Y1}.divide($V{MAG_PROG_ACT_Y1},new MathContext(10)).multiply(new BigDecimal(100))]]></variableExpression>
+	</variable>
+	<variable name="PORC_CONTRATADA_ACT_Y2" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$V{MAG_PROG_ACT_Y2} == null || $V{MAG_PROG_ACT_Y2}.doubleValue()==0?null:$V{MAG_CONT_ACT_Y2}.divide($V{MAG_PROG_ACT_Y2},new MathContext(10)).multiply(new BigDecimal(100))]]></variableExpression>
+	</variable>
+	<variable name="PORC_CONTRATADA_ACT_Y3" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$V{MAG_PROG_ACT_Y3} == null || $V{MAG_PROG_ACT_Y3}.doubleValue()==0?null:$V{MAG_CONT_ACT_Y3}.divide($V{MAG_PROG_ACT_Y3},new MathContext(10)).multiply(new BigDecimal(100))]]></variableExpression>
+	</variable>
+	<variable name="PORC_CONTRATADA_ACT_Y4" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$V{MAG_PROG_ACT_Y4} == null || $V{MAG_PROG_ACT_Y4}.doubleValue()==0?null:$V{MAG_CONT_ACT_Y4}.divide($V{MAG_PROG_ACT_Y4},new MathContext(10)).multiply(new BigDecimal(100))]]></variableExpression>
+	</variable>
+	<variable name="PORC_CONTRATADA_ACT_Y5" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$V{MAG_PROG_ACT_Y5} == null || $V{MAG_PROG_ACT_Y5}.doubleValue()==0?null:$V{MAG_CONT_ACT_Y5}.divide($V{MAG_PROG_ACT_Y5},new MathContext(10)).multiply(new BigDecimal(100))]]></variableExpression>
+	</variable>
+	<variable name="MAG_ENTREG_ACT_Y1" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$F{MAG_ENTRE_Y1}]]></variableExpression>
+	</variable>
+	<variable name="MAG_ENTREG_ACT_Y2" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$F{MAG_ENTRE_Y2}]]></variableExpression>
+	</variable>
+	<variable name="MAG_ENTREG_ACT_Y3" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$F{MAG_ENTRE_Y3}]]></variableExpression>
+	</variable>
+	<variable name="MAG_ENTREG_ACT_Y4" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$F{MAG_ENTRE_Y4}]]></variableExpression>
+	</variable>
+	<variable name="MAG_ENTREG_ACT_Y5" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$F{MAG_ENTRE_Y5}]]></variableExpression>
+	</variable>
+	<variable name="PORC_GIROS_ACT_Y1" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$F{REC_PROG_Y1} == null || $F{REC_PROG_Y1}.doubleValue()==0?null:$F{GIROS_Y1}.divide($F{REC_PROG_Y1},new MathContext(10)).multiply(new BigDecimal(100))]]></variableExpression>
+	</variable>
+	<variable name="PORC_GIROS_ACT_Y2" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$F{REC_PROG_Y2} == null || $F{REC_PROG_Y2}.doubleValue()==0?null:$F{GIROS_Y2}.divide($F{REC_PROG_Y2},new MathContext(10)).multiply(new BigDecimal(100))]]></variableExpression>
+	</variable>
+	<variable name="PORC_GIROS_ACT_Y3" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$F{REC_PROG_Y3} == null || $F{REC_PROG_Y3}.doubleValue()==0?null:$F{GIROS_Y3}.divide($F{REC_PROG_Y3},new MathContext(10)).multiply(new BigDecimal(100))]]></variableExpression>
+	</variable>
+	<variable name="PORC_GIROS_ACT_Y4" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$F{REC_PROG_Y4} == null || $F{REC_PROG_Y4}.doubleValue()==0?null:$F{GIROS_Y4}.divide($F{REC_PROG_Y4},new MathContext(10)).multiply(new BigDecimal(100))]]></variableExpression>
+	</variable>
+	<variable name="PORC_GIROS_ACT_Y5" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$F{REC_PROG_Y5} == null || $F{REC_PROG_Y5}.doubleValue()==0?null:$F{GIROS_Y5}.divide($F{REC_PROG_Y5},new MathContext(10)).multiply(new BigDecimal(100))]]></variableExpression>
+	</variable>
+	<variable name="GIROS_ACT_Y1" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$F{GIROS_Y1}]]></variableExpression>
+	</variable>
+	<variable name="GIROS_ACT_Y2" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$F{GIROS_Y2}]]></variableExpression>
+	</variable>
+	<variable name="GIROS_ACT_Y3" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$F{GIROS_Y3}]]></variableExpression>
+	</variable>
+	<variable name="GIROS_ACT_Y4" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$F{GIROS_Y4}]]></variableExpression>
+	</variable>
+	<variable name="GIROS_ACT_Y5" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$F{GIROS_Y5}]]></variableExpression>
+	</variable>
+	<variable name="PORC_MAGNITUD_ENT_Y1" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[(!$F{REGLA_LS_TIPOLOGIA}.equals("MP_ENT_ANUAL_SUMA")&&($V{MAG_ENTREG_ACT_Y1} == null || $V{MAG_ENTREG_ACT_Y1}.doubleValue()==0
+||$V{MAG_PROG_ACT_Y1} == null || $V{MAG_PROG_ACT_Y1}.doubleValue()==0))?null
+:!$F{REGLA_LS_TIPOLOGIA}.equals("MP_ENT_ANUAL_SUMA")&&($V{MAG_PROG_ACT_Y1} != null && $V{MAG_PROG_ACT_Y1}.doubleValue()!=0)?$V{MAG_ENTREG_ACT_Y1}.divide($V{MAG_PROG_ACT_Y1},new MathContext(10)).multiply(new BigDecimal(100))
+:($F{REGLA_LS_TIPOLOGIA}.equals("MP_ENT_ANUAL_SUMA")&&($V{MAG_ENTREG_ACT_Y1} == null || $V{MAG_ENTREG_ACT_Y1}.doubleValue()==0
+|| $V{MAG_PROG_ACT_Y1} == null || $V{MAG_PROG_ACT_Y1}.doubleValue()==0))?null
+:($V{MAG_PROG_ACT_Y1} == null || $V{MAG_PROG_ACT_Y1}.doubleValue()==0)?null:$V{MAG_ENTREG_ACT_Y1}.divide($V{MAG_PROG_ACT_Y1},new MathContext(10)).multiply(new BigDecimal(100))]]></variableExpression>
+	</variable>
+	<variable name="PORC_MAGNITUD_ENT_Y2" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[(!$F{REGLA_LS_TIPOLOGIA}.equals("MP_ENT_ANUAL_SUMA")&&($V{MAG_ENTREG_ACT_Y2} == null || $V{MAG_ENTREG_ACT_Y2}.doubleValue()==0
+||$V{MAG_PROG_ACT_Y2} == null || $V{MAG_PROG_ACT_Y2}.doubleValue()==0))?null
+:!$F{REGLA_LS_TIPOLOGIA}.equals("MP_ENT_ANUAL_SUMA")&&($V{MAG_PROG_ACT_Y2} != null && $V{MAG_PROG_ACT_Y2}.doubleValue()!=0)?$V{MAG_ENTREG_ACT_Y2}.divide($V{MAG_PROG_ACT_Y2},new MathContext(10)).multiply(new BigDecimal(100))
+:($F{REGLA_LS_TIPOLOGIA}.equals("MP_ENT_ANUAL_SUMA")&&($V{MAG_ENTREG_ACT_Y2} == null || $V{MAG_ENTREG_ACT_Y2}.doubleValue()==0
+|| $V{MAG_PROG_ACT_Y2} == null || $V{MAG_PROG_ACT_Y2}.doubleValue()==0))?null
+:($V{MAG_PROG_ACT_Y2} == null || $V{MAG_PROG_ACT_Y2}.doubleValue()==0)?null:$V{MAG_ENTREG_ACT_Y2}.divide($V{MAG_PROG_ACT_Y2},new MathContext(10)).multiply(new BigDecimal(100))]]></variableExpression>
+	</variable>
+	<variable name="PORC_MAGNITUD_ENT_Y3" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[(!$F{REGLA_LS_TIPOLOGIA}.equals("MP_ENT_ANUAL_SUMA")&&($V{MAG_ENTREG_ACT_Y3} == null
+||$V{MAG_PROG_ACT_Y3} == null || $V{MAG_PROG_ACT_Y3}.doubleValue()==0))?null
+:!$F{REGLA_LS_TIPOLOGIA}.equals("MP_ENT_ANUAL_SUMA")&&($V{MAG_ENTREG_ACT_Y3} !=null && $V{MAG_PROG_ACT_Y3} != null && $V{MAG_PROG_ACT_Y3}.doubleValue()!=0)?$V{MAG_ENTREG_ACT_Y3}.divide($V{MAG_PROG_ACT_Y3},new MathContext(10)).multiply(new BigDecimal(100))
+:($F{REGLA_LS_TIPOLOGIA}.equals("MP_ENT_ANUAL_SUMA")&&(
+$V{MAG_PROG_ACT_Y3} == null || $V{MAG_PROG_ACT_Y3}.doubleValue()==0))?null
+:($V{MAG_ENTREG_ACT_Y3}==null || $V{MAG_PROG_ACT_Y3} == null || $V{MAG_PROG_ACT_Y3}.doubleValue()==0)?null:$V{MAG_ENTREG_ACT_Y3}.divide($V{MAG_PROG_ACT_Y3},new MathContext(10)).multiply(new BigDecimal(100))]]></variableExpression>
+	</variable>
+	<variable name="PORC_MAGNITUD_ENT_Y4" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[(!$F{REGLA_LS_TIPOLOGIA}.equals("MP_ENT_ANUAL_SUMA")&&($V{MAG_ENTREG_ACT_Y4} == null || $V{MAG_ENTREG_ACT_Y4}.doubleValue()==0
+||$V{MAG_PROG_ACT_Y4} == null || $V{MAG_PROG_ACT_Y4}.doubleValue()==0))?null
+:!$F{REGLA_LS_TIPOLOGIA}.equals("MP_ENT_ANUAL_SUMA")&&($V{MAG_PROG_ACT_Y4} != null && $V{MAG_PROG_ACT_Y4}.doubleValue()!=0)?$V{MAG_ENTREG_ACT_Y4}.divide($V{MAG_PROG_ACT_Y4},new MathContext(10)).multiply(new BigDecimal(100))
+:($F{REGLA_LS_TIPOLOGIA}.equals("MP_ENT_ANUAL_SUMA")&&($V{MAG_ENTREG_ACT_Y4} == null || $V{MAG_ENTREG_ACT_Y4}.doubleValue()==0
+|| $V{MAG_PROG_ACT_Y4} == null || $V{MAG_PROG_ACT_Y4}.doubleValue()==0))?null
+:($V{MAG_PROG_ACT_Y4} == null || $V{MAG_PROG_ACT_Y4}.doubleValue()==0)?null:$V{MAG_ENTREG_ACT_Y4}.divide($V{MAG_PROG_ACT_Y4},new MathContext(10)).multiply(new BigDecimal(100))]]></variableExpression>
+	</variable>
+	<variable name="PORC_MAGNITUD_ENT_Y5" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[(!$F{REGLA_LS_TIPOLOGIA}.equals("MP_ENT_ANUAL_SUMA")&&($V{MAG_ENTREG_ACT_Y5} == null || $V{MAG_ENTREG_ACT_Y5}.doubleValue()==0
+||$V{MAG_PROG_ACT_Y5} == null || $V{MAG_PROG_ACT_Y5}.doubleValue()==0))?null
+:!$F{REGLA_LS_TIPOLOGIA}.equals("MP_ENT_ANUAL_SUMA")&&($V{MAG_PROG_ACT_Y5} != null && $V{MAG_PROG_ACT_Y5}.doubleValue()!=0)?$V{MAG_ENTREG_ACT_Y5}.divide($V{MAG_PROG_ACT_Y5},new MathContext(10)).multiply(new BigDecimal(100))
+:($F{REGLA_LS_TIPOLOGIA}.equals("MP_ENT_ANUAL_SUMA")&&($V{MAG_ENTREG_ACT_Y5} == null || $V{MAG_ENTREG_ACT_Y5}.doubleValue()==0
+|| $V{MAG_PROG_ACT_Y5} == null || $V{MAG_PROG_ACT_Y5}.doubleValue()==0))?null
+:($V{MAG_PROG_ACT_Y5} == null || $V{MAG_PROG_ACT_Y5}.doubleValue()==0)?null:$V{MAG_ENTREG_ACT_Y5}.divide($V{MAG_PROG_ACT_Y5},new MathContext(10)).multiply(new BigDecimal(100))]]></variableExpression>
+	</variable>
+	<variable name="COMPROMISO_AL_ACT_Y1" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$F{COMPROMISO_Y1}]]></variableExpression>
+	</variable>
+	<variable name="COMPROMISO_AL_ACT_Y2" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$F{COMPROMISO_Y2}]]></variableExpression>
+	</variable>
+	<variable name="COMPROMISO_AL_ACT_Y3" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$F{COMPROMISO_Y3}]]></variableExpression>
+	</variable>
+	<variable name="COMPROMISO_AL_ACT_Y4" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$F{COMPROMISO_Y4}]]></variableExpression>
+	</variable>
+	<variable name="COMPROMISO_AL_ACT_Y5" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$F{COMPROMISO_Y5}]]></variableExpression>
+	</variable>
+	<variable name="COMPROMISO_ENT_ACT_Y1" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$F{COMPROMISO_Y1_ENT}]]></variableExpression>
+	</variable>
+	<variable name="COMPROMISO_ENT_ACT_Y2" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$F{COMPROMISO_Y2_ENT}]]></variableExpression>
+	</variable>
+	<variable name="COMPROMISO_ENT_ACT_Y3" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$F{COMPROMISO_Y3_ENT}]]></variableExpression>
+	</variable>
+	<variable name="COMPROMISO_ENT_ACT_Y4" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$F{COMPROMISO_Y4_ENT}]]></variableExpression>
+	</variable>
+	<variable name="COMPROMISO_ENT_ACT_Y5" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$F{COMPROMISO_Y5_ENT}]]></variableExpression>
+	</variable>
+	<variable name="MAG_PROG_ACTUALIZA_Y1" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$F{MAG_PROG_Y1_ACT}]]></variableExpression>
+	</variable>
+	<variable name="MAG_PROG_ACTUALIZA_Y2" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$F{MAG_PROG_Y2_ACT}]]></variableExpression>
+	</variable>
+	<variable name="MAG_PROG_ACTUALIZA_Y3" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$F{MAG_PROG_Y3_ACT}]]></variableExpression>
+	</variable>
+	<variable name="MAG_PROG_ACTUALIZA_Y4" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$F{MAG_PROG_Y4_ACT}]]></variableExpression>
+	</variable>
+	<variable name="MAG_PROG_ACTUALIZA_Y5" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$F{MAG_PROG_Y5_ACT}]]></variableExpression>
+	</variable>
+	<variable name="REC_PROG_ACT_T" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[($V{REC_PROG_ACT_Y1}==null?new BigDecimal(0):$V{REC_PROG_ACT_Y1}.setScale(2,java.math.RoundingMode.HALF_UP)).add($V{REC_PROG_ACT_Y2}==null?new BigDecimal(0):$V{REC_PROG_ACT_Y2}.setScale(2,java.math.RoundingMode.HALF_UP)).add($V{REC_PROG_ACT_Y3}==null?new BigDecimal(0):$V{REC_PROG_ACT_Y3}.setScale(2,java.math.RoundingMode.HALF_UP)).add($V{REC_PROG_ACT_Y4}==null?new BigDecimal(0):$V{REC_PROG_ACT_Y4}.setScale(2,java.math.RoundingMode.HALF_UP)).add($V{REC_PROG_ACT_Y5}==null?new BigDecimal(0):$V{REC_PROG_ACT_Y5}.setScale(2,java.math.RoundingMode.HALF_UP))]]></variableExpression>
+	</variable>
+	<variable name="MAG_PROG_ACT_T" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[(($V{MAG_PROG_ACT_Y1}==null?new BigDecimal(0):$V{MAG_PROG_ACT_Y1}.setScale(2,java.math.RoundingMode.HALF_UP)).add
+($V{MAG_PROG_ACT_Y2}==null?new BigDecimal(0):$V{MAG_PROG_ACT_Y2}.setScale(2,java.math.RoundingMode.HALF_UP)).add
+($V{MAG_PROG_ACT_Y3}==null?new BigDecimal(0):$V{MAG_PROG_ACT_Y3}.setScale(2,java.math.RoundingMode.HALF_UP)).add
+($V{MAG_PROG_ACT_Y4}==null?new BigDecimal(0):$V{MAG_PROG_ACT_Y4}.setScale(2,java.math.RoundingMode.HALF_UP)).add
+($V{MAG_PROG_ACT_Y5}==null?new BigDecimal(0):$V{MAG_PROG_ACT_Y5}.setScale(2,java.math.RoundingMode.HALF_UP)))]]></variableExpression>
+	</variable>
+	<variable name="CONTRATADA_ACT_T" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[($V{MAG_CONT_ACT_Y1}==null?new BigDecimal(0):$V{MAG_CONT_ACT_Y1}.setScale(2,java.math.RoundingMode.HALF_UP)).add($V{MAG_CONT_ACT_Y2}==null?new BigDecimal(0):$V{MAG_CONT_ACT_Y2}.setScale(2,java.math.RoundingMode.HALF_UP)).add($V{MAG_CONT_ACT_Y3}==null?new BigDecimal(0):$V{MAG_CONT_ACT_Y3}.setScale(2,java.math.RoundingMode.HALF_UP)).add($V{MAG_CONT_ACT_Y4}==null?new BigDecimal(0):$V{MAG_CONT_ACT_Y4}.setScale(2,java.math.RoundingMode.HALF_UP)).add($V{MAG_CONT_ACT_Y5}==null?new BigDecimal(0):$V{MAG_CONT_ACT_Y5}.setScale(2,java.math.RoundingMode.HALF_UP))]]></variableExpression>
+	</variable>
+	<variable name="COMPROMISO_ACT_T" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[($V{COMPROMISO_ACT_Y1}==null?new BigDecimal(0):$V{COMPROMISO_ACT_Y1}.setScale(2,java.math.RoundingMode.HALF_UP)).add($V{COMPROMISO_ACT_Y2}==null?new BigDecimal(0):$V{COMPROMISO_ACT_Y2}.setScale(2,java.math.RoundingMode.HALF_UP)).add($V{COMPROMISO_ACT_Y3}==null?new BigDecimal(0):$V{COMPROMISO_ACT_Y3}.setScale(2,java.math.RoundingMode.HALF_UP)).add($V{COMPROMISO_ACT_Y4}==null?new BigDecimal(0):$V{COMPROMISO_ACT_Y4}.setScale(2,java.math.RoundingMode.HALF_UP)).add($V{COMPROMISO_ACT_Y5}==null?new BigDecimal(0):$V{COMPROMISO_ACT_Y5}.setScale(2,java.math.RoundingMode.HALF_UP))]]></variableExpression>
+	</variable>
+	<variable name="MAG_ENTREG_ACT_T" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[($V{MAG_ENTREG_ACT_Y1}==null?new BigDecimal(0):$V{MAG_ENTREG_ACT_Y1}.setScale(2,java.math.RoundingMode.HALF_UP)).add
+($V{MAG_ENTREG_ACT_Y2}==null?new BigDecimal(0):$V{MAG_ENTREG_ACT_Y2}.setScale(2,java.math.RoundingMode.HALF_UP)).add
+($V{MAG_ENTREG_ACT_Y3}==null?new BigDecimal(0):$V{MAG_ENTREG_ACT_Y3}.setScale(2,java.math.RoundingMode.HALF_UP)).add
+($V{MAG_ENTREG_ACT_Y4}==null?new BigDecimal(0):$V{MAG_ENTREG_ACT_Y4}.setScale(2,java.math.RoundingMode.HALF_UP)).add
+($V{MAG_ENTREG_ACT_Y5}==null?new BigDecimal(0):$V{MAG_ENTREG_ACT_Y5}.setScale(2,java.math.RoundingMode.HALF_UP))]]></variableExpression>
+	</variable>
+	<variable name="GIROS_ACT_T" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[($V{GIROS_ACT_Y1}==null?new BigDecimal(0):$V{GIROS_ACT_Y1}.setScale(2,java.math.RoundingMode.HALF_UP)).add
+($V{GIROS_ACT_Y2}==null?new BigDecimal(0):$V{GIROS_ACT_Y2}.setScale(2,java.math.RoundingMode.HALF_UP)).add
+($V{GIROS_ACT_Y3}==null?new BigDecimal(0):$V{GIROS_ACT_Y3}.setScale(2,java.math.RoundingMode.HALF_UP)).add
+($V{GIROS_ACT_Y4}==null?new BigDecimal(0):$V{GIROS_ACT_Y4}.setScale(2,java.math.RoundingMode.HALF_UP)).add
+($V{GIROS_ACT_Y5}==null?new BigDecimal(0):$V{GIROS_ACT_Y5}.setScale(2,java.math.RoundingMode.HALF_UP))]]></variableExpression>
+	</variable>
+	<group name="GR_ACTIVIDAD">
+		<groupExpression><![CDATA[$F{ACTIVIDAD}]]></groupExpression>
+		<groupHeader>
+			<band height="16">
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="6140" y="0" width="210" height="15" backcolor="#FFFFFF" uuid="adc5c000-a3fb-4873-ae64-d793356c8a35">
+						<property name="net.sf.jasperreports.export.xls.pattern" value="$ #,##0.00"/>
+					</reportElement>
+					<box rightPadding="2">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="10"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{REC_PROG_ACT_T}==null?"  ":
+($P{output}.contains("PDF"))?"$"+new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($V{REC_PROG_ACT_T}.setScale(2, RoundingMode.HALF_UP)):$V{REC_PROG_ACT_T}.setScale(2, RoundingMode.HALF_UP)]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="6350" y="0" width="210" height="15" backcolor="#FFFFFF" uuid="4c94e9a7-4230-457f-9a24-3f2e0baec24b">
+						<property name="net.sf.jasperreports.export.xls.pattern" value="$ #,##0.00"/>
+					</reportElement>
+					<box rightPadding="2">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="10"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{COMPROMISO_ACT_T}==null?"  ":
+($P{output}.contains("PDF"))?"$"+new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($V{COMPROMISO_ACT_T}):$V{COMPROMISO_ACT_T}]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="6660" y="0" width="210" height="15" backcolor="#FFFFFF" uuid="7154f5b7-0226-4dc1-af6c-3293719a9629">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						<property name="com.jaspersoft.studio.unit.x" value="px"/>
+					</reportElement>
+					<box rightPadding="2">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="10"/>
+					</textElement>
+					<textFieldExpression><![CDATA[" "]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="6560" y="0" width="100" height="15" backcolor="#FFFFFF" uuid="8ca7aaa7-5676-422a-80d2-000da95519e7">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						<property name="net.sf.jasperreports.export.xls.pattern" value="#,##0.00\%"/>
+					</reportElement>
+					<box rightPadding="2">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="10"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{REC_PROG_ACT_T}== null || $V{COMPROMISO_ACT_T}==null || $V{REC_PROG_ACT_T}.doubleValue()==0?" "
+:($P{output}.contains("PDF"))?
+new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($V{COMPROMISO_ACT_T}.divide($V{REC_PROG_ACT_T}, new MathContext(10)).multiply(new BigDecimal(100)))+"%"
+:$V{COMPROMISO_ACT_T}.divide($V{REC_PROG_ACT_T}, new MathContext(10)).multiply(new BigDecimal(100))]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="6970" y="0" width="210" height="15" backcolor="#FFFFFF" uuid="3e7cb5cb-84de-4703-8fda-bb93600ad008">
+						<property name="net.sf.jasperreports.export.xls.pattern" value="$ #,##0.00"/>
+					</reportElement>
+					<box rightPadding="2">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="10"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{GIROS_ACT_T}==null?"  ":
+($P{output}.contains("PDF"))?"$"+new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($V{GIROS_ACT_T}):$V{GIROS_ACT_T}]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="6870" y="0" width="100" height="15" backcolor="#FFFFFF" uuid="3e265215-37d5-4060-936d-6f46210ef323">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						<property name="com.jaspersoft.studio.unit.x" value="px"/>
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					</reportElement>
+					<box rightPadding="2">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="10"/>
+					</textElement>
+					<textFieldExpression><![CDATA[" "]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD" isBlankWhenNull="false">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="4900" y="0" width="100" height="15" backcolor="#FFFFFF" uuid="5d005b0a-0a8c-4a9f-b5d7-b1a9d14e4d7f">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						<property name="net.sf.jasperreports.export.xls.pattern" value="#,##0.00\%"/>
+					</reportElement>
+					<box padding="0">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{PORC_GIROS_ACT_Y4}==null?"  ":
+($P{output}.contains("PDF"))?new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($V{PORC_GIROS_ACT_Y4})+"%":$V{PORC_GIROS_ACT_Y4}]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD" isBlankWhenNull="false">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="5520" y="0" width="210" height="15" backcolor="#FFFFFF" uuid="70f453b3-8b2d-4df8-9e3e-4fd573caac04">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<box padding="0">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[" "]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD" isBlankWhenNull="false">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="4380" y="0" width="210" height="15" backcolor="#FFFFFF" uuid="d80f18fc-f80c-4191-bb83-ff84a7be851b">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<box padding="0">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[" "]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD" isBlankWhenNull="false">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="4280" y="0" width="100" height="15" backcolor="#FFFFFF" uuid="736ae6a3-87fd-41e1-b725-06459e8b7e61">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						<property name="net.sf.jasperreports.export.xls.pattern" value="#,##0.00\%"/>
+					</reportElement>
+					<box padding="0">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{PORC_COMPROMISO_ACT_Y4}==null?"  ":
+($P{output}.contains("PDF"))?new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($V{PORC_COMPROMISO_ACT_Y4})+"%":$V{PORC_COMPROMISO_ACT_Y4}]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD" isBlankWhenNull="false">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="5210" y="0" width="210" height="15" backcolor="#FFFFFF" uuid="0b378803-0d0b-4231-aedf-895521582264">
+						<property name="net.sf.jasperreports.export.xls.pattern" value="$ #,##0.00"/>
+					</reportElement>
+					<box padding="0">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{COMPROMISO_ACT_Y5}==null?"  ":
+($P{output}.contains("PDF"))?"$"+new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($V{COMPROMISO_ACT_Y5}):$V{COMPROMISO_ACT_Y5}]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD" isBlankWhenNull="false">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="4590" y="0" width="100" height="15" backcolor="#FFFFFF" uuid="aa0c6adc-6ab9-47df-a783-34ce8cff919d">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<box padding="0">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[" "]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD" isBlankWhenNull="false">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="5000" y="0" width="210" height="15" backcolor="#FFFFFF" uuid="2caa80dd-5152-4b12-9f7c-20de74e51356">
+						<property name="net.sf.jasperreports.export.xls.pattern" value="$ #,##0.00"/>
+					</reportElement>
+					<box padding="0">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{REC_PROG_ACT_Y5}==null?"  ":
+($P{output}.contains("PDF"))?"$"+new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($V{REC_PROG_ACT_Y5}.setScale(2, RoundingMode.HALF_UP)):$V{REC_PROG_ACT_Y5}.setScale(2, RoundingMode.HALF_UP)]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="4690" y="0" width="210" height="15" backcolor="#FFFFFF" uuid="1242d0ab-b8c9-4f9d-b468-e0ee83b89976">
+						<property name="net.sf.jasperreports.export.xls.pattern" value="$ #,##0.00"/>
+					</reportElement>
+					<box padding="0">
+						<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{GIROS_ACT_Y4}==null?"  ":
+($P{output}.contains("PDF"))?"$"+new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($V{GIROS_ACT_Y4}):$V{GIROS_ACT_Y4}]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD" isBlankWhenNull="false">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="5420" y="0" width="100" height="15" backcolor="#FFFFFF" uuid="f03ce506-154b-4c26-abf2-b9f9fd64c1b1">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						<property name="net.sf.jasperreports.export.xls.pattern" value="#,##0.00\%"/>
+					</reportElement>
+					<box padding="0">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{PORC_COMPROMISO_ACT_Y5}==null?"  ":
+($P{output}.contains("PDF"))?new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($V{PORC_COMPROMISO_ACT_Y5})+"%":$V{PORC_COMPROMISO_ACT_Y5}]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD" isBlankWhenNull="false">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="3860" y="0" width="210" height="15" backcolor="#FFFFFF" uuid="3ec71b87-72e6-446f-bf34-cdce5d63c849">
+						<property name="net.sf.jasperreports.export.xls.pattern" value="$ #,##0.00"/>
+					</reportElement>
+					<box padding="0">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{REC_PROG_ACT_Y4}==null?"  ":
+($P{output}.contains("PDF"))?"$"+new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($V{REC_PROG_ACT_Y4}.setScale(2, RoundingMode.HALF_UP)):$V{REC_PROG_ACT_Y4}.setScale(2, RoundingMode.HALF_UP)]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD" isBlankWhenNull="false">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="3140" y="0" width="100" height="15" backcolor="#FFFFFF" uuid="9583a216-acfb-4516-9c1d-676a94e6e3e8">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						<property name="net.sf.jasperreports.export.xls.pattern" value="#,##0.00\%"/>
+					</reportElement>
+					<box padding="0">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{PORC_COMPROMISO_ACT_Y3}==null?"  ":
+($P{output}.contains("PDF"))?new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($V{PORC_COMPROMISO_ACT_Y3})+"%":$V{PORC_COMPROMISO_ACT_Y3}]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD" isBlankWhenNull="false">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="4070" y="0" width="210" height="15" backcolor="#FFFFFF" uuid="30820f6e-80a9-431e-9198-dfb41db6f28d">
+						<property name="net.sf.jasperreports.export.xls.pattern" value="$ #,##0.00"/>
+					</reportElement>
+					<box padding="0">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{COMPROMISO_ACT_Y4}==null?"  ":
+($P{output}.contains("PDF"))?"$"+new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($V{COMPROMISO_ACT_Y4}):$V{COMPROMISO_ACT_Y4}]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD" isBlankWhenNull="false">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="3450" y="0" width="100" height="15" backcolor="#FFFFFF" uuid="664886e8-fb32-448b-810d-0637f22a8418">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<box padding="0">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[" "]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD" isBlankWhenNull="false">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="2930" y="0" width="210" height="15" backcolor="#FFFFFF" uuid="9fd4c34f-0b2f-425e-b488-503fc02d6bcf">
+						<property name="net.sf.jasperreports.export.xls.pattern" value="$ #,##0.00"/>
+					</reportElement>
+					<box padding="0">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{COMPROMISO_ACT_Y3}==null?"  ":
+($P{output}.contains("PDF"))?"$"+new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($V{COMPROMISO_ACT_Y3}):$V{COMPROMISO_ACT_Y3}]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD" isBlankWhenNull="false">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="3240" y="0" width="210" height="15" backcolor="#FFFFFF" uuid="c4406f73-5d62-415b-a416-a88769d563d1">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<box padding="0">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[" "]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD" isBlankWhenNull="false">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="2720" y="0" width="210" height="15" backcolor="#FFFFFF" uuid="b6462d87-b44e-4305-bc2d-f9a8bde4e6da">
+						<property name="net.sf.jasperreports.export.xls.pattern" value="$ #,##0.00"/>
+					</reportElement>
+					<box padding="0">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{REC_PROG_ACT_Y3}==null?"  ":
+($P{output}.contains("PDF"))?"$"+new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($V{REC_PROG_ACT_Y3}.setScale(2, RoundingMode.HALF_UP)):$V{REC_PROG_ACT_Y3}.setScale(2, RoundingMode.HALF_UP)]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD" isBlankWhenNull="false">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="3760" y="0" width="100" height="15" backcolor="#FFFFFF" uuid="03eb86ac-33b9-4879-9253-692143136064">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						<property name="net.sf.jasperreports.export.xls.pattern" value="#,##0.00\%"/>
+					</reportElement>
+					<box padding="0">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{PORC_GIROS_ACT_Y3}==null?"  ":
+($P{output}.contains("PDF"))?new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($V{PORC_GIROS_ACT_Y3})+"%":$V{PORC_GIROS_ACT_Y3}]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="3550" y="0" width="210" height="15" backcolor="#FFFFFF" uuid="f7c47c54-7154-4196-a002-c8c65d1c698b">
+						<property name="net.sf.jasperreports.export.xls.pattern" value="$ #,##0.00"/>
+					</reportElement>
+					<box padding="0">
+						<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{GIROS_ACT_Y3}==null?"  ":
+($P{output}.contains("PDF"))?"$"+new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($V{GIROS_ACT_Y3}):$V{GIROS_ACT_Y3}]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD" isBlankWhenNull="false">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="1790" y="0" width="210" height="15" backcolor="#FFFFFF" uuid="1c8a031a-15c7-49bc-84d5-e306b7380a92">
+						<property name="net.sf.jasperreports.export.xls.pattern" value="$ #,##0.00"/>
+					</reportElement>
+					<box padding="0">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{COMPROMISO_ACT_Y2}==null?"  ":
+($P{output}.contains("PDF"))?"$"+new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($V{COMPROMISO_ACT_Y2}):$V{COMPROMISO_ACT_Y2}]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD" isBlankWhenNull="false">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="2620" y="0" width="100" height="15" backcolor="#FFFFFF" uuid="48c8149e-da12-4ef2-a6c5-9676a7b70d96">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						<property name="net.sf.jasperreports.export.xls.pattern" value="#,##0.00\%"/>
+					</reportElement>
+					<box padding="0">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{PORC_GIROS_ACT_Y2}==null?"  ":
+($P{output}.contains("PDF"))?new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($V{PORC_GIROS_ACT_Y2})+"%":$V{PORC_GIROS_ACT_Y2}]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="2410" y="0" width="210" height="15" backcolor="#FFFFFF" uuid="0670850a-52e8-4902-95c5-7fd7efee5005">
+						<property name="net.sf.jasperreports.export.xls.pattern" value="$ #,##0.00"/>
+					</reportElement>
+					<box padding="0">
+						<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{GIROS_ACT_Y2}==null?"  ":
+($P{output}.contains("PDF"))?"$"+new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($V{GIROS_ACT_Y2}):$V{GIROS_ACT_Y2}]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD" isBlankWhenNull="false">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="2310" y="0" width="100" height="15" backcolor="#FFFFFF" uuid="3ff862bb-d239-4a9f-b1d3-166c8f51837e">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<box padding="0">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[" "]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD" isBlankWhenNull="false">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="2000" y="0" width="100" height="15" backcolor="#FFFFFF" uuid="3676e8f5-d9fb-4478-b754-5ed83ae3ea9e">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						<property name="net.sf.jasperreports.export.xls.pattern" value="#,##0.00\%"/>
+					</reportElement>
+					<box padding="0">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{PORC_COMPROMISO_ACT_Y2}==null?"  ":
+($P{output}.contains("PDF"))?new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($V{PORC_COMPROMISO_ACT_Y2})+"%":$V{PORC_COMPROMISO_ACT_Y2}]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD" isBlankWhenNull="false">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="2100" y="0" width="210" height="15" backcolor="#FFFFFF" uuid="c3384619-b0f8-4bbb-94ad-87ab8748e2d7">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<box padding="0">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[" "]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD" isBlankWhenNull="false">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="1170" y="0" width="100" height="15" backcolor="#FFFFFF" uuid="49c51bfc-6815-4b70-9cbc-885284002786">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<box padding="0">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[" "]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD" isBlankWhenNull="false">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="960" y="0" width="210" height="15" backcolor="#FFFFFF" uuid="73f63682-f463-417e-b6f0-ad4d90075cc6">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<box padding="0">
+						<pen lineWidth="1.0"/>
+						<topPen lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[" "]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD" isBlankWhenNull="false">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="1480" y="0" width="100" height="15" backcolor="#FFFFFF" uuid="8380b560-ab9b-40be-86eb-137cd1417244">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						<property name="net.sf.jasperreports.export.xls.pattern" value="#,##0.00\%"/>
+					</reportElement>
+					<box padding="0">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{REC_PROG_ACT_Y1}== null || $V{GIROS_ACT_Y1}==null || $V{REC_PROG_ACT_Y1}.doubleValue()==0?" "
+:($P{output}.contains("PDF"))?
+new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($V{GIROS_ACT_Y1}.divide($V{REC_PROG_ACT_Y1}, new MathContext(10)).multiply(new BigDecimal(100)))+"%"
+:$V{GIROS_ACT_Y1}.divide($V{REC_PROG_ACT_Y1}, new MathContext(10)).multiply(new BigDecimal(100))]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="1270" y="0" width="210" height="15" backcolor="#FFFFFF" uuid="7e2377fb-04a1-49fd-a721-4686060b58f1">
+						<property name="net.sf.jasperreports.export.xls.pattern" value="$ #,##0.00"/>
+					</reportElement>
+					<box padding="0">
+						<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{GIROS_ACT_Y1}==null?"  ":
+($P{output}.contains("PDF"))?"$"+new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($V{GIROS_ACT_Y1}.setScale(2, RoundingMode.HALF_UP)):$V{GIROS_ACT_Y1}.setScale(2, RoundingMode.HALF_UP)]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD" isBlankWhenNull="false">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="1580" y="0" width="210" height="15" backcolor="#FFFFFF" uuid="91649add-3328-4b07-8043-9b06836a8f4d">
+						<property name="net.sf.jasperreports.export.xls.pattern" value="$ #,##0.00"/>
+					</reportElement>
+					<box padding="0">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{REC_PROG_ACT_Y2}==null?"  ":
+($P{output}.contains("PDF"))?"$"+new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($V{REC_PROG_ACT_Y2}.setScale(2, RoundingMode.HALF_UP)):$V{REC_PROG_ACT_Y2}.setScale(2, RoundingMode.HALF_UP)]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD" isBlankWhenNull="false">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="860" y="0" width="100" height="15" backcolor="#FFFFFF" uuid="5eb6f2ce-6008-4f7d-a553-6d7e09c326bb">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						<property name="net.sf.jasperreports.export.xls.pattern" value="#,##0.00\%"/>
+					</reportElement>
+					<box padding="0">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{PORC_COMPROMISO_ACT_Y1}==null?"  ":
+($P{output}.contains("PDF"))?new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($V{PORC_COMPROMISO_ACT_Y1})+"%":$V{PORC_COMPROMISO_ACT_Y1}]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight">
+					<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="0" y="0" width="240" height="15" forecolor="#000000" backcolor="#FFFFFF" uuid="408d2fb8-fc5a-4d95-812c-0bf22c103f8b">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<box topPadding="0" leftPadding="2" bottomPadding="0" rightPadding="0">
+						<pen lineWidth="1.0" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="SansSerif" size="10" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[($F{ACTIVIDAD}==null)? " ":$F{ACTIVIDAD}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="240" y="0" width="130" height="15" forecolor="#000000" backcolor="#FFFFFF" uuid="bc22e484-d81f-4bb5-a55e-315350ead634">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+						<property name="com.jaspersoft.studio.unit.y" value="px"/>
+					</reportElement>
+					<box padding="2">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="SansSerif" size="9"/>
+					</textElement>
+					<text><![CDATA[Tipo de anualización]]></text>
+				</staticText>
+				<staticText>
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="370" y="0" width="70" height="15" backcolor="#FFFFFF" uuid="27802252-561a-4c34-a81f-b2b89ed366f7">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<box rightPadding="4">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="false"/>
+					</textElement>
+					<text><![CDATA[Recursos $:]]></text>
+				</staticText>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD" isBlankWhenNull="false">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="650" y="0" width="210" height="15" backcolor="#FFFFFF" uuid="363dc644-81c2-4295-aca1-e073763ae460">
+						<property name="net.sf.jasperreports.export.xls.pattern" value="$ #,##0.00"/>
+					</reportElement>
+					<box padding="0">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{COMPROMISO_ACT_Y1}==null?"  ":
+($P{output}.contains("PDF"))?"$"+new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($V{COMPROMISO_ACT_Y1}.setScale(2, RoundingMode.HALF_UP)):$V{COMPROMISO_ACT_Y1}.setScale(2, RoundingMode.HALF_UP)]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD" isBlankWhenNull="false">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="440" y="0" width="210" height="15" backcolor="#FFFFFF" uuid="3df15013-eee5-474d-8710-e12a3a028444">
+						<property name="net.sf.jasperreports.export.xls.pattern" value="$ #,##0.00"/>
+					</reportElement>
+					<box padding="0">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{REC_PROG_ACT_Y1}==null?"  ":
+($P{output}.contains("PDF"))?"$"+new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($V{REC_PROG_ACT_Y1}.setScale(2, RoundingMode.HALF_UP)):$V{REC_PROG_ACT_Y1}.setScale(2, RoundingMode.HALF_UP)]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD" isBlankWhenNull="false">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="5730" y="0" width="100" height="15" backcolor="#FFFFFF" uuid="b004d4ab-f55c-4c58-80c4-07d187e40997">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<box padding="0">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[" "]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="5830" y="0" width="210" height="15" backcolor="#FFFFFF" uuid="856f30a5-682a-493f-9415-51b93b1455b9">
+						<property name="net.sf.jasperreports.export.xls.pattern" value="$ #,##0.00"/>
+					</reportElement>
+					<box padding="0">
+						<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{GIROS_ACT_Y5}==null?"  ":
+($P{output}.contains("PDF"))?"$"+new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($V{GIROS_ACT_Y5}):$V{GIROS_ACT_Y5}]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD" isBlankWhenNull="false">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="6040" y="0" width="100" height="15" backcolor="#FFFFFF" uuid="51f166f4-4399-4846-a02f-69b19f212ef4">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						<property name="net.sf.jasperreports.export.xls.pattern" value="#,##0.00\%"/>
+					</reportElement>
+					<box padding="0">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{PORC_GIROS_ACT_Y5}==null?"  ":
+($P{output}.contains("PDF"))?new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($V{PORC_GIROS_ACT_Y5})+"%":$V{PORC_GIROS_ACT_Y5}]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="7180" y="0" width="104" height="15" backcolor="#FFFFFF" uuid="92fd7de4-b7d2-40a9-afdb-b1da19a6146a">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						<property name="net.sf.jasperreports.export.xls.pattern" value="#,##0.00\%"/>
+					</reportElement>
+					<box rightPadding="2">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="10"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{REC_PROG_ACT_T}== null || $V{GIROS_ACT_T}==null || $V{REC_PROG_ACT_T}.doubleValue()==0?" "
+:($P{output}.contains("PDF"))?
+new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($V{GIROS_ACT_T}.divide($V{REC_PROG_ACT_T}, new MathContext(10)).multiply(new BigDecimal(100)))+"%"
+:$V{GIROS_ACT_T}.divide($V{REC_PROG_ACT_T}, new MathContext(10)).multiply(new BigDecimal(100))]]></textFieldExpression>
+				</textField>
+			</band>
+			<band height="16">
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD" pattern="#,##0.00#;(-#,##0.00#)">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="6560" y="0" width="100" height="15" backcolor="#FFFFFF" uuid="5de7296e-d674-41ec-b53d-036d202f3aa2">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						<property name="net.sf.jasperreports.export.xls.pattern" value="#,##0.00\%"/>
+					</reportElement>
+					<box rightPadding="2">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="10"/>
+					</textElement>
+					<textFieldExpression><![CDATA[(!$F{REGLA_LS_TIPOLOGIA}.equals("MP_ENT_ANUAL_SUMA") || $V{CONTRATADA_ACT_T}==null || $V{CONTRATADA_ACT_T}.doubleValue() == 0 || $V{MAG_PROG_ACT_T}==null || $V{MAG_PROG_ACT_T}.doubleValue()==0)? " "
+:($P{output}.contains("PDF"))?
+new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($V{CONTRATADA_ACT_T}.divide($V{MAG_PROG_ACT_T}, new MathContext(10)).multiply(new BigDecimal(100)))+"%"
+:$V{CONTRATADA_ACT_T}.divide($V{MAG_PROG_ACT_T}, new MathContext(10)).multiply(new BigDecimal(100))]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD" pattern="#,##0.00#;(-#,##0.00#)">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="6140" y="0" width="210" height="15" backcolor="#FFFFFF" uuid="74fd4137-ff6f-4367-b6fb-fb9fa7067f90">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						<property name="net.sf.jasperreports.export.xls.pattern" value="#,##0.00"/>
+					</reportElement>
+					<box rightPadding="2">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="10"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{MAG_PROG_ACT_T}==null || $V{MAG_PROG_ACT_T}.doubleValue()==0 || !$F{REGLA_LS_TIPOLOGIA}.equals("MP_ENT_ANUAL_SUMA")?"   ":
+($P{output}.contains("PDF"))?new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($V{MAG_PROG_ACT_T}):$V{MAG_PROG_ACT_T}]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD" pattern="#,##0.00#;(-#,##0.00#)">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="6870" y="0" width="100" height="15" backcolor="#FFFFFF" uuid="cb8392cd-a1a6-42be-9fe3-68d9eff7dfe5">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						<property name="net.sf.jasperreports.export.xls.pattern" value="#,##0.00\%"/>
+					</reportElement>
+					<box rightPadding="2">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="10"/>
+					</textElement>
+					<textFieldExpression><![CDATA[(!$F{REGLA_LS_TIPOLOGIA}.equals("MP_ENT_ANUAL_SUMA") || $V{MAG_ENTREG_ACT_T}==null || $V{MAG_ENTREG_ACT_T}.doubleValue() == 0 || $V{MAG_PROG_ACT_T}==null || $V{MAG_PROG_ACT_T}.doubleValue()==0)? " "
+:($P{output}.contains("PDF"))?
+new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($V{MAG_ENTREG_ACT_T}.divide($V{MAG_PROG_ACT_T}, new MathContext(10)).multiply(new BigDecimal(100)))+"%"
+:$V{MAG_ENTREG_ACT_T}.divide($V{MAG_PROG_ACT_T}, new MathContext(10)).multiply(new BigDecimal(100))]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD" pattern="#,##0.00#;(-#,##0.00#)">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="6350" y="0" width="210" height="15" backcolor="#FFFFFF" uuid="4d6a66e7-790b-4052-bb45-30aa77c70998">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						<property name="net.sf.jasperreports.export.xls.pattern" value="#,##0.00"/>
+					</reportElement>
+					<box rightPadding="2">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="10"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{CONTRATADA_ACT_T}==null || $V{CONTRATADA_ACT_T}.doubleValue()==0 || !$F{REGLA_LS_TIPOLOGIA}.equals("MP_ENT_ANUAL_SUMA")?"   ":
+($P{output}.contains("PDF"))?new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($V{CONTRATADA_ACT_T}):$V{CONTRATADA_ACT_T}]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD" pattern="#,##0.00#;(-#,##0.00#)">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="6660" y="0" width="210" height="15" backcolor="#FFFFFF" uuid="2c0d23aa-1345-482c-86b7-42a8981e6c6b">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						<property name="net.sf.jasperreports.export.xls.pattern" value="#,##0.00"/>
+					</reportElement>
+					<box rightPadding="2">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="10"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{MAG_ENTREG_ACT_T}==null || $V{MAG_ENTREG_ACT_T}.doubleValue()==0 || !$F{REGLA_LS_TIPOLOGIA}.equals("MP_ENT_ANUAL_SUMA")?"   ":
+($P{output}.contains("PDF"))?new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($V{MAG_ENTREG_ACT_T}):$V{MAG_ENTREG_ACT_T}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="7180" y="0" width="104" height="15" forecolor="#000000" backcolor="#FFFFFF" uuid="faef86ce-7503-4568-aba8-0dce6b2bfea0">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						<property name="com.jaspersoft.studio.unit.y" value="px"/>
+					</reportElement>
+					<box padding="2">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement>
+						<font fontName="SansSerif" size="10"/>
+					</textElement>
+					<text><![CDATA[]]></text>
+				</staticText>
+				<staticText>
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="6970" y="0" width="210" height="15" forecolor="#000000" backcolor="#FFFFFF" uuid="f4f30c43-4da9-47b9-bcfa-3274d8937c7f">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						<property name="com.jaspersoft.studio.unit.y" value="px"/>
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					</reportElement>
+					<box padding="2">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement>
+						<font fontName="SansSerif" size="10"/>
+					</textElement>
+					<text><![CDATA[]]></text>
+				</staticText>
+				<staticText>
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="6040" y="0" width="100" height="15" forecolor="#000000" backcolor="#FFFFFF" uuid="85336bc2-5844-4f2e-89ee-5537c59dd9f0">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						<property name="com.jaspersoft.studio.unit.y" value="px"/>
+					</reportElement>
+					<box padding="2">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement>
+						<font fontName="SansSerif" isBold="false"/>
+					</textElement>
+					<text><![CDATA[]]></text>
+				</staticText>
+				<staticText>
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="5830" y="0" width="210" height="15" forecolor="#000000" backcolor="#FFFFFF" uuid="279e7750-8848-40b6-99db-b53f8dd7a963">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						<property name="com.jaspersoft.studio.unit.y" value="px"/>
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					</reportElement>
+					<box padding="2">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement>
+						<font fontName="SansSerif" isBold="false"/>
+					</textElement>
+					<text><![CDATA[]]></text>
+				</staticText>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD" pattern="#,##0.00#;(-#,##0.00#)" isBlankWhenNull="false">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="5420" y="0" width="100" height="15" backcolor="#FFFFFF" uuid="9c242f5f-231d-4111-8517-3d5c738bc964">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						<property name="net.sf.jasperreports.export.xls.pattern" value="#,##0.00\%"/>
+					</reportElement>
+					<box padding="0">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{PORC_CONTRATADA_ACT_Y5}==null?"  ":
+($P{output}.contains("PDF"))?new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($V{PORC_CONTRATADA_ACT_Y5})+"%":$V{PORC_CONTRATADA_ACT_Y5}]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD" pattern="#,##0.00#;(-#,##0.00#)" isBlankWhenNull="false">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="5520" y="0" width="210" height="15" backcolor="#FFFFFF" uuid="ab6891f3-e043-4b79-90b4-7141e860fa56">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						<property name="net.sf.jasperreports.export.xls.pattern" value="#,##0.00"/>
+					</reportElement>
+					<box padding="0">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{MAG_ENTREG_ACT_Y5}==null?"  ":
+($P{output}.contains("PDF"))?new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($V{MAG_ENTREG_ACT_Y5}):$V{MAG_ENTREG_ACT_Y5}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="4900" y="0" width="100" height="15" forecolor="#000000" backcolor="#FFFFFF" uuid="22e6524b-e4a5-4150-aa6e-64fd60250a09">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						<property name="com.jaspersoft.studio.unit.y" value="px"/>
+					</reportElement>
+					<box padding="2">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement>
+						<font fontName="SansSerif" isBold="false"/>
+					</textElement>
+					<text><![CDATA[]]></text>
+				</staticText>
+				<staticText>
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="4690" y="0" width="210" height="15" forecolor="#000000" backcolor="#FFFFFF" uuid="1dc35787-d72d-4b2b-887c-40cec099496f">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						<property name="com.jaspersoft.studio.unit.y" value="px"/>
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					</reportElement>
+					<box padding="2">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement>
+						<font fontName="SansSerif" isBold="false"/>
+					</textElement>
+					<text><![CDATA[]]></text>
+				</staticText>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD" pattern="#,##0.00#;(-#,##0.00#)" isBlankWhenNull="false">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="5210" y="0" width="210" height="15" backcolor="#FFFFFF" uuid="1c025d61-9aea-49a3-ab22-0e4e8961b037">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						<property name="net.sf.jasperreports.export.xls.pattern" value="#,##0.00"/>
+					</reportElement>
+					<box padding="0">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{MAG_CONT_ACT_Y5}==null?"  ":
+($P{output}.contains("PDF"))?new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($V{MAG_CONT_ACT_Y5}):$V{MAG_CONT_ACT_Y5}]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD" pattern="#,##0.00#;(-#,##0.00#)" isBlankWhenNull="false">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="5000" y="0" width="210" height="15" backcolor="#FFFFFF" uuid="976f215a-7d4f-424a-8d6b-349438541137">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						<property name="net.sf.jasperreports.export.xls.pattern" value="#,##0.00"/>
+					</reportElement>
+					<box padding="0">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{MAG_PROG_ACT_Y5}==null?"  ":
+($P{output}.contains("PDF"))?new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($V{MAG_PROG_ACT_Y5}):$V{MAG_PROG_ACT_Y5}]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD" pattern="#,##0.00#;(-#,##0.00#)" isBlankWhenNull="false">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="5730" y="0" width="100" height="15" backcolor="#FFFFFF" uuid="dd51f6e7-3846-4096-8831-6f866e3758b5">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						<property name="net.sf.jasperreports.export.xls.pattern" value="#,##0.00\%"/>
+					</reportElement>
+					<box padding="0">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{PORC_MAGNITUD_ENT_Y5}==null?"  ":
+($P{output}.contains("PDF"))?new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($V{PORC_MAGNITUD_ENT_Y5})+"%":$V{PORC_MAGNITUD_ENT_Y5}]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD" pattern="#,##0.00#;(-#,##0.00#)" isBlankWhenNull="false">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="4380" y="0" width="210" height="15" backcolor="#FFFFFF" uuid="6ddbcbeb-f1b4-4fc0-a6e7-4c12d5493840">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						<property name="net.sf.jasperreports.export.xls.pattern" value="#,##0.00"/>
+					</reportElement>
+					<box padding="0">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{MAG_ENTREG_ACT_Y4}==null?"  ":
+($P{output}.contains("PDF"))?new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($V{MAG_ENTREG_ACT_Y4}):$V{MAG_ENTREG_ACT_Y4}]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD" pattern="#,##0.00#;(-#,##0.00#)" isBlankWhenNull="false">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="4070" y="0" width="210" height="15" backcolor="#FFFFFF" uuid="07178d34-4e50-4d47-9094-94c5c4872387">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						<property name="net.sf.jasperreports.export.xls.pattern" value="#,##0.00"/>
+					</reportElement>
+					<box padding="0">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{MAG_CONT_ACT_Y4}==null?"  ":
+($P{output}.contains("PDF"))?new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($V{MAG_CONT_ACT_Y4}):$V{MAG_CONT_ACT_Y4}]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD" pattern="#,##0.00#;(-#,##0.00#)" isBlankWhenNull="false">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="3450" y="0" width="100" height="15" backcolor="#FFFFFF" uuid="fbbb384f-1e0a-4ed2-bf6f-cf63f848eafa">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						<property name="net.sf.jasperreports.export.xls.pattern" value="#,##0.00\%"/>
+					</reportElement>
+					<box padding="0">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{PORC_MAGNITUD_ENT_Y3}==null?"  ":
+($P{output}.contains("PDF"))?new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($V{PORC_MAGNITUD_ENT_Y3})+"%":$V{PORC_MAGNITUD_ENT_Y3}]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD" pattern="#,##0.00#;(-#,##0.00#)" isBlankWhenNull="false">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="3240" y="0" width="210" height="15" backcolor="#FFFFFF" uuid="bad9e323-d2bd-4b3a-b6ce-1dc105d418b5">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						<property name="net.sf.jasperreports.export.xls.pattern" value="#,##0.00"/>
+					</reportElement>
+					<box padding="0">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{MAG_ENTREG_ACT_Y3}==null?"  ":
+($P{output}.contains("PDF"))?new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($V{MAG_ENTREG_ACT_Y3}):$V{MAG_ENTREG_ACT_Y3}]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD" pattern="#,##0.00#;(-#,##0.00#)" isBlankWhenNull="false">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="4590" y="0" width="100" height="15" backcolor="#FFFFFF" uuid="0d68e699-ff84-4e30-908e-d686f4046a53">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						<property name="net.sf.jasperreports.export.xls.pattern" value="#,##0.00\%"/>
+					</reportElement>
+					<box padding="0">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{PORC_MAGNITUD_ENT_Y4}==null?"  ":
+($P{output}.contains("PDF"))?new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($V{PORC_MAGNITUD_ENT_Y4})+"%":$V{PORC_MAGNITUD_ENT_Y4}]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD" pattern="#,##0.00#;(-#,##0.00#)" isBlankWhenNull="false">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="3140" y="0" width="100" height="15" backcolor="#FFFFFF" uuid="766613b6-0ec4-473a-913a-fdcae0fae5dd">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						<property name="net.sf.jasperreports.export.xls.pattern" value="#,##0.00\%"/>
+					</reportElement>
+					<box padding="0">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{PORC_CONTRATADA_ACT_Y3}==null?"  ":
+($P{output}.contains("PDF"))?new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($V{PORC_CONTRATADA_ACT_Y3})+"%":$V{PORC_CONTRATADA_ACT_Y3}]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD" pattern="#,##0.00#;(-#,##0.00#)" isBlankWhenNull="false">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="3860" y="0" width="210" height="15" backcolor="#FFFFFF" uuid="baee10b2-ec00-4d55-a220-8f3fdf19ef22">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						<property name="net.sf.jasperreports.export.xls.pattern" value="#,##0.00"/>
+					</reportElement>
+					<box padding="0">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{MAG_PROG_ACT_Y4}==null?"  ":
+($P{output}.contains("PDF"))?new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($V{MAG_PROG_ACT_Y4}):$V{MAG_PROG_ACT_Y4}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="3550" y="0" width="210" height="15" forecolor="#000000" backcolor="#FFFFFF" uuid="3b52316f-5e87-47d4-88ef-58bcfa30dead">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						<property name="com.jaspersoft.studio.unit.y" value="px"/>
+					</reportElement>
+					<box padding="2">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement>
+						<font fontName="SansSerif" isBold="false"/>
+					</textElement>
+					<text><![CDATA[]]></text>
+				</staticText>
+				<staticText>
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="3760" y="0" width="100" height="15" forecolor="#000000" backcolor="#FFFFFF" uuid="a9bbaabd-a6d6-4e51-9cc4-36b2a53adf9c">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						<property name="com.jaspersoft.studio.unit.y" value="px"/>
+					</reportElement>
+					<box padding="2">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement>
+						<font fontName="SansSerif" isBold="false"/>
+					</textElement>
+					<text><![CDATA[]]></text>
+				</staticText>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD" pattern="#,##0.00#;(-#,##0.00#)" isBlankWhenNull="false">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="4280" y="0" width="100" height="15" backcolor="#FFFFFF" uuid="5d7f9d6f-fb6d-4e73-9699-67b1329ce2f2">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						<property name="net.sf.jasperreports.export.xls.pattern" value="#,##0.00\%"/>
+					</reportElement>
+					<box padding="0">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{PORC_CONTRATADA_ACT_Y4}==null?"  ":
+($P{output}.contains("PDF"))?new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($V{PORC_CONTRATADA_ACT_Y4})+"%":$V{PORC_CONTRATADA_ACT_Y4}]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD" pattern="#,##0.00#;(-#,##0.00#)" isBlankWhenNull="false">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="1790" y="0" width="210" height="15" backcolor="#FFFFFF" uuid="c8898368-693f-4498-8d93-e8927ce3f744">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						<property name="net.sf.jasperreports.export.xls.pattern" value="#,##0.00"/>
+					</reportElement>
+					<box padding="0">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{MAG_CONT_ACT_Y2}==null?"   ":new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($V{MAG_CONT_ACT_Y2})]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD" pattern="#,##0.00#;(-#,##0.00#)" isBlankWhenNull="false">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="2310" y="0" width="100" height="15" backcolor="#FFFFFF" uuid="ee07bb18-deb1-458f-8cf8-080b6ac9cd6e">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						<property name="net.sf.jasperreports.export.xls.pattern" value="#,##0.00\%"/>
+					</reportElement>
+					<box padding="0">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{PORC_MAGNITUD_ENT_Y2}==null?"  ":
+($P{output}.contains("PDF"))?new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($V{PORC_MAGNITUD_ENT_Y2})+"%":$V{PORC_MAGNITUD_ENT_Y2}]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD" isBlankWhenNull="false">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="2620" y="0" width="100" height="15" backcolor="#FFFFFF" uuid="827c32bf-e25d-4d02-b2b9-f2154aed315e">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<box padding="0">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[" "]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD" pattern="#,##0.00#;(-#,##0.00#)" isBlankWhenNull="false">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="1580" y="0" width="210" height="15" backcolor="#FFFFFF" uuid="df7336a5-8fce-4667-9ee6-6163b3a3ee84">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						<property name="net.sf.jasperreports.export.xls.pattern" value="#,##0.00"/>
+					</reportElement>
+					<box padding="0">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{MAG_PROG_ACT_Y2}==null?"  ":
+($P{output}.contains("PDF"))?new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($V{MAG_PROG_ACT_Y2}):$V{MAG_PROG_ACT_Y2}]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD" pattern="#,##0.00#;(-#,##0.00#)" isBlankWhenNull="false">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="2000" y="0" width="100" height="15" backcolor="#FFFFFF" uuid="2fa9b0c4-2912-4c2a-9fa8-bf9872850d26">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						<property name="net.sf.jasperreports.export.xls.pattern" value="#,##0.00\%"/>
+					</reportElement>
+					<box padding="0">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{PORC_CONTRATADA_ACT_Y2}==null?"  ":
+($P{output}.contains("PDF"))?new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($V{PORC_CONTRATADA_ACT_Y2})+"%":$V{PORC_CONTRATADA_ACT_Y2}]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD" pattern="#,##0.00#;(-#,##0.00#)" isBlankWhenNull="false">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="2720" y="0" width="210" height="15" backcolor="#FFFFFF" uuid="5e3f757f-2fdb-4dc9-b672-9a842466fe92">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						<property name="net.sf.jasperreports.export.xls.pattern" value="#,##0.00"/>
+					</reportElement>
+					<box padding="0">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{MAG_PROG_ACT_Y3}==null?"  ":
+($P{output}.contains("PDF"))?new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($V{MAG_PROG_ACT_Y3}):$V{MAG_PROG_ACT_Y3}]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD" pattern="#,##0.00#;(-#,##0.00#)" isBlankWhenNull="false">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="2100" y="0" width="210" height="15" backcolor="#FFFFFF" uuid="e3370246-4ef5-4b63-b400-54fd61b68988">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						<property name="net.sf.jasperreports.export.xls.pattern" value="#,##0.00"/>
+					</reportElement>
+					<box padding="0">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{MAG_ENTREG_ACT_Y2}==null?"  ":
+($P{output}.contains("PDF"))?new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($V{MAG_ENTREG_ACT_Y2}):$V{MAG_ENTREG_ACT_Y2}]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD" isBlankWhenNull="false">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="1480" y="0" width="100" height="15" backcolor="#FFFFFF" uuid="d5ab707a-e88f-42d0-ad44-69aebbf098c6">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<box padding="0">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[" "]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD" isBlankWhenNull="false">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="2410" y="0" width="210" height="15" backcolor="#FFFFFF" uuid="31419123-d42b-4a39-8093-c8f9590f7159">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<box padding="0">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[" "]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD" pattern="#,##0.00#;(-#,##0.00#)" isBlankWhenNull="false">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="2930" y="0" width="210" height="15" backcolor="#FFFFFF" uuid="ba4f5506-bb74-4040-90ee-8bb7ff195391">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						<property name="net.sf.jasperreports.export.xls.pattern" value="#,##0.00"/>
+					</reportElement>
+					<box padding="0">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{MAG_CONT_ACT_Y3}==null?"  ":
+($P{output}.contains("PDF"))?new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($V{MAG_CONT_ACT_Y3}):$V{MAG_CONT_ACT_Y3}]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight">
+					<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="0" y="0" width="240" height="15" forecolor="#000000" backcolor="#FFFFFF" uuid="5e5e25fa-1cf0-4566-b6f5-581146343622">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<box topPadding="0" leftPadding="2" bottomPadding="0" rightPadding="0">
+						<pen lineWidth="1.0" lineColor="#000000"/>
+						<topPen lineWidth="0.0"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="SansSerif" size="10" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[" "]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="240" y="0" width="130" height="15" backcolor="#FFFFFF" uuid="8d172ec5-2d76-4c84-ad45-d9ffcf3d5a4e">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						<property name="com.jaspersoft.studio.unit.y" value="px"/>
+					</reportElement>
+					<box rightPadding="2">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="9"/>
+					</textElement>
+					<textFieldExpression><![CDATA[($F{TIPOLOGIA}==null)? " ":$F{TIPOLOGIA}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="370" y="0" width="70" height="15" backcolor="#FFFFFF" uuid="72d432dd-0009-4ad8-96a4-357678014a31">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<box rightPadding="4">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="false"/>
+					</textElement>
+					<text><![CDATA[Magnitud:]]></text>
+				</staticText>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD" pattern="#,##0.00#;(-#,##0.00#)" isBlankWhenNull="false">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="1170" y="0" width="100" height="15" backcolor="#FFFFFF" uuid="0bc7f9fa-1686-4e65-9a27-698fb12393e1">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						<property name="net.sf.jasperreports.export.xls.pattern" value="#,##0.00\%"/>
+					</reportElement>
+					<box padding="0">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{PORC_MAGNITUD_ENT_Y1}==null?"  ":
+($P{output}.contains("PDF"))?new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($V{PORC_MAGNITUD_ENT_Y1})+"%":$V{PORC_MAGNITUD_ENT_Y1}]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD" pattern="#,##0.00#;(-#,##0.00#)" isBlankWhenNull="false">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="960" y="0" width="210" height="15" backcolor="#FFFFFF" uuid="719c1ee4-374d-4611-8e1a-869c7d17f808">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						<property name="net.sf.jasperreports.export.xls.pattern" value="#,##0.00"/>
+					</reportElement>
+					<box padding="0">
+						<pen lineWidth="1.0"/>
+						<topPen lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{MAG_ENTREG_ACT_Y1}==null?"  ":
+($P{output}.contains("PDF"))?new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($V{MAG_ENTREG_ACT_Y1}):$V{MAG_ENTREG_ACT_Y1}]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD" pattern="#,##0.00#;(-#,##0.00#)" isBlankWhenNull="false">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="440" y="0" width="210" height="15" backcolor="#FFFFFF" uuid="ccc8a82e-7faf-4d08-a404-e185d6284b2b">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						<property name="net.sf.jasperreports.export.xls.pattern" value="#,##0.00"/>
+					</reportElement>
+					<box padding="0">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{MAG_PROG_ACT_Y1}==null?"  ":
+($P{output}.contains("PDF"))?new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($V{MAG_PROG_ACT_Y1}):$V{MAG_PROG_ACT_Y1}]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD" isBlankWhenNull="false">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="1270" y="0" width="210" height="15" backcolor="#FFFFFF" uuid="ba32410d-e9bd-4a3e-bd3c-44c2a2361b00">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<box padding="0">
+						<pen lineWidth="1.0"/>
+						<topPen lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[" "]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD" pattern="#,##0.00#;(-#,##0.00#)" isBlankWhenNull="false">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="650" y="0" width="210" height="15" backcolor="#FFFFFF" uuid="8e3bb61a-a0cc-4738-9750-b73da1559a85">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						<property name="net.sf.jasperreports.export.xls.pattern" value="#,##0.00"/>
+					</reportElement>
+					<box padding="0">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{MAG_CONT_ACT_Y1}==null?"  ":
+($P{output}.contains("PDF"))?new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($V{MAG_CONT_ACT_Y1}):$V{MAG_CONT_ACT_Y1}]]></textFieldExpression>
+				</textField>
+				<textField textAdjust="StretchHeight" evaluationTime="Group" evaluationGroup="GR_ACTIVIDAD" pattern="#,##0.00#;(-#,##0.00#)" isBlankWhenNull="false">
+					<reportElement positionType="Float" stretchType="ElementGroupHeight" mode="Opaque" x="860" y="0" width="100" height="15" backcolor="#FFFFFF" uuid="f5320ec0-63f0-45ba-a01b-3f842ba6119c">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						<property name="net.sf.jasperreports.export.xls.pattern" value="#,##0.00\%"/>
+					</reportElement>
+					<box padding="0">
+						<pen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{PORC_CONTRATADA_ACT_Y1}==null?"  ":
+($P{output}.contains("PDF"))?new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($V{PORC_CONTRATADA_ACT_Y1})+"%":$V{PORC_CONTRATADA_ACT_Y1}]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupHeader>
+	</group>
+</jasperReport>

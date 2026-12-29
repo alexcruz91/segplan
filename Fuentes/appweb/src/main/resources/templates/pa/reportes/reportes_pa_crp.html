@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:include="/header :: headFragment">
+<meta charset="UTF-8">
+<title id="pageTitle">Reporte CRP</title>
+</head>
+<link rel="stylesheet" type="text/css" th:href="@{/css/afs/listas.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/modal/modal.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/ip/estructura-pdd.css}">
+<link th:href="@{/css/modal/select2.css}" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/js/select2.min.js"></script>
+
+<body>
+	<header th:replace="/home:: header"></header>
+	<nav aria-label="breadcrumb">
+		<ul class="breadcrumb" id="migas">
+			<li class="breadcrumb-item"><em class="fa fa-home">&nbsp;&nbsp;|&nbsp;&nbsp;</em><a>Plan de acción</a></li>
+			<li class="breadcrumb-item" aria-current="page">Reportes</li>
+			<li class="breadcrumb-item active" aria-current="page" id="act">CRP</li>
+		</ul>
+	</nav>
+	<div class="form-container3">
+		<div class="abs-center" style="font-size:25px">
+            <span>Reportes CRP/AL</span><br>
+            <div class="hr-1"></div>
+        </div>
+		<br> <br>
+        <div class="row mt-3">
+            <div class="col-sm-12">
+                <div class="texto-archivo-plano mt-2 input-2">
+                    <label>Tipo de reporte: <b style="color: grey">*</b></label>
+                </div>
+                <select id="select_reporte" style="width: 100% !important;" class="form-control js-example-basic-single" onchange="CambiarReporte();">
+                    <option value="">Seleccione una opción</option>
+                    <option value="1">Reporte CRP</option>
+                </select>
+            </div>
+        </div>
+        <div class="row mt-3" id="col_parametros" style="display: none;">
+            <div class="col-sm-12">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="row mt-3">
+                            <div class="col-sm-6" id="col_pdd">
+                                <div class="texto-archivo-plano mt-2 input-2">
+                                    <label id="lbl_ppd">Plan de Desarrollo: <b style="color: grey">*</b></label>
+                                </div>
+                                <select id="select_pdd" style="width: 100% !important;" class="form-control js-example-basic-single" onchange="EliminarMarcaRequerido(this.id);">
+                                </select>
+                            </div>
+                            <div class="col-sm-6" id="col_entidad">
+                                <div class="texto-archivo-plano mt-2 input-2">
+                                    <label id="lbl_entidad">Alcaldía: <b style="color: grey">*</b></label>
+                                </div>
+                                <select id="select_entidad" style="width: 100% !important;" class="form-control js-example-basic-single" onchange="CambioEntidad(); EliminarMarcaRequerido(this.id);">
+                                </select>
+                            </div>
+                            <div class="col-sm-6" id="col_project" style="display: none;">
+                                <div class="texto-archivo-plano mt-2 input-2">
+                                    <label id="lbl_project">Nombre de Proyecto: <b style="color: grey">*</b></label>
+                                </div>
+                                <select id="select_project" style="width: 100% !important;" class="form-control js-example-basic-single" onchange="EliminarMarcaRequerido(this.id);">
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+		<br>
+		<div class="row containerButonReporteIP">
+			<div class="col-sm-12 ">
+				<button class="btnReporteIP mt-1" onclick="generarReporte('pdf')">PDF</button>
+				<button class="btnReporteIP mt-1" onclick="generarReporte('xlsx')">Excel</button>
+				<button class="btnReporteIP mt-1" onclick="generarReporte('csv')">Archivo Plano</button>
+			</div>
+		</div>
+
+		<br>
+		<br>
+<script th:inline="javascript">
+	const serviciosSelects = [];
+            serviciosSelects['select_pdd'] = "/Segplan/get_pa_crp_select_pdd";
+            serviciosSelects['select_entidad'] = "/Segplan/get_pa_crp_select_entidad";
+            serviciosSelects['select_project'] = "/Segplan/get_pa_ia_select_proyecto";
+            serviciosSelects['get_params_validate'] = "/Segplan/get_pa_crp_get_params_pdd";
+
+    var planificacion= null;
+    var version = null;
+    var anio = null;
+    let validacion_plan= 0;
+    let versionSeguimientoReglaNegocio= /*[[${versionSeguimiento}]]*/
+
+	$(document).ready(function() {
+        $('.js-example-basic-single').select2({
+            language : {
+                noResults : function() {return "No hay resultado";},
+                searching : function() {return "Buscando..";}
+            }
+        });
+    });
+    let entidadesUsuario = /*[[${entidadesUsuario}]]*/
+
+    function obtenerParametrosValidacion(){
+        var entidad = $("#select_entidad").val() == null?"0":$("#select_entidad").val() ;
+        var pdd = $("#select_pdd").val();
+        if($('#select_entidad option:selected').text().search("Todas") != -1 ){
+            entidad = "0";
+        }
+        xUrl = "/Segplan/get_pa_crp_get_params_pdd/"+pdd+"-"+entidad;
+        console.log(xUrl);
+        $.ajax({
+            type: "GET",
+            url: xUrl,
+            success: function (response) {
+                for (let i = 0; i < response.lstObjectsDTO.length; i++) {
+                    var parameters= response.lstObjectsDTO[i].nombre.split('-')
+                    version= parameters[0];
+                    planificacion= parameters[1];
+                    anio= parameters[3]
+                    console.log( response.lstObjectsDTO[i].nombre)
+                }
+                if(version !==null && planificacion!== null && anio !==null){
+                    obtenerValidacionPlanificacion();
+                    valor = $('#select_pdd').val()+"-"+anio+"-"+$('#select_entidad').val();
+                    CargarSelect('select_project',valor, true);
+                    MostrarSelects(["col_project"]);
+                }
+            }
+        });
+        
+    }
+    function obtenerValidacionPlanificacion(){
+        var entidad = $("#select_entidad").val() == null?"0":$("#select_entidad").val() ;
+        if(version != "_1"){
+            if($('#select_entidad option:selected').text().search("Todas") != -1 ){
+                entidad = "0";
+            }
+            xUrl = "/Segplan/get_pa_cg_select_valid_planificacion/"+version+"-"+planificacion+"-"+entidad;
+            console.log(xUrl);
+            $.ajax({
+                type: "GET",
+                url: xUrl,
+                success: function (response) {
+                    for (let i = 0; i < response.lstObjectsDTO.length; i++) {
+                        console.log( response.lstObjectsDTO[i].nombre)
+                        if(version == versionSeguimientoReglaNegocio){
+                            if( response.lstObjectsDTO[i].nombre == "0"){
+                                validacion_plan = response.lstObjectsDTO[i].nombre;
+                                break;
+                            }
+                            validacion_plan = response.lstObjectsDTO[i].nombre;
+                        }else{
+                            if( response.lstObjectsDTO[i].nombre == "1"){
+                                validacion_plan = response.lstObjectsDTO[i].nombre;
+                                break;
+                            }
+                            validacion_plan = response.lstObjectsDTO[i].nombre;
+                        }
+                    }
+                }
+            });
+        }else{
+            validacion_plan = 0;
+        }
+        return validacion_plan;
+    }
+    function CambiarReporte(){
+    	LimpiarSeleccionReporte();
+        var select_reporte = $('#select_reporte').val();
+        cargarPlanDesarrollo();
+        llenarSelectEntidad();
+        if (select_reporte != "") {
+            EliminarMarcaRequerido('select_reporte');
+            $('.par-col').hide();
+            $('#col_parametros').show();
+        } else{
+            MarcaRequerido('select_reporte');
+            $('#col_parametros').hide();
+        }
+    }
+
+    function cargarPlanDesarrollo(){
+        $('#select_pdd').empty();
+        let promesaProyecto = $.ajax({
+            type: "GET",
+            url: "/Segplan/get_pa_all_select_pdd",
+            beforeSend: function () {
+                Swal.fire({
+                    title: 'Cargando...',
+                    position: 'top',
+                    allowOutsideClick: () => !Swal.isLoading(),
+                    onBeforeOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+            },
+        });
+        $.when(promesaProyecto).done(function (datos) {
+            Swal.close();
+            for (let i = 0; i < datos.lstObjectsDTO.length; i++) {
+                if(datos.lstObjectsDTO[i].idPlanDesarrollo !== null){
+                     $('#select_pdd').append('<option value="' + datos.lstObjectsDTO[i].idPlanDesarrollo + '" >' + datos.lstObjectsDTO[i].idPlanDesarrollo + "-" + datos.lstObjectsDTO[i].nombrePlan + '</option>');
+                }
+            }
+            GLOBAL_ID_PDD = $('#select_pdd').val();
+            var valor = $('#select_pdd').val();
+            if (valor !== "") {
+                let id = valor.split(";");
+                obtenerIdPlanDesarrollo(id);
+            }
+        })
+    }
+
+    function obtenerIdPlanDesarrollo(idPdd) {
+        $.ajax({
+            type: "get",
+            url: "/Segplan/obtener-info-pdd-cierre-versiones/" + idPdd,
+            data: "data",
+            beforeSend: msgCargando(),
+            success: function (response) {
+                Swal.close();
+                CambioPdd();
+            }
+        });
+    }
+
+    function llenarSelectEntidad()
+    {
+        var url =serviciosSelects["select_entidad"];
+        let promesaRangos = $.ajax({
+            type: "GET",
+            url:url,
+            beforeSend: msgCargando(),
+        })
+        $.when(promesaRangos).done(function (datos) {
+            Swal.close();
+            let opt = '<option value="">Seleccione una opción</option><option value="0">Todos</option>';
+            $('#select_entidad').empty();
+            $('#select_entidad').append(opt);
+            datos.lstObjectsDTO.forEach(element => {
+                if(element.valor===null && entidadesUsuario !== null && entidadesUsuario.length > 0 && $.inArray(element.valor2, entidadesUsuario) !== -1){
+                    $('#select_entidad').append('<option value ="' + element.valor2 + '">' +element.nombre + '</option>');
+                } else if(element.valor!==null && entidadesUsuario !== null && entidadesUsuario.length > 0 && $.inArray(element.valor, entidadesUsuario) !== -1){
+                    $('#select_entidad').append('<option value ="' + element.valor + '">' + element.nombre + '</option>');
+                }
+            });            
+        })
+    }
+    function CargarSelect(select, dep = null, todos = false){
+        var xUrl = serviciosSelects[select];
+        if (dep != null) {
+            xUrl = xUrl+"/"+dep;
+        }
+        console.log(xUrl);
+        $.ajax({
+            type: "GET",
+         	url: xUrl,
+			beforeSend: msgCargando(),
+            success: function (response) {
+				Swal.close();                
+                if (todos) {
+                    LlenarSelectTodos(response, select);
+                } else {
+                    LlenarSelectNoTodos(response, select);
+                }
+            }
+        });
+    }
+
+	function LlenarSelectTodos(response, xid){
+        let opt = '<option value="">Seleccione una opción</option><option value="0">Todos</option>';
+        for (let i = 0; i < response.lstObjectsDTO.length; i++) {
+			if(response.lstObjectsDTO[i].valor===null){
+				opt+= '<option value="' + response.lstObjectsDTO[i].valor2 + '" >' + response.lstObjectsDTO[i].nombre + '</option>';	
+			} else{
+				opt+= '<option value="' + response.lstObjectsDTO[i].valor + '" >' + response.lstObjectsDTO[i].nombre + '</option>';
+			}
+        }
+        $("#"+xid).html(opt);
+	}
+
+	function LlenarSelectNoTodos(response, xid){
+        let opt = '<option value="">Seleccione una opción</option>';
+        for (let i = 0; i < response.lstObjectsDTO.length; i++) {
+			if(response.lstObjectsDTO[i].valor===null){
+				opt+= '<option value="' + response.lstObjectsDTO[i].valor2 + '" >' + response.lstObjectsDTO[i].nombre + '</option>';	
+			} else{
+				opt+= '<option value="' + response.lstObjectsDTO[i].valor + '" >' + response.lstObjectsDTO[i].nombre + '</option>';
+			}
+        }
+        $("#"+xid).html(opt);
+	}
+
+    function CambioPdd(){
+        var valor = $('#select_pdd').val();
+        if (valor != "") {
+            EliminarMarcaRequerido('select_pdd');
+
+            /*
+            var select_reporte = $('#select_reporte').val();
+            if (select_reporte<3) {
+                CargarSelect('select_entidad', valor+"-"+$('#select_reporte').val(), true);
+                CargarSelect('select_localizacion', valor+"-"+$('#select_reporte').val());
+            }
+            */
+        } else {
+            MarcaRequerido('select_pdd');
+        }
+    }
+
+    function LimpiarSeleccionReporte(){
+		$('#select_pdd').val("");
+		$('#select_entidad').html("");
+    }
+
+
+    function CambioEntidad(){
+        var valor = $('#select_entidad').val();
+        if (valor != "") {
+            obtenerParametrosValidacion();
+
+            EliminarMarcaRequerido('select_entidad');
+        } else {
+            MarcaRequerido('select_entidad');
+        }
+    }
+
+    function MostrarSelects(selects) {
+        for (let index = 0; index < selects.length; index++) {
+            $('#'+selects[index]).show();
+        }
+    }
+
+    function MarcaRequerido(parametro) {
+        $('#'+parametro).next().find('.select2-selection').addClass('requerido');
+    }
+
+    function EliminarMarcaRequerido(parametro){
+        $('#'+parametro).next().find('.select2-selection').removeClass('requerido');
+    }
+
+    function ValoresParemetros(parametros, fijos, repo){
+        var valores = [];
+        var espesificos = [];
+        for (let i = 1; i < parametros.length; i++) {
+            var valor = $('#'+parametros[i]).val();
+            if (i<=fijos) {
+                valores.push(valor);
+            } else {
+                espesificos.push(valor);
+            }
+        }
+        var retorno = valores.join('/')+'/'+repo+'/'+espesificos.join('@');
+        return retorno;
+    }
+
+    function getXURL(tipoarchivo, reporte){
+        var tipoDoc = []
+            tipoDoc["pdf"] = "0";
+            tipoDoc["xlsx"] = "1";
+            tipoDoc["csv"] = "2";
+        if (reporte==1) {
+            return "/Segplan/gen_pa_crp_report/"+$('#select_pdd').val()+"/"+$('#select_entidad').val()+"/"+$('#select_project').val()+"/"+validacion_plan+"/"+version+"/"+tipoDoc[tipoarchivo]+"/"+planificacion;
+        }
+    }
+
+	function generarReporte(tipoarchivo) {
+        var validado = true;
+        var parametros = ["select_pdd","select_entidad","select_project"];      
+
+        for (let i = 0; i < parametros.length; i++) {
+            var valor = $('#'+parametros[i]).val();
+            if (valor=="" || valor===null) {
+                validado = false;
+                MarcaRequerido(parametros[i]);
+            }
+        }
+
+        if (validado) {
+            var tipoBlob = "application/pdf";
+            if (tipoarchivo == "xlsx") {
+                tipoBlob = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,";
+            }
+            if (tipoarchivo == "csv") {
+                tipoBlob = "text/csv;charset=utf-8,";
+            }
+            xUrl = getXURL(tipoarchivo, $('#select_reporte').val());
+            console.log(xUrl);
+            $.ajax({
+                type: "POST",
+                url: xUrl,
+                responseType: 'Content-Type',
+                beforeSend: msgCargando(),
+                success: function (response) {
+                    console.log(response);
+                    Swal.close();
+                    if (response.codigoRespuesta == 200) {
+                        var arrrayBuffer = base64ToArrayBuffer(response.reporteEnBytes); //data is the base64 encoded string
+                        function base64ToArrayBuffer(base64) {
+                            var binaryString = window.atob(base64);
+                            var binaryLen = binaryString.length;
+                            var bytes = new Uint8Array(binaryLen);
+                            for (var i = 0; i < binaryLen; i++) {
+                                var ascii = binaryString.charCodeAt(i);
+                                bytes[i] = ascii;
+                            }
+                            return bytes;
+                        }
+                        var blob = new Blob([arrrayBuffer], {type: tipoBlob});
+                        var link = document.createElement('a');
+                        link.href = window.URL.createObjectURL(blob);
+                        if (tipoarchivo == "csv") {
+                            link.download = response.nombrePlantilla+".csv";
+                        } else {
+                            link.download = response.nombrePlantilla;
+                        }
+                        link.click();
+                    } else {
+                        Swal.fire({
+                            title: "¡Información!",
+                            text: "No se encuentra información para los criterios de búsqueda ingresados",
+                            confirmButtonText: 'Aceptar',
+                            allowOutsideClick: () => false
+                        });
+                    }
+                }
+            }); 
+        } else {
+            Swal.fire({
+                title: "¡Información!",
+                text: "Existen campos obligatorios que no se han registrado",
+                confirmButtonText: 'Aceptar',
+                allowOutsideClick: () => false
+            }); 
+        }
+
+	}
+
+    function msgCargando(){
+        Swal.fire({
+            title: 'Cargando...',
+            position: 'top',
+            allowOutsideClick: () => !Swal.isLoading(),
+            onBeforeOpen: () => { Swal.showLoading(); }
+        });
+    }
+
+</script>
+    </div>
+    <br/>
+    <footer th:replace="/home:: footer"></footer>
+</body>
+</html>

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+	content="width=device-width, initial-scale=1, shrink-to-fit=no">
+</head>
+
+<div class="modal fade" id="editarObrasModal" tabindex="-1" role="dialog"
+	aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+	<div class="modal-dialog modal-dialog-centered" role="document">
+		<div class="modal-content">
+			<div class="modal-header bg2">
+				<div class="row">
+					<div class="col-5 col-sm-3 col-md-5 col-lg-5">
+						<img id="logo-segPlan" th:src="@{/css/img/icono-seg.png}">
+					</div>
+					<div class="col-7 col-sm-3 col-md-7 col-lg-7">
+						<span class="tituloEsp" style="font-size: 20px;">Editar obras concretas</span>
+					</div>
+				</div>
+				<button type="button" class="close" data-dismiss="modal"
+					aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+			</div>
+			<div class="modal-body">
+				<div class="form-container2">
+					<form id="formEditarObra" th:object="${obras}"
+						method="post" >
+						<div class="col-lg-12 col-md-15">
+							<div class="form-group">
+								<div class="texto">
+									<label for="codigo_comp">Meta:*</label>
+								</div>
+								<select style="width: 100%;" class="form-control" id="idMeta2" name="idMeta">
+									<option value="">Seleccione un opción</option>
+									<!-- <option th:each="lista: ${metas}" th:if="${metas != null}"
+										th:value="${lista.idMeta}"
+										th:text="${lista.meta}"></option> -->
+								</select>
+								<input type="hidden" id="idObraConcreta" name="idConcreta">
+							</div>
+						</div>
+						
+						<div class="col-lg-12 col-md-15">
+							<div class="form-group">
+								<div class="texto">
+									<label for="periodo">Obras concretas:*</label>
+								</div>
+								<textarea class="form-control"  id="obra"
+									name="obraConcreta" maxlength="200"></textarea>
+
+							</div>
+						</div>
+						<div class="col-md-12">
+							<div class="hr"></div>
+						</div>
+						<br>
+						<div align="right">
+							<a href="#" data-dismiss="modal" id="cancelar">Cancelar</a> <span>&nbsp;&nbsp;</span>
+							<button type="submit" class="myFormButton editarObraButton" name="save"
+								id="btn-modal"><i class="fa fa-save" id="volver"></i>Guardar</button>
+						</div>
+
+					</form>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+<script type="text/javascript">
+$(document).ready(function() {
+	$('.editarObraButton').click(function() {
+		//campos select2
+		let selectedValueText_meta = $("#idMeta2").val();
+		// 
+		let campoObraConcreta = $("#obra").val();
+		let validacionFormulario = true;
+
+
+		if(selectedValueText_meta === ""){
+			$("#idMeta2").next().find(".select2-selection").addClass("requerido");
+			validacionFormulario = false
+		}else{
+			$("#idMeta2").next().find(".select2-selection").removeClass("requerido");
+		}
+
+		if(campoObraConcreta === ""){
+			$("#obra").addClass("requerido")
+			validacionFormulario = false
+		}else{
+			$("#obra").removeClass("requerido")
+		}
+
+
+		if(!validacionFormulario){
+			Swal.close();
+			Swal.fire({
+									title: 'Información',
+									text: "Existen campos obligatorios que no se han registrado",
+									confirmButtonText: 'Aceptar',
+									allowOutsideClick: () => false
+								});
+			return false;
+		}else{
+			return true
+		}
+	})
+	$(document).on('submit','#formEditarObra',function (e){
+		e.preventDefault();
+		var data = $(this).serialize();
+		var promesa =$.ajax({
+			type: 'POST',
+			url: '/Segplan/' + 'editar-obras',
+			data: data,
+			beforeSend: function () {
+				Swal.fire({
+					title: 'Cargando...',
+					position: 'top',
+					allowOutsideClick: () => !Swal.isLoading(),
+					onBeforeOpen: () => {
+						Swal.showLoading();
+					}
+				});
+			},
+
+			success: function (data) {
+				
+				
+				mensajeRespuesta = data.msgRespuesta;
+				
+			},
+			error:
+				function () {
+					
+
+				},
+
+			complete: function () {
+				
+
+				
+
+			}
+		});
+		$.when (promesa).done(function (datos) {
+			$("#editarObrasModal").modal('hide');
+			Swal.close();
+			Swal.fire({
+				title: "¡Información!",
+				text: datos.msgRespuesta,
+				confirmButtonText: 'Aceptar',
+				allowOutsideClick: () => false
+			});
+			$('#dtablaObras').DataTable().clear();
+            $('#dtablaObras').empty();
+            cargarObras(estadoTo);
+			
+		})
+		
+			
+		
+	})
+})
+
+</script>

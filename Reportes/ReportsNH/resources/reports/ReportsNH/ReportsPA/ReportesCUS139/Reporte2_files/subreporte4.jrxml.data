@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.17.0.final using JasperReports Library version 6.17.0-6d93193241dd8cc42629e188b94f9e0bc5722efd  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="subreporte4" pageWidth="180" pageHeight="60" columnWidth="180" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="d293bf07-3142-4fbd-ae3a-745279af2acd">
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="SPDD_QA"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w1" value="288"/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w2" value="705"/>
+	<property name="ireport.jasperserver.url" value="http://10.8.14.46:8080/jasperserver/"/>
+	<property name="ireport.jasperserver.user" value="admin_reportes"/>
+	<property name="ireport.jasperserver.report.resource" value="/reports/ReportsNH/ReportsPA/ReportesCUS139/Reporte2_files/subreporte4.jrxml"/>
+	<property name="ireport.jasperserver.reportUnit" value="/reports/ReportsNH/ReportsPA/ReportesCUS139/Reporte2"/>
+	<parameter name="VIGENCIA" class="java.lang.Long"/>
+	<parameter name="P_CODIGO_ENTIDAD" class="java.lang.String"/>
+	<parameter name="TIPO_PLAN" class="java.lang.Long"/>
+	<parameter name="ID_PROY_INVERSION" class="java.math.BigDecimal"/>
+	<parameter name="ID_TAREA" class="java.math.BigDecimal"/>
+	<parameter name="ID_PLANIFICACION" class="java.lang.Long"/>
+	<queryString>
+		<![CDATA[SELECT DISTINCT papcopia.FECHA_REPORTE, (SELECT SUM(W.EJECUTADO) FROM SPDD_PA_TAREA_SEG W WHERE W.ID_TAREA = spct.ID_TAREA
+AND W.ID_SEG_TAREA = (SELECT MAX(ID_SEG_TAREA) FROM SPDD_PA_TAREA_SEG SS WHERE SS.ID_TAREA = W.ID_TAREA AND W.MES = SS.MES AND W.VIGENCIA = SS.VIGENCIA )) AS SUMA_TOTAL,
+	se.CODIGO_ENTIDAD,
+	sbpi.ID_PROY_INVERSION,
+	spct.ID_TAREA,
+	spts.MES,
+	spts.EJECUTADO
+	FROM SPDD_PA_CRONOGRAMA_TAREA_SEG spct
+	INNER JOIN SPDD_PA_CRONOGRAMA_SEG spc ON spc.ID_PA_CRONOGRAMA = spct.ID_PA_CRONOGRAMA
+	INNER JOIN SPDD_BP_PROYECTO_INVERSION sbpi ON sbpi.ID_PROY_INVERSION = spc.ID_PROY_INVERSION
+	INNER JOIN SPDD_ENTIDAD se ON se.CODIGO_ENTIDAD = sbpi.CODIGO_ENTIDAD
+	INNER JOIN SPDD_PA_TAREA_SEG spts ON spts.ID_TAREA = spct.ID_TAREA
+	INNER JOIN SPDD_PA_AFS_PLANIFICACION papcopia ON papcopia.ID_PLAN_DESARROLLO = sbpi.ID_PLAN_DESARROLLO
+	INNER JOIN SPDD_PA_AFS_PLAN_VALIDACION VAL ON VAL.ID_PLANIFICACION = papcopia.ID_PLANIFICACION AND spts.ID_VALIDACION = val.ID_VALIDACION
+	WHERE papcopia.ID_PLANIFICACION = $P{ID_PLANIFICACION} AND papcopia.VIGENCIA =  $P{VIGENCIA} AND se.CODIGO_ENTIDAD = $P{P_CODIGO_ENTIDAD} AND sbpi.ID_PROY_INVERSION = $P{ID_PROY_INVERSION} AND spct.ID_TAREA = $P{ID_TAREA}
+	 AND spct.ID_LS_ESTADO_TAREA = (select VALOR from SPDD_REGLA_NEGOCIO_LS where LLAVE='PA_ESTADO_CRONOGRAMA_ACTIVO')
+	 	ORDER BY spts.MES]]>
+	</queryString>
+	<field name="FECHA_REPORTE" class="java.sql.Timestamp">
+		<property name="com.jaspersoft.studio.field.name" value="FECHA_REPORTE"/>
+		<property name="com.jaspersoft.studio.field.label" value="FECHA_REPORTE"/>
+	</field>
+	<field name="SUMA_TOTAL" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="SUMA_TOTAL"/>
+		<property name="com.jaspersoft.studio.field.label" value="SUMA_TOTAL"/>
+	</field>
+	<field name="CODIGO_ENTIDAD" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="CODIGO_ENTIDAD"/>
+		<property name="com.jaspersoft.studio.field.label" value="CODIGO_ENTIDAD"/>
+	</field>
+	<field name="ID_PROY_INVERSION" class="java.lang.Long">
+		<property name="com.jaspersoft.studio.field.name" value="ID_PROY_INVERSION"/>
+		<property name="com.jaspersoft.studio.field.label" value="ID_PROY_INVERSION"/>
+	</field>
+	<field name="ID_TAREA" class="java.lang.Long">
+		<property name="com.jaspersoft.studio.field.name" value="ID_TAREA"/>
+		<property name="com.jaspersoft.studio.field.label" value="ID_TAREA"/>
+	</field>
+	<field name="MES" class="java.lang.Integer">
+		<property name="com.jaspersoft.studio.field.name" value="MES"/>
+		<property name="com.jaspersoft.studio.field.label" value="MES"/>
+	</field>
+	<field name="EJECUTADO" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="EJECUTADO"/>
+		<property name="com.jaspersoft.studio.field.label" value="EJECUTADO"/>
+	</field>
+	<variable name="V_MES" class="java.lang.String">
+		<variableExpression><![CDATA[$F{MES}==1?"ENERO":$F{MES}==2?"FEBRERO":$F{MES}==3?"MARZO":$F{MES}==4?"ABRIL":$F{MES}==5?"MAYO":$F{MES}==6?"JUNIO":$F{MES}==7?"JULIO":$F{MES}==8?"AGOSTO":$F{MES}==9?"SEPTIEMBRE":$F{MES}==10?"OCTUBRE":$F{MES}==11?"NOVIEMBRE":$F{MES}==12?"DICIEMBRE":""]]></variableExpression>
+	</variable>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<detail>
+		<band height="26" splitType="Stretch">
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+			<textField>
+				<reportElement x="0" y="0" width="110" height="26" uuid="c2d48525-9180-413a-9afc-093c02a3a6bb">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="1.0" lineStyle="Solid" lineColor="#4494CD"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$V{V_MES}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="110" y="0" width="70" height="26" uuid="501aed31-3e5d-47c7-b553-7ae8239afa30">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="1.0" lineStyle="Solid" lineColor="#4494CD"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{EJECUTADO}==null?"":$F{EJECUTADO}+"%"]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<summary>
+		<band height="26">
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+			<staticText>
+				<reportElement x="0" y="0" width="110" height="20" uuid="3c84010e-be15-4783-8d64-25a2b0123fff"/>
+				<box>
+					<pen lineWidth="1.0" lineStyle="Solid" lineColor="#4494CD"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="10"/>
+				</textElement>
+				<text><![CDATA[Total]]></text>
+			</staticText>
+			<textField>
+				<reportElement mode="Opaque" x="110" y="0" width="70" height="20" forecolor="#000000" backcolor="#FFFFFF" uuid="118b72f0-8be3-413c-aff6-e2c49e043dd6"/>
+				<box>
+					<pen lineWidth="1.0" lineStyle="Solid" lineColor="#4494CD"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle" rotation="None" markup="none">
+					<font fontName="SansSerif" size="10" isBold="false" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfEncoding="Cp1252" isPdfEmbedded="false"/>
+					<paragraph lineSpacing="Single" leftIndent="5" rightIndent="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SUMA_TOTAL}+"%"]]></textFieldExpression>
+			</textField>
+		</band>
+	</summary>
+</jasperReport>

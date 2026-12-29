@@ -1,0 +1,357 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.19.0.final using JasperReports Library version 6.4.3  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Entidad_Pilar_Progr_Proy" pageWidth="595" pageHeight="842" whenNoDataType="AllSectionsNoDetail" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="1c5e8a22-eed0-47bf-9ff2-9ed300d8e0bd">
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="BD_ORACLE"/>
+	<property name="ireport.jasperserver.url" value="http://10.5.49.3:8081/jasperserver/"/>
+	<property name="ireport.jasperserver.user" value="jasperadmin"/>
+	<property name="ireport.jasperserver.report.resource" value="/reports/Reportes_POAI/DISTRIBUCIÓN_POR_SECTOR_ADMINISTRATIVO_Y_ENTIDADES_HIS_files/main_jrxml"/>
+	<property name="ireport.jasperserver.reportUnit" value="/reports/Reportes_POAI/DISTRIBUCIÓN_POR_SECTOR_ADMINISTRATIVO_Y_ENTIDADES_HIS"/>
+	<parameter name="ID_PDD" class="java.lang.Long"/>
+	<parameter name="ANIO" class="java.lang.Long"/>
+	<parameter name="ID_SECTOR" class="java.lang.String"/>
+	<parameter name="ID_ENTIDAD" class="java.lang.String"/>
+	<parameter name="ID_PROYECTO" class="java.lang.Long"/>
+	<queryString language="SQL">
+		<![CDATA[SELECT * FROM (WITH TABLA_RECURSOS AS (
+SELECT DISTINCT  (SELECT ARGUMENTO FROM SPDD_PARAMETRO_GENERAl WHERE NOMBRE = 'NOMBRE_SISTEMA') AS NOMBRE_SISTEMA,
+		sp.ID_PLAN_DESARROLLO,sppvp.VIGENCIA, sp.NOMBRE_PLAN, 
+		(CASE WHEN se.ID_LS_CLASIFICACION= (SELECT VALOR FROM SPDD_REGLA_NEGOCIO_LS WHERE LLAVE = 'CLASIFICACION_AL') THEN 'Localidad' 
+		ELSE 'Entidad' END) AS ENTIDAD,
+		spn1.ID_PDD_NIVEL AS id_pilar, spn1.DESCRIPCION AS pilar, spna1.ID_ATRIBUTO AS ID_SUB_NIVEL1,
+	    spna1.NUMERO||' - '||spna1.DENOMINACION AS SUB_NIVEL1, spna2.ID_PDD_NIVEL AS id_programa,
+	   (CASE WHEN spn2.DESCRIPCION IS NULL THEN '' ELSE spn2.DESCRIPCION END) AS nom_programa, spna2.ID_ATRIBUTO AS ID_SUB_NIVEL2,
+	   (CASE WHEN spna2.DENOMINACION IS NULL THEN '' ELSE spna2.NUMERO||' - '||spna2.DENOMINACION END) AS SUB_NIVEL2, sre.CODIGO_DISTRITAL,
+		sre.CODIGO_DISTRITAL ||' - '||sre.NOMBRE AS nom_entidad,srs.CODIGO_SECTOR, srs.CODIGO_SECTOR ||' - '||srs.DESCRIPCION  AS nom_sector, 
+		sbpi.CODIGO , sbpi.CODIGO ||' - '||sbpi.NOMBRE AS PROYECTO, sppva.RECURSOS 
+FROM SPDD_PDD sp 
+INNER JOIN SPDD_PDD_NIVEL spn1
+ON spn1.ID_PLAN_DESARROLLO = sp.ID_PLAN_DESARROLLO 
+INNER JOIN SPDD_PDD_NIVEL_ATRIBUTO spna1
+ON spna1.ID_PDD_NIVEL =spn1.ID_PDD_NIVEL 
+INNER JOIN SPDD_PDD_NIVEL_ATRIBUTO spna2
+ON spna2.ID_ATRIBUTO_PADRE = spna1.ID_ATRIBUTO 
+INNER JOIN SPDD_PDD_NIVEL spn2
+ON spn2.ID_PDD_NIVEL = spna2.ID_PDD_NIVEL
+INNER JOIN SPDD_BP_PROY_INV_ATRIB_PDD sbpiap 
+ON sbpiap.ID_ATRIBUTO = spna2.ID_ATRIBUTO
+INNER JOIN SPDD_BP_PROYECTO_INVERSION sbpi 
+ON sbpi.ID_PLAN_DESARROLLO = sp.ID_PLAN_DESARROLLO 
+INNER JOIN SPDD_ENTIDAD se 
+ON se.CODIGO_ENTIDAD = sbpi.CODIGO_ENTIDAD 
+INNER JOIN SPDD_REPORTE_ENTIDAD sre 
+ON sre.CODIGO_DISTRITAL = se.CODIGO_ENTIDAD 
+INNER JOIN SPDD_REPORTE_SECTOR srs 
+ON srs.CODIGO_SECTOR = se.CODIGO_SECTOR 
+INNER JOIN SPDD_PA_POAI_V_PROYECTO_HIS sppvp 
+ON sppvp.ID_PROY_INVERSION =sbpi.ID_PROY_INVERSION 
+INNER JOIN SPDD_PA_POAI_V_ACTIVIDAD_HIS sppva 
+ON sppva.ID_PA_POAI_V_PROY =sppvp.ID_PA_POAI_V_PROY
+INNER JOIN SPDD_ARGUMENTO_LISTA_SIMPLE sals 
+ON sals.ID_ARGUMENTO = se.ID_LS_CLASIFICACION
+WHERE sppvp.VIGENCIA = $P{ANIO}+1
+AND sp.ID_PLAN_DESARROLLO = $P{ID_PDD}
+AND (sre.CODIGO_DISTRITAL =  $P{ID_ENTIDAD} OR $P{ID_ENTIDAD}=0 OR($P{ID_ENTIDAD}=-1 
+AND se.ID_LS_CLASIFICACION =(SELECT VALOR FROM SPDD_REGLA_NEGOCIO_LS WHERE LLAVE = 'CLASIFICACION_AL'))OR($P{ID_ENTIDAD}=-2 
+AND se.ID_LS_CLASIFICACION <>(SELECT VALOR FROM SPDD_REGLA_NEGOCIO_LS WHERE LLAVE = 'CLASIFICACION_AL')))
+AND (srs.CODIGO_SECTOR = $P{ID_SECTOR} OR 0 = $P{ID_SECTOR})
+AND (sbpi.CODIGO= $P{ID_PROYECTO} OR 0 =$P{ID_PROYECTO})
+)
+SELECT NOMBRE_SISTEMA,VIGENCIA,ID_PLAN_DESARROLLO,NOMBRE_PLAN,CODIGO_DISTRITAL, nom_entidad,CODIGO_SECTOR, nom_sector, sum(RECURSOS) AS RECURSOS
+FROM TABLA_RECURSOS
+GROUP BY NOMBRE_SISTEMA,ID_PLAN_DESARROLLO,VIGENCIA,NOMBRE_PLAN,CODIGO_DISTRITAL, nom_entidad,CODIGO_SECTOR, nom_sector
+ORDER BY nom_sector,nom_entidad)]]>
+	</queryString>
+	<field name="NOMBRE_SISTEMA" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="NOMBRE_SISTEMA"/>
+		<property name="com.jaspersoft.studio.field.label" value="NOMBRE_SISTEMA"/>
+	</field>
+	<field name="VIGENCIA" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="VIGENCIA"/>
+		<property name="com.jaspersoft.studio.field.label" value="VIGENCIA"/>
+	</field>
+	<field name="ID_PLAN_DESARROLLO" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="ID_PLAN_DESARROLLO"/>
+		<property name="com.jaspersoft.studio.field.label" value="ID_PLAN_DESARROLLO"/>
+	</field>
+	<field name="NOMBRE_PLAN" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="NOMBRE_PLAN"/>
+		<property name="com.jaspersoft.studio.field.label" value="NOMBRE_PLAN"/>
+	</field>
+	<field name="CODIGO_DISTRITAL" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="CODIGO_DISTRITAL"/>
+		<property name="com.jaspersoft.studio.field.label" value="CODIGO_DISTRITAL"/>
+	</field>
+	<field name="NOM_ENTIDAD" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="NOM_ENTIDAD"/>
+		<property name="com.jaspersoft.studio.field.label" value="NOM_ENTIDAD"/>
+	</field>
+	<field name="CODIGO_SECTOR" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="CODIGO_SECTOR"/>
+		<property name="com.jaspersoft.studio.field.label" value="CODIGO_SECTOR"/>
+	</field>
+	<field name="NOM_SECTOR" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="NOM_SECTOR"/>
+		<property name="com.jaspersoft.studio.field.label" value="NOM_SECTOR"/>
+	</field>
+	<field name="RECURSOS" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="RECURSOS"/>
+		<property name="com.jaspersoft.studio.field.label" value="RECURSOS"/>
+	</field>
+	<variable name="RecursosSector" class="java.math.BigDecimal" resetType="Group" resetGroup="Group1" calculation="Sum">
+		<variableExpression><![CDATA[$F{RECURSOS}]]></variableExpression>
+	</variable>
+	<variable name="RecursosEntidad" class="java.math.BigDecimal" resetType="Group" resetGroup="Group2" calculation="Sum">
+		<variableExpression><![CDATA[$F{RECURSOS}]]></variableExpression>
+	</variable>
+	<variable name="RecursosTotales" class="java.math.BigDecimal" calculation="Sum">
+		<variableExpression><![CDATA[$F{RECURSOS}]]></variableExpression>
+	</variable>
+	<group name="Group1">
+		<groupExpression><![CDATA[$F{NOM_SECTOR}]]></groupExpression>
+		<groupHeader>
+			<band height="20">
+				<textField isStretchWithOverflow="true">
+					<reportElement stretchType="ContainerHeight" mode="Opaque" x="0" y="0" width="435" height="20" backcolor="#E2EFDA" uuid="2f00e5fe-ebf9-42e7-a100-f423b7898592">
+						<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="ea14351b-ab16-4b64-ae3d-e3dbdd1d9984"/>
+					</reportElement>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font isBold="true" isItalic="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[" "+(($F{NOM_SECTOR}==null)? " ":$F{NOM_SECTOR})]]></textFieldExpression>
+				</textField>
+				<textField evaluationTime="Group" evaluationGroup="Group1" pattern="¤   #,##0.00;¤-#,##0.00">
+					<reportElement stretchType="ElementGroupHeight" mode="Opaque" x="435" y="0" width="120" height="20" backcolor="#E2EFDA" uuid="b7849b43-bb35-43ee-b900-67e91889d595">
+						<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="0379a5e7-c60c-431d-b7b6-5ebd4d204ca4"/>
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					</reportElement>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font isBold="true" isItalic="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[($V{RecursosSector}==null)? "-":$V{RecursosSector}]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupHeader>
+	</group>
+	<group name="Group2">
+		<groupExpression><![CDATA[$F{NOM_ENTIDAD}]]></groupExpression>
+		<groupHeader>
+			<band height="20">
+				<textField isStretchWithOverflow="true">
+					<reportElement stretchType="ContainerHeight" x="0" y="0" width="435" height="20" uuid="b0a1977d-ce6a-411a-9d77-078e79a69a91"/>
+					<box>
+						<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA["   "+(($F{NOM_ENTIDAD}==null)? " ":$F{NOM_ENTIDAD})]]></textFieldExpression>
+				</textField>
+				<textField evaluationTime="Group" evaluationGroup="Group2" pattern="¤   #,##0.00;¤-#,##0.00">
+					<reportElement stretchType="ElementGroupHeight" mode="Opaque" x="435" y="0" width="120" height="20" backcolor="#FFFFFF" uuid="c591a3e9-1d30-4955-ab70-6c8eeb85cbff"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[($V{RecursosEntidad}==null)? "-":$V{RecursosEntidad}]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupHeader>
+	</group>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band height="120">
+			<image>
+				<reportElement x="0" y="0" width="159" height="60" uuid="77891255-9245-4159-9ed6-f8a25898109d"/>
+				<imageExpression><![CDATA["repo:LOGO_1.png"]]></imageExpression>
+			</image>
+			<textField>
+				<reportElement x="0" y="60" width="555" height="20" uuid="804e185a-60e2-40f0-a9b1-130732f3cd2e">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="50a86ff4-850f-480f-97c7-b87508cdc72e"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="12" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["PLAN OPERATIVO ANUAL DE INVERSIONES  "+(($F{VIGENCIA}==null)? " ":$F{VIGENCIA})]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="0" y="80" width="555" height="40" uuid="1d31af4c-e841-47a3-906e-bbcb01c2aa1d"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="12" isBold="true"/>
+				</textElement>
+				<text><![CDATA[DISTRIBUCIÓN POR SECTOR ADMINISTRATIVO Y ENTIDADES]]></text>
+			</staticText>
+		</band>
+	</title>
+	<columnHeader>
+		<band height="58" splitType="Stretch">
+			<textField>
+				<reportElement x="435" y="34" width="120" height="24" uuid="f265ed83-86f7-4cf3-ba64-c9faea03c1cb"/>
+				<box>
+					<pen lineWidth="1.0"/>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="11" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Pesos corrientes "+$F{VIGENCIA}]]></textFieldExpression>
+			</textField>
+		</band>
+	</columnHeader>
+	<pageFooter>
+		<band height="45" splitType="Stretch">
+			<staticText>
+				<reportElement x="370" y="30" width="65" height="15" uuid="d043d26a-192b-4113-ae2b-27feaf2811a5">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="7"/>
+				</textElement>
+				<text><![CDATA[11/04/2021 V 1.1]]></text>
+			</staticText>
+			<textField pattern="M/d/yy h:mm a">
+				<reportElement x="370" y="0" width="65" height="15" uuid="2bb43c31-6449-4ffc-844f-9701c9dda250">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[new java.util.Date()]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="0" y="15" width="264" height="15" uuid="f4e4cd77-a73e-49f0-9dbf-c3ef0e57e2d4">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement verticalAlignment="Middle">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{NOMBRE_SISTEMA}==null)? " ":$F{NOMBRE_SISTEMA}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="370" y="15" width="65" height="15" uuid="39210a1f-9402-413b-ac31-510bdaab7dda">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="7"/>
+				</textElement>
+				<text><![CDATA[1]]></text>
+			</staticText>
+			<line>
+				<reportElement x="0" y="0" width="555" height="1" uuid="1ca262e1-614b-4442-abc6-0cc44eada616"/>
+			</line>
+			<staticText>
+				<reportElement x="265" y="30" width="105" height="15" uuid="b2cbf41a-db22-4b45-bad5-0a1c76a91ff2">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="7"/>
+				</textElement>
+				<text><![CDATA[Fecha de la versión del diseño:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="0" y="0" width="265" height="15" uuid="8301c61b-a953-4a23-bdc1-cc7a7b98a0b0">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement verticalAlignment="Middle">
+					<font size="7"/>
+				</textElement>
+				<text><![CDATA[Secretaria Distrital de Planeación / Subsecretaría de Planeación de la Inversión ]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="265" y="15" width="105" height="15" uuid="d66c185c-1cd3-42ab-8a30-216c3b422932"/>
+				<textElement verticalAlignment="Middle">
+					<font size="7"/>
+				</textElement>
+				<text><![CDATA[Código del reporte:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="265" y="0" width="105" height="15" uuid="942c85ce-bca3-4461-9e81-d4469390861a">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement verticalAlignment="Middle">
+					<font size="7"/>
+				</textElement>
+				<text><![CDATA[Fecha de impresión: ]]></text>
+			</staticText>
+			<textField evaluationTime="Report">
+				<reportElement x="525" y="0" width="30" height="15" uuid="c524a44f-c199-42a7-9ad7-a0688e3fb49c">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[" de " + $V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="450" y="0" width="75" height="15" uuid="89c12b83-5d93-4faa-a083-678171a1f589">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Página " + $V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageFooter>
+	<summary>
+		<band height="19">
+			<textField pattern="¤   #,##0.00;¤-#,##0.00">
+				<reportElement mode="Opaque" x="435" y="0" width="120" height="19" backcolor="#D0CECE" uuid="b7a9b3e6-419c-45ec-b04e-5b8d3297ed8b"/>
+				<box>
+					<pen lineWidth="1.0"/>
+					<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[(SUM($V{RecursosTotales})==null)? "-":SUM($V{RecursosTotales})]]></textFieldExpression>
+			</textField>
+			<textField pattern="¤   #,##0.00;¤-#,##0.00">
+				<reportElement mode="Opaque" x="0" y="0" width="435" height="19" backcolor="#D0CECE" uuid="c8e523b6-62a6-4583-8a8e-63dfb2804062"/>
+				<box>
+					<pen lineWidth="1.0"/>
+					<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Total Presupuesto de Inversión "+(($F{VIGENCIA}==null)? " ":$F{VIGENCIA})]]></textFieldExpression>
+			</textField>
+		</band>
+	</summary>
+</jasperReport>

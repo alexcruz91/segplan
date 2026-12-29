@@ -1,0 +1,18 @@
+--------------------------------------------------------
+--  DDL for Trigger TRG_SPDD_POT_RAMA_ID_RAMA_POT
+--------------------------------------------------------
+
+  CREATE OR REPLACE NONEDITIONABLE TRIGGER "SPDD"."TRG_SPDD_POT_RAMA_ID_RAMA_POT" 
+	BEFORE INSERT 
+	ON SPDD."SPDD_POT_RAMA" 
+	FOR EACH ROW 
+	BEGIN 
+		SELECT SPDD."SEQ_SPDD_POT_RAMA_ID_RAMA_POT".NEXTVAL 
+		INTO :NEW."ID_RAMA_POT" 
+		FROM DUAL; 
+	END;
+
+
+
+
+ALTER TRIGGER "SPDD"."TRG_SPDD_POT_RAMA_ID_RAMA_POT" ENABLE

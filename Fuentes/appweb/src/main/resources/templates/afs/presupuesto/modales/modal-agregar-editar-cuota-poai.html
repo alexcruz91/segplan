@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="utf-8">
+<meta name="viewport"
+	content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<link rel="stylesheet" type="text/css" th:href="@{/css/modal/modal.css}">
+
+<title>Insert title here</title>
+</head>
+<body>
+	<div class="modal fade" id="modalAgregarEditarPaAfsPoai" tabindex="-1"
+		role="dialog" aria-labelledby="exampleModalCenterTitle"
+		aria-hidden="true">
+		<div class="modal-dialog modal-dialog-centered" role="document">
+			<div class="modal-content">
+			<div class="modal-header bg2 d-flex align-items-center">
+                    <img class="m-0" id="logo-segPlan" src="/Segplan/css/img/icono-seg.png">
+                    <span type="button" class="tituloEje m-0" >Agregar/Editar Cuota POAI</span>
+
+                    <button type="button" class="close m-0" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                </div>
+
+				<div class="modal-body">
+					<div class="form-container2">
+						<form action="" id="formAgregarPaAfsPoai" method="POST">
+							<input type="hidden" id="idPoaiglobal" name="idPOAIGlobal">
+							<div class="row mt-1">
+								<div class="col-sm-12">
+									<div class="texto">
+										<label>Plan de Desarrollo:*</label>
+									</div>
+								</div>
+							</div>
+
+							<div class="row mt-1">
+								<div class="col-sm-12">
+									<input type="hidden" id="idPlanDeDesarrolloHidden" name="idPlanDesarrollo"
+									th:value="${pddVigente.idPlanDesarrollo}">
+
+									<input type="text" class="form-control disenioInput camposObligatoriosPaAfsPoai" maxlength="20" id="idPlanDeDesarrollo"
+									 th:value="${pddVigente.idPlanDesarrollo}+'-'+${pddVigente.nombrePlan}" readonly>
+								</div>
+								
+							</div>
+							<div class="row mt-1">
+								<div class="col-sm-6">
+									<div class="texto">
+										<label>Vigencia:*</label>
+									</div>
+								</div>
+							</div>
+							
+							<div class="row mt-1">
+								<div class="col-sm-6">
+									<input type="text" class="form-control disenioInput camposObligatoriosPaAfsPoai" maxlength="20"
+										style="text-align: right;" id="idVigenciaCuotaPoai"
+										 name="vigencia" readonly>
+								</div>
+							</div>
+
+							<div class="row mt-1">
+								<div class="col-sm-12">
+									<div class="texto">
+										<label>Entidad:*</label>
+									</div>
+								</div>
+							</div>
+								<div class="row mt-1">
+								<div class="col-sm-12">
+									<select id="select_Entidad_poai" name="codigoEntidad" style="width:100% !important" class="form-control js-example-basic-single camposObligatoriosPaAfsPoai" >
+										<option value="">Seleccione una opción</option>
+										<option th:each="allEntidades: ${entidades}"
+										th:value="${allEntidades.codigoEntidad}"
+										th:text="${allEntidades.codigoEntidad}+' - '+${allEntidades.nombreEntidad}"></option>
+									</select>
+								</div>
+							</div>
+							<div class="row mt-3">
+								<div class="col-sm-6">
+									<div class="texto">
+										<label>Cuota POAI:*</label>
+									</div>
+								</div>
+							</div>
+							
+							<div class="row mt-1">
+								<div class="col-sm-6">
+									<input type="hidden" id="idCuotaPoaiHidden" name="cuotaPOAI">
+
+									<input type="text" class="form-control disenioInput camposObligatoriosPaAfsPoai" maxlength="29"
+										style="text-align: right;" id="idCuotaPoai"
+										data-type="currency" onkeyup="validarMagnitud('idCuotaPoai')">
+
+								</div>
+							</div>
+												
+						<br>
+								<div class="hr"></div> 
+							<br>
+							<div class="float-right">
+								<a href="#" data-dismiss="modal" id="cancelar">Cancelar</a><span>&nbsp;&nbsp;</span>
+								<button class="agregarCuotaPoai" name="btnAgregarCuotaPoai"
+									type="submit" id="boton-modal">
+									<img src="css/img/icono-guardar.png" class="guardar"
+										alt="Icono guardar">&nbsp;&nbsp;Guardar
+								</button>
+							</div>
+ 						</form>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</body>
+<script th:inline="javascript">
+
+	let valorPlanDesarrollo;
+	let valorPlanDesarrolloHidden;
+	
+
+		$(document).ready(function () {
+
+
+
+			$.fn.modal.Constructor.prototype._enforceFocus = function () { };
+			$('.js-example-basic-single').select2({
+				//minimumResultsForSearch: Infinity
+				//dropdownParent : $('#editarEquipamientoModal'),
+				language: {
+
+					noResults: function () {
+
+						return "No hay resultado";
+					},
+					searching: function () {
+
+						return "Buscando..";
+					}
+				}
+
+			});
+			//agregarEventosInputsFormatoMonedaBigJs('idCuotaPoai');
+			valorPlanDesarrollo = $('#idPlanDeDesarrollo').val();
+			valorPlanDesarrolloHidden = $('#idPlanDeDesarrolloHidden').val();
+			validadorDeCambiosPoai();
+			validarMagnitud('idCuotaPoai');
+
+		});
+
+		
+
+		function validadorDeCambiosPoai(){
+			$('#idCuotaPoai').change(function() {
+			valorCuotaPoai = $(this).val();
+			$('#idCuotaPoaiHidden').val(validarCampoMonedaBigJs(valorCuotaPoai)[1])
+			console.log("Este es ell valor que queda en el hidden de cuota poai")
+			console.log($('#idCuotaPoaiHidden').val())
+		});
+
+		
+		}
+
+	function validarMagnitud(id){
+	var valor = document.getElementById(id).value;
+	let aux = "";
+	if (valor.includes(',')){
+		aux = valor.substr(0, valor.indexOf(','))
+		if (aux.length >20){
+			Swal.fire({
+					title:"¡Advertencia!",
+					text: "La longitud del campo supera lo establecido en base de datos (longitud entera = 20, longitud decimal = 2), intente nuevamente",
+					icon: "warning",
+					confirmButtonText: 'Aceptar',
+					allowOutsideClick: () => false
+			}) 
+			document.getElementById(id).value = "";
+		}
+	}else{
+		if (valor.length > 20){
+		Swal.fire({
+				title:"¡Advertencia!",
+				text: "La longitud del campo supera lo establecido en base de datos (longitud entera = 20, longitud decimal = 2), intente nuevamente",
+				icon: "warning",
+				confirmButtonText: 'Aceptar',
+				allowOutsideClick: () => false
+		}) 
+		document.getElementById(id).value = "";
+		}
+	}
+}
+
+</script>
+</html>
+

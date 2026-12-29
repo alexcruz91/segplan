@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<meta charset="UTF-8">
+
+<head th:include="/header :: headFragment">
+	<meta name="viewport"
+		  content="width=device-width, initial-scale=1, shrink-to-fit=no">
+	<title id="pageTitle">Inconsistencias</title>
+</head>
+<link rel="stylesheet" type="text/css"
+	  th:href="@{/css/pa/programacion.css}">
+<link th:href="@{/css/modal/select2.css}" rel="stylesheet">
+<link rel="stylesheet" type="text/css" th:href="@{/css/afs/listas.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/ip/modal.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/modal/modal.css}">
+<link rel="stylesheet" type="text/css"
+	  th:href="@{/css/filtros/yadcf-programa-gobierno.css}">
+<script
+		src="js/ext/select2.min.js"></script>
+<script type="text/javascript"
+		th:src="@{/js/src/jquery.dataTables.yadcf.js}"></script>
+<body>
+
+<header th:replace="/home:: header"></header>
+
+	<nav aria-label="breadcrumb">
+		<ul class="breadcrumb" id="migas">
+			<li class="breadcrumb-item"><em class="fa fa-home">&nbsp;&nbsp;|&nbsp;&nbsp;</em>Plan
+				de acción</li>
+			<li class="breadcrumb-item " aria-current="page">Actualización</li>
+			<li class="breadcrumb-item active" aria-current="page" id="act">Inconsistencias</li>
+		</ul>
+	</nav>
+	<br>
+
+<div class="form-container3">
+	<form id="form4" class="formFuncionario">
+		<br>
+		<div class="row">
+			<div class="col-sm-">
+				<div class="texto-archivo-plano mt-2">
+					<label>Plan de desarrollo:*</label>
+				</div>
+			</div>
+			<div class="col-sm-3">
+				<select id="select_plan_desarrollo" style="width: 100% !important"
+						class="form-control js-example-basic-single requiredAgregarF">
+					<option value="0">Seleccione una opción</option>
+					<option th:each="listaPDD: ${listaPDD}"
+							th:value="${listaPDD.idPlanDesarrollo}"
+							th:text="(${listaPDD.idPlanDesarrollo}+' - '+ ${listaPDD.nombrePlan})"></option>
+					<option th:each=" pdl: ${listaPdl}" th:text="${pdl.consecutivo}+'-'+${pdl.nombrePlan}"
+							th:value="${pdl.idPlanLocal}+';'+${pdl.codigoEntidad}"></option>
+
+				</select>
+			</div>
+			<div class="col-sm-0">
+				<div class="texto-archivo-plano mt-2">
+					<label>Año:*</label>
+				</div>
+			</div>
+			<div class="col-sm-3">
+				<select id="select_Anio" style="width: 100% !important"
+						class="form-control js-example-basic-single requiredAgregarF">
+					<option value="">Seleccione una opción</option>
+				</select>
+			</div>
+			<div class="col-sm-0">
+				<div class="texto-archivo-plano mt-2 input-2">
+					<label>Fecha de corte: </label>
+				</div>
+			</div>
+			<div class="col-sm-2">
+				<input class="form-control" type="text" id="fechaCorte"
+					   name="fechaCorte" disabled>
+			</div>
+
+		</div>
+		<br>
+		<div class="row">
+			<div class="col-sm-">
+				<div class="texto-archivo-plano mt-2">
+					<label>Entidad:*</label>
+				</div>
+			</div>
+			<div class="col-sm-5">
+				<select id="select_entidad" style="width: 100% !important"
+						class="form-control js-example-basic-single requiredAgregarF">
+					<option value="">Seleccione una opción</option>
+				</select>
+			</div>
+			<div class="col-sm-">
+				<div class="texto-archivo-plano mt-2">
+					<label>Nombre proyecto:*</label>
+				</div>
+			</div>
+			<div class="col-sm-4">
+				<select id="select_nombre_proyecto" style="width: 100% !important"
+						class="form-control js-example-basic-single">
+					<option value="">Seleccione una opción</option>
+				</select>
+			</div>
+		</div>
+		<br>
+
+		<div class="row">
+			<div class="col-sm-5">
+				<div class="texto-archivo-plano mt-3">
+					<label>Módulo:</label>
+				</div>
+				<div class="row">
+					<div class="col-sm-7">
+						<input type="radio" name="opcionInversion" id="ubicacionInversion" value="ubicacionInversion" checked>
+						<label for="ubicacionInversion">Ubicación de la Inversión</label>
+					</div>
+					<div class="col-sm-4">
+						<input type="radio" name="opcionInversion" id="indicadores" value="indicadores">
+						<label for="indicadores">Indicadores</label>
+					</div>
+				</div>
+				<div class="row">
+					<div class="col-sm-8">
+						<input type="radio" name="opcionInversion" id="cronogramaTareas" value="cronogramaTareas">
+						<label for="cronogramaTareas">Cronograma de Tareas</label>
+					</div>
+				</div>
+			</div>
+			<div class="col-sm-4">
+				<div class="texto-archivo-plano mt-3">
+					<label>Tipo:</label>
+				</div>
+				<div class="row">
+					<div class="col-sm-6">
+						<input type="radio" name="opcionEstado" id="inconsistencias" value="inconsistencias" checked>
+						<label for="inconsistencias">Inconsistencias</label>
+					</div>
+					<div class="col-sm-4">
+						<input type="radio" name="opcionEstado" id="alertas" value="alertas">
+						<label for="alertas">Alertas</label>
+					</div>
+				</div>
+			</div>
+
+			<div class="float-left mt-3 col-sm-3">
+				<button class="botones-inconsistencia mt-3" type="button"
+						data-toggle="modal" onclick="generarInconsistencias()">
+					Consultar inconsistencias
+				</button>
+				<button class="botones-inconsistencia mt-3 ml-2" type="button"
+						data-toggle="modal" onclick="cleanCeldas()">Limpiar
+				</button>
+
+			</div>
+
+		</div>
+	</form>
+	<br>
+	<div class="table-responsive inconsistencias-responsive">
+				<table class="table-striped dtabla-hover-aux-tablas-dtabla"
+					   id="dtablaPaInconsistencias" style="width: 95%">
+					<thead>
+					<tr>
+						<th  class="color-head text-nowrap">Módulo<br></th>
+						<th  class="color-head text-nowrap">Submódulo<br></th>
+						<th  class="color-head text-nowrap">Tipo<br></th>
+						<th  class="color-head text-nowrap">Bloqueante<br></th>
+						<th  class="color-head text-nowrap">Consecutivo<br></th>
+						<th  class="color-head text-nowrap">Descripción<br></th>
+						<th  class="color-head text-nowrap">Estado<br></th>
+						<th  class="color-head text-nowrap">Acción<br></th>
+					</tr>
+					</thead>
+					<tbody>
+					</tbody>
+
+				</table>
+	</div>
+	<input type="hidden" id="concatenacionInconsistencias">
+
+	<br>
+	<br>
+</div>
+<br>
+<br>
+
+
+	<div
+		th:include="pa/actualizacion/actualizacion-inconsistencias/modales/modal-solicitar-cierre-inconsistencia-alertas.html"></div>
+	<footer th:replace="/home:: footer"></footer>
+</body>
+<script th:inline="javascript">
+
+	// Añade un evento a cada radio button para escuchar cambios
+	const radios = document.getElementsByName('opcionInversion');
+	radios.forEach(radio => {
+		radio.addEventListener('change', actualizarSelect);
+	});
+
+	// Llama a la función al cargar la página para configurar el estado inicial
+	actualizarSelect();
+
+	let esAdmin = /*[[${esAdmin}]]*/;
+	let esSdp = /*[[${esSdp}]]*/;
+	let anioVigente = /*[[${anioVigente}]]*/;
+	let listaPDDInconsistencias = /*[[${listaPDD}]]*/;
+	let listaPDLInconsistencias = /*[[${listaPdl}]]*/;
+	let entidades = /*[[${entidadesInconsistencia}]]*/;
+	let listaPermiso = /*[[${listaPermiso}]]*/;
+	let consModUbi = 0;
+	let consModInd = 1;
+	let consModCrono = 2;
+	let consTipoInco = 0;
+	let consTipoAlert = 1;
+	let consVacio = 8;
+	let stringConcatenadoModulo = "";
+	let stringConcatenadoTipo = "";
+	let inconsistenciasConcatenadas = "";
+
+	let idPddInformes = "";
+	let nombrePddInformes = "";
+	let codigoEntidadInformes = "";
+	let nombreEntidadInformes = "";
+	let tienePermisosModificarDatos;
+	let tieneGestionCrudHabilitada;
+	let rolusuario = /*[[${rolUsuario}]]*/;
+	let esPdl = false;
+
+	let idPlanAperturaAnterior;
+
+	// Función para actualizar el estado del select
+	function actualizarSelect() {
+		// Obtiene el select
+		const selectProyecto = document.getElementById('select_nombre_proyecto');
+		// Obtiene todos los radio buttons con nombre "opcionInversion"
+		const radios = document.getElementsByName('opcionInversion');
+
+		// Verifica cuál radio button está seleccionado
+		for (let radio of radios) {
+			if (radio.checked) {
+				// Si el radio button con id "indicadores" está seleccionado, desactiva el select
+				if (radio.id === 'indicadores') {
+					selectProyecto.disabled = true;
+					$('#select_nombre_proyecto').val("").trigger('change');
+				} else {
+					// Si cualquier otro radio está seleccionado, activa el select
+					selectProyecto.disabled = false;
+				}
+			}
+		}
+	}
+
+	$(document).ready(function () {
+
+		$.fn.modal.Constructor.prototype._enforceFocus = function () {
+		};
+		$('.js-example-basic-single').select2({
+			//minimumResultsForSearch: Infinity
+			//dropdownParent : $('#editarEquipamientoModal'),
+			language: {
+
+				noResults: function () {
+
+					return "No hay resultado";
+				},
+				searching: function () {
+
+					return "Buscando..";
+				}
+			}
+
+		});
+
+		validadorDeCambios();
+		$tablaPaInconsistencias = $('#dtablaPaInconsistencias tbody');
+
+		$tablaPaInconsistencias.on(
+				"click",
+				"button.generarInforme",
+				function (e) {
+					e.stopPropagation();
+					var data = tableInconsistencias.row($(this).parents("tr")).data();
+					let promesa = $.ajax({
+						type: "POST",
+						url: "/Segplan/generacion-reportes-general",
+						data: {
+							idProyInversion: data.idProyInversion,
+							codigoProyectoInversion: data.codigoProyectoInversion,
+							nombreProyectoInversion: data.nombreProyectoInversion,
+							momento: data.momento,
+							vigencia: data.vigencia,
+							descripcion: data.descripcion,
+							idPlanDesarrollo: idPddInformes,
+							nombrePlanDesarrollo: nombrePddInformes,
+							codigoEntidad: codigoEntidadInformes,
+							nombreEntidadLocalidad: nombreEntidadInformes,
+							modulo: data.modulo,
+							consecutivo: data.consecutivo,
+							esPdl: esPdl,
+							idPlanAperturaAnterior: idPlanAperturaAnterior
+						},
+						beforeSend: function () {
+							Swal.fire({
+								title: 'Cargando...',
+								position: 'top',
+								allowOutsideClick: () => !Swal.isLoading(),
+								onBeforeOpen: () => {
+									Swal.showLoading();
+								}
+							});
+						},
+						success: function (response) {
+						}
+					});
+					$.when(promesa).done(function (datos) {
+						Swal.close();
+
+						if (datos.reporteEnBytes == null && datos.reporteEnBytes == undefined) {
+							Swal.fire({
+								title: '¡Información!',
+								text: datos.mensajeRespuesta,
+								confirmButtonText: 'Aceptar',
+								allowOutsideClick: () => false
+							});
+						} else {
+							console.log(datos.mensajeRespuesta)
+							console.log(datos.reporteEnBytes)
+							var arrrayBuffer = base64ToArrayBuffer(datos.reporteEnBytes); //data is the base64 encoded string
+							function base64ToArrayBuffer(base64) {
+								var binaryString = window.atob(base64);
+								var binaryLen = binaryString.length;
+								var bytes = new Uint8Array(binaryLen);
+								for (var i = 0; i < binaryLen; i++) {
+									var ascii = binaryString.charCodeAt(i);
+									bytes[i] = ascii;
+								}
+								return bytes;
+							}
+
+							var blob = new Blob([arrrayBuffer], {type: "application/pdf"});
+							var link = document.createElement('a');
+							link.href = window.URL.createObjectURL(blob);
+							link.download = data.descripcion.replace(/[^a-zA-Z0-9]/g, '');
+							link.click();
+						}
+					});
+
+				});
+
+		$tablaPaInconsistencias.on(
+				"click",
+				"button.validarCierre",
+				function (e) {
+					e.stopPropagation();
+					var data = tableInconsistencias.row($(this).parents("tr")).data();
+					solicitarCierreConIndicadores(data, 1)
+
+				});
+
+		$tablaPaInconsistencias.on(
+				"click",
+				"button.solicitarCierre",
+				function (e) {
+					e.stopPropagation();
+					var data = tableInconsistencias.row($(this).parents("tr")).data();
+					solicitarCierreConIndicadores(data, 0);
+
+				});
+
+	});
+
+	function validacionCampos() {
+		var selected_value = $('#select_plan_desarrollo').val();
+		var selected_value2 = $('#select_Anio').val();
+		var selected_value3 = $('#select_entidad').val();
+		var selected_value4 = $('#select_nombre_proyecto').val();
+		if (selected_value == 0 || selected_value == '') {
+			$('#select_plan_desarrollo').next().find('.select2-selection').addClass('requerido');
+		} else {
+			$('#select_plan_desarrollo').next().find('.select2-selection').removeClass('requerido');
+		}
+		if (selected_value2 == 0 || selected_value2 == '') {
+			$('#select_Anio').next().find('.select2-selection').addClass('requerido');
+		} else {
+			$('#select_Anio').next().find('.select2-selection').removeClass('requerido');
+		}
+		if (selected_value3 == 0 || selected_value3 == '') {
+			$('#select_entidad').next().find('.select2-selection').addClass('requerido');
+		} else {
+			$('#select_entidad').next().find('.select2-selection').removeClass('requerido');
+		}
+		const esIndicadores = $('input[name="opcionInversion"]:checked').val() === 'indicadores';
+		if (!esIndicadores && selected_value4 == '') {
+			$('#select_nombre_proyecto').next().find('.select2-selection').addClass('requerido');
+		} else {
+			$('#select_nombre_proyecto').next().find('.select2-selection').removeClass('requerido');
+		}
+		var variables = $('.requiredAgregarF');
+		var contador = variables.length;
+		for (var i = 0; i < variables.length; i++) {
+			if ($(variables[i]).val() == '' || $(variables[i]).val() == undefined) {
+				$(variables[i]).addClass('requerido');
+				contador = contador - 1;
+			} else {
+				$(variables[i]).removeClass('requerido');
+			}
+		}
+	}
+
+	function validarPermiso(nombrePermiso) {
+		console.log(listaPermiso);
+		const result = listaPermiso.filter(permiso => permiso.nombre === nombrePermiso);
+		if (result.length >= 1) {
+			return true;
+		} else {
+			return false;
+		}
+	}
+
+	function solicitarCierreConIndicadores(data, estado) {
+		if((esAdmin || esSdp || tienePermisosModificarDatos) && tieneGestionCrudHabilitada){
+			$("#idDescripcion").val('');
+			$("#idInconsistenciaAux").val(JSON.stringify(data));
+			$("#idInconsistenciaStateAux").val(estado);
+			if(estado === 1){
+				$("#inputJustificacion").hide();
+				$("#MensajeConfirmacion").show();
+				$(".agregarJustificacionCierreModal").show();
+				$(".agregarJustificacionCierre").hide();
+			}else{
+				$("#inputJustificacion").show();
+				$("#MensajeConfirmacion").hide();
+				$(".agregarJustificacionCierreModal").hide();
+				$(".agregarJustificacionCierre").show();
+			}
+			$('#modalSolicitarCierreConIndicadores').modal('show');
+		}else if(!esAdmin && !esSdp && !tienePermisosModificarDatos){
+			let mensaje = "No tiene permisos para modificar datos de la entidad seleccionada";
+			Swal.fire({
+				title: "¡Información!",
+				text: mensaje,
+				confirmButtonText: 'Aceptar',
+				allowOutsideClick: () => false
+			})
+		}else{
+			let mensaje = "La entidad ya se encuentra cerrada para gestionar información";
+			Swal.fire({
+				title: "¡Información!",
+				text: mensaje,
+				confirmButtonText: 'Aceptar',
+				allowOutsideClick: () => false
+			})
+		}
+
+	}
+
+
+	function validadorDeCambios() {
+		//Se valida los cambios que conlleva el select de plan de desarrollo
+		$("#select_plan_desarrollo").on('change', function () {
+			$('#dtablaPaInconsistencias').DataTable().destroy();
+			$('#dtablaPaInconsistencias > tbody').empty();
+			limpiarSelect('select_nombre_proyecto',false);
+			let idPddInco = $(this).val();
+			let id = idPddInco.split(";");
+			if(id.length > 1){
+				idPddInformes = id[0];
+				esPdl = true;
+			}else{
+				idPddInformes = idPddInco;
+				esPdl = false;
+			}
+			limpiarSelect('select_Anio', false);
+			limpiarSelect('select_entidad', false);
+			//limpiarSelect('select_nombre_proyecto');
+			if(id.length > 1){
+				listaPDLInconsistencias.forEach(element => {
+					if (id[0] == element.idPlanLocal) {
+						nombrePddInformes = element.nombrePlan;
+
+						//$('#idPlanDesarrollo').val(element.idPlanDesarrollo);
+						for (let i = element.yearInicio; i <= element.yearFinal; i++) {
+							$("#select_Anio").append('<option value="' + i + '" >' + i + '</option>');
+
+							// Se llena el arreglo con años del pdd.
+							//GLOBAL_ANIOS_VIGENCIA_PDD.push(i);
+						}
+					}
+				});
+			}else {
+				listaPDDInconsistencias.forEach(element => {
+					if (idPddInco == element.idPlanDesarrollo) {
+						nombrePddInformes = element.nombrePlan;
+
+						//$('#idPlanDesarrollo').val(element.idPlanDesarrollo);
+						for (let i = element.yearInicio; i <= element.yearFinal; i++) {
+							$("#select_Anio").append('<option value="' + i + '" >' + i + '</option>');
+
+							// Se llena el arreglo con años del pdd.
+							//GLOBAL_ANIOS_VIGENCIA_PDD.push(i);
+						}
+					}
+				});
+			}
+			entidades.forEach(element => {
+				$('#select_entidad').append(new Option(element.codigoEntidad + ' - ' + element.nombreEntidad, element.codigoEntidad));
+			});
+		});
+
+		$("#select_Anio").on('change', function () {
+			$('#dtablaPaInconsistencias').DataTable().destroy();
+			$('#dtablaPaInconsistencias > tbody').empty();
+			limpiarSelect('select_nombre_proyecto', false);
+			let vigencia = $(this).val();
+			let idPlanDesarrollo = $('#select_plan_desarrollo').val();
+			let codigoEntidad = $('#select_entidad').val();
+			let momento = 3;
+			$("#fechaCorte").val('');
+			if (codigoEntidad != "" && codigoEntidad > 0 && vigencia != "") {
+				limpiarSelect('select_nombre_proyecto', false);
+				let promesaProyecto = $.ajax({
+					type: "GET",
+					url: "/Segplan/sp_consulta_fecha_reporte/" + vigencia + "/" + idPlanDesarrollo + "/" + codigoEntidad + "/" + momento + "/PA_AFS_PLANIFICACION_ACTUALIZACION",
+					beforeSend: function () {
+						Swal.fire({
+							title: 'Cargando...',
+							position: 'top',
+							allowOutsideClick: () => !Swal.isLoading(),
+							onBeforeOpen: () => {
+								Swal.showLoading();
+							}
+						});
+					},
+					success: function (response) {
+
+					}
+				});
+				$.when(promesaProyecto).done(function (datos) {
+
+					tienePermisosModificarDatos = datos.tienePermisosModificarDatosEntidad;
+					tieneGestionCrudHabilitada = datos.tieneGestionCrudHabilitada;
+					idPlanAperturaAnterior = datos.idPlanAperturaAnterior;
+					if(idPlanAperturaAnterior == null){
+						idPlanAperturaAnterior = 0;
+					}
+					if(datos.msgRespuesta != null){
+						let fechaCorte = new Date(datos.msgRespuesta);
+						$("#fechaCorte").val((fechaCorte.getDate() + 1) + "/" + (fechaCorte.getMonth() + 1) + "/" + fechaCorte.getFullYear());
+					}else{
+						$("#fechaCorte").val('')
+					}
+					ajaxSelectProyecto();
+				});
+			}
+		});
+
+		$("#select_entidad").on('change', function () {
+			$('#dtablaPaInconsistencias').DataTable().destroy();
+			$('#dtablaPaInconsistencias > tbody').empty();
+			let codigoEntidad = $(this).val();
+			let idPlanDesarrollo = $('#select_plan_desarrollo').val();
+			let vigencia = $('#select_Anio').val();
+			let momento = 3;
+			$("#fechaCorte").val('');
+			if (codigoEntidad > 0) {
+				let promesaProyecto = $.ajax({
+					type: "GET",
+					url: "/Segplan/sp_consulta_fecha_reporte/" + vigencia + "/" + idPlanDesarrollo + "/" + codigoEntidad + "/" + momento + "/PA_AFS_PLANIFICACION_ACTUALIZACION",
+					beforeSend: function () {
+						Swal.fire({
+							title: 'Cargando...',
+							position: 'top',
+							allowOutsideClick: () => !Swal.isLoading(),
+							onBeforeOpen: () => {
+								Swal.showLoading();
+							}
+						});
+					},
+					success: function (response) {
+
+					}
+				});
+				$.when(promesaProyecto).done(function (datos) {
+
+					tienePermisosModificarDatos = datos.tienePermisosModificarDatosEntidad;
+					tieneGestionCrudHabilitada = datos.tieneGestionCrudHabilitada;
+					idPlanAperturaAnterior = datos.idPlanAperturaAnterior;
+					if(idPlanAperturaAnterior == null){
+						idPlanAperturaAnterior = 0;
+					}
+					if(datos.msgRespuesta != null){
+						let fechaCorte = new Date(datos.msgRespuesta);
+						$("#fechaCorte").val((fechaCorte.getDate() + 1) + "/" + (fechaCorte.getMonth() + 1) + "/" + fechaCorte.getFullYear());
+					}else{
+						$("#fechaCorte").val('')
+					}
+				});
+			} else {
+				let fechaCorte = new Date();
+				$("#fechaCorte").val(fechaCorte.getDate() + "/" + (fechaCorte.getMonth() + 1) + "/" + fechaCorte.getFullYear());
+			}
+
+			codigoEntidadInformes = codigoEntidad;
+			limpiarSelect('select_nombre_proyecto',false);
+			entidades.forEach(element => {
+				if (codigoEntidad == element.codigoEntidad) {
+					nombreEntidadInformes = element.nombreEntidad;
+				}
+			});
+			$("#codigoEntidadAux").val(codigoEntidad)
+			ajaxSelectProyecto();
+		});
+
+	}
+
+	function ajaxSelectProyecto() {
+		let idPdd = $('#select_plan_desarrollo').val();
+		let id = idPdd.split(";");
+		if(id.length > 1){
+			idPdd = id[0];
+		}
+		let codigoEntidad = $('#select_entidad').val() ? $('#select_entidad').val() : 0;
+		let vigencia = $('#select_Anio').val();
+		let promesaProyecto = $.ajax({
+			type: "GET",
+			url: "/Segplan/obtenerProyectoRegistradoInconsistencia/" + idPdd + "/" + codigoEntidad + "/" + vigencia + "/" + esPdl + "/PA_AFS_PLANIFICACION_ACTUALIZACION",
+			beforeSend: function () {
+				Swal.fire({
+					title: 'Cargando...',
+					position: 'top',
+					allowOutsideClick: () => !Swal.isLoading(),
+					onBeforeOpen: () => {
+						Swal.showLoading();
+					}
+				});
+			},
+			success: function (data) {
+				Swal.close();
+				!Swal.isLoading();
+			},
+			error: function () {
+				Swal.close();
+				!Swal.isLoading()
+			},
+
+		});
+		$.when(promesaProyecto).done(function (datos) {
+			console.log("imprimir datos in", datos);
+			Swal.close();
+			//console.log("impresionn datos",datos)
+			datos.lstObjectsDTO.forEach(element => {
+				$("#select_nombre_proyecto").append('<option value="' + element.idProyInversion + '" >' + element.codigo + ' - ' + element.nombreProyecto + '</option>');
+			});
+		});
+	}
+
+	function limpiarSelect(idSelect, incluirTodos) {
+		$(idSelect).empty();
+		let select = document.getElementById(idSelect);
+		select.innerHTML = '<option value="">Seleccione una opcion</option>'
+		if (idSelect === "select_nombre_proyecto" && incluirTodos) {
+			select.innerHTML = '<option value="0">Todos</option>'
+		}
+	}
+
+	function generarInconsistencias() {
+		validacionChecksSeleccionados();
+		if (stringConcatenadoModulo == "") {
+			stringConcatenadoModulo = consVacio
+		}
+		if (stringConcatenadoTipo == "") {
+			stringConcatenadoTipo = consVacio
+		}
+		let idProyInversionInconsistencias = $("#select_nombre_proyecto").val();
+		const esIndicadores = $('input[name="opcionInversion"]:checked').val() === 'indicadores';
+		if (esIndicadores) {
+			idProyInversionInconsistencias = 0;
+		}
+		const proyectoDiligenciado = esIndicadores || $("#select_nombre_proyecto").val() != '';
+		if (proyectoDiligenciado && $("#select_Anio").val() != '' && $("#select_entidad").val() != '' && $("#select_plan_desarrollo").val() != '') {
+			validacionCampos();
+			tablaInconsistenciasPaRende(stringConcatenadoModulo, stringConcatenadoTipo, idProyInversionInconsistencias);
+		} else {
+			validacionCampos();
+			Swal.fire({
+				title: "¡Información!",
+				text: "Faltan filtros por seleccionar, por favor revisar",
+				icon: "warning",
+				confirmButtonText: 'Aceptar',
+				allowOutsideClick: () => false
+			})
+		}
+
+	}
+
+
+	function cleanCeldas() {
+		$('#dtablaPaInconsistencias').DataTable().destroy();
+		$('#dtablaPaInconsistencias > tbody').empty();
+		$("#select_plan_desarrollo").val('0').change();
+
+		limpiarSelect('select_Anio', false);
+		limpiarSelect('select_entidad', false);
+		limpiarSelect('select_nombre_proyecto', false);
+
+	}
+
+	function validacionChecksSeleccionados() {
+		stringConcatenadoModulo = "";
+		stringConcatenadoTipo = "";
+		let opcionSeleccionada = $('input[name="opcionInversion"]:checked').val();
+		let opcionTipoSeleccionada = $('input[name="opcionEstado"]:checked').val();
+		if (opcionSeleccionada === 'ubicacionInversion') {
+			stringConcatenadoModulo = consModUbi;
+		} else if (opcionSeleccionada === 'indicadores') {
+			stringConcatenadoModulo = consModInd;
+		} else if (opcionSeleccionada === 'cronogramaTareas') {
+			stringConcatenadoModulo += consModCrono;
+		}
+		if (opcionTipoSeleccionada === 'inconsistencias') {
+			stringConcatenadoTipo += consTipoInco;
+		} else if (opcionTipoSeleccionada === 'alertas') {
+			stringConcatenadoTipo += consTipoAlert;
+		}
+	}
+
+	let tableInconsistencias;
+
+	function tablaInconsistenciasPaRende(stringModulo, stringTipo, idProyInversionInconsistencias) {
+
+		let idPlanDesarrollo = $('#select_plan_desarrollo').val();
+		let id = idPlanDesarrollo.split(";");
+		let vigencia = $('#select_Anio').val();
+		let codigoEntidad = $('#select_entidad').val();
+		let modUbicacion = $('input[name="opcionInversion"]:checked').val() === 'ubicacionInversion' ? 1 : 0;
+		let modCronogramas = $('input[name="opcionInversion"]:checked').val() === 'cronogramaTareas' ? 1 : 0;
+		let modIndicadores = $('input[name="opcionInversion"]:checked').val() === 'indicadores' ? 1 : 0;
+		let tipoIncosistencia  = $('input[name="opcionEstado"]:checked').val() === 'inconsistencias' ? 1 : 0;
+		let tipoAlertas = $('input[name="opcionEstado"]:checked').val() === 'alertas' ? 1 : 0;
+		let idProyInversion = $("#select_nombre_proyecto").val();
+		let momento = 3;
+		if(modIndicadores === 1){
+			idProyInversion = 0;
+		}
+		if(id.length > 1){
+			idPlanDesarrollo = id[0];
+		}
+
+		$.ajax({
+			type: "GET",
+			url: "/Segplan/administrar-inconsistencias-tabla-inconsistencias-sp/" + idPlanDesarrollo + "/" + vigencia + "/" + codigoEntidad + "/" + modUbicacion + "/" + modCronogramas + "/" + modIndicadores + "/" + tipoIncosistencia + "/" + tipoAlertas + "/" + idProyInversion + "/" + momento + "/" + (id.length > 1) + "/" + idPlanAperturaAnterior,
+			beforeSend: function () {
+				Swal.fire({
+					title: 'Cargando...',
+					position: 'top',
+					allowOutsideClick: () => !Swal.isLoading(),
+					onBeforeOpen: () => {
+						Swal.showLoading();
+					}
+				});
+			},
+			success: function (response) {
+				swal.close()
+				obtenerProyectosDesactualizadosFichaEbi(codigoEntidad, idPlanDesarrollo, vigencia, (id.length > 1));
+				if (response.length < 1) {
+                    $('#dtablaPaInconsistencias').DataTable().destroy();
+                    $('#dtablaPaInconsistencias > tbody').empty();
+					Swal.fire({
+						title: "¡Información!",
+						text: "No se encontraron coincidencias",
+						icon: "warning",
+						focusConfirm: false,
+						confirmButtonText: 'Aceptar',
+						allowOutsideClick: () => false
+					});
+
+				}
+				tableInconsistencias = $('#dtablaPaInconsistencias').DataTable({
+					"destroy": true,
+					"colReorder": true,
+					"processing": true,
+					"lengthChange": true,
+					"searching": true,
+					"ordering": true,
+					"ajax": function (data, callback, settings) {
+						callback({
+							data: response,
+							length: response.length,
+						})
+					},
+					"info": true,
+					"autoWidth": true,
+					"columns": [{
+						data: "modulo"
+					},
+						{
+							data: "subModulo"
+						},
+						{
+							data: "stringTipo",
+							className: "inconsistenciaConsecutivo",
+						},
+						{
+							data: "stringBloqueante",
+							className: "inconsistenciaConsecutivo",
+						},
+						{
+							data: "consecutivo",
+							className: "derechaPresupuesto, inconsistenciaConsecutivo",
+						},
+						{
+							data: "descripcion",
+						},
+						{
+							data: "stringLsEstadoInc"
+						},
+
+						{
+							"render": function (param1, param2, row, param4) {
+								let accionButtom = "";
+								if(idPlanAperturaAnterior === 0 || (idPlanAperturaAnterior !== 0 && row.bloqueante === 0)){
+									accionButtom = '<div class="centrar-acciones"><button type="button" style="border-radius: 5px; font-family: Apex new medium; border: 2px solid #76A4CC; font-size: 14px; padding: 1px; margin-top: 10px;" class="generarInforme" id="idGenerarPdf"><img src="css/img/pdf-over.png" style=" width: 45px;" alt="icono pdf">';
+								}
+								if (row.bloqueante === 0) {
+									if (row.stringLsEstadoInc === 'Activa' && validarPermiso('Solicitar Cierre') && idPlanAperturaAnterior === 0) {
+										accionButtom = accionButtom + '<button class="botones-inconsistencia mt-3 ml-2 solicitarCierre" type="button" data-toggle="modal" id="idSolicitarCierre" style="margin-bottom: 6px; height: 49px;">Solicitar Cierre</button>';
+									} else if (row.stringLsEstadoInc === 'En solicitud de cierre' && validarPermiso('Validar Inconsistencia')) {
+										accionButtom = accionButtom + '<button class="botones-inconsistencia mt-3 ml-2 validarCierre" type="button" data-toggle="modal" id="idValidarCierre" style="margin-bottom: 6px; height: 49px;">Validar</button>';
+									}
+								}
+								accionButtom = accionButtom + '</div>';
+
+								return accionButtom;
+							},
+							"orderable": false,
+							className: "icon centrarIconosTablas"
+						}
+					],
+					"lengthMenu": [
+						[5, 10, 25, 50, -1],
+						[5, 10, 25, 50, "Todos"]
+					],
+					"pageLength": 5,
+					"language": {
+						"processing": 'Cargando...',
+						"info": '<div class="formato">_END_ de _TOTAL_ registros</div>',
+						"infoEmpty": '<div class="formato">0 de 0.</div>',
+						"infoFiltered": "(filtrados de un total de _MAX_ registros)",
+						"zeroRecords": "No se han encontrado coincidencias.",
+						"responsive": true,
+						"paginate": {
+							"first": '<img src="css/img/icono-flecha-doble-izquierda.png" class="flecha-paginador">',
+							"last": '<img src="css/img/icono-flecha-doble-derecha.png" class="flecha-paginador">',
+							"next": '<img src="css/img/icono-flecha-derecha.png" class="flecha-paginador">',
+							"previous": '<img src="css/img/icono-flecha-izquierda.png" class="flecha-paginador">'
+						},
+						"lengthMenu": "_MENU_",
+					},
+					"pagingType": "full_numbers",
+					"dom": "<'row'<'col-sm-5 col-md-7'>>" +
+							"<'row'<'col-sm-8 col-md-7'tr>>" +
+							"<'row'<'col-sm-8 col-md-5'><'col-sm-2 col-md-1'l><'col-sm-1 col-md-2 text-nowrap'i><'col-sm-1 col-md-2 text-nowrap'p>>"
+
+
+				});
+				yadcf.init(tableInconsistencias, [{
+					column_number: 0,
+					filter_type: "text",
+					filter_reset_button_text: false,
+					filter_delay: 500
+				}, {
+					column_number: 1,
+					filter_type: "text",
+					filter_reset_button_text: false,
+					filter_delay: 500
+				}, {
+					column_number: 2,
+					filter_type: "text",
+					filter_reset_button_text: false,
+					filter_delay: 500
+				}, {
+					column_number: 3,
+					filter_type: "text",
+					filter_reset_button_text: false,
+					filter_delay: 500
+				}, {
+					column_number: 4,
+					filter_type: "text",
+					filter_reset_button_text: false,
+					filter_delay: 500
+				}, {
+					column_number: 5,
+					filter_type: "text",
+					filter_reset_button_text: false,
+					filter_delay: 500
+				}, {
+					column_number: 6,
+					filter_type: "text",
+					filter_reset_button_text: false,
+					filter_delay: 500
+				}]);
+
+				$('div.dataTables_length select').addClass("formato-2");
+				$('.botones-inconsistencia').attr('disabled', false);
+			},
+			error: function () {
+				!Swal.isLoading();
+				Swal.close();
+			},
+		});
+	}
+
+	function seleccionarInconsistencia(idInconsistencia) {
+
+		var checkbox1 = document.getElementById("idCon-" + idInconsistencia).checked;
+		if (checkbox1 == true) {
+			inconsistenciasConcatenadas += idInconsistencia + ",";
+			$("#concatenacionInconsistencias").val(inconsistenciasConcatenadas);
+		} else {
+			if (inconsistenciasConcatenadas.includes(idInconsistencia)) {
+				let auxi = inconsistenciasConcatenadas.replace(idInconsistencia, '');
+				inconsistenciasConcatenadas = auxi;
+				$("#concatenacionInconsistencias").val(inconsistenciasConcatenadas);
+			}
+		}
+	}
+
+	function obtenerProyectosDesactualizadosFichaEbi(codigoEntidad, idPlanDesarrollo, vigencia, esAlcaldia) {
+		$.ajax({
+			type: "GET",
+			url: "/Segplan/proyectos-desactualizados-ficha-ebi-entidad/" + codigoEntidad + "/" + idPlanDesarrollo + "/" + vigencia + "/" + esAlcaldia,
+			beforeSend: function () {
+			},
+			success: function (response) {
+				if(response.codigoRespuesta == 500){
+					let mensaje = 'Los proyectos ' + response.msgRespuesta + ' de la entidad consultada se deben actualizar en plan de acción con la última versión de Ficha EBI en Banco proyectos, en la opción "Actualizar Plan de Acción Ficha EBI"';
+					Swal.fire({
+						title: '¡Información!',
+						text: mensaje,
+						confirmButtonText: 'Aceptar',
+						allowOutsideClick: () => false
+					});
+				}
+			},
+			error: function () {
+				!Swal.isLoading();
+				Swal.close();
+			},
+		})
+	}
+
+
+	function generarInforme() {
+
+
+	}
+
+</script>
+
+</html>

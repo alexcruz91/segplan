@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.17.0.final using JasperReports Library version 6.17.0-6d93193241dd8cc42629e188b94f9e0bc5722efd  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="subreporte6" pageWidth="400" pageHeight="842" whenNoDataType="AllSectionsNoDetail" columnWidth="400" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="e14d989a-1535-4a67-9e28-2c175318b820">
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="New Data Adapter "/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w1" value="253"/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w2" value="741"/>
+	<parameter name="ID_PROY_INVERSION" class="java.math.BigDecimal"/>
+	<parameter name="ID_ACTIVIDAD" class="java.math.BigDecimal"/>
+	<parameter name="ID_PA_UBICACION" class="java.math.BigDecimal"/>
+	<parameter name="VIGENCIA" class="java.lang.Long"/>
+	<queryString>
+		<![CDATA[SELECT DISTINCT	ARG2.RESULTADO Grupos,SPDD_PA_ACT_UBI_ETARIO_SEG.ID_UBI_ETARIO,
+	SPDD_PA_ACT_UBI_ET_GR_ANUA_SEG.MAGNITUD programadoPA
+	FROM SPDD_BP_PROYECTO_INVERSION PRO
+    INNER JOIN SPDD_PDD
+    ON PRO.id_plan_desarrollo =  SPDD_PDD.ID_PLAN_DESARROLLO
+    INNER JOIN SPDD_INFORMACION_PRESUPUESTAL ON SPDD_INFORMACION_PRESUPUESTAL.CODIGO_PROYECTO = PRO.CODIGO
+    AND SPDD_INFORMACION_PRESUPUESTAL.CODIGO_DISTRITAL = PRO.CODIGO_ENTIDAD
+    INNER JOIN SPDD_ENTIDAD
+    ON SPDD_ENTIDAD.CODIGO_ENTIDAD = PRO.CODIGO_ENTIDAD
+    INNER JOIN SPDD_BP_PROY_INV_ESPECIF
+    ON SPDD_BP_PROY_INV_ESPECIF.ID_PROY_INVERSION = PRO.ID_PROY_INVERSION
+    INNER JOIN SPDD_BP_PROY_INV_META_PLAN
+    ON SPDD_BP_PROY_INV_META_PLAN.ID_PROY_OBJ_ESPECIF = SPDD_BP_PROY_INV_ESPECIF.ID_PROY_OBJ_ESPECIF
+    INNER JOIN SPDD_BP_PROY_INV_PRODUCTO
+    ON SPDD_BP_PROY_INV_PRODUCTO.ID_PROY_META_PLAN = SPDD_BP_PROY_INV_META_PLAN.ID_PROY_META_PLAN
+    INNER JOIN SPDD_BP_PROY_INV_ACTIVIDAD
+    ON SPDD_BP_PROY_INV_ACTIVIDAD.ID_PRODUCTO = SPDD_BP_PROY_INV_PRODUCTO.ID_PRODUCTO
+    INNER JOIN SPDD_pa_actividad_asociada
+    ON SPDD_pa_actividad_asociada.ID_ACTIVIDAD = SPDD_BP_PROY_INV_ACTIVIDAD.ID_ACTIVIDAD
+    INNER JOIN SPDD_ARGUMENTO_LISTA_SIMPLE
+    ON SPDD_pa_actividad_asociada.ID_LS_POBLACION = SPDD_ARGUMENTO_LISTA_SIMPLE.ID_ARGUMENTO
+    INNER JOIN SPDD_pa_act_ubicacion
+    ON SPDD_pa_act_ubicacion.ID_PA_ACTIVIDAD = SPDD_pa_actividad_asociada.ID_PA_ACTIVIDAD
+    INNER JOIN SPDD_PA_ACT_UBI_ETARIO_SEG
+    ON SPDD_PA_ACT_UBICACION.ID_PA_UBICACION = SPDD_PA_ACT_UBI_ETARIO_SEG.ID_PA_UBICACION
+	INNER JOIN SPDD_PA_ACT_UBI_ETA_GRUPO_SEG
+	ON SPDD_PA_ACT_UBI_ETARIO_SEG.ID_UBI_ETARIO = SPDD_PA_ACT_UBI_ETA_GRUPO_SEG.ID_UBI_ETARIO
+    INNER JOIN SPDD_BP_PROY_INV_ETNICO
+	ON SPDD_PA_ACT_UBI_ETA_GRUPO_SEG.ID_ETNICO = SPDD_BP_PROY_INV_ETNICO.ID_ETNICO
+	INNER JOIN SPDD_PA_ACT_UBI_ET_GR_ANUA_SEG
+	ON SPDD_PA_ACT_UBI_ETA_GRUPO_SEG.ID_ET_GRUPO = SPDD_PA_ACT_UBI_ET_GR_ANUA_SEG.ID_ET_GRUPO
+	INNER JOIN SPDD_ARGUMENTO_LISTA_SIMPLE ARG2
+	ON SPDD_BP_PROY_INV_ETNICO.ID_LS_ETNICO = ARG2.ID_ARGUMENTO
+    WHERE PRO.ID_PROY_INVERSION = $P{ID_PROY_INVERSION}
+    AND SPDD_BP_PROY_INV_ACTIVIDAD.ID_ACTIVIDAD = $P{ID_ACTIVIDAD}
+    AND SPDD_PA_ACT_UBI_ET_GR_ANUA_SEG.VIGENCIA =$P{VIGENCIA}
+    AND SPDD_PA_ACT_UBICACION.ID_PA_UBICACION =$P{ID_PA_UBICACION}
+	AND ( SPDD_PA_ACT_UBI_ETA_GRUPO_SEG.ID_ET_GRUPO NOT IN(
+                SELECT SPDD_PA_ACT_UBI_ETA_GRUPO_SEG.ID_ET_GRUPO FROM SPDD_PA_ACT_UBI_SEG_COND
+                )
+                OR SPDD_PA_ACT_UBI_ETA_GRUPO_SEG.ID_ET_GRUPO NOT IN (
+                    SELECT cond.ID_ET_GRUPO FROM SPDD_PA_ACT_UBI_SEG_POB pob 
+		            INNER JOIN SPDD_PA_ACT_UBI_SEG_COND cond ON cond.ID_SEG_pob = pob.ID_SEG_POB 
+		            WHERE pob.ID_PA_UBICACION = SPDD_PA_ACT_UBICACION.ID_PA_UBICACION
+                )
+            )]]>
+	</queryString>
+	<field name="GRUPOS" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="GRUPOS"/>
+		<property name="com.jaspersoft.studio.field.label" value="GRUPOS"/>
+	</field>
+	<field name="PROGRAMADOPA" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="PROGRAMADOPA"/>
+		<property name="com.jaspersoft.studio.field.label" value="PROGRAMADOPA"/>
+	</field>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<columnHeader>
+		<band height="20">
+			<staticText>
+				<reportElement mode="Transparent" x="0" y="0" width="160" height="20" forecolor="#000000" backcolor="#DEEBF7" uuid="041b83f6-01af-497a-b007-3f1cb283d259"/>
+				<box leftPadding="5">
+					<pen lineWidth="0.5" lineColor="#4494CD"/>
+					<topPen lineWidth="0.5" lineColor="#4494CD"/>
+					<leftPen lineWidth="0.5" lineColor="#4494CD"/>
+					<bottomPen lineWidth="0.5" lineColor="#4494CD"/>
+					<rightPen lineWidth="0.5" lineColor="#4494CD"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8" isBold="false"/>
+				</textElement>
+				<text><![CDATA[Grupos/Situacions/Condiciones/Sectores]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Transparent" x="160" y="0" width="120" height="20" forecolor="#000000" backcolor="#DEEBF7" uuid="4a352360-74c9-49be-a1fe-dee3d8f22378"/>
+				<box leftPadding="5">
+					<pen lineWidth="0.5" lineColor="#4494CD"/>
+					<topPen lineWidth="0.5" lineColor="#4494CD"/>
+					<leftPen lineWidth="0.5" lineColor="#4494CD"/>
+					<bottomPen lineWidth="0.5" lineColor="#4494CD"/>
+					<rightPen lineWidth="0.5" lineColor="#4494CD"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8" isBold="false"/>
+				</textElement>
+				<text><![CDATA[Programado PA]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Transparent" x="280" y="0" width="120" height="20" forecolor="#000000" backcolor="#DEEBF7" uuid="d7ca6356-741a-438d-ac2e-b14318db2e40"/>
+				<box leftPadding="5">
+					<pen lineWidth="0.5" lineColor="#4494CD"/>
+					<topPen lineWidth="0.5" lineColor="#4494CD"/>
+					<leftPen lineWidth="0.5" lineColor="#4494CD"/>
+					<bottomPen lineWidth="0.5" lineColor="#4494CD"/>
+					<rightPen lineWidth="0.5" lineColor="#4494CD"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8" isBold="false"/>
+				</textElement>
+				<text><![CDATA[Ejecución]]></text>
+			</staticText>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="20" splitType="Stretch">
+			<textField>
+				<reportElement mode="Transparent" x="0" y="0" width="160" height="20" forecolor="#000000" backcolor="#DEEBF7" uuid="335f6723-50a9-4403-8a65-ca95bb5dd2db"/>
+				<box leftPadding="5">
+					<pen lineWidth="0.5" lineColor="#4494CD"/>
+					<topPen lineWidth="0.5" lineColor="#4494CD"/>
+					<leftPen lineWidth="0.5" lineColor="#4494CD"/>
+					<bottomPen lineWidth="0.5" lineColor="#4494CD"/>
+					<rightPen lineWidth="0.5" lineColor="#4494CD"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{GRUPOS}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement mode="Transparent" x="160" y="0" width="120" height="20" forecolor="#000000" backcolor="#DEEBF7" uuid="0a24bc1a-961b-4dca-8e02-0027c9f329cc"/>
+				<box leftPadding="5">
+					<pen lineWidth="0.5" lineColor="#4494CD"/>
+					<topPen lineWidth="0.5" lineColor="#4494CD"/>
+					<leftPen lineWidth="0.5" lineColor="#4494CD"/>
+					<bottomPen lineWidth="0.5" lineColor="#4494CD"/>
+					<rightPen lineWidth="0.5" lineColor="#4494CD"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{PROGRAMADOPA}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement mode="Transparent" x="280" y="0" width="120" height="20" forecolor="#000000" backcolor="#DEEBF7" uuid="e1f0a238-e0d4-4f80-ae14-4527fcc29cf9"/>
+				<box leftPadding="5">
+					<pen lineWidth="0.5" lineColor="#4494CD"/>
+					<topPen lineWidth="0.5" lineColor="#4494CD"/>
+					<leftPen lineWidth="0.5" lineColor="#4494CD"/>
+					<bottomPen lineWidth="0.5" lineColor="#4494CD"/>
+					<rightPen lineWidth="0.5" lineColor="#4494CD"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[""]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

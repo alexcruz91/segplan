@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:include="/header :: headFragment">
+<meta charset="UTF-8">
+<title id="pageTitle">Consultar iniciativas ciudadanas</title>
+</head>
+<link rel="stylesheet" type="text/css" th:href="@{/css/afs/listas.css}">
+<link rel="stylesheet" type="text/css"
+	th:href="@{/css/afs/archivo-plano.css}">
+
+<link rel="stylesheet" type="text/css" th:href="@{/css/filtros/yadcf-consultar-ic.css}">
+<link rel="stylesheet" th:href="@{/css/ext/jquery-ui.min.css}" />
+<script
+	src="js/ext/moment-with-locales.min.js"
+	integrity="sha256-ZykW30UBCXWkPGsVyVPdJlUrce9/PawgYCEzinA4pnU="
+	crossorigin="anonymous"></script>
+<body>
+	<header th:replace="/home:: header"></header>
+
+	<nav aria-label="breadcrumb">
+		<ul class="breadcrumb" id="migas">
+			<li class="breadcrumb-item"><em class="fa fa-home">&nbsp;&nbsp;|&nbsp;&nbsp;
+			</em>Banco distrital de programas y proyectos</li>
+			<li class="breadcrumb-item "  >Iniciativas ciudadanas</li>
+			<li class="breadcrumb-item active" aria-current="page" id="act">Consultar iniciativas ciudadanas</li>
+
+		</ul>
+	</nav>
+
+	<div class="form-container3">
+
+		<div class="abs-center">
+			<span>Iniciativa ciudadana</span><br>
+		</div>
+		<div class="hr-1"></div>
+
+		<div class="float-left">
+			<a th:href="@{/crear-iniciativa}" id="btnAgregarIniciativas">
+				<button class="boton-agregar mt-3">
+					<img src="css/img/icono-agregar.png" class="agregar"
+						alt="Icono agregar"> Agregar
+				</button>
+			</a>
+		</div>
+		<br><br><br>
+		<form method="post" th:action="@{/modificar-iniciativa}" th:object="${iniciativaDTO}" id="peticionEditar">
+		<input type="hidden" name="idIniciativa" id="idIniciativa">
+			<input type="hidden" name="codigoEntidad" id="codigoEntidad">
+		</form>
+		<form method="post" th:action="@{/eliminar-iniciativa}" th:object="${iniciativaDTO}" id="peticionEliminar">
+		<input type="hidden" name="idIniciativa" id="idIniciativa2">
+		<input type="hidden" name="codigoEntidad" id="codigoEntidad2">
+		</form>
+		<form th:action="@{/ver-consultar-detallada-iniciativa}" th:object="${iniciativaDTO}" id="peticionDetallada" method="post">
+		<input type="hidden" name="idIniciativa" id="idIniciativa3">
+		</form>
+		<div class="table-responsive">
+			<table id="tablaIniciativa" class="table-striped dtabla-hover-aux-tablas-dtabla" style="width: 250%">
+			<caption><div class="hr-2"></div></caption>
+				<thead>
+					<tr class="color">
+						<th></th>
+						<th></th>
+						<th style="width: 20%;" class="color-head">Alcadía local<br></th>
+						<th style="width: 5%;" class="color-head">Código<br></th>
+						<th style="width: 20%; white-space: nowrap" class="color-head">Plan de desarrollo distrital<br></th>
+						<th class="color-head">Fecha de registro<br></th>
+						<th class="color-head" style="width: 1%">Número de radicado<br></th>
+						<th class="color-head">Fecha radicado<br></th>
+						<th style="width: 15%;" class="color-head">Sector<br></th>
+						<th style="width: 20%;" class="color-head">Linea de inversión<br></th>
+						<th class="color-head">Estado de la iniciativa<br></th>
+						<th class="color-head text-nowrap">Código proyecto<br></th>
+						<th style="width: 5%;" class="text-nowrap"><div class="subir">Acción</div></th>
+					</tr>
+					
+				</thead>
+
+				<tbody>
+				
+				</tbody>
+
+			</table>
+		</div>
+
+	</div>
+     	<br>
+		<footer th:replace="/home:: footer"></footer>
+		<div th:include="afs/autenticacion/modal-cambiar-contrasena.html"></div>
+
+</body>
+<script th:inline="javascript">
+	var entidadesConcatenadas;
+	var esJefe;
+$(document).ready(function() {
+	$.datepicker.regional['es'] = {
+			 closeText: 'Cerrar',
+			 prevText: '< Ant',
+			 nextText: 'Sig >',
+			 currentText: 'Hoy',
+			 monthNames: ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'],
+			 monthNamesShort: ['Ene','Feb','Mar','Abr', 'May','Jun','Jul','Ago','Sep', 'Oct','Nov','Dic'],
+			 dayNames: ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'],
+			 dayNamesShort: ['Dom','Lun','Mar','Mié','Juv','Vie','Sáb'],
+			 dayNamesMin: ['Do','Lu','Ma','Mi','Ju','Vi','Sá'],
+			 weekHeader: 'Sm',
+			 dateFormat: 'dd/mm/yyyy',
+			 firstDay: 1,
+			 isRTL: false,
+			 showMonthAfterYear: false,
+			 yearSuffix: ''
+			 };
+			 $.datepicker.setDefaults($.datepicker.regional['es']);
+
+	/*<![CDATA[*/
+	entidadesConcatenadas = /*[[${entidadesConcatenadas}]]*/;
+	var iniciativas = /*[[${iniciativas}]]*/;
+	var rolJefe = /*[[${rolJefe}]]*/;
+	var roles = /*[[${rolDetalle}]]*/;
+	var esProfesional = /*[[${esProfesional}]]*/;
+	console.log(iniciativas);
+	if(esProfesional==1){
+		$('#btnAgregarIniciativas').hide();
+	}
+	esJefe = false;
+	for (var i = 0; i < roles.length; i++) {
+		if(roles[i].authority.includes(rolJefe)){
+			esJefe = true;
+		}
+	}
+	// for (var i = 0; i < iniciativas.length; i++) {
+	// 	var contenido = '<tr>'
+	// 	contenido +='<td>'+iniciativas[i].nombreEntidad+'</td>';
+	// 	contenido +='<td class="derechaPresupuesto">'+iniciativas[i].codigoIn+'</td>';
+	// 	if(iniciativas[i].nombrePlanDesarrollo==null){
+	// 		contenido +='<td class="derechaPresupuesto"></td>';
+	// 	}else{
+	// 		contenido +='<td >'+iniciativas[i].nombrePlanDesarrollo+'</td>';
+	// 	}
+	//
+	// 	contenido +='<td class="derechaPresupuesto">'+iniciativas[i].fechaCodigo+'</td>';
+	// 	if(iniciativas[i].numeroRad!=null){
+	// 		contenido +='<td class="derechaPresupuesto">'+parseInt(iniciativas[i].numeroRad)+'</td>';
+	// 	}else{
+	// 		contenido +='<td class="derechaPresupuesto"></td>';
+	// 	}
+	// 	if(iniciativas[i].fechaRad!=null){
+	// 		contenido +='<td class="derechaPresupuesto">'+iniciativas[i].fechaRad+'</td>';
+	// 	}else{
+	// 		contenido +='<td class="derechaPresupuesto"></td>';
+	// 	}
+	//
+	// 	contenido +='<td >'+iniciativas[i].nombreSector+'</td>';
+	// 	if(iniciativas[i].idLcLineaInv!=-1){
+	// 		contenido +='<td>'+iniciativas[i].nombreLineaInversion+'</td>';
+	// 	}else{
+	// 		contenido +='<td></td>';
+	// 	}
+	//
+	// 	contenido +='<td >'+iniciativas[i].nombreEstado+'</td>';
+	// 	if(iniciativas[i].codigosPiConcatenados==null){
+	// 		contenido +='<td class="derechaPresupuesto"></td>';
+	// 	}else{
+	//
+	// 		contenido +='<td class="derechaPresupuesto">'+iniciativas[i].codigosPiConcatenados+'</td>';
+	// 	}
+	//
+	// 	if(esJefe){
+	// 		contenido+='<td><div class="centrar-acciones"><button  type="button" id="BtnEditar" onclick="editar('+iniciativas[i].idIniciativa+',\''+iniciativas[i].codigoEntidad+'\')" class="edit"><img src="css/img/icono-1-azul.png" class="editar"></button><button onclick="eliminar('+iniciativas[i].idIniciativa+',\''+iniciativas[i].codigoEntidad+'\')" type="button" id="BtnEliminar" class="edit"><img src="css/img/icono-eliminar.png" class="eliminar"></button><button onclick="detallada('+iniciativas[i].idIniciativa+')"  type="button" id="BtnDetallada" class="ver"><img src="css/img/icono-lupa.png" class="lupa-iniciativa"></button></div></td>';
+	// 	}else{
+	// 		contenido+='<td><button onclick="detallada('+iniciativas[i].idIniciativa+')"  type="button" id="BtnDetallada" class="ver"><img src="css/img/icono-lupa.png" class="editar"></button></td>';
+	// 	}
+	// 	contenido+='</tr>';
+	// 	$('#tablaIniciativa').append(contenido);
+	// }
+
+	cargarDatos();	
+	var msgRespuesta = /*[[${messageRespuesta}]]*/;
+	if(msgRespuesta!=null){
+		 Swal.fire({
+		        title: 'Información',
+		        text: msgRespuesta,
+		        icon: 'info',
+		        confirmButtonText: 'Aceptar',
+		        allowOutsideClick: () => false
+		  })
+		 
+	}
+	/*]]>*/
+});
+function cargarDatos() {
+
+	var tableAsignarIniciativa = $('#tablaIniciativa').DataTable({
+		  "initComplete": function () {
+		        this.api().columns([10]).every( function () {
+		            var column = this;
+		            var select = $('<select class="form-control filter"  id="nombre1" style="width: 180px"><option value="">Seleccione una opción</option></select>')
+		                .appendTo( $(column.header()) )
+		                .on( 'change', function () {
+		                    var val = $.fn.dataTable.util.escapeRegex(
+		                        $(this).val()
+		                    );
+		 
+		                    column
+		                        .search( val ? val : '', true, false )
+		                        .draw();
+		                } );
+		 
+		            column.data().unique().sort().each( function ( d, j ) {
+		                select.append( '<option value="'+d+'">'+d+'</option>' )
+		            } );
+		        } );
+		    },
+		"processing" : true,
+		"columnDefs": [
+    	    { "orderable": false, "targets":10},
+			{
+				"targets": [0,1],
+				"visible": false,
+				"searchable": false,
+			},
+    	  ],
+		"destroy": true,
+		"colReorder": true,
+		"serverSide": true,
+		"lengthChange": true,
+		"searching": true,
+		"ordering": true,
+		"info": true,
+		"autoWidth": true,
+        "language": {
+            "info": '<div class="formato">_END_ de _TOTAL_ registros</div>',
+            "infoEmpty": '<div class="formato">0 de 0.</div>',
+            "infoFiltered": "(filtrados de un total de _MAX_ registros)",
+            "zeroRecords": "No se han encontrado coincidencias.",
+            "responsive": true,
+            "paginate": {
+                "first": '<img src="css/img/icono-flecha-doble-izquierda.png" class="flecha-paginador">',
+                "last":  '<img src="css/img/icono-flecha-doble-derecha.png" class="flecha-paginador">',
+                "next": '<img src="css/img/icono-flecha-derecha.png" class="flecha-paginador">',
+                "previous":'<img src="css/img/icono-flecha-izquierda.png" class="flecha-paginador">'
+            },
+            "lengthMenu": "_MENU_",
+        },
+
+        "lengthMenu": [ [ 5, 10, 20, 50, -1], [ 5, 10, 20, 50, "Todos"] ],
+        "pageLength": 5,
+        "pagingType": "full_numbers",
+        "dom": "<'row'<'col-sm-5 col-md-7'>>" +
+        "<'row'<'col-sm-8 col-md-7'tr>>" +
+        "<'row'<'col-sm-8 col-md-6'><'col-sm-2 col-md-1'l><'col-sm-1 col-md-2'i><'col-sm-1 col-md-3'p>>",
+		"ajax": {
+			"url": "/Segplan/consultarIniciativasCiudadanas/"+entidadesConcatenadas,
+			"type": "POST"
+		},
+		"columns": [
+			{ data: "idIniciativa" },
+			{ data: "codigoEntidad" },
+			{ data: "nombreEntidad", "width": "18%" },
+			{ data: "codigoIn", "width": "12%" },
+			{ data: "nombrePlanDesarrollo", "width": "20%" },
+			{ data: "fechaCodigo"},
+			{ data: "numeroRad", "width": "10%" },
+			{ data: "fechaRad" },
+			{ data: "nombreSector", "width": "15%" },
+			{ data: "nombreLineaInversion", "width": "20%" },
+			{ data: "nombreEstado", "width": "2%" },
+			{ data: "codigosPiConcatenados", "width": "20%" },
+			{
+				"render": function (param1, param2, row) {
+					if(esJefe){
+						return `<div class="centrar-acciones">
+							<button type="button" id="BtnEditar"
+									onClick="editar('`+row.idIniciativa+`','`+row.codigoEntidad+`')"
+									class="edit"><img src="css/img/icono-1-azul.png" class="editar"></button>
+							<button onClick="eliminar('`+row.idIniciativa+`','`+row.codigoEntidad+`')"
+									type="button" id="BtnEliminar" class="edit"><img
+									src="css/img/icono-eliminar.png" class="eliminar"></button>
+							<button onClick="detallada('`+row.idIniciativa+`')" type="button" id="BtnDetallada"
+									class="ver"><img src="css/img/icono-lupa.png" class="lupa-iniciativa">
+							</button>
+						</div>`
+					}else{
+						return `<button onClick="detallada('`+row.idIniciativa+`')" type="button"
+									   id="BtnDetallada" class="ver"><img src="css/img/icono-lupa.png"
+																			  class="editar"></button>`
+					}
+
+				}, "orderable": false, className: "icon centrarIconosTablas", "width": "5%"
+			}
+		],
+    });
+    $('div.dataTables_length select').addClass("formato-2");
+   
+    yadcf.init(tableAsignarIniciativa, [{
+		column_number : 2,
+		filter_type: "text",
+		filter_reset_button_text:false,
+		filter_delay:500,
+	}, {
+		column_number : 3,
+		filter_type: "text",
+		filter_reset_button_text: false,
+		filter_delay:500,
+	},{
+		column_number : 4,
+		filter_type: "text",
+		filter_reset_button_text: false,
+		filter_delay:500
+	},{
+		column_number : 5,
+		filter_type: "range_date",
+		filter_reset_button_text: false,
+		filter_delay:500,
+		date_format: 'dd-mm-yyyy'
+	},
+	{
+		column_number : 6,
+		filter_type: "text",
+		filter_reset_button_text: false,
+		filter_delay:500,
+	},
+	{
+		column_number : 7,
+		filter_type: "range_date",
+		filter_reset_button_text: false,
+		filter_delay:500,
+		date_format: 'dd-mm-yyyy'
+	},
+	{
+		column_number : 8,
+		filter_type: "text",
+		filter_reset_button_text: false,
+		filter_delay:500
+	},
+	{
+		column_number : 9,
+		filter_type: "text",
+		filter_reset_button_text: false,
+		filter_delay:500
+	},
+	
+	]);
+  
+    $('.filter').on('click', function(e) {
+		e.stopPropagation();
+	});
+    $('#tablaIniciativa tbody').on('mouseover','tr',function(){
+ 	    $(this).find('.edit').find('.editar').attr("src","css/img/editar-rollover.png");
+ 	    $(this).find('.edit').find('.eliminar').attr("src","css/img/eliminar-rollover.png");
+ 	    $(this).find('.ver').find('.lupa-iniciativa').attr("src","css/img/lupa-rollover.png");
+ 		});
+ 	    $('#tablaIniciativa tbody').on('mouseleave','tr',function(){
+ 	    $(this).find('.edit').find('.editar').attr("src","css/img/icono-1-azul.png") ;	
+ 	    $(this).find('.edit').find('.eliminar').attr("src","css/img/icono-eliminar.png");
+ 	    $(this).find('.ver').find('.lupa-iniciativa').attr("src","css/img/icono-lupa.png");
+ 		 });
+ 	  
+}
+function editar(idIniciativa,codigoEntidad) {
+	
+						document.getElementById('idIniciativa').value=idIniciativa;
+						document.getElementById('codigoEntidad').value=codigoEntidad;
+						$('#peticionEditar').submit();
+					
+}
+function detallada(idIniciativa) {
+	
+						
+						document.getElementById('idIniciativa3').value=idIniciativa;
+						$('#peticionDetallada').submit();
+			
+}
+function eliminar(idIniciativa,codigoEntidad) {
+	var data = $(this).serialize();
+	var promesa =$.ajax({
+        type: 'GET',
+        url: '/Segplan/'+'consultarProyectosAsociadosAIniciativa/'+idIniciativa,
+        data: data,
+        beforeSend: function () {
+      		Swal.fire({
+          	title: 'Cargando...',
+          	position: 'top',
+          	allowOutsideClick: () => !Swal.isLoading(),
+          	onBeforeOpen: () => {
+              Swal.showLoading();
+          }
+      });
+        },
+        success: function (data) {
+            
+            
+        	
+        	
+          	
+        },
+        error:
+                function () {
+                    
+                },
+                
+        complete: function (data) {
+                   
+        	
+                   
+
+                }
+         });
+	$.when (promesa).done(function (datos) {
+		Swal.close();
+		if(datos.lstObjectsDTO.length>0){
+			Swal.fire({
+				  title:'¡Información!',
+				  text: "La iniciativa seleccionada no se puede eliminar porque esta asociada a un proyecto de inversión",
+				  icon: 'warning',
+				  
+				  confirmButtonColor: '#3085d6',
+				  
+				  confirmButtonText: 'Aceptar',
+				  
+				})
+		}else{
+			Swal.fire({
+				  title:'¡Información!',
+				  text: "Está seguro de eliminar la iniciativa ciudadana seleccionada?",
+				  icon: 'warning',
+				  showCancelButton: true,
+				  confirmButtonColor: '#3085d6',
+				  cancelButtonColor: '#d33',
+				  confirmButtonText: 'Borrar',
+				  cancelButtonText:'Cancelar',
+				}).then((result) => {
+				  if (result.value) {
+				    
+				    		document.getElementById('idIniciativa2').value=idIniciativa;
+				    		document.getElementById('codigoEntidad2').value=codigoEntidad;
+							$('#peticionEliminar').submit();
+				    
+				  }
+				})
+		}
+		
+		 
+		
+	})
+						
+							
+						
+						
+					
+}
+
+</script>
+<script type="text/javascript"
+	src="js/ext/jquery-ui.min.js"></script>
+<script type="text/javascript"
+	th:src="@{/js/src/jquery.dataTables.yadcf.js}"></script>
+</html>

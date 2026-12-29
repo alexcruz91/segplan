@@ -1,0 +1,24 @@
+--------------------------------------------------------
+--  DDL for Table SPDD_PA_POAI_ACTIVIDA_ASOCIADA
+--------------------------------------------------------
+
+  CREATE TABLE "SPDD"."SPDD_PA_POAI_ACTIVIDA_ASOCIADA" ("ID_PA_ACTIVIDAD" NUMBER(10,0), "ID_LS_TIPO_PROGR" NUMBER(5,0), "ID_LS_TIPO_ANUA" NUMBER(5,0), "ID_LS_POBLACION" NUMBER(5,0), "PONDERACION" NUMBER(5,2), "ID_PROY_LINEA" NUMBER(6,0), "ID_PROY_PMR" NUMBER(5,0), "ID_ACTIVIDAD" NUMBER(10,0), "OBSERVACIONES" VARCHAR2(1500 BYTE), "ID_LS_ESTADO" NUMBER(5,0), "ID_PROY_INV_IND" NUMBER(10,0)) SEGMENT CREATION DEFERRED PCTFREE 10 PCTUSED 40 INITRANS 1 MAXTRANS 255 NOCOMPRESS LOGGING TABLESPACE "USERS" 
+
+   COMMENT ON COLUMN "SPDD"."SPDD_PA_POAI_ACTIVIDA_ASOCIADA"."ID_PA_ACTIVIDAD" IS 'Identificador unico del registro'
+   COMMENT ON COLUMN "SPDD"."SPDD_PA_POAI_ACTIVIDA_ASOCIADA"."ID_LS_TIPO_PROGR" IS 'Tipo de programacion, argumento de lista simple.'
+   COMMENT ON COLUMN "SPDD"."SPDD_PA_POAI_ACTIVIDA_ASOCIADA"."ID_LS_TIPO_ANUA" IS 'Tipo de anualizacion, argumento de lista simple.'
+   COMMENT ON COLUMN "SPDD"."SPDD_PA_POAI_ACTIVIDA_ASOCIADA"."ID_LS_POBLACION" IS 'Argumento lista simple poblacion.'
+   COMMENT ON COLUMN "SPDD"."SPDD_PA_POAI_ACTIVIDA_ASOCIADA"."PONDERACION" IS 'Ponderacion de la actividad seleccionada.'
+   COMMENT ON COLUMN "SPDD"."SPDD_PA_POAI_ACTIVIDA_ASOCIADA"."ID_PROY_LINEA" IS 'Identificador de la linea de inversion de la actividad asociada'
+   COMMENT ON COLUMN "SPDD"."SPDD_PA_POAI_ACTIVIDA_ASOCIADA"."ID_PROY_PMR" IS 'Identificador del indicador meta resultado de la actividad asociada'
+   COMMENT ON COLUMN "SPDD"."SPDD_PA_POAI_ACTIVIDA_ASOCIADA"."ID_ACTIVIDAD" IS 'Actividad asociada a la programacion'
+   COMMENT ON COLUMN "SPDD"."SPDD_PA_POAI_ACTIVIDA_ASOCIADA"."OBSERVACIONES" IS 'Campo donde se almacenan las observaciones a la asociacion de la actividad en plan de accion.'
+   COMMENT ON COLUMN "SPDD"."SPDD_PA_POAI_ACTIVIDA_ASOCIADA"."ID_LS_ESTADO" IS 'Estado de la actividad en plan de accion, inicialmente es En ejecucion, proviene de una lista simple.'
+   COMMENT ON COLUMN "SPDD"."SPDD_PA_POAI_ACTIVIDA_ASOCIADA"."ID_PROY_INV_IND" IS 'Identificador del proy inv indicador'
+   COMMENT ON TABLE "SPDD"."SPDD_PA_POAI_ACTIVIDA_ASOCIADA"  IS 'Tabla en la cual se almacenan las actividades de los proyectos de inversion asociadas a la programacion de plan de accion. (NHSPDD_PA_CUS003_UIN-Asociar Actividades)'
+  GRANT SELECT ON "SPDD"."SPDD_PA_POAI_ACTIVIDA_ASOCIADA" TO "CON_BDG"
+  GRANT DELETE ON "SPDD"."SPDD_PA_POAI_ACTIVIDA_ASOCIADA" TO "SPDD_ADMIN"
+  GRANT INSERT ON "SPDD"."SPDD_PA_POAI_ACTIVIDA_ASOCIADA" TO "SPDD_ADMIN"
+  GRANT SELECT ON "SPDD"."SPDD_PA_POAI_ACTIVIDA_ASOCIADA" TO "SPDD_ADMIN"
+  GRANT UPDATE ON "SPDD"."SPDD_PA_POAI_ACTIVIDA_ASOCIADA" TO "SPDD_ADMIN"
+  GRANT SELECT ON "SPDD"."SPDD_PA_POAI_ACTIVIDA_ASOCIADA" TO "SPDD_CONSULTA"

@@ -1,0 +1,5 @@
+--------------------------------------------------------
+--  DDL for Sequence SEQ_SPDD_PA_ACTIVIDAD_ASOCIADA
+--------------------------------------------------------
+
+   CREATE SEQUENCE  "SPDD"."SEQ_SPDD_PA_ACTIVIDAD_ASOCIADA"  MINVALUE 1 MAXVALUE 9999999999999999999999999999 INCREMENT BY 1 START WITH 3302 NOCACHE  NOORDER  NOCYCLE  NOKEEP  NOSCALE  GLOBAL

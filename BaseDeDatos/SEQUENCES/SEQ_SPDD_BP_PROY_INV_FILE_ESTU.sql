@@ -1,0 +1,5 @@
+--------------------------------------------------------
+--  DDL for Sequence SEQ_SPDD_BP_PROY_INV_FILE_ESTU
+--------------------------------------------------------
+
+   CREATE SEQUENCE  "SPDD"."SEQ_SPDD_BP_PROY_INV_FILE_ESTU"  MINVALUE 1 MAXVALUE 9999999999999999999999999999 INCREMENT BY 1 START WITH 37798 NOCACHE  NOORDER  NOCYCLE  NOKEEP  NOSCALE  GLOBAL

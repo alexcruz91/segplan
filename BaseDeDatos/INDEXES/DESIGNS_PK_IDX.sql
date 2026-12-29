@@ -1,0 +1,5 @@
+--------------------------------------------------------
+--  DDL for Index DESIGNS_PK_IDX
+--------------------------------------------------------
+
+  CREATE INDEX "SPDD"."DESIGNS_PK_IDX" ON "SPDD"."DMRS_DESIGNS" ("DESIGN_OVID") PCTFREE 10 INITRANS 2 MAXTRANS 255 COMPUTE STATISTICS NOLOGGING  STORAGE( INITIAL 65536 NEXT 1048576 MAXEXTENTS 2147483645) TABLESPACE "USERS"

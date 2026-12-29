@@ -1,0 +1,5 @@
+--------------------------------------------------------
+--  DDL for Index UK_SPDD_PDD_PROBLEMATI_LZ_UPZ
+--------------------------------------------------------
+
+  CREATE UNIQUE INDEX "SPDD"."UK_SPDD_PDD_PROBLEMATI_LZ_UPZ" ON "SPDD"."SPDD_PDD_PROBLEMATI_LZ_UPZ_UPR" ("ID_LS_LZ_UPZ_UPR", "ID_PROBLEMATICA_SUBLOCAL") PCTFREE 10 INITRANS 2 MAXTRANS 255 COMPUTE STATISTICS  TABLESPACE "USERS"

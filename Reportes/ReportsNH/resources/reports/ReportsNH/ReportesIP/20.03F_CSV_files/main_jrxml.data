@@ -1,0 +1,484 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.20.0.final using JasperReports Library version 6.4.3  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Resultados_Recursos_por_Sector" pageWidth="850" pageHeight="100" columnWidth="800" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" isIgnorePagination="true" uuid="ba12257e-d1cb-48ba-a072-9f600287befe">
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="SPDD_CLIENTE_PRUEBAS"/>
+	<property name="ireport.jasperserver.url" value="http://10.5.49.3:8081/jasperserver/"/>
+	<property name="ireport.jasperserver.user" value="jasperadmin"/>
+	<property name="ireport.jasperserver.report.resource" value="/reports/ReportesIP/20.03F_CSV_files/main_jrxml"/>
+	<property name="ireport.jasperserver.reportUnit" value="/reports/ReportesIP/20.03F_CSV"/>
+	<property name="net.sf.jasperreports.export.csv.field.delimiter" value=";"/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w1" value="0"/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w2" value="1000"/>
+	<property name="com.jaspersoft.studio.property.dataset.dialog.DatasetDialog.sash.w1" value="638"/>
+	<property name="com.jaspersoft.studio.property.dataset.dialog.DatasetDialog.sash.w2" value="348"/>
+	<property name="net.sf.jasperreports.export.csv.write.bom" value="true"/>
+	<property name="com.jaspersoft.studio.unit." value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.pageHeight" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.pageWidth" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.topMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.bottomMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.leftMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.rightMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.columnWidth" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.columnSpacing" value="pixel"/>
+	<parameter name="PDD" class="java.lang.Integer"/>
+	<parameter name="VERSION" class="java.lang.Integer"/>
+	<parameter name="SECTOR2" class="java.lang.String"/>
+	<parameter name="TABLA_TEMP" class="java.lang.String">
+		<defaultValueExpression><![CDATA["TEMPFER"]]></defaultValueExpression>
+	</parameter>
+	<queryString language="SQL">
+		<![CDATA[SELECT DISTINCT TABLA.NOMBRE_VERSION, TABLA.NOMBRE_PLAN, TABLA.SECTOR, TABLA.YEAR1, TABLA.YEAR2, TABLA.YEAR3, TABLA.YEAR4, TABLA.YEAR5,
+SUM(TABLA.VALOR_YEAR1) AS VALOR_YEAR1,
+SUM(TABLA.VALOR_YEAR2) AS VALOR_YEAR2,
+SUM(TABLA.VALOR_YEAR3) AS VALOR_YEAR3,
+SUM(TABLA.VALOR_YEAR4) AS VALOR_YEAR4,
+SUM(TABLA.VALOR_YEAR5) AS VALOR_YEAR5,
+SUM(TABLA.TOTAL) AS TOTAL
+FROM 
+(SELECT DISTINCT 
+(CASE WHEN fpdd.VERSION = 1 THEN 'Versión PDD 1 – CTPD' WHEN fpdd.VERSION = 2 THEN 'Versión PDD 2 – Radicada Concejo Bogotá' WHEN fpdd.VERSION = 3 THEN 'Versión PDD 3 – Ajuste y trabajo en CB' WHEN fpdd.VERSION = 4 THEN 'Versión PDD 4 – Versión aprobada' END) AS NOMBRE_VERSION,
+'Plan de Desarrollo Distrital: '||fpdd.ID_PLAN_DESARROLLO||' - '||fpdd.NOMBRE_PLAN AS NOMBRE_PLAN,
+(SELECT x2.CODIGO_SECTOR||' - '||x2.DESCRIPCION FROM SPDD_REPORTE_ENTIDAD x1 INNER JOIN SPDD_REPORTE_SECTOR x2 ON x1.CODIGO_SECTOR = x2.CODIGO_SECTOR WHERE x1.CODIGO_DISTRITAL = fenti.CODIGO_ENTIDAD) AS SECTOR,
+(SELECT MIN(fmpentian.VIGENCIA)+0 FROM SPDD_PDD_MP_ENTIDAD_ANUALIZAR fmpentian WHERE fmpentian.ID_MP_ENTIDAD = fmpenti.ID_MP_ENTIDAD) AS YEAR1,
+(SELECT fmpentian2.VALOR FROM SPDD_PDD_MP_ENTIDAD_ANUALIZAR fmpentian2 WHERE fmpentian2.ID_MP_ENTIDAD = fmpenti.ID_MP_ENTIDAD AND fmpentian2.VIGENCIA = (
+	SELECT MIN(fmpentian.VIGENCIA) FROM SPDD_PDD_MP_ENTIDAD_ANUALIZAR fmpentian WHERE fmpentian.ID_MP_ENTIDAD = fmpenti.ID_MP_ENTIDAD
+)) AS VALOR_YEAR1,
+(SELECT MIN(fmpentian.VIGENCIA)+1 FROM SPDD_PDD_MP_ENTIDAD_ANUALIZAR fmpentian WHERE fmpentian.ID_MP_ENTIDAD = fmpenti.ID_MP_ENTIDAD) AS YEAR2,
+(SELECT fmpentian2.VALOR FROM SPDD_PDD_MP_ENTIDAD_ANUALIZAR fmpentian2 WHERE fmpentian2.ID_MP_ENTIDAD = fmpenti.ID_MP_ENTIDAD AND fmpentian2.VIGENCIA = (
+	SELECT MIN(fmpentian.VIGENCIA)+1 FROM SPDD_PDD_MP_ENTIDAD_ANUALIZAR fmpentian WHERE fmpentian.ID_MP_ENTIDAD = fmpenti.ID_MP_ENTIDAD
+)) AS VALOR_YEAR2,
+(SELECT MIN(fmpentian.VIGENCIA)+2 FROM SPDD_PDD_MP_ENTIDAD_ANUALIZAR fmpentian WHERE fmpentian.ID_MP_ENTIDAD = fmpenti.ID_MP_ENTIDAD) AS YEAR3,
+(SELECT fmpentian2.VALOR FROM SPDD_PDD_MP_ENTIDAD_ANUALIZAR fmpentian2 WHERE fmpentian2.ID_MP_ENTIDAD = fmpenti.ID_MP_ENTIDAD AND fmpentian2.VIGENCIA = (
+	SELECT MIN(fmpentian.VIGENCIA)+2 FROM SPDD_PDD_MP_ENTIDAD_ANUALIZAR fmpentian WHERE fmpentian.ID_MP_ENTIDAD = fmpenti.ID_MP_ENTIDAD
+)) AS VALOR_YEAR3,
+(SELECT MIN(fmpentian.VIGENCIA)+3 FROM SPDD_PDD_MP_ENTIDAD_ANUALIZAR fmpentian WHERE fmpentian.ID_MP_ENTIDAD = fmpenti.ID_MP_ENTIDAD) AS YEAR4,
+(SELECT fmpentian2.VALOR FROM SPDD_PDD_MP_ENTIDAD_ANUALIZAR fmpentian2 WHERE fmpentian2.ID_MP_ENTIDAD = fmpenti.ID_MP_ENTIDAD AND fmpentian2.VIGENCIA = (
+	SELECT MIN(fmpentian.VIGENCIA)+3 FROM SPDD_PDD_MP_ENTIDAD_ANUALIZAR fmpentian WHERE fmpentian.ID_MP_ENTIDAD = fmpenti.ID_MP_ENTIDAD
+)) AS VALOR_YEAR4,
+(SELECT MIN(fmpentian.VIGENCIA)+4 FROM SPDD_PDD_MP_ENTIDAD_ANUALIZAR fmpentian WHERE fmpentian.ID_MP_ENTIDAD = fmpenti.ID_MP_ENTIDAD) AS YEAR5,
+(SELECT fmpentian2.VALOR FROM SPDD_PDD_MP_ENTIDAD_ANUALIZAR fmpentian2 WHERE fmpentian2.ID_MP_ENTIDAD = fmpenti.ID_MP_ENTIDAD AND fmpentian2.VIGENCIA = (
+	SELECT MIN(fmpentian.VIGENCIA)+4 FROM SPDD_PDD_MP_ENTIDAD_ANUALIZAR fmpentian WHERE fmpentian.ID_MP_ENTIDAD = fmpenti.ID_MP_ENTIDAD
+)) AS VALOR_YEAR5,
+(SELECT SUM(fmpentian.VALOR) FROM SPDD_PDD_MP_ENTIDAD_ANUALIZAR fmpentian WHERE fmpentian.ID_MP_ENTIDAD = fmpenti.ID_MP_ENTIDAD) AS TOTAL,
+fmpenti.ID_MP_ENTIDAD AS ID_MP_ENTIDAD
+FROM SPDD_PDD fpdd
+INNER JOIN SPDD_PDD_NIVEL fnivel ON fpdd.ID_PLAN_DESARROLLO = fnivel.ID_PLAN_DESARROLLO
+INNER JOIN SPDD_PDD_NIVEL_ATRIBUTO fatri1 ON fnivel.ID_PDD_NIVEL = fatri1.ID_PDD_NIVEL
+LEFT JOIN SPDD_PDD_NIVEL_ATRIBUTO fatri2 ON fatri1.ID_ATRIBUTO = fatri2.ID_ATRIBUTO_PADRE 
+LEFT JOIN SPDD_PDD_NIVEL fnivel2 ON fatri2.ID_PDD_NIVEL = fnivel2.ID_PDD_NIVEL 
+LEFT JOIN SPDD_PDD_NIVEL_ATRIBUTO fatri3 ON fatri2.ID_ATRIBUTO = fatri3.ID_ATRIBUTO_PADRE 
+LEFT JOIN SPDD_PDD_NIVEL fnivel3 ON fatri3.ID_PDD_NIVEL = fnivel3.ID_PDD_NIVEL 
+LEFT JOIN SPDD_PDD_NIVEL_ATRIBUTO fatri4 ON fatri3.ID_ATRIBUTO = fatri4.ID_ATRIBUTO_PADRE 
+LEFT JOIN SPDD_PDD_NIVEL fnivel4 ON fatri4.ID_PDD_NIVEL = fnivel4.ID_PDD_NIVEL 
+LEFT JOIN SPDD_PDD_NIVEL_ATRIBUTO fatri5 ON fatri4.ID_ATRIBUTO = fatri5.ID_ATRIBUTO_PADRE 
+LEFT JOIN SPDD_PDD_NIVEL fnivel5 ON fatri5.ID_PDD_NIVEL = fnivel5.ID_PDD_NIVEL 
+LEFT JOIN SPDD_PDD_NIVEL_ATRIBUTO fatri6 ON fatri5.ID_ATRIBUTO = fatri6.ID_ATRIBUTO_PADRE 
+LEFT JOIN SPDD_PDD_NIVEL fnivel6 ON fatri6.ID_PDD_NIVEL = fnivel6.ID_PDD_NIVEL 
+LEFT JOIN SPDD_PDD_NIVEL_ATRIBUTO fatri7 ON fatri6.ID_ATRIBUTO = fatri7.ID_ATRIBUTO_PADRE 
+LEFT JOIN SPDD_PDD_NIVEL fnivel7 ON fatri7.ID_PDD_NIVEL = fnivel7.ID_PDD_NIVEL 
+LEFT JOIN SPDD_PDD_META_RESULTADO fmetar1 ON fmetar1.ID_PROY_ESTRATEGICO = (CASE
+	WHEN fatri7.PROYECTO_ESTRATEGICO=1	THEN fatri7.ID_ATRIBUTO
+	WHEN fatri6.PROYECTO_ESTRATEGICO=1	THEN fatri6.ID_ATRIBUTO
+	WHEN fatri5.PROYECTO_ESTRATEGICO=1	THEN fatri5.ID_ATRIBUTO
+	WHEN fatri4.PROYECTO_ESTRATEGICO=1	THEN fatri4.ID_ATRIBUTO
+	WHEN fatri3.PROYECTO_ESTRATEGICO=1	THEN fatri3.ID_ATRIBUTO
+	ELSE fatri2.ID_ATRIBUTO END)
+LEFT JOIN SPDD_PDD_COMPROMISO fcomp ON fpdd.ID_PLAN_DESARROLLO = fcomp.ID_PLAN_DESARROLLO 
+LEFT JOIN SPDD_PDD_PROBLEMATICA fprob ON fcomp.ID_COMPROMISO = fprob.ID_COMPROMISO 
+LEFT JOIN SPDD_PDD_PRB_INDICADOR fpindi ON fprob.ID_PROBLEMATICA = fpindi.ID_PROBLEMATICA 
+LEFT JOIN SPDD_PDD_META_RESULTADO fmetar ON fpindi.ID_PROB_IND = fmetar.ID_PROB_IND 
+LEFT JOIN SPDD_PDD_META_PRODUCTO fmetap ON fmetar.ID_META_RESULTADO = fmetap.ID_META_RESULTADO 
+LEFT JOIN SPDD_PDD_MP_ENTIDAD fmpenti ON fmetap.ID_META_PRODUCTO = fmpenti.ID_META_PRODUCTO 
+LEFT JOIN SPDD_ENTIDAD fenti ON fmpenti.CODIGO_ENTIDAD = fenti.CODIGO_ENTIDAD
+LEFT JOIN SPDD_REPORTE_ENTIDAD sre ON fenti.CODIGO_ENTIDAD = sre.CODIGO_DISTRITAL 
+WHERE fpdd.ID_PLAN_DESARROLLO = $P{PDD} AND fnivel.COD_NIVEL = 1
+AND fpdd.VERSION = CASE WHEN $P{VERSION} IS NULL THEN fpdd.VERSION ELSE TO_CHAR($P{VERSION}) END
+AND NVL(sre.CODIGO_SECTOR,0) = CASE WHEN $P{SECTOR2} IS NULL THEN NVL(sre.CODIGO_SECTOR,0) ELSE $P{SECTOR2} END
+AND fmetar.ID_META_RESULTADO = fmetar1.ID_META_RESULTADO 
+UNION
+SELECT DISTINCT 
+(CASE WHEN fpdd.VERSION = 1 THEN 'Versión PDD 1 – CTPD' WHEN fpdd.VERSION = 2 THEN 'Versión PDD 2 – Radicada Concejo Bogotá' WHEN fpdd.VERSION = 3 THEN 'Versión PDD 3 – Ajuste y trabajo en CB' WHEN fpdd.VERSION = 4 THEN 'Versión PDD 4 – Versión aprobada' END) AS NOMBRE_VERSION,
+'Plan de Desarrollo Distrital: '||fpdd.ID_PLAN_DESARROLLO||' - '||fpdd.NOMBRE_PLAN AS NOMBRE_PLAN,
+(SELECT x2.CODIGO_SECTOR||' - '||x2.DESCRIPCION FROM SPDD_REPORTE_ENTIDAD x1 INNER JOIN SPDD_REPORTE_SECTOR x2 ON x1.CODIGO_SECTOR = x2.CODIGO_SECTOR WHERE x1.CODIGO_DISTRITAL = fenti.CODIGO_ENTIDAD) AS SECTOR,
+(SELECT MIN(fmpentian.VIGENCIA)+0 FROM SPDD_HIS_V_PDD_MP_ENT_ANUAL fmpentian WHERE fmpentian.ID_MP_ENTIDAD = fmpenti.ID_MP_ENTIDAD) AS YEAR1,
+(SELECT fmpentian2.VALOR FROM SPDD_HIS_V_PDD_MP_ENT_ANUAL fmpentian2 WHERE fmpentian2.ID_MP_ENTIDAD = fmpenti.ID_MP_ENTIDAD AND fmpentian2.VERSION = $P{VERSION} AND fmpentian2.VIGENCIA = (
+	SELECT MIN(fmpentian.VIGENCIA) FROM SPDD_HIS_V_PDD_MP_ENT_ANUAL fmpentian WHERE fmpentian.ID_MP_ENTIDAD = fmpenti.ID_MP_ENTIDAD
+)) AS VALOR_YEAR1,
+(SELECT MIN(fmpentian.VIGENCIA)+1 FROM SPDD_HIS_V_PDD_MP_ENT_ANUAL fmpentian WHERE fmpentian.ID_MP_ENTIDAD = fmpenti.ID_MP_ENTIDAD) AS YEAR2,
+(SELECT fmpentian2.VALOR FROM SPDD_HIS_V_PDD_MP_ENT_ANUAL fmpentian2 WHERE fmpentian2.ID_MP_ENTIDAD = fmpenti.ID_MP_ENTIDAD AND fmpentian2.VERSION = $P{VERSION} AND fmpentian2.VIGENCIA = (
+	SELECT MIN(fmpentian.VIGENCIA)+1 FROM SPDD_HIS_V_PDD_MP_ENT_ANUAL fmpentian WHERE fmpentian.ID_MP_ENTIDAD = fmpenti.ID_MP_ENTIDAD
+)) AS VALOR_YEAR2,
+(SELECT MIN(fmpentian.VIGENCIA)+2 FROM SPDD_HIS_V_PDD_MP_ENT_ANUAL fmpentian WHERE fmpentian.ID_MP_ENTIDAD = fmpenti.ID_MP_ENTIDAD) AS YEAR3,
+(SELECT fmpentian2.VALOR FROM SPDD_HIS_V_PDD_MP_ENT_ANUAL fmpentian2 WHERE fmpentian2.ID_MP_ENTIDAD = fmpenti.ID_MP_ENTIDAD AND fmpentian2.VERSION = $P{VERSION} AND fmpentian2.VIGENCIA = (
+	SELECT MIN(fmpentian.VIGENCIA)+2 FROM SPDD_HIS_V_PDD_MP_ENT_ANUAL fmpentian WHERE fmpentian.ID_MP_ENTIDAD = fmpenti.ID_MP_ENTIDAD
+)) AS VALOR_YEAR3,
+(SELECT MIN(fmpentian.VIGENCIA)+3 FROM SPDD_HIS_V_PDD_MP_ENT_ANUAL fmpentian WHERE fmpentian.ID_MP_ENTIDAD = fmpenti.ID_MP_ENTIDAD) AS YEAR4,
+(SELECT fmpentian2.VALOR FROM SPDD_HIS_V_PDD_MP_ENT_ANUAL fmpentian2 WHERE fmpentian2.ID_MP_ENTIDAD = fmpenti.ID_MP_ENTIDAD AND fmpentian2.VERSION = $P{VERSION} AND fmpentian2.VIGENCIA = (
+	SELECT MIN(fmpentian.VIGENCIA)+3 FROM SPDD_HIS_V_PDD_MP_ENT_ANUAL fmpentian WHERE fmpentian.ID_MP_ENTIDAD = fmpenti.ID_MP_ENTIDAD
+)) AS VALOR_YEAR4,
+(SELECT MIN(fmpentian.VIGENCIA)+4 FROM SPDD_HIS_V_PDD_MP_ENT_ANUAL fmpentian WHERE fmpentian.ID_MP_ENTIDAD = fmpenti.ID_MP_ENTIDAD) AS YEAR5,
+(SELECT fmpentian2.VALOR FROM SPDD_HIS_V_PDD_MP_ENT_ANUAL fmpentian2 WHERE fmpentian2.ID_MP_ENTIDAD = fmpenti.ID_MP_ENTIDAD AND fmpentian2.VERSION = $P{VERSION} AND fmpentian2.VIGENCIA = (
+	SELECT MIN(fmpentian.VIGENCIA)+4 FROM SPDD_HIS_V_PDD_MP_ENT_ANUAL fmpentian WHERE fmpentian.ID_MP_ENTIDAD = fmpenti.ID_MP_ENTIDAD
+)) AS VALOR_YEAR5,
+(SELECT SUM(fmpentian.VALOR) FROM SPDD_HIS_V_PDD_MP_ENT_ANUAL fmpentian WHERE fmpentian.ID_MP_ENTIDAD = fmpenti.ID_MP_ENTIDAD AND fmpentian.VERSION = $P{VERSION}) AS TOTAL,
+fmpenti.ID_MP_ENTIDAD AS ID_MP_ENTIDAD
+FROM SPDD_HIS_V_PDD fpdd
+INNER JOIN SPDD_HIS_V_PDD_NIVEL fnivel ON fpdd.ID_HIS_PLAN_DESARROLLO = fnivel.ID_HIS_PLAN_DESARROLLO
+INNER JOIN SPDD_HIS_V_PDD_NIVEL_ATRIBUTO fatri1 ON fnivel.ID_PDD_NIVEL = fatri1.ID_PDD_NIVEL AND fnivel.VERSION = fatri1.VERSION
+LEFT JOIN SPDD_HIS_V_PDD_NIVEL_ATRIBUTO fatri2 ON fatri1.ID_ATRIBUTO = fatri2.ID_ATRIBUTO_PADRE AND fatri2.VERSION = fatri1.VERSION
+LEFT JOIN SPDD_HIS_V_PDD_NIVEL fnivel2 ON fatri2.ID_PDD_NIVEL = fnivel2.ID_PDD_NIVEL AND fnivel2.VERSION = fatri2.VERSION
+LEFT JOIN SPDD_HIS_V_PDD_NIVEL_ATRIBUTO fatri3 ON fatri2.ID_ATRIBUTO = fatri3.ID_ATRIBUTO_PADRE AND fatri2.VERSION = fatri3.VERSION
+LEFT JOIN SPDD_HIS_V_PDD_NIVEL fnivel3 ON fatri3.ID_PDD_NIVEL = fnivel3.ID_PDD_NIVEL AND fnivel3.VERSION = fatri3.VERSION
+LEFT JOIN SPDD_HIS_V_PDD_NIVEL_ATRIBUTO fatri4 ON fatri3.ID_ATRIBUTO = fatri4.ID_ATRIBUTO_PADRE AND fatri3.VERSION = fatri4.VERSION
+LEFT JOIN SPDD_HIS_V_PDD_NIVEL fnivel4 ON fatri4.ID_PDD_NIVEL = fnivel4.ID_PDD_NIVEL AND fnivel4.VERSION = fatri4.VERSION
+LEFT JOIN SPDD_HIS_V_PDD_NIVEL_ATRIBUTO fatri5 ON fatri4.ID_ATRIBUTO = fatri5.ID_ATRIBUTO_PADRE AND fatri4.VERSION = fatri4.VERSION
+LEFT JOIN SPDD_HIS_V_PDD_NIVEL fnivel5 ON fatri5.ID_PDD_NIVEL = fnivel5.ID_PDD_NIVEL AND fnivel5.VERSION = fatri5.VERSION
+LEFT JOIN SPDD_HIS_V_PDD_NIVEL_ATRIBUTO fatri6 ON fatri5.ID_ATRIBUTO = fatri6.ID_ATRIBUTO_PADRE AND fatri5.VERSION = fatri6.VERSION
+LEFT JOIN SPDD_HIS_V_PDD_NIVEL fnivel6 ON fatri6.ID_PDD_NIVEL = fnivel6.ID_PDD_NIVEL AND fnivel6.VERSION = fatri6.VERSION
+LEFT JOIN SPDD_HIS_V_PDD_NIVEL_ATRIBUTO fatri7 ON fatri6.ID_ATRIBUTO = fatri7.ID_ATRIBUTO_PADRE AND fatri6.VERSION = fatri7.VERSION
+LEFT JOIN SPDD_HIS_V_PDD_NIVEL fnivel7 ON fatri7.ID_PDD_NIVEL = fnivel7.ID_PDD_NIVEL AND fnivel7.VERSION = fatri7.VERSION
+LEFT JOIN SPDD_HIS_V_PDD_META_RESULTADO fmetar1 ON fmetar1.ID_PROY_ESTRATEGICO = (CASE
+	WHEN fatri7.PROYECTO_ESTRATEGICO=1	THEN fatri7.ID_ATRIBUTO
+	WHEN fatri6.PROYECTO_ESTRATEGICO=1	THEN fatri6.ID_ATRIBUTO
+	WHEN fatri5.PROYECTO_ESTRATEGICO=1	THEN fatri5.ID_ATRIBUTO
+	WHEN fatri4.PROYECTO_ESTRATEGICO=1	THEN fatri4.ID_ATRIBUTO
+	WHEN fatri3.PROYECTO_ESTRATEGICO=1	THEN fatri3.ID_ATRIBUTO
+	WHEN fatri2.PROYECTO_ESTRATEGICO=1	THEN fatri2.ID_ATRIBUTO
+	ELSE fatri1.ID_ATRIBUTO END) AND fmetar1.VERSION = (CASE
+	WHEN fatri7.PROYECTO_ESTRATEGICO=1	THEN fatri7.VERSION
+	WHEN fatri6.PROYECTO_ESTRATEGICO=1	THEN fatri6.VERSION
+	WHEN fatri5.PROYECTO_ESTRATEGICO=1	THEN fatri5.VERSION
+	WHEN fatri4.PROYECTO_ESTRATEGICO=1	THEN fatri4.VERSION
+	WHEN fatri3.PROYECTO_ESTRATEGICO=1	THEN fatri3.VERSION
+	WHEN fatri2.PROYECTO_ESTRATEGICO=1	THEN fatri2.VERSION
+	ELSE fatri1.VERSION END)
+LEFT JOIN SPDD_HIS_V_PDD_COMPROMISO fcomp ON fpdd.ID_HIS_PLAN_DESARROLLO = fcomp.ID_HIS_PLAN_DESARROLLO 
+LEFT JOIN SPDD_HIS_V_PDD_PROBLEMATICA fprob ON fcomp.ID_COMPROMISO = fprob.ID_COMPROMISO AND fcomp.VERSION = fprob.VERSION
+LEFT JOIN SPDD_HIS_V_PDD_PRB_INDICADOR fpindi ON fprob.ID_PROBLEMATICA = fpindi.ID_PROBLEMATICA AND fpindi.VERSION = fprob.VERSION
+LEFT JOIN SPDD_HIS_V_PDD_META_RESULTADO fmetar ON fpindi.ID_PROB_IND = fmetar.ID_PROB_IND AND fpindi.VERSION = fmetar.VERSION
+LEFT JOIN SPDD_HIS_V_PDD_META_PRODUCTO fmetap ON fmetar.ID_META_RESULTADO = fmetap.ID_META_RESULTADO AND fmetar.VERSION = fmetap.VERSION
+LEFT JOIN SPDD_HIS_V_PDD_MP_ENTIDAD fmpenti ON fmetap.ID_META_PRODUCTO = fmpenti.ID_META_PRODUCTO AND fmetap.VERSION = fmpenti.VERSION
+LEFT JOIN SPDD_ENTIDAD fenti ON fmpenti.CODIGO_ENTIDAD = fenti.CODIGO_ENTIDAD
+LEFT JOIN SPDD_REPORTE_ENTIDAD sre ON fenti.CODIGO_ENTIDAD = sre.CODIGO_DISTRITAL 
+WHERE fpdd.ID_PLAN_DESARROLLO = $P{PDD} AND fnivel.COD_NIVEL = 1
+AND NVL(fpdd.VERSION,0) = (CASE WHEN TO_CHAR($P{VERSION}) IS NULL THEN NVL(fpdd.VERSION,0) ELSE TO_CHAR($P{VERSION}) END)
+AND NVL(sre.CODIGO_SECTOR,0) = CASE WHEN $P{SECTOR2} IS NULL THEN NVL(sre.CODIGO_SECTOR,0) ELSE $P{SECTOR2} END
+AND fmetar.ID_META_RESULTADO = fmetar1.ID_META_RESULTADO 
+ORDER BY NOMBRE_VERSION DESC) TABLA
+GROUP BY TABLA.NOMBRE_VERSION, TABLA.NOMBRE_PLAN, TABLA.SECTOR, TABLA.YEAR1, TABLA.YEAR2, TABLA.YEAR3, TABLA.YEAR4, TABLA.YEAR5]]>
+	</queryString>
+	<field name="NOMBRE_VERSION" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="NOMBRE_VERSION"/>
+		<property name="com.jaspersoft.studio.field.label" value="NOMBRE_VERSION"/>
+	</field>
+	<field name="NOMBRE_PLAN" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="NOMBRE_PLAN"/>
+		<property name="com.jaspersoft.studio.field.label" value="NOMBRE_PLAN"/>
+	</field>
+	<field name="SECTOR" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="SECTOR"/>
+		<property name="com.jaspersoft.studio.field.label" value="SECTOR"/>
+	</field>
+	<field name="YEAR1" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="YEAR1"/>
+		<property name="com.jaspersoft.studio.field.label" value="YEAR1"/>
+	</field>
+	<field name="YEAR2" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="YEAR2"/>
+		<property name="com.jaspersoft.studio.field.label" value="YEAR2"/>
+	</field>
+	<field name="YEAR3" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="YEAR3"/>
+		<property name="com.jaspersoft.studio.field.label" value="YEAR3"/>
+	</field>
+	<field name="YEAR4" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="YEAR4"/>
+		<property name="com.jaspersoft.studio.field.label" value="YEAR4"/>
+	</field>
+	<field name="YEAR5" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="YEAR5"/>
+		<property name="com.jaspersoft.studio.field.label" value="YEAR5"/>
+	</field>
+	<field name="VALOR_YEAR1" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="VALOR_YEAR1"/>
+		<property name="com.jaspersoft.studio.field.label" value="VALOR_YEAR1"/>
+	</field>
+	<field name="VALOR_YEAR2" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="VALOR_YEAR2"/>
+		<property name="com.jaspersoft.studio.field.label" value="VALOR_YEAR2"/>
+	</field>
+	<field name="VALOR_YEAR3" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="VALOR_YEAR3"/>
+		<property name="com.jaspersoft.studio.field.label" value="VALOR_YEAR3"/>
+	</field>
+	<field name="VALOR_YEAR4" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="VALOR_YEAR4"/>
+		<property name="com.jaspersoft.studio.field.label" value="VALOR_YEAR4"/>
+	</field>
+	<field name="VALOR_YEAR5" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="VALOR_YEAR5"/>
+		<property name="com.jaspersoft.studio.field.label" value="VALOR_YEAR5"/>
+	</field>
+	<field name="TOTAL" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="TOTAL"/>
+		<property name="com.jaspersoft.studio.field.label" value="TOTAL"/>
+	</field>
+	<variable name="TOTAL1" class="java.math.BigDecimal" calculation="Sum">
+		<variableExpression><![CDATA[$F{TOTAL}]]></variableExpression>
+	</variable>
+	<variable name="VALOR_YEAR11" class="java.math.BigDecimal" calculation="Sum">
+		<variableExpression><![CDATA[$F{VALOR_YEAR1}]]></variableExpression>
+	</variable>
+	<variable name="VALOR_YEAR21" class="java.math.BigDecimal" calculation="Sum">
+		<variableExpression><![CDATA[$F{VALOR_YEAR2}]]></variableExpression>
+	</variable>
+	<variable name="VALOR_YEAR31" class="java.math.BigDecimal" calculation="Sum">
+		<variableExpression><![CDATA[$F{VALOR_YEAR3}]]></variableExpression>
+	</variable>
+	<variable name="VALOR_YEAR41" class="java.math.BigDecimal" calculation="Sum">
+		<variableExpression><![CDATA[$F{VALOR_YEAR4}]]></variableExpression>
+	</variable>
+	<variable name="VALOR_YEAR51" class="java.math.BigDecimal" calculation="Sum">
+		<variableExpression><![CDATA[$F{VALOR_YEAR5}]]></variableExpression>
+	</variable>
+	<title>
+		<band height="30">
+			<staticText>
+				<reportElement stretchType="ElementGroupHeight" x="100" y="0" width="100" height="30" uuid="4df3e327-d19a-4a8b-b74e-c667bccf2f1e">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="fa9059f3-6834-4903-81ad-ee921eff046a"/>
+				</reportElement>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Sector]]></text>
+			</staticText>
+			<staticText>
+				<reportElement stretchType="ElementGroupHeight" x="700" y="0" width="100" height="30" uuid="fad176d9-b384-4196-b34a-c9288da899f2">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="31e4dfec-2cd6-4857-b4d0-5199e2114e89"/>
+				</reportElement>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Total]]></text>
+			</staticText>
+			<staticText>
+				<reportElement stretchType="ElementGroupHeight" x="0" y="0" width="100" height="30" uuid="7bf48d84-86e3-4282-8b7d-00474cdbf520">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="0af94a95-6ac5-453b-9bd6-d31e8c64f3d1"/>
+				</reportElement>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Nombre PDD]]></text>
+			</staticText>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="200" y="0" width="100" height="30" uuid="5c0353ae-39c9-4d02-839d-a5bfcefbe32e"/>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{YEAR1}==null)? "-":"Recursos asignados "+$F{YEAR1}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="300" y="0" width="100" height="30" uuid="f1dbd94e-8f81-4d93-8ac0-fdf5083b3f25"/>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{YEAR2}==null)? "-":"Recursos asignados "+$F{YEAR2}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="400" y="0" width="100" height="30" uuid="5f12178e-cd72-424c-a341-6aa064361759"/>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{YEAR3}==null)? "-":"Recursos asignados "+$F{YEAR3}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="500" y="0" width="100" height="30" uuid="6ec100a5-f251-4630-a60a-8db590533431"/>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{YEAR4}==null)? "-":"Recursos asignados "+$F{YEAR4}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="600" y="0" width="100" height="30" uuid="eb7de9fb-8453-4882-91d8-e5d444574dc2"/>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{YEAR5}==null)? "-":"Recursos asignados "+$F{YEAR5}]]></textFieldExpression>
+			</textField>
+		</band>
+	</title>
+	<detail>
+		<band height="30" splitType="Stretch">
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="100" y="0" width="100" height="30" uuid="91cf123c-1c6f-458d-965f-15ec817d6667">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="fa9059f3-6834-4903-81ad-ee921eff046a"/>
+				</reportElement>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{SECTOR}==null)?"-":$F{SECTOR}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="$#,##0.00">
+				<reportElement stretchType="ElementGroupHeight" x="200" y="0" width="100" height="30" uuid="18646fff-ae4b-4023-9756-60703942a95a">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="f539790e-2198-4585-8945-8ec7b85e31d9"/>
+				</reportElement>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{VALOR_YEAR1}==null)?"-":$F{VALOR_YEAR1}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="$#,##0.00">
+				<reportElement stretchType="ElementGroupHeight" x="700" y="0" width="100" height="30" uuid="94525a85-8017-4f88-a85b-b5f31834f259">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="31e4dfec-2cd6-4857-b4d0-5199e2114e89"/>
+				</reportElement>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{TOTAL}==null)?"-":$F{TOTAL}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="ElementGroupHeight" x="0" y="0" width="100" height="30" uuid="c9676514-1c93-4f69-b59a-3a3cd1bc82f5">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="0af94a95-6ac5-453b-9bd6-d31e8c64f3d1"/>
+				</reportElement>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{NOMBRE_PLAN}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="$#,##0.00">
+				<reportElement stretchType="ElementGroupHeight" x="300" y="0" width="100" height="30" uuid="b5429db6-a268-4475-b077-4ca753458d13">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="f539790e-2198-4585-8945-8ec7b85e31d9"/>
+				</reportElement>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{VALOR_YEAR2}==null)?"-":$F{VALOR_YEAR2}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="$#,##0.00">
+				<reportElement stretchType="ElementGroupHeight" x="400" y="0" width="100" height="30" uuid="52606def-b93e-4f83-aa16-073537efd590">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="f539790e-2198-4585-8945-8ec7b85e31d9"/>
+				</reportElement>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{VALOR_YEAR3}==null)?"-":$F{VALOR_YEAR3}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="$#,##0.00">
+				<reportElement stretchType="ElementGroupHeight" x="500" y="0" width="100" height="30" uuid="2227715c-1f63-450d-a68f-516fd6f14d70">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="f539790e-2198-4585-8945-8ec7b85e31d9"/>
+				</reportElement>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{VALOR_YEAR4}==null)?"-":$F{VALOR_YEAR4}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="$#,##0.00">
+				<reportElement stretchType="ElementGroupHeight" x="600" y="0" width="100" height="30" uuid="53327e67-5801-446c-b214-1a0afa389754">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="f539790e-2198-4585-8945-8ec7b85e31d9"/>
+				</reportElement>
+				<box>
+					<topPen lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{VALOR_YEAR5}==null)?"-":$F{VALOR_YEAR5}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

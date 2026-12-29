@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+	<link rel="stylesheet" type="text/css" th:href="@{/css/modal/modal.css}">
+
+	<title>Insert title here</title>
+</head>
+
+<body>
+	<div class="modal fade" id="modalEditarIndicadores" tabindex="-1" role="dialog"
+		aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+		<div class="modal-dialog modal-dialog-centered" role="document">
+			<div class="modal-content">
+				<div class="modal-header bg2 d-flex align-items-center">
+					<img class="m-0" id="logo-segPlan" src="/Segplan/css/img/icono-seg.png">
+					<span type="button" class="tituloEje m-0">Editar indicadores</span>
+
+					<button type="button" class="close m-0" data-dismiss="modal" aria-label="Close">
+						<span aria-hidden="true">×</span>
+					</button>
+				</div>
+				<div class="modal-body">
+					<div class="form-container2">
+						<form id="formAgregarIndicadorMetaProducto">
+							<input type="hidden" id="auxIDproductoIndicador" name="idMetaProducto">
+							<div class="row mt-2">
+								<div class="texto">
+									<label>Código:</label>
+								</div>
+							</div>
+							<div class="row mt-2">
+								<input type="text" class="form-control" maxlength="20" style="text-align: right;"
+									id="idCodigo" name="codigo" disabled>
+							</div>
+
+							<div class="row mt-2">
+								<div class="texto">
+									<label>Indicador:</label>
+								</div>
+							</div>
+							<div class="row mt-2">
+								<input type="text" class="form-control" maxlength="20" id="idIndicador" name="indicador"
+									disabled>
+							</div>
+							<div class="row mt-2">
+								<div class="texto">
+									<label>Tipo de Agregación:</label>
+								</div>
+							</div>
+							<div class="row mt-2">
+								<input type="text" class="form-control" maxlength="20" id="idTipoDeAgregacion"
+									name="tipoDeAgregacion" disabled>
+							</div>
+							<div class="row mt-2">
+								<div class="texto">
+									<label>Tipo de anualización:*</label>
+								</div>
+							</div>
+							<div class="row mt-2">
+
+								<select class="form-control js-example-basic-single2 requiredPaIndicador" disabled
+									style="width: 100% !important" name="idLsTipoAnualiza" id="select_tipoAnualizacion">
+									<option value="">Seleccione una opción</option>
+									<option th:each="tipoDeAnualizacion: ${tipoDeAnualizacion}"
+										th:value="${tipoDeAnualizacion.idArgumento}"
+										th:text="${tipoDeAnualizacion.resultado}">
+									</option>
+								</select>
+							</div>
+							<div class="row mt-2">
+								<div class="texto">
+									<label>Estado:</label>
+								</div>
+							</div>
+							<div class="row mt-2">
+								<input type="text" class="form-control" maxlength="20" id="idEstado"
+									name="resultadoLsEstadoPa" disabled>
+							</div>
+							<div class="row mt-2">
+								<div class="texto">
+									<label>Magnitud:*</label>
+								</div>
+							</div>
+							<div class="row mt-2">
+								<input type="text" class="form-control" maxlength="20" style="text-align: right;"
+									id="idMagnitud" name="magnitud" data-type="currencyMagnitud" disabled="disabled">
+							</div>
+							<input type="hidden" name="idPaIndicador" id="idPaIndicador2" class="requiredPaIndicador">
+							<input type="hidden" value="0" name="sumPond"> <br>
+							<input type="hidden" value="0" name="esFormulacion">
+							<div class="col-md-12">
+								<div class="hr"></div>
+							</div>
+							<br>
+							<div class="float-right">
+								<a href="#" data-dismiss="modal" id="cancelar">Cancelar</a><span>&nbsp;&nbsp;</span>
+								<button class="agregarIndicadorMpPdd" name="btnAgregarNivel1" type="submit"
+									id="boton-modal">
+									<img src="css/img/icono-guardar.png" class="guardar"
+										alt="Icono guardar">&nbsp;&nbsp;Guardar
+								</button>
+							</div>
+
+						</form>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</body>
+<script th:inline="javascript">
+
+	let esAFS = /*[[${esAFS}]]*/;
+	$(document).ready(function () {
+
+		$('#select_tipoAnualizacion').on('change', function () {
+			var valor = $(this).val();
+		
+			if (esAFS) {
+				if (valor == TIPOLOGIASUMAGLOBAL || document.getElementById('idTipoDeAgregacion').value == '') {			 
+					$("#idMagnitud").prop("disabled", false);
+					document.getElementById("idMagnitud").value = "";
+				} else {
+					$("#idMagnitud").prop("disabled", true);
+				}
+			}else{
+				 if (valor == TIPOLOGIASUMAGLOBAL){
+					 document.getElementById("idMagnitud").value = "";
+				 }
+			}
+		});
+
+		$.fn.modal.Constructor.prototype._enforceFocus = function () { };
+		$(".js-example-basic-single2").select2({
+			language: {
+				noResults: function () {
+					return "No hay resultado";
+				},
+				searching: function () {
+					return "Buscando..";
+				},
+			},
+		});
+
+		$(document).on('submit', '#formAgregarIndicadorMetaProducto', function (e) {
+			e.preventDefault();
+
+			let variables = $('.requiredPaIndicador');
+			var contador = variables.length;
+			for (var i = 0; i < variables.length; i++) {
+				if ($(variables[i]).val() == '' || $(variables[i]).val() == undefined) {
+					$(variables[i]).addClass('requerido');
+					$(variables[i]).next().find('.select2-selection').addClass('requerido');
+					contador = contador - 1;
+				} else {
+					$(variables[i]).removeClass('requerido');
+					$(variables[i]).next().find('.select2-selection').removeClass('requerido');
+				}
+			}
+
+			if (TIPOLOGIASUMAGLOBAL != document.getElementById('select_tipoAnualizacion').value && document.getElementById('idMagnitud').value == '' && document.getElementById('idTipoDeAgregacion').value != '') {
+				$("#idMagnitud").addClass('requerido');
+				Swal.fire({
+					title: '¡Información!',
+					text: "Existen campos obligatorios que no se han registrado",
+					confirmButtonText: 'Aceptar',
+					allowOutsideClick: () => false
+				});
+
+				contador = -1;
+			} else {
+				$("#idMagnitud").removeClass('requerido');
+			}
+
+			if (contador != variables.length) {
+				Swal.fire({
+					title: '¡Información!',
+					text: "Existen campos obligatorios que no se han registrado",
+					confirmButtonText: 'Aceptar',
+					allowOutsideClick: () => false
+				});
+
+				return false;
+			}
+			let mag = "";
+			if (document.getElementById('idMagnitud').value != '') {
+				let magnitudAux = document.getElementById('idMagnitud').value;
+				mag = validarCampoMonedaBigJs(magnitudAux)[1];
+			}
+			let idLsTipoAnualizacion = document.getElementById('select_tipoAnualizacion').value;
+			let idIndicador = document.getElementById('idPaIndicador2').value;
+			let pdd = $('#select_plan_desarrollo').val();
+			let vigencia = $('#select_Anio').val();
+			let entidad = $('#select_entidad').val();
+
+			//Para peticiones Ajax siempre Utilizar Promesas!
+			let promesaTabla = $.ajax({
+				type: "POST",
+				url: "/Segplan/modificar_pa_indicador",
+				data: { idPaIndicador: idIndicador, magnitud: mag, idLsTipoAnualiza: idLsTipoAnualizacion, idPlanDesarrollo: pdd, codigoEntidad: entidad },
+				beforeSend: function () {
+					Swal.fire({
+						title: 'Cargando...',
+						allowOutsideClick: () => !Swal.isLoading(),
+						onBeforeOpen: () => {
+							Swal.showLoading();
+						}
+					});
+				},
+				success: function (response) {
+				}
+			});
+			$.when(promesaTabla).done(function (response) {
+				if (response.codigoRespuesta == 600){
+					Swal.fire({
+						title: '¡Información!',
+						html: response.msgRespuesta,
+						confirmButtonText: 'Aceptar',
+						allowOutsideClick: () => false
+					}).then((result) => {
+						if (result.value) {
+							window.location.href="/Segplan/home"
+						}
+					});
+				} else if (response.codigoRespuesta == 200) {
+					Swal.fire({
+						title: '¡Información!',
+						html: response.msgRespuesta,
+						confirmButtonText: 'Aceptar',
+						allowOutsideClick: () => false
+					}).then((result) => {
+						if (result.value) {
+							listarIndicadores(pdd, vigencia, entidad);
+							$('#modalEditarIndicadores').modal('hide');
+						}
+					});
+				} else if (response.codigoRespuesta == 201) {
+					Swal.fire({
+						title: '¡Información!',
+						text: "Anualización de indicadores no corresponde con el tipo de anualización",
+						confirmButtonText: 'Aceptar',
+						allowOutsideClick: () => false
+					}).then((result) => {
+						if (result.value) {
+							Swal.fire({
+								title: '¡Información!',
+								html: response.msgRespuesta,
+								confirmButtonText: 'Aceptar',
+								allowOutsideClick: () => false
+							}).then((result2) => {
+								if (result2.value) {
+									listarIndicadores(pdd, vigencia, entidad);
+									$('#modalEditarIndicadores').modal('hide');
+								}
+							});
+						}
+					});
+				} else {
+					Swal.fire({
+						title: '¡Información!',
+						html: response.msgRespuesta,
+						confirmButtonText: 'Aceptar',
+						allowOutsideClick: () => false
+					}).then((result) => {
+						if (result.value) {
+							$('#modalEditarIndicadores').modal('hide');
+						}
+					});
+				}
+			})
+		});
+	});
+</script>
+</html>

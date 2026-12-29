@@ -1,0 +1,18 @@
+--------------------------------------------------------
+--  DDL for Trigger TRG_SPDD_PDL_NIVEL_ID_PDL_NIVE
+--------------------------------------------------------
+
+  CREATE OR REPLACE NONEDITIONABLE TRIGGER "SPDD"."TRG_SPDD_PDL_NIVEL_ID_PDL_NIVE" 
+	BEFORE INSERT 
+	ON SPDD."SPDD_PDL_NIVEL" 
+	FOR EACH ROW 
+	BEGIN 
+		SELECT SPDD."SEQ_SPDD_PDL_NIVEL_ID_PDL_NIVE".NEXTVAL 
+		INTO :NEW."ID_PDL_NIVEL" 
+		FROM DUAL; 
+	END;
+
+
+
+
+ALTER TRIGGER "SPDD"."TRG_SPDD_PDL_NIVEL_ID_PDL_NIVE" ENABLE

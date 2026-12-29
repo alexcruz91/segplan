@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<meta charset="UTF-8">
+
+<head th:include="/header :: headFragment">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/bootstrap/bootstrap.css}">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/afs/home.css}">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/afs/archivo-plano.css}">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/bootstrap/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/ext/font-awesome.min.css}">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/bootstrap/jquery.dataTables.yadcf.css}">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/bootstrap/jquery.dataTables.css}">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/bp/tabs-versiones.css}">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/modal/modal.css}">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/afs/select.css}">
+    <link th:href="@{/css/modal/select2.css}" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/bootstrap/sweetalert2.css}">
+
+    <script src="js/ext/jquery-3.5.1.js"></script>
+    <script src="js/ext/jquery.dataTables.min.js"></script>
+    <script type="text/javascript" th:src="@{/js/src/sweetalert2.js}"></script>
+    <script src="js/src/stomp.js"></script>
+    <script src="js/src/menu.js"></script>
+    <script src="js/ext/popper.min.js"
+            integrity="sha384-UO2eT0CpHqdSJQ6hJty5KVphtPhzWj9WO1clHTMGa3JDZwrnQq4sF86dIHNDz0W1"
+            crossorigin="anonymous"></script>
+    <script src="js/src/sockjs.min.js"></script>
+    <script src="js/ext/select2.min.js"></script>
+    <script src="js/ext/es.js"></script>
+    <title id="pageTitle">Reporte Iniciativa Ciudadanas</title>
+</head>
+<link rel="stylesheet" type="text/css" th:href="@{/css/afs/select.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/afs/archivo-plano.css}">
+<link th:href="@{/css/modal/select2.css}" rel="stylesheet">
+<script src="js/ext/select2.min.js"></script>
+<script type="text/javascript" th:src="@{/js/nhspdd/datatable-consultas.js}"></script>
+
+<body>
+<header th:replace="/home:: header"></header>
+<nav aria-label="breadcrumb">
+    <ul class="breadcrumb" id="migas">
+        <li class="breadcrumb-item"><i class="fa fa-home">&nbsp;&nbsp;|&nbsp;&nbsp;</i><a href="">Banco distrital de programas y proyectos</a></li>
+        <li class="breadcrumb-item " aria-current="page" id="act">Reportes</li>
+        <li class="breadcrumb-item active" aria-current="page" id="act">Iniciativas Ciudadanas</li>
+    </ul>
+</nav>
+<div class="form-container3">
+    <div class="row">
+        <div class="col-sm-4">
+            <div class="texto-archivo-plano mt-2">
+                <label>Localidad</label>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="texto-archivo-plano mt-2">
+                <label>Origen Iniciativa</label>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="texto-archivo-plano mt-2">
+                <label>Plan de Desarrollo </label>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-sm-4">
+            <select id="select_localidad" style="width: 100% !important"
+                    class="form-control js-example-basic-single">
+                <option value="">Seleccione una opción</option>
+            </select>
+
+        </div>
+        <div class="col-sm-4">
+            <select id="select_origen_iniciativa" style="width: 100% !important"
+                    class="form-control js-example-basic-single">
+                <option value="">Seleccione una opción</option>
+            </select>
+        </div>
+        <div class="col-sm-4">
+            <select id="select_plan_de_desarrollo" style="width: 100% !important"
+                    class="form-control js-example-basic-single">
+                <option value="">Seleccione una opción</option>
+                <option th:each="option: ${pddTodos}" th:value="${option.idPlanDesarrollo}"
+                        th:text="${option.idPlanDesarrollo} + ' - ' + ${option.nombrePlan}">
+            </select>
+        </div>
+    </div>
+
+    <div class="row mt-3">
+        <div class="col-sm-4">
+            <div class="texto-archivo-plano mt-2">
+                <label>Sector</label>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="texto-archivo-plano mt-2">
+                <label>Linea Inversión/Concepto</label>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="texto-archivo-plano mt-2">
+                <label>Viabilidad</label>
+            </div>
+        </div>
+    </div>
+    <div class="row mt-3">
+        <div class="col-sm-4">
+            <select id="select_sector" style="width: 100% !important" class="form-control js-example-basic-single">
+                <option value="">Seleccione una opción</option>
+            </select>
+        </div>
+        <div class="col-sm-4">
+            <select id="select_linea_inversion_concepto" style="width: 100% !important"
+                    class="form-control js-example-basic-single">
+                <option value="">Seleccione una opción</option>
+            </select>
+        </div>
+        <div class="col-sm-4">
+            <select id="select_viabilidad" style="width: 100% !important"
+                    class="form-control js-example-basic-single">
+                <option value="">Seleccione una opción</option>
+            </select>
+        </div>
+    </div>
+
+    <br>
+    <div align="right" class="align-items-right pd-3 mt-3">
+        <button type="button" class="boton-agregar" id="busqueda" onclick="validarFiltros()">
+            <img src="css/img/lupa-over.png" class="agregar" alt="icono buscar">Buscar
+        </button>
+    </div>
+
+
+    <br>
+    <div class="abs-center mt-4 mb-4 " style="font-size: 16px">
+        <span>Iniciativas Ciudadanas</span><br>
+        <div class="hr-1"></div>
+    </div>
+    <div class="table-responsive">
+        <table class="table-striped" id="dtablaAporteCiudadano" style="width: 300%">
+            <caption>
+                <div class="hr-2"></div>
+            </caption>
+            <thead>
+            <tr>
+                <th class="color-head ">Nombre Iniciativa<br></th>
+                <th class="color-head">Origen Iniciativa<br></th>
+                <th class="color-head">Línea de Inversión<br></th>
+                <th class="color-head">Plan de Desarrollo<br></th>
+                <th class="color-head">Estado Iniciativa<br></th>
+                <th class="color-head">Sector<br></th>
+                <th class="color-head">Concepto<br></th>
+                <th class="color-head">Viabilidad<br></th>
+                <th class="color-head ">Informe Iniciativa Ciudadana<br>
+                </th>
+            </tr>
+            </thead>
+            <tbody>
+            </tbody>
+        </table>
+
+    </div>
+</div>
+<footer th:replace="/home:: footer"></footer>
+</body>
+<script type="text/javascript" th:src="@{/js/src/jquery.dataTables.yadcf.js}"></script>
+<script type="text/javascript" th:src="@{/js/src/jquery.sortElements.js}"></script>
+<script type="text/javascript" th:src="@{/js/nhspdd/home.js}"></script>
+<script type="text/javascript" th:src="@{/js/src/bootstrap.min.js}"></script>
+<script th:inline="javascript">
+    $('.filter').on('click', function (e) {
+        e.stopPropagation();
+    });
+    $(document).ready(function () {
+        $('.js-example-basic-single').select2({
+            language: {
+
+                noResults: function () {
+
+                    return "No hay resultado";
+                },
+                searching: function () {
+
+                    return "Buscando..";
+                }
+            }
+        });
+        cargarLocalidades();
+        cargarIniciarivasCiudadanas();
+        cargarViabilidadIniciativasCiudadanas();
+        cargarSectores();
+        cargarAtributosModelo();
+        cargarLineaDeInversion();
+    });
+
+    $("#select_localidad").on('change', function () {
+        let idEntidad = $(this).val();
+        console.log(idEntidad)
+    });
+
+
+    $("#select_origen_iniciativa").on('change', function () {
+        let idIniciativa = $(this).val();
+        console.log(idIniciativa)
+    });
+
+    $("#select_viabilidad").on('change', function () {
+        let idViabilidad = $(this).val();
+        console.log(idViabilidad)
+    });
+
+    $("#select_sector").on('change', function () {
+        let idSector = $(this).val();
+        console.log(idSector)
+    });
+
+    $("#select_linea_inversion_concepto").on('change', function () {
+        let idLinea = $(this).val();
+        console.log(idLinea)
+    });
+
+    function cargarLocalidades() {
+        let data = $(this).serialize();
+        $.ajax({
+            type: "GET",
+            url: "/Segplan/core_controller_bpreporte_reporte_cargar_localidad",
+            success: function (response) {
+                for (let i = 0; i < response.length; i++) {
+                    $("#select_localidad").append('<option value="' + response[i].id + '" >' + response[i].id + ' - ' + response[i].vallocalidad + '</option>');
+                }
+            }
+        });
+    }
+
+
+    function cargarIniciarivasCiudadanas() {
+        $.ajax({
+            type: "GET",
+            url: "/Segplan/consulta-origen-iniciativas-ciudadanas",
+            success: function (response) {
+                for (let i = 0; i < response.lstObjectsDTO.length; i++) {
+                    $("#select_origen_iniciativa").append('<option value="' + response.lstObjectsDTO[i].idArgumento + '" >' + response.lstObjectsDTO[i].resultado + '</option>');
+                }
+            }
+        });
+    }
+
+    function cargarViabilidadIniciativasCiudadanas() {
+        $.ajax({
+            type: "GET",
+            url: "/Segplan/consulta-viabilidad-iniciativas-ciudadanas",
+            success: function (response) {
+                for (let i = 0; i < response.lstObjectsDTO.length; i++) {
+                    $("#select_viabilidad").append('<option value="' + response.lstObjectsDTO[i].idArgumento + '" >' + response.lstObjectsDTO[i].resultado + '</option>');
+                }
+            }
+        });
+    }
+
+    function cargarSectores() {
+        $.ajax({
+            type: "GET",
+            url: "/Segplan/consulta-sectores-iniciativas-ciudadanas",
+            success: function (response) {
+                for (let i = 0; i < response.lstObjectsDTO.length; i++) {
+                    $("#select_sector").append('<option value="' + response.lstObjectsDTO[i].idArgumento + '" >' + response.lstObjectsDTO[i].resultado + '</option>');
+                }
+            }
+        });
+    }
+
+    function cargarLineaDeInversion() {
+        $.ajax({
+            type: "GET",
+            url: "/Segplan/consulta-linea-inversion-iniciativas-ciudadanas",
+            success: function (response) {
+                console.log(response)
+                for (let i = 0; i < response.lstObjectsDTO.length; i++) {
+                    $("#select_linea_inversion_concepto").append('<option value="' + response.lstObjectsDTO[i].idArgumento + '" >' + response.lstObjectsDTO[i].resultado + '</option>');
+                }
+            }
+        });
+    }
+
+    function validarFiltros() {
+        let localidad = $("#select_localidad").val();
+        let origen = $("#select_origen_iniciativa").val();
+        let pdd = $("#select_plan_de_desarrollo").val();
+        let sector = $("#select_sector").val();
+        let linea = $("#select_linea_inversion_concepto").val();
+        let viabilidad = $("#select_viabilidad").val();
+
+        if (localidad == "" && origen == "" && pdd == "" && sector == "" && linea == "" && viabilidad == "") {
+            Swal.fire({
+                title: "¡Información!",
+                text: "Debe seleccionar por lo menos un filtro.",
+                confirmButtonText: 'Aceptar',
+                allowOutsideClick: () => false
+            })
+        } else {
+            buscarPorFiltros();
+        }
+    }
+
+    function buscarPorFiltros() {
+        let localidad = $("#select_localidad").val() ? $("#select_localidad").val() : 0;
+        let origen = $("#select_origen_iniciativa").val() ? $("#select_origen_iniciativa").val() : 0;
+        let pdd = $("#select_plan_de_desarrollo").val() ? $("#select_plan_de_desarrollo").val() : 0;
+        let sector = $("#select_sector").val() ? $("#select_sector").val() : 0;
+        let linea = $("#select_linea_inversion_concepto").val() ? $("#select_linea_inversion_concepto").val() : 0;
+        let viabilidad = $("#select_viabilidad").val() ? $("#select_viabilidad").val() : 0;
+        $.ajax({
+            type: "GET",
+            url: "/Segplan/core_controller_bpreporte_reporte_iniciativa_ciudadana_buscar/" + localidad + "/" + origen + "/" + pdd + "/" + sector + "/" + linea + "/" + viabilidad,
+            success: function (response) {
+                $('#dtablaAporteCiudadano').DataTable().destroy();
+                $('#dtablaAporteCiudadano > tbody').empty();
+                if (response.length > 0) {
+                    response.forEach(iniciativa => {
+                        let inicioContenido = '<tr>';
+                        let tdNombre = '<td class="azul">' + iniciativa.nombreIniciativa + '</div></td>';
+                        let tdOrigen = '<td class="azul">' + iniciativa.origenIniciativa + '</div></td>';
+                        let tdLinea = '<td class="azul">' + iniciativa.lineaInversion + '</div></td>';
+                        let tdPlan = '<td class="azul">' + iniciativa.planDesarrollo + '</div></td>';
+                        let tdEstado = '<td class="azul">' + iniciativa.estado + '</div></td>';
+                        let tdSector = '<td class="azul">' + iniciativa.sector + '</div></td>';
+                        let tdConcepto = '<td class="azul">' + iniciativa.conceptop + '</div></td>';
+                        let tdViabilidad = '<td class="azul">' + iniciativa.viabilidad + '</div></td>';
+                        let tdReporte = '<td><div align=center><button type="button" class="boton-pdf" id="controlCambioProyEspe" onclick="accionBotonIniciativaCiudadanaPDF(' + iniciativa.iniciativaCiudadana + ')"><img src="css/img/pdf-over.png" class="pdf" alt="icono pdf" ></button></div></td>';
+                        let finContenido = '</tr>';
+                        $("#dtablaAporteCiudadano").append(inicioContenido.concat(tdNombre).concat(tdOrigen).concat(tdLinea).concat(tdPlan).concat(tdEstado).concat(tdSector).concat(tdConcepto).concat(tdViabilidad).concat(tdReporte).concat(finContenido));
+                    })
+                    hoverAporteCiudadano();
+                }
+            }
+        });
+    }
+
+    function accionBotonIniciativaCiudadanaPDF(idIniciativa) {
+        $.ajax({
+            type: "Get",
+            url: `/Segplan/obtener_reporte_iniciativa_ciudadana/${idIniciativa}`,
+            beforeSend: function () {
+                Swal.fire({
+                    title: 'Cargando...',
+                    position: 'top',
+                    allowOutsideClick: () => !Swal.isLoading(),
+                    onBeforeOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+            },
+            success: function (response) {
+
+                Swal.close();
+                if (response.codigoRespuesta == 200) {
+                    var arrrayBuffer = base64ToArrayBuffer(response.reporteEnBytes); //data is the base64 encoded string
+                    function base64ToArrayBuffer(base64) {
+                        var binaryString = window.atob(base64);
+                        var binaryLen = binaryString.length;
+                        var bytes = new Uint8Array(binaryLen);
+                        for (var i = 0; i < binaryLen; i++) {
+                            var ascii = binaryString.charCodeAt(i);
+                            bytes[i] = ascii;
+
+                        }
+                        return bytes;
+                    }
+
+                    var blob = new Blob([arrrayBuffer], {type: "application/pdf"});
+                    var link = document.createElement('a');
+                    link.href = window.URL.createObjectURL(blob);
+                    link.download = response.nombrePlantilla;
+                    link.click();
+                } else {
+                    Swal.fire({
+                        title: "¡Información!",
+                        text: "No se encuentra información para los criterios de búsqueda ingresados",
+                        confirmButtonText: 'Aceptar',
+                        allowOutsideClick: () => false
+                    });
+                }
+            }
+        });
+
+    }
+
+    function cargarAtributosModelo() {
+        /*<![CDATA[*/
+        pddTodos = /*[[${pddTodos}]]*/;
+        /*]]>*/
+
+    }
+</script>
+
+</html>

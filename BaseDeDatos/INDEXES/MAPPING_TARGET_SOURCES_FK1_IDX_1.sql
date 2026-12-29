@@ -1,0 +1,5 @@
+--------------------------------------------------------
+--  DDL for Index MAPPING_TARGET_SOURCES_FK1_IDX
+--------------------------------------------------------
+
+  CREATE INDEX "SPDD"."MAPPING_TARGET_SOURCES_FK1_IDX" ON "SPDD"."DMRS_MAPPING_TARGET_SOURCES" ("OBJECT_OVID") PCTFREE 10 INITRANS 2 MAXTRANS 255 COMPUTE STATISTICS NOLOGGING  TABLESPACE "USERS"

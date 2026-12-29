@@ -1,0 +1,1408 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.17.0.final using JasperReports Library version 6.4.3  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="PA_RepoCT_03_PERIODICIDAD" pageWidth="1500" pageHeight="595" orientation="Landscape" columnWidth="1460" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="d65a98b4-f540-4784-b3b1-ca5fb34cc1b2">
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w1" value="0"/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w2" value="1000"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="SPDD"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="ireport.jasperserver.url" value="http://10.5.49.3:8081/jasperserver/"/>
+	<property name="ireport.jasperserver.user" value="jasperadmin"/>
+	<property name="ireport.jasperserver.report.resource" value="/reports/ReportesPA/PA_RepoCT_03_PERIODICIDAD_files/main_jrxml"/>
+	<property name="ireport.jasperserver.reportUnit" value="/reports/ReportesPA/PA_RepoCT_03_PERIODICIDAD"/>
+	<parameter name="ID_PLAN_DESARROLLO" class="java.lang.Integer">
+		<defaultValueExpression><![CDATA[32]]></defaultValueExpression>
+	</parameter>
+	<parameter name="NOMBRE_REPORTE" class="java.lang.String">
+		<defaultValueExpression><![CDATA["Plan de Desarrollo\nPilar/Eje - Programa - Proyecto Estrategico - Proyecto de Inversión - Vigencia 2019\nEntidad/AL"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="ID_NIVEL_1" class="java.lang.Integer">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
+	<parameter name="ID_NIVEL_2" class="java.lang.Integer">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
+	<parameter name="ID_NIVEL_3" class="java.lang.Integer" isForPrompting="false">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
+	<parameter name="ID_NIVEL_4" class="java.lang.Integer" isForPrompting="false">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
+	<parameter name="ID_NIVEL_5" class="java.lang.Integer" isForPrompting="false">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
+	<parameter name="ID_NIVEL_6" class="java.lang.Integer" isForPrompting="false">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
+	<parameter name="ID_NIVEL_7" class="java.lang.Integer" isForPrompting="false">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
+	<parameter name="ID_PROY_INVERSION" class="java.lang.Integer">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[WITH TAREAS_POR_NIVEL (ID_TAREA,
+                       DESCRIPCION,
+                       HITO,
+                       ID_PA_CRONOGRAMA,
+                       ID_PLAN_DESARROLLO,
+                       ID_PROY_INVERSION,
+                       NOMBRE_PROYECTO_INVERSION,
+                       ID_TAREA_PADRE,
+                       NIVEL,
+                       ID_LS_ESTADO_TAREA,
+                       ID_LS_TIPO_TAREA,
+                       PONDERACION) AS (
+    SELECT SPDD_PA_CRONOGRAMA_TAREA.ID_TAREA,
+           SPDD_PA_CRONOGRAMA_TAREA.DESCRIPCION,
+           SPDD_PA_CRONOGRAMA_TAREA.HITO,
+           SPDD_PA_CRONOGRAMA.ID_PA_CRONOGRAMA,
+           P_INV.ID_PLAN_DESARROLLO,
+           P_INV.ID_PROY_INVERSION,
+           P_INV.NOMBRE NOMBRE_PROYECTO_INVERSION,
+           ID_TAREA_PADRE,
+           1 as         NIVEL,
+           ID_LS_ESTADO_TAREA,
+           ID_LS_TIPO_TAREA,
+           PONDERACION
+    FROM SPDD_BP_PROYECTO_INVERSION P_INV
+             INNER JOIN SPDD_PA_CRONOGRAMA
+                        ON P_INV.ID_PROY_INVERSION = SPDD_PA_CRONOGRAMA.ID_PROY_INVERSION
+                        	AND ($P{ID_PROY_INVERSION}  IS NULL OR P_INV.ID_PROY_INVERSION = $P{ID_PROY_INVERSION})
+                            AND P_INV.ID_PLAN_DESARROLLO = $P{ID_PLAN_DESARROLLO}
+             INNER JOIN SPDD_PA_CRONOGRAMA_TAREA
+                        on SPDD_PA_CRONOGRAMA.ID_PA_CRONOGRAMA = SPDD_PA_CRONOGRAMA_TAREA.ID_PA_CRONOGRAMA
+                            and ID_TAREA_PADRE is null
+    UNION ALL
+    SELECT SPDD_PA_CRONOGRAMA_TAREA.ID_TAREA,
+           SPDD_PA_CRONOGRAMA_TAREA.DESCRIPCION,
+           SPDD_PA_CRONOGRAMA_TAREA.HITO,
+           TPN.ID_PA_CRONOGRAMA,
+           ID_PLAN_DESARROLLO,
+           ID_PROY_INVERSION,
+           TPN.NOMBRE_PROYECTO_INVERSION,
+           SPDD_PA_CRONOGRAMA_TAREA.ID_TAREA_PADRE,
+           NIVEL + 1 as NIVEL,
+           SPDD_PA_CRONOGRAMA_TAREA.ID_LS_ESTADO_TAREA,
+           SPDD_PA_CRONOGRAMA_TAREA.ID_LS_TIPO_TAREA,
+           SPDD_PA_CRONOGRAMA_TAREA.PONDERACION
+    FROM TAREAS_POR_NIVEL TPN
+             INNER JOIN SPDD_PA_CRONOGRAMA_TAREA
+                        ON TPN.ID_TAREA = SPDD_PA_CRONOGRAMA_TAREA.ID_TAREA_PADRE
+)
+SELECT NIVEL_1.ID_PDD_NIVEL                                                   AS ID_KEY_NIVEL_1,
+       NIVEL_1.DESCRIPCION                                                    AS KEY_NIVEL_1,
+       NIVEL_1_ATTR.ID_ATRIBUTO                                               AS ID_VALUE_NIVEL_1,
+       NIVEL_1_ATTR.NUMERO || ' - ' || NIVEL_1_ATTR.DENOMINACION              AS VALUE_NIVEL_1,
+       NIVEL_2.ID_PDD_NIVEL                                                   AS ID_KEY_NIVEL_2,
+       NIVEL_2.DESCRIPCION                                                    AS KEY_NIVEL_2,
+       NIVEL_2_ATTR.ID_ATRIBUTO                                               AS ID_VALUE_NIVEL_2,
+       CASE
+           WHEN NIVEL_2_ATTR.ID_ATRIBUTO IS NULL THEN ''
+           ELSE NIVEL_2_ATTR.NUMERO || ' - ' || NIVEL_2_ATTR.DENOMINACION END AS VALUE_NIVEL_2,
+       NIVEL_3.ID_PDD_NIVEL                                                   AS ID_KEY_NIVEL_3,
+       NIVEL_3.DESCRIPCION                                                    AS KEY_NIVEL_3,
+       NIVEL_3_ATTR.ID_ATRIBUTO                                               AS ID_VALUE_NIVEL_3,
+       CASE
+           WHEN NIVEL_3_ATTR.ID_ATRIBUTO IS NULL THEN ''
+           ELSE NIVEL_3_ATTR.NUMERO || ' - ' || NIVEL_3_ATTR.DENOMINACION END AS VALUE_NIVEL_3,
+       NIVEL_4.ID_PDD_NIVEL                                                   AS ID_KEY_NIVEL_4,
+       NIVEL_4.DESCRIPCION                                                    AS KEY_NIVEL_4,
+       NIVEL_4_ATTR.ID_ATRIBUTO                                               as ID_VALUE_NIVEL_4,
+       CASE
+           WHEN NIVEL_4_ATTR.ID_ATRIBUTO IS NULL THEN ''
+           ELSE NIVEL_4_ATTR.NUMERO || ' - ' || NIVEL_4_ATTR.DENOMINACION END AS VALUE_NIVEL_4,
+       NIVEL_5.ID_PDD_NIVEL                                                   as ID_KEY_NIVEL_5,
+       NIVEL_5.DESCRIPCION                                                    AS KEY_NIVEL_5,
+       NIVEL_5_ATTR.ID_ATRIBUTO                                               AS ID_VALUE_NIVEL_5,
+       CASE
+           WHEN NIVEL_5_ATTR.ID_ATRIBUTO IS NULL THEN ''
+           ELSE NIVEL_5_ATTR.NUMERO || ' - ' || NIVEL_5_ATTR.DENOMINACION END AS VALUE_NIVEL_5,
+       NIVEL_6.ID_PDD_NIVEL                                                   AS ID_KEY_NIVEL_6,
+       NIVEL_6.DESCRIPCION                                                    AS KEY_NIVEL_6,
+       NIVEL_6_ATTR.ID_ATRIBUTO                                               as ID_VALUE_NIVEL_6,
+       CASE
+           WHEN NIVEL_6_ATTR.ID_ATRIBUTO IS NULL THEN ''
+           ELSE NIVEL_6_ATTR.NUMERO || ' - ' || NIVEL_6_ATTR.DENOMINACION END AS VALUE_NIVEL_6,
+       NIVEL_7.ID_PDD_NIVEL                                                   AS ID_KEY_NIVEL_7,
+       NIVEL_7.DESCRIPCION                                                    AS KEY_NIVEL_7,
+       NIVEL_7_ATTR.ID_ATRIBUTO                                               as ID_VALUE_NIVEL_7,
+       CASE
+           WHEN NIVEL_7_ATTR.ID_PDD_NIVEL IS NULL THEN ''
+           ELSE NIVEL_7_ATTR.NUMERO || ' - ' || NIVEL_7_ATTR.DENOMINACION END AS VALUE_NIVEL_7,
+       (CASE
+            WHEN NIVEL_7_ATTR.PROYECTO_ESTRATEGICO = 1
+                THEN 'NIVEL_7'
+            WHEN NIVEL_6_ATTR.PROYECTO_ESTRATEGICO = 1
+                THEN 'NIVEL_6'
+            WHEN NIVEL_5_ATTR.PROYECTO_ESTRATEGICO = 1
+                THEN 'NIVEL_5'
+            WHEN NIVEL_4_ATTR.PROYECTO_ESTRATEGICO = 1
+                THEN 'NIVEL_4'
+            WHEN NIVEL_3_ATTR.PROYECTO_ESTRATEGICO = 1
+                THEN 'NIVEL_3'
+            WHEN NIVEL_2_ATTR.PROYECTO_ESTRATEGICO = 1
+                THEN 'NIVEL_2'
+            ELSE 'NIVEL_1' END)                                               AS NIVEL_PROYECTO_ESTRATEGICO,
+       TAREAS_POR_NIVEL.ID_PA_CRONOGRAMA                                      as ID_PA_CRONOGRAMA,
+       TAREAS_POR_NIVEL.ID_PROY_INVERSION                                     as ID_PROY_INVERSION,
+       TAREAS_POR_NIVEL.NOMBRE_PROYECTO_INVERSION                             as NOMBRE_SPDD_BP_PROYECTO_INVERSION,
+       TAREAS_POR_NIVEL.ID_TAREA,
+       TAREAS_POR_NIVEL.DESCRIPCION                                           as DESCRIPCION_TAREA,
+       TAREAS_POR_NIVEL.HITO,
+       CROG.VIGENCIA,
+     /*ENE*/
+       NVL((SELECT VALOR
+            FROM SPDD_PA_CRONOGRAMA_PROGRAMA
+            WHERE SPDD_PA_CRONOGRAMA_PROGRAMA.ID_TAREA = TAREAS_POR_NIVEL.ID_TAREA
+              AND SPDD_PA_CRONOGRAMA_PROGRAMA.VIGENCIA = CROG.VIGENCIA
+              AND MES = 1), 0)                                                AS ENERO,
+    /*FEB*/
+       NVL((SELECT VALOR
+            FROM SPDD_PA_CRONOGRAMA_PROGRAMA
+            WHERE SPDD_PA_CRONOGRAMA_PROGRAMA.ID_TAREA = TAREAS_POR_NIVEL.ID_TAREA
+              AND SPDD_PA_CRONOGRAMA_PROGRAMA.VIGENCIA = CROG.VIGENCIA
+              AND MES = 2), 0)                                                AS FEBRERO,
+    /*MAR*/
+       NVL((SELECT VALOR
+            FROM SPDD_PA_CRONOGRAMA_PROGRAMA
+            WHERE SPDD_PA_CRONOGRAMA_PROGRAMA.ID_TAREA = TAREAS_POR_NIVEL.ID_TAREA
+              AND SPDD_PA_CRONOGRAMA_PROGRAMA.VIGENCIA = CROG.VIGENCIA
+              AND MES = 3), 0)                                                AS MARZO,
+    /*APR*/
+       NVL((SELECT VALOR
+            FROM SPDD_PA_CRONOGRAMA_PROGRAMA
+            WHERE SPDD_PA_CRONOGRAMA_PROGRAMA.ID_TAREA = TAREAS_POR_NIVEL.ID_TAREA
+              AND SPDD_PA_CRONOGRAMA_PROGRAMA.VIGENCIA = CROG.VIGENCIA
+              AND MES = 4), 0)                                                AS ABRIL,
+    /*MAR*/
+       NVL((SELECT VALOR
+            FROM SPDD_PA_CRONOGRAMA_PROGRAMA
+            WHERE SPDD_PA_CRONOGRAMA_PROGRAMA.ID_TAREA = TAREAS_POR_NIVEL.ID_TAREA
+              AND SPDD_PA_CRONOGRAMA_PROGRAMA.VIGENCIA = CROG.VIGENCIA
+              AND MES = 5), 0)                                                AS MAYO,
+    /*JUN*/
+       NVL((SELECT VALOR
+            FROM SPDD_PA_CRONOGRAMA_PROGRAMA
+            WHERE SPDD_PA_CRONOGRAMA_PROGRAMA.ID_TAREA = TAREAS_POR_NIVEL.ID_TAREA
+              AND SPDD_PA_CRONOGRAMA_PROGRAMA.VIGENCIA = CROG.VIGENCIA
+              AND MES = 6), 0)                                                AS JUNIO,
+    /*JUL*/
+       NVL((SELECT VALOR
+            FROM SPDD_PA_CRONOGRAMA_PROGRAMA
+            WHERE SPDD_PA_CRONOGRAMA_PROGRAMA.ID_TAREA = TAREAS_POR_NIVEL.ID_TAREA
+              AND SPDD_PA_CRONOGRAMA_PROGRAMA.VIGENCIA = CROG.VIGENCIA
+              AND MES = 7), 0)                                                AS JULIO,
+    /*AUG*/
+       NVL((SELECT VALOR
+            FROM SPDD_PA_CRONOGRAMA_PROGRAMA
+            WHERE SPDD_PA_CRONOGRAMA_PROGRAMA.ID_TAREA = TAREAS_POR_NIVEL.ID_TAREA
+              AND SPDD_PA_CRONOGRAMA_PROGRAMA.VIGENCIA = CROG.VIGENCIA
+              AND MES = 8), 0)                                                AS AGOSTO,
+    /*SEP*/
+       NVL((SELECT VALOR
+            FROM SPDD_PA_CRONOGRAMA_PROGRAMA
+            WHERE SPDD_PA_CRONOGRAMA_PROGRAMA.ID_TAREA = TAREAS_POR_NIVEL.ID_TAREA
+              AND SPDD_PA_CRONOGRAMA_PROGRAMA.VIGENCIA = CROG.VIGENCIA
+              AND MES = 9), 0)                                                AS SEPTIEMBRE,
+    /*OCT*/
+       NVL((SELECT VALOR
+            FROM SPDD_PA_CRONOGRAMA_PROGRAMA
+            WHERE SPDD_PA_CRONOGRAMA_PROGRAMA.ID_TAREA = TAREAS_POR_NIVEL.ID_TAREA
+              AND SPDD_PA_CRONOGRAMA_PROGRAMA.VIGENCIA = CROG.VIGENCIA
+              AND MES = 10), 0)                                               AS OCTUBRE,
+    /*NOV*/
+       NVL((SELECT VALOR
+            FROM SPDD_PA_CRONOGRAMA_PROGRAMA
+            WHERE SPDD_PA_CRONOGRAMA_PROGRAMA.ID_TAREA = TAREAS_POR_NIVEL.ID_TAREA
+              AND SPDD_PA_CRONOGRAMA_PROGRAMA.VIGENCIA = CROG.VIGENCIA
+              AND MES = 11), 0)                                               AS NOVIEMBRE,
+    /*DEC*/
+       NVL((SELECT VALOR
+            FROM SPDD_PA_CRONOGRAMA_PROGRAMA
+            WHERE SPDD_PA_CRONOGRAMA_PROGRAMA.ID_TAREA = TAREAS_POR_NIVEL.ID_TAREA
+              AND SPDD_PA_CRONOGRAMA_PROGRAMA.VIGENCIA = CROG.VIGENCIA
+              AND MES = 12), 0)                                               AS DICIEMBRE
+FROM (SPDD_PDD_NIVEL NIVEL_1
+    INNER JOIN SPDD_PDD_NIVEL_ATRIBUTO NIVEL_1_ATTR
+    ON NIVEL_1.ID_PDD_NIVEL = NIVEL_1_ATTR.ID_PDD_NIVEL
+        AND NIVEL_1_ATTR.ID_ATRIBUTO_PADRE IS NULL
+        AND ($P{ID_NIVEL_1} IS NULL or NIVEL_1_ATTR.ID_ATRIBUTO = $P{ID_NIVEL_1})
+    LEFT JOIN (
+        SPDD_PDD_NIVEL NIVEL_2
+            INNER JOIN SPDD_PDD_NIVEL_ATRIBUTO NIVEL_2_ATTR
+            ON NIVEL_2.ID_PDD_NIVEL = NIVEL_2_ATTR.ID_PDD_NIVEL)
+    ON NIVEL_2.ID_PLAN_DESARROLLO = NIVEL_1.ID_PLAN_DESARROLLO
+        AND NIVEL_2.ID_PDD_NIVEL <> NIVEL_1.ID_PDD_NIVEL
+        AND NIVEL_2_ATTR.ID_ATRIBUTO_PADRE = NIVEL_1_ATTR.ID_ATRIBUTO
+         AND ($P{ID_NIVEL_2} IS NULL or NIVEL_2_ATTR.ID_ATRIBUTO = $P{ID_NIVEL_2})
+    LEFT JOIN (
+        SPDD_PDD_NIVEL NIVEL_3
+            INNER JOIN SPDD_PDD_NIVEL_ATRIBUTO NIVEL_3_ATTR
+            ON NIVEL_3.ID_PDD_NIVEL = NIVEL_3_ATTR.ID_PDD_NIVEL)
+    ON NIVEL_3.ID_PLAN_DESARROLLO = NIVEL_2.ID_PLAN_DESARROLLO
+        AND NIVEL_3.ID_PDD_NIVEL <> NIVEL_2.ID_PDD_NIVEL
+        AND NIVEL_3_ATTR.ID_ATRIBUTO_PADRE = NIVEL_2_ATTR.ID_ATRIBUTO
+         AND ($P{ID_NIVEL_3} IS NULL or NIVEL_3_ATTR.ID_ATRIBUTO = $P{ID_NIVEL_3})
+    LEFT JOIN (
+        SPDD_PDD_NIVEL NIVEL_4
+            INNER JOIN SPDD_PDD_NIVEL_ATRIBUTO NIVEL_4_ATTR
+            ON NIVEL_4.ID_PDD_NIVEL = NIVEL_4_ATTR.ID_PDD_NIVEL)
+    ON NIVEL_4.ID_PLAN_DESARROLLO = NIVEL_3.ID_PLAN_DESARROLLO
+        AND NIVEL_4.ID_PDD_NIVEL <> NIVEL_3.ID_PDD_NIVEL
+        AND NIVEL_4_ATTR.ID_ATRIBUTO_PADRE = NIVEL_3_ATTR.ID_ATRIBUTO
+         AND ($P{ID_NIVEL_4} IS NULL or NIVEL_4_ATTR.ID_ATRIBUTO = $P{ID_NIVEL_4})
+    LEFT JOIN (
+        SPDD_PDD_NIVEL NIVEL_5
+            INNER JOIN SPDD_PDD_NIVEL_ATRIBUTO NIVEL_5_ATTR
+            ON NIVEL_5.ID_PDD_NIVEL = NIVEL_5_ATTR.ID_PDD_NIVEL)
+    ON NIVEL_5.ID_PLAN_DESARROLLO = NIVEL_4.ID_PLAN_DESARROLLO
+        AND NIVEL_5.ID_PDD_NIVEL <> NIVEL_4.ID_PDD_NIVEL
+        AND NIVEL_5_ATTR.ID_ATRIBUTO_PADRE = NIVEL_4_ATTR.ID_ATRIBUTO
+         AND ($P{ID_NIVEL_5} IS NULL or NIVEL_5_ATTR.ID_ATRIBUTO = $P{ID_NIVEL_5})
+    LEFT JOIN (
+        SPDD_PDD_NIVEL NIVEL_6
+            INNER JOIN SPDD_PDD_NIVEL_ATRIBUTO NIVEL_6_ATTR
+            ON NIVEL_6.ID_PDD_NIVEL = NIVEL_6_ATTR.ID_PDD_NIVEL)
+    ON NIVEL_6.ID_PLAN_DESARROLLO = NIVEL_5.ID_PLAN_DESARROLLO
+        AND NIVEL_6.ID_PDD_NIVEL <> NIVEL_5.ID_PDD_NIVEL
+        AND NIVEL_6_ATTR.ID_ATRIBUTO_PADRE = NIVEL_5_ATTR.ID_ATRIBUTO
+         AND ($P{ID_NIVEL_6} IS NULL or NIVEL_6_ATTR.ID_ATRIBUTO = $P{ID_NIVEL_6})
+    LEFT JOIN (
+        SPDD_PDD_NIVEL NIVEL_7
+            INNER JOIN SPDD_PDD_NIVEL_ATRIBUTO NIVEL_7_ATTR
+            ON NIVEL_7.ID_PDD_NIVEL = NIVEL_7_ATTR.ID_PDD_NIVEL)
+    ON NIVEL_7.ID_PLAN_DESARROLLO = NIVEL_6.ID_PLAN_DESARROLLO
+        AND NIVEL_7.ID_PDD_NIVEL <> NIVEL_6.ID_PDD_NIVEL
+        AND NIVEL_7_ATTR.ID_ATRIBUTO_PADRE = NIVEL_6_ATTR.ID_ATRIBUTO
+        AND ($P{ID_NIVEL_7} IS NULL or NIVEL_7_ATTR.ID_ATRIBUTO = $P{ID_NIVEL_7})
+    INNER JOIN SPDD_BP_PROY_INV_ATRIB_PDD
+    ON SPDD_BP_PROY_INV_ATRIB_PDD.ID_ATRIBUTO = (CASE
+                                                     WHEN NIVEL_7_ATTR.PROYECTO_ESTRATEGICO = 1
+                                                         THEN NIVEL_7_ATTR.ID_ATRIBUTO
+                                                     WHEN NIVEL_6_ATTR.PROYECTO_ESTRATEGICO = 1
+                                                         THEN NIVEL_6_ATTR.ID_ATRIBUTO
+                                                     WHEN NIVEL_5_ATTR.PROYECTO_ESTRATEGICO = 1
+                                                         THEN NIVEL_5_ATTR.ID_ATRIBUTO
+                                                     WHEN NIVEL_4_ATTR.PROYECTO_ESTRATEGICO = 1
+                                                         THEN NIVEL_4_ATTR.ID_ATRIBUTO
+                                                     WHEN NIVEL_3_ATTR.PROYECTO_ESTRATEGICO = 1
+                                                         THEN NIVEL_3_ATTR.ID_ATRIBUTO
+                                                     WHEN NIVEL_2_ATTR.PROYECTO_ESTRATEGICO = 1
+                                                         THEN NIVEL_2_ATTR.ID_ATRIBUTO
+                                                     ELSE NIVEL_1_ATTR.ID_ATRIBUTO END))
+         INNER JOIN TAREAS_POR_NIVEL
+                    ON NIVEL_1.ID_PLAN_DESARROLLO = TAREAS_POR_NIVEL.ID_PLAN_DESARROLLO
+                        AND SPDD_BP_PROY_INV_ATRIB_PDD.ID_PROY_INVERSION = TAREAS_POR_NIVEL.ID_PROY_INVERSION
+         inner join (SELECT DISTINCT VIGENCIA, ID_TAREA FROM SPDD_PA_CRONOGRAMA_PROGRAMA) CROG
+                    on TAREAS_POR_NIVEL.ID_TAREA = CROG.ID_TAREA
+ORDER BY TAREAS_POR_NIVEL.ID_PLAN_DESARROLLO,
+         NIVEL_1.ID_PDD_NIVEL,
+         NIVEL_1_ATTR.ID_ATRIBUTO,
+         NIVEL_2.ID_PDD_NIVEL,
+         NIVEL_2_ATTR.ID_ATRIBUTO,
+         NIVEL_3.ID_PDD_NIVEL,
+         NIVEL_3_ATTR.ID_ATRIBUTO,
+         NIVEL_4.ID_PDD_NIVEL,
+         NIVEL_4_ATTR.ID_ATRIBUTO,
+         NIVEL_5.ID_PDD_NIVEL,
+         NIVEL_5_ATTR.ID_ATRIBUTO,
+         NIVEL_6.ID_PDD_NIVEL,
+         NIVEL_6_ATTR.ID_ATRIBUTO,
+         NIVEL_7.ID_PDD_NIVEL,
+         NIVEL_7_ATTR.ID_ATRIBUTO,
+         TAREAS_POR_NIVEL.ID_PROY_INVERSION,
+         TAREAS_POR_NIVEL.ID_PA_CRONOGRAMA,
+         TAREAS_POR_NIVEL.ID_TAREA_PADRE,
+         TAREAS_POR_NIVEL.ID_TAREA,
+         CROG.VIGENCIA]]>
+	</queryString>
+	<field name="ID_KEY_NIVEL_1" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="ID_KEY_NIVEL_1"/>
+		<property name="com.jaspersoft.studio.field.label" value="ID_KEY_NIVEL_1"/>
+	</field>
+	<field name="KEY_NIVEL_1" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="KEY_NIVEL_1"/>
+		<property name="com.jaspersoft.studio.field.label" value="KEY_NIVEL_1"/>
+	</field>
+	<field name="ID_VALUE_NIVEL_1" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="ID_VALUE_NIVEL_1"/>
+		<property name="com.jaspersoft.studio.field.label" value="ID_VALUE_NIVEL_1"/>
+	</field>
+	<field name="VALUE_NIVEL_1" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="VALUE_NIVEL_1"/>
+		<property name="com.jaspersoft.studio.field.label" value="VALUE_NIVEL_1"/>
+	</field>
+	<field name="ID_KEY_NIVEL_2" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="ID_KEY_NIVEL_2"/>
+		<property name="com.jaspersoft.studio.field.label" value="ID_KEY_NIVEL_2"/>
+	</field>
+	<field name="KEY_NIVEL_2" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="KEY_NIVEL_2"/>
+		<property name="com.jaspersoft.studio.field.label" value="KEY_NIVEL_2"/>
+	</field>
+	<field name="ID_VALUE_NIVEL_2" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="ID_VALUE_NIVEL_2"/>
+		<property name="com.jaspersoft.studio.field.label" value="ID_VALUE_NIVEL_2"/>
+	</field>
+	<field name="VALUE_NIVEL_2" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="VALUE_NIVEL_2"/>
+		<property name="com.jaspersoft.studio.field.label" value="VALUE_NIVEL_2"/>
+	</field>
+	<field name="ID_KEY_NIVEL_3" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="ID_KEY_NIVEL_3"/>
+		<property name="com.jaspersoft.studio.field.label" value="ID_KEY_NIVEL_3"/>
+	</field>
+	<field name="KEY_NIVEL_3" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="KEY_NIVEL_3"/>
+		<property name="com.jaspersoft.studio.field.label" value="KEY_NIVEL_3"/>
+	</field>
+	<field name="ID_VALUE_NIVEL_3" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="ID_VALUE_NIVEL_3"/>
+		<property name="com.jaspersoft.studio.field.label" value="ID_VALUE_NIVEL_3"/>
+	</field>
+	<field name="VALUE_NIVEL_3" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="VALUE_NIVEL_3"/>
+		<property name="com.jaspersoft.studio.field.label" value="VALUE_NIVEL_3"/>
+	</field>
+	<field name="ID_KEY_NIVEL_4" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="ID_KEY_NIVEL_4"/>
+		<property name="com.jaspersoft.studio.field.label" value="ID_KEY_NIVEL_4"/>
+	</field>
+	<field name="KEY_NIVEL_4" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="KEY_NIVEL_4"/>
+		<property name="com.jaspersoft.studio.field.label" value="KEY_NIVEL_4"/>
+	</field>
+	<field name="ID_VALUE_NIVEL_4" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="ID_VALUE_NIVEL_4"/>
+		<property name="com.jaspersoft.studio.field.label" value="ID_VALUE_NIVEL_4"/>
+	</field>
+	<field name="VALUE_NIVEL_4" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="VALUE_NIVEL_4"/>
+		<property name="com.jaspersoft.studio.field.label" value="VALUE_NIVEL_4"/>
+	</field>
+	<field name="ID_KEY_NIVEL_5" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="ID_KEY_NIVEL_5"/>
+		<property name="com.jaspersoft.studio.field.label" value="ID_KEY_NIVEL_5"/>
+	</field>
+	<field name="KEY_NIVEL_5" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="KEY_NIVEL_5"/>
+		<property name="com.jaspersoft.studio.field.label" value="KEY_NIVEL_5"/>
+	</field>
+	<field name="ID_VALUE_NIVEL_5" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="ID_VALUE_NIVEL_5"/>
+		<property name="com.jaspersoft.studio.field.label" value="ID_VALUE_NIVEL_5"/>
+	</field>
+	<field name="VALUE_NIVEL_5" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="VALUE_NIVEL_5"/>
+		<property name="com.jaspersoft.studio.field.label" value="VALUE_NIVEL_5"/>
+	</field>
+	<field name="ID_KEY_NIVEL_6" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="ID_KEY_NIVEL_6"/>
+		<property name="com.jaspersoft.studio.field.label" value="ID_KEY_NIVEL_6"/>
+	</field>
+	<field name="KEY_NIVEL_6" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="KEY_NIVEL_6"/>
+		<property name="com.jaspersoft.studio.field.label" value="KEY_NIVEL_6"/>
+	</field>
+	<field name="ID_VALUE_NIVEL_6" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="ID_VALUE_NIVEL_6"/>
+		<property name="com.jaspersoft.studio.field.label" value="ID_VALUE_NIVEL_6"/>
+	</field>
+	<field name="VALUE_NIVEL_6" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="VALUE_NIVEL_6"/>
+		<property name="com.jaspersoft.studio.field.label" value="VALUE_NIVEL_6"/>
+	</field>
+	<field name="ID_KEY_NIVEL_7" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="ID_KEY_NIVEL_7"/>
+		<property name="com.jaspersoft.studio.field.label" value="ID_KEY_NIVEL_7"/>
+	</field>
+	<field name="KEY_NIVEL_7" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="KEY_NIVEL_7"/>
+		<property name="com.jaspersoft.studio.field.label" value="KEY_NIVEL_7"/>
+	</field>
+	<field name="ID_VALUE_NIVEL_7" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="ID_VALUE_NIVEL_7"/>
+		<property name="com.jaspersoft.studio.field.label" value="ID_VALUE_NIVEL_7"/>
+	</field>
+	<field name="VALUE_NIVEL_7" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="VALUE_NIVEL_7"/>
+		<property name="com.jaspersoft.studio.field.label" value="VALUE_NIVEL_7"/>
+	</field>
+	<field name="NIVEL_PROYECTO_ESTRATEGICO" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="NIVEL_PROYECTO_ESTRATEGICO"/>
+		<property name="com.jaspersoft.studio.field.label" value="NIVEL_PROYECTO_ESTRATEGICO"/>
+	</field>
+	<field name="ID_PA_CRONOGRAMA" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="ID_PA_CRONOGRAMA"/>
+		<property name="com.jaspersoft.studio.field.label" value="ID_PA_CRONOGRAMA"/>
+	</field>
+	<field name="ID_PROY_INVERSION" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="ID_PROY_INVERSION"/>
+		<property name="com.jaspersoft.studio.field.label" value="ID_PROY_INVERSION"/>
+	</field>
+	<field name="NOMBRE_SPDD_BP_PROYECTO_INVERSION" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="NOMBRE_SPDD_BP_PROYECTO_INVERSION"/>
+		<property name="com.jaspersoft.studio.field.label" value="NOMBRE_SPDD_BP_PROYECTO_INVERSION"/>
+	</field>
+	<field name="ID_TAREA" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="ID_TAREA"/>
+		<property name="com.jaspersoft.studio.field.label" value="ID_TAREA"/>
+	</field>
+	<field name="DESCRIPCION_TAREA" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="DESCRIPCION_TAREA"/>
+		<property name="com.jaspersoft.studio.field.label" value="DESCRIPCION_TAREA"/>
+	</field>
+	<field name="HITO" class="java.lang.Boolean">
+		<property name="com.jaspersoft.studio.field.name" value="HITO"/>
+		<property name="com.jaspersoft.studio.field.label" value="HITO"/>
+	</field>
+	<field name="VIGENCIA" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="VIGENCIA"/>
+		<property name="com.jaspersoft.studio.field.label" value="VIGENCIA"/>
+	</field>
+	<field name="ENERO" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="ENERO"/>
+		<property name="com.jaspersoft.studio.field.label" value="ENERO"/>
+	</field>
+	<field name="FEBRERO" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="FEBRERO"/>
+		<property name="com.jaspersoft.studio.field.label" value="FEBRERO"/>
+	</field>
+	<field name="MARZO" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="MARZO"/>
+		<property name="com.jaspersoft.studio.field.label" value="MARZO"/>
+	</field>
+	<field name="ABRIL" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="ABRIL"/>
+		<property name="com.jaspersoft.studio.field.label" value="ABRIL"/>
+	</field>
+	<field name="MAYO" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="MAYO"/>
+		<property name="com.jaspersoft.studio.field.label" value="MAYO"/>
+	</field>
+	<field name="JUNIO" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="JUNIO"/>
+		<property name="com.jaspersoft.studio.field.label" value="JUNIO"/>
+	</field>
+	<field name="JULIO" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="JULIO"/>
+		<property name="com.jaspersoft.studio.field.label" value="JULIO"/>
+	</field>
+	<field name="AGOSTO" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="AGOSTO"/>
+		<property name="com.jaspersoft.studio.field.label" value="AGOSTO"/>
+	</field>
+	<field name="SEPTIEMBRE" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="SEPTIEMBRE"/>
+		<property name="com.jaspersoft.studio.field.label" value="SEPTIEMBRE"/>
+	</field>
+	<field name="OCTUBRE" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="OCTUBRE"/>
+		<property name="com.jaspersoft.studio.field.label" value="OCTUBRE"/>
+	</field>
+	<field name="NOVIEMBRE" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="NOVIEMBRE"/>
+		<property name="com.jaspersoft.studio.field.label" value="NOVIEMBRE"/>
+	</field>
+	<field name="DICIEMBRE" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="DICIEMBRE"/>
+		<property name="com.jaspersoft.studio.field.label" value="DICIEMBRE"/>
+	</field>
+	<group name="GR_LVL1" isReprintHeaderOnEachPage="true">
+		<groupExpression><![CDATA[$F{ID_VALUE_NIVEL_1}]]></groupExpression>
+		<groupHeader>
+			<band height="20">
+				<property name="com.jaspersoft.studio.layout" value="com.jaspersoft.studio.editor.layout.HorizontalRowLayout"/>
+				<textField>
+					<reportElement mode="Opaque" x="0" y="0" width="1460" height="20" backcolor="#EDEDED" uuid="e3039f94-46c5-4e58-b6fc-393b9f84c160"/>
+					<box padding="2">
+						<pen lineWidth="1.0" lineStyle="Solid"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{VALUE_NIVEL_1}]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupHeader>
+	</group>
+	<group name="GR_LVL2" isReprintHeaderOnEachPage="true">
+		<groupExpression><![CDATA[$F{ID_VALUE_NIVEL_2}]]></groupExpression>
+		<groupHeader>
+			<band height="20">
+				<textField>
+					<reportElement mode="Opaque" x="0" y="0" width="1460" height="20" backcolor="#FFF2CC" uuid="efa6029f-86ed-4023-b7c6-19c683c14b5e"/>
+					<box padding="2">
+						<pen lineWidth="1.0" lineStyle="Solid"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{VALUE_NIVEL_2}]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupHeader>
+	</group>
+	<group name="GR_LVL3" isReprintHeaderOnEachPage="true">
+		<groupExpression><![CDATA[$F{ID_VALUE_NIVEL_3}]]></groupExpression>
+		<groupHeader>
+			<band height="20">
+				<printWhenExpression><![CDATA[$F{ID_VALUE_NIVEL_3}!=null]]></printWhenExpression>
+				<textField>
+					<reportElement x="0" y="0" width="1460" height="20" uuid="6902ad91-3960-47b7-a520-83cdf0dffe9e"/>
+					<box padding="2">
+						<pen lineWidth="1.0" lineStyle="Solid"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{VALUE_NIVEL_3}]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupHeader>
+	</group>
+	<group name="GR_LVL4" isReprintHeaderOnEachPage="true">
+		<groupExpression><![CDATA[$F{ID_VALUE_NIVEL_4}]]></groupExpression>
+		<groupHeader>
+			<band height="20">
+				<printWhenExpression><![CDATA[$F{ID_VALUE_NIVEL_4}!=null]]></printWhenExpression>
+				<textField>
+					<reportElement x="0" y="0" width="1460" height="20" uuid="9d27bf95-3cb1-4f17-929e-f7e863318bb5"/>
+					<box padding="2">
+						<pen lineWidth="1.0" lineStyle="Solid"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{VALUE_NIVEL_4}]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupHeader>
+	</group>
+	<group name="GR_LVL5" isReprintHeaderOnEachPage="true">
+		<groupExpression><![CDATA[$F{ID_VALUE_NIVEL_5}]]></groupExpression>
+		<groupHeader>
+			<band height="20">
+				<printWhenExpression><![CDATA[$F{ID_VALUE_NIVEL_5}!=null]]></printWhenExpression>
+				<textField>
+					<reportElement x="0" y="0" width="1460" height="20" uuid="bf1755d9-4cc0-4c3c-b34b-e86b1c4a6892"/>
+					<box padding="2">
+						<pen lineWidth="1.0" lineStyle="Solid"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{VALUE_NIVEL_5}]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupHeader>
+	</group>
+	<group name="GR_LVL6" isReprintHeaderOnEachPage="true">
+		<groupExpression><![CDATA[$F{ID_VALUE_NIVEL_6}]]></groupExpression>
+		<groupHeader>
+			<band height="20">
+				<printWhenExpression><![CDATA[$F{ID_VALUE_NIVEL_6}!=null]]></printWhenExpression>
+				<textField>
+					<reportElement x="0" y="0" width="1460" height="20" uuid="f689bbbc-83ca-4509-9221-8f1c4adf65ff"/>
+					<box padding="2">
+						<pen lineWidth="1.0" lineStyle="Solid"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{VALUE_NIVEL_6}]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupHeader>
+	</group>
+	<group name="GR_LVL7" isReprintHeaderOnEachPage="true">
+		<groupExpression><![CDATA[$F{ID_VALUE_NIVEL_7}]]></groupExpression>
+		<groupHeader>
+			<band height="20">
+				<printWhenExpression><![CDATA[$F{ID_VALUE_NIVEL_7}!=null]]></printWhenExpression>
+				<textField>
+					<reportElement x="0" y="0" width="1460" height="20" uuid="bf27d16e-6b8b-47a7-960c-ebf74bcf9f2d"/>
+					<box padding="2">
+						<pen lineWidth="1.0" lineStyle="Solid"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{VALUE_NIVEL_7}]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupHeader>
+	</group>
+	<group name="GR_ID_PROY_INVERSION" isStartNewPage="true" isReprintHeaderOnEachPage="true">
+		<groupExpression><![CDATA[$F{ID_PROY_INVERSION}]]></groupExpression>
+		<groupHeader>
+			<band height="40">
+				<frame>
+					<reportElement x="0" y="0" width="1460" height="40" uuid="0fe318dc-b5e8-4ea7-9889-bfe0c402cc81">
+						<property name="com.jaspersoft.studio.layout" value="com.jaspersoft.studio.editor.layout.VerticalRowLayout"/>
+					</reportElement>
+					<textField>
+						<reportElement mode="Opaque" x="0" y="0" width="1460" height="20" backcolor="#FCE4D6" uuid="f6fccb15-2f97-4b5b-8622-3f68bdaec3d0"/>
+						<box padding="2">
+							<pen lineStyle="Solid"/>
+							<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						</box>
+						<textElement verticalAlignment="Middle">
+							<font isBold="true"/>
+						</textElement>
+						<textFieldExpression><![CDATA[$F{NOMBRE_SPDD_BP_PROYECTO_INVERSION}]]></textFieldExpression>
+					</textField>
+					<frame>
+						<reportElement x="0" y="20" width="1460" height="20" uuid="d8d82ed3-2a9a-4896-9fd0-acf026343b85"/>
+						<textField>
+							<reportElement isPrintRepeatedValues="false" x="0" y="0" width="340" height="20" printWhenGroupChanges="GR_ID_PROY_INVERSION" uuid="5fa4df3f-8596-4e20-b4ef-392607d4450d"/>
+							<box padding="2">
+								<pen lineWidth="1.0" lineStyle="Solid"/>
+							</box>
+							<textElement verticalAlignment="Middle" markup="styled">
+								<font isBold="true"/>
+							</textElement>
+							<textFieldExpression><![CDATA["Items (Tareas)"]]></textFieldExpression>
+						</textField>
+						<frame>
+							<reportElement x="340" y="0" width="140" height="20" uuid="933b6af5-f54e-431a-a9f0-d0fe6ee1a22f">
+								<property name="com.jaspersoft.studio.layout" value="com.jaspersoft.studio.editor.layout.HorizontalRowLayout"/>
+							</reportElement>
+							<textField>
+								<reportElement x="0" y="0" width="70" height="20" printWhenGroupChanges="GR_ID_PROY_INVERSION" uuid="e20bf405-d3c4-4b02-863d-afca759aebdc"/>
+								<box padding="2">
+									<pen lineWidth="1.0" lineStyle="Solid"/>
+								</box>
+								<textElement verticalAlignment="Middle" markup="styled">
+									<font isBold="true"/>
+								</textElement>
+								<textFieldExpression><![CDATA["Hito"]]></textFieldExpression>
+							</textField>
+							<textField>
+								<reportElement isPrintRepeatedValues="false" x="70" y="0" width="70" height="20" printWhenGroupChanges="GR_ID_PROY_INVERSION" uuid="0f8a2eff-84dc-408e-a40c-e03b72e62f8e"/>
+								<box padding="2">
+									<pen lineWidth="1.0" lineStyle="Solid"/>
+								</box>
+								<textElement verticalAlignment="Middle" markup="styled">
+									<font isBold="true"/>
+								</textElement>
+								<textFieldExpression><![CDATA["Año"]]></textFieldExpression>
+							</textField>
+						</frame>
+						<textField>
+							<reportElement x="480" y="0" width="980" height="20" uuid="2ecc5ab8-e9f4-4c71-8b72-ce082687b49e"/>
+							<box>
+								<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+								<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+								<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+								<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							</box>
+							<textFieldExpression><![CDATA[""]]></textFieldExpression>
+						</textField>
+					</frame>
+				</frame>
+			</band>
+		</groupHeader>
+	</group>
+	<group name="GR_ID_TAREA">
+		<groupExpression><![CDATA[$F{ID_TAREA}]]></groupExpression>
+		<groupFooter>
+			<band>
+				<property name="com.jaspersoft.studio.layout" value="com.jaspersoft.studio.editor.layout.VerticalRowLayout"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<textField>
+					<reportElement mode="Opaque" x="0" y="0" width="1460" height="0" uuid="6def05b1-1db0-41f6-a48f-84a3c7d15edb"/>
+					<box>
+						<pen lineWidth="1.0" lineStyle="Solid" lineColor="#FF0905"/>
+						<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textFieldExpression><![CDATA[""]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupFooter>
+	</group>
+	<pageHeader>
+		<band height="101">
+			<frame>
+				<reportElement x="0" y="0" width="1460" height="90" uuid="acafbb82-2b22-4c47-9569-2cc577c915f2"/>
+				<image vAlign="Middle">
+					<reportElement x="0" y="0" width="239" height="90" uuid="0186c808-bd54-461d-b281-c4067ec9449f">
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					</reportElement>
+					<box>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<imageExpression><![CDATA["repo:LOGO.png"]]></imageExpression>
+				</image>
+				<frame>
+					<reportElement x="239" y="0" width="1220" height="90" uuid="f752c8d5-5861-46b0-82f4-7378699643d9">
+						<property name="com.jaspersoft.studio.layout" value="com.jaspersoft.studio.editor.layout.FreeLayout"/>
+					</reportElement>
+					<textField>
+						<reportElement mode="Opaque" x="0" y="0" width="1210" height="30" backcolor="#FFE699" uuid="a8b38169-9787-4764-bef4-2f71fab4ad93">
+							<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
+						</reportElement>
+						<box topPadding="1" leftPadding="10" bottomPadding="1" rightPadding="1"/>
+						<textElement verticalAlignment="Middle">
+							<font size="12" isBold="true"/>
+						</textElement>
+						<textFieldExpression><![CDATA["Reporte cronograma de tareas númerico - periodicidad"]]></textFieldExpression>
+					</textField>
+					<textField>
+						<reportElement mode="Opaque" x="0" y="40" width="1210" height="50" backcolor="#FFC000" uuid="63f5be61-4be8-4add-88f2-c2b908096370">
+							<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						</reportElement>
+						<box topPadding="1" leftPadding="10" bottomPadding="1" rightPadding="1"/>
+						<textElement textAlignment="Left" verticalAlignment="Middle">
+							<font fontName="Arial" size="12" isBold="true"/>
+						</textElement>
+						<textFieldExpression><![CDATA[$P{NOMBRE_REPORTE}]]></textFieldExpression>
+					</textField>
+				</frame>
+			</frame>
+		</band>
+	</pageHeader>
+	<columnHeader>
+		<band height="40">
+			<frame>
+				<reportElement x="0" y="0" width="1460" height="40" uuid="32e1f70f-e5e6-4b51-b0ad-612b20d2096d"/>
+				<textField>
+					<reportElement mode="Opaque" x="0" y="0" width="480" height="40" backcolor="#A9D08E" uuid="7ca999e6-234f-427c-88eb-9aa87f774e0b"/>
+					<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
+						<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{KEY_NIVEL_1}+" / "+$F{KEY_NIVEL_2}+($F{KEY_NIVEL_3}!=null?" / "+$F{KEY_NIVEL_3}:"")+($F{KEY_NIVEL_4}!=null?" / "+$F{KEY_NIVEL_4}:"")+($F{KEY_NIVEL_5}!=null?" / "+$F{KEY_NIVEL_5}:"")+($F{KEY_NIVEL_6}!=null?"/ "+$F{KEY_NIVEL_6}:"")+($F{KEY_NIVEL_7}!=null?" /"+$F{KEY_NIVEL_7}:"")+" / Proyecto / Actividad"]]></textFieldExpression>
+				</textField>
+				<frame>
+					<reportElement x="480" y="0" width="980" height="40" uuid="4c8371f7-e156-4271-9c4d-a8f35def3028">
+						<property name="com.jaspersoft.studio.layout" value="com.jaspersoft.studio.editor.layout.VerticalRowLayout"/>
+					</reportElement>
+					<frame>
+						<reportElement x="0" y="0" width="980" height="20" uuid="8d84a6b3-f28d-4cd4-a573-8f124bb4bfae">
+							<property name="com.jaspersoft.studio.layout" value="com.jaspersoft.studio.editor.layout.HorizontalRowLayout"/>
+						</reportElement>
+						<textField>
+							<reportElement mode="Opaque" x="0" y="0" width="89" height="20" backcolor="#E5F1FA" uuid="77873322-4351-4247-a9c4-1b044b8e1da6"/>
+							<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
+								<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+								<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+								<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+								<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							</box>
+							<textElement verticalAlignment="Middle">
+								<font isBold="true"/>
+							</textElement>
+							<textFieldExpression><![CDATA["Enero"]]></textFieldExpression>
+						</textField>
+						<textField>
+							<reportElement mode="Opaque" x="89" y="0" width="81" height="20" backcolor="#E5F1FA" uuid="a9e43eba-e1b3-4086-8a8f-b0880e862d38"/>
+							<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
+								<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+								<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+								<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+								<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							</box>
+							<textElement verticalAlignment="Middle">
+								<font isBold="true"/>
+							</textElement>
+							<textFieldExpression><![CDATA["Febrero"]]></textFieldExpression>
+						</textField>
+						<textField>
+							<reportElement mode="Opaque" x="170" y="0" width="81" height="20" backcolor="#E5F1FA" uuid="e015090c-49e9-4f71-958c-26c744941b41"/>
+							<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
+								<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+								<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+								<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+								<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							</box>
+							<textElement verticalAlignment="Middle">
+								<font isBold="true"/>
+							</textElement>
+							<textFieldExpression><![CDATA["Marzo"]]></textFieldExpression>
+						</textField>
+						<textField>
+							<reportElement mode="Opaque" x="251" y="0" width="81" height="20" backcolor="#E5F1FA" uuid="809c4866-bace-4ed1-b9b6-4e4f9827e8b7"/>
+							<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
+								<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+								<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+								<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+								<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							</box>
+							<textElement verticalAlignment="Middle">
+								<font isBold="true"/>
+							</textElement>
+							<textFieldExpression><![CDATA["Abril"]]></textFieldExpression>
+						</textField>
+						<textField>
+							<reportElement mode="Opaque" x="332" y="0" width="81" height="20" backcolor="#E5F1FA" uuid="a24382e7-9d04-4412-9f1a-16d79da3596c"/>
+							<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
+								<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+								<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+								<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+								<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							</box>
+							<textElement verticalAlignment="Middle">
+								<font isBold="true"/>
+							</textElement>
+							<textFieldExpression><![CDATA["Mayo"]]></textFieldExpression>
+						</textField>
+						<textField>
+							<reportElement mode="Opaque" x="413" y="0" width="81" height="20" backcolor="#E5F1FA" uuid="89a6a8a3-1564-44b0-81db-f8c9b263b87a"/>
+							<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
+								<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+								<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+								<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+								<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							</box>
+							<textElement verticalAlignment="Middle">
+								<font isBold="true"/>
+							</textElement>
+							<textFieldExpression><![CDATA["Junio"]]></textFieldExpression>
+						</textField>
+						<textField>
+							<reportElement mode="Opaque" x="494" y="0" width="81" height="20" backcolor="#E5F1FA" uuid="ca69f151-e6a2-4dea-8e3b-2e705bf37ad3"/>
+							<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
+								<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+								<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+								<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+								<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							</box>
+							<textElement verticalAlignment="Middle">
+								<font isBold="true"/>
+							</textElement>
+							<textFieldExpression><![CDATA["Julio"]]></textFieldExpression>
+						</textField>
+						<textField>
+							<reportElement mode="Opaque" x="575" y="0" width="81" height="20" backcolor="#E5F1FA" uuid="39f22e1d-619e-4aff-8215-e0352e967c7c"/>
+							<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
+								<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+								<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+								<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+								<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							</box>
+							<textElement verticalAlignment="Middle">
+								<font isBold="true"/>
+							</textElement>
+							<textFieldExpression><![CDATA["Agosto"]]></textFieldExpression>
+						</textField>
+						<textField>
+							<reportElement mode="Opaque" x="656" y="0" width="81" height="20" backcolor="#E5F1FA" uuid="50f27bb1-652c-478b-957b-1770ed8fbc38"/>
+							<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
+								<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+								<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+								<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+								<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							</box>
+							<textElement verticalAlignment="Middle">
+								<font isBold="true"/>
+							</textElement>
+							<textFieldExpression><![CDATA["Septiembre"]]></textFieldExpression>
+						</textField>
+						<textField>
+							<reportElement mode="Opaque" x="737" y="0" width="81" height="20" backcolor="#E5F1FA" uuid="719465a8-5bca-49ea-8bec-5e9524c0a88f"/>
+							<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
+								<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+								<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+								<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+								<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							</box>
+							<textElement verticalAlignment="Middle">
+								<font isBold="true"/>
+							</textElement>
+							<textFieldExpression><![CDATA["Octubre"]]></textFieldExpression>
+						</textField>
+						<textField>
+							<reportElement mode="Opaque" x="818" y="0" width="81" height="20" backcolor="#E5F1FA" uuid="43a39136-ccb5-4d1d-ac54-b5620ce8b554"/>
+							<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
+								<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+								<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+								<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+								<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							</box>
+							<textElement verticalAlignment="Middle">
+								<font isBold="true"/>
+							</textElement>
+							<textFieldExpression><![CDATA["Noviembre"]]></textFieldExpression>
+						</textField>
+						<textField>
+							<reportElement mode="Opaque" x="899" y="0" width="81" height="20" backcolor="#E5F1FA" uuid="3dacc67d-93a5-411f-acb4-1a0dab41e671"/>
+							<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
+								<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+								<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+								<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+								<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							</box>
+							<textElement verticalAlignment="Middle">
+								<font isBold="true"/>
+							</textElement>
+							<textFieldExpression><![CDATA["Diciembre"]]></textFieldExpression>
+						</textField>
+					</frame>
+					<frame>
+						<reportElement x="0" y="20" width="980" height="20" uuid="798a21b5-18de-4be0-b7bd-0eb6a3fa29ab">
+							<property name="com.jaspersoft.studio.layout" value="com.jaspersoft.studio.editor.layout.HorizontalRowLayout"/>
+						</reportElement>
+						<textField>
+							<reportElement x="0" y="0" width="89" height="20" uuid="a730a198-0701-4102-8507-10131af6ff66"/>
+							<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
+								<pen lineWidth="1.0" lineStyle="Solid"/>
+							</box>
+							<textElement verticalAlignment="Middle">
+								<font isBold="false"/>
+							</textElement>
+							<textFieldExpression><![CDATA["Planeado"]]></textFieldExpression>
+						</textField>
+						<textField>
+							<reportElement x="89" y="0" width="81" height="20" uuid="0301d1a5-49e5-4186-9fae-b03400d438aa"/>
+							<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
+								<pen lineWidth="1.0" lineStyle="Solid"/>
+							</box>
+							<textElement verticalAlignment="Middle">
+								<font isBold="false"/>
+							</textElement>
+							<textFieldExpression><![CDATA["Planeado"]]></textFieldExpression>
+						</textField>
+						<textField>
+							<reportElement x="170" y="0" width="81" height="20" uuid="aa268c70-4cdb-4a55-83b1-e7b8a385506e"/>
+							<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
+								<pen lineWidth="1.0" lineStyle="Solid"/>
+							</box>
+							<textElement verticalAlignment="Middle">
+								<font isBold="false"/>
+							</textElement>
+							<textFieldExpression><![CDATA["Planeado"]]></textFieldExpression>
+						</textField>
+						<textField>
+							<reportElement x="251" y="0" width="81" height="20" uuid="991c1511-d3f8-4925-aad9-0bde21555b9a"/>
+							<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
+								<pen lineWidth="1.0" lineStyle="Solid"/>
+							</box>
+							<textElement verticalAlignment="Middle">
+								<font isBold="false"/>
+							</textElement>
+							<textFieldExpression><![CDATA["Planeado"]]></textFieldExpression>
+						</textField>
+						<textField>
+							<reportElement x="332" y="0" width="81" height="20" uuid="1ac4baae-ef37-4a2a-ab18-aeac8d25c6c5"/>
+							<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
+								<pen lineWidth="1.0" lineStyle="Solid"/>
+							</box>
+							<textElement verticalAlignment="Middle">
+								<font isBold="false"/>
+							</textElement>
+							<textFieldExpression><![CDATA["Planeado"]]></textFieldExpression>
+						</textField>
+						<textField>
+							<reportElement x="413" y="0" width="81" height="20" uuid="1758ca7c-f701-4804-901f-3c45a9a7ca3e"/>
+							<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
+								<pen lineWidth="1.0" lineStyle="Solid"/>
+							</box>
+							<textElement verticalAlignment="Middle">
+								<font isBold="false"/>
+							</textElement>
+							<textFieldExpression><![CDATA["Planeado"]]></textFieldExpression>
+						</textField>
+						<textField>
+							<reportElement x="494" y="0" width="81" height="20" uuid="3973e753-59f8-4c35-ad1d-78a44da1a907"/>
+							<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
+								<pen lineWidth="1.0" lineStyle="Solid"/>
+							</box>
+							<textElement verticalAlignment="Middle">
+								<font isBold="false"/>
+							</textElement>
+							<textFieldExpression><![CDATA["Planeado"]]></textFieldExpression>
+						</textField>
+						<textField>
+							<reportElement x="575" y="0" width="81" height="20" uuid="4de73c6c-a3de-4a1b-a65c-8d25a13f97d2"/>
+							<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
+								<pen lineWidth="1.0" lineStyle="Solid"/>
+							</box>
+							<textElement verticalAlignment="Middle">
+								<font isBold="false"/>
+							</textElement>
+							<textFieldExpression><![CDATA["Planeado"]]></textFieldExpression>
+						</textField>
+						<textField>
+							<reportElement x="656" y="0" width="81" height="20" uuid="54fc237d-515b-49e7-978c-9224eb6e1c91"/>
+							<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
+								<pen lineWidth="1.0" lineStyle="Solid"/>
+							</box>
+							<textElement verticalAlignment="Middle">
+								<font isBold="false"/>
+							</textElement>
+							<textFieldExpression><![CDATA["Planeado"]]></textFieldExpression>
+						</textField>
+						<textField>
+							<reportElement x="737" y="0" width="81" height="20" uuid="26f9b64f-b74c-484c-a03e-62c5ccd7f572"/>
+							<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
+								<pen lineWidth="1.0" lineStyle="Solid"/>
+							</box>
+							<textElement verticalAlignment="Middle">
+								<font isBold="false"/>
+							</textElement>
+							<textFieldExpression><![CDATA["Planeado"]]></textFieldExpression>
+						</textField>
+						<textField>
+							<reportElement x="818" y="0" width="81" height="20" uuid="c924f2b8-133c-40a6-8eed-50f85b6d495f"/>
+							<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
+								<pen lineWidth="1.0" lineStyle="Solid"/>
+							</box>
+							<textElement verticalAlignment="Middle">
+								<font isBold="false"/>
+							</textElement>
+							<textFieldExpression><![CDATA["Planeado"]]></textFieldExpression>
+						</textField>
+						<textField>
+							<reportElement x="899" y="0" width="81" height="20" uuid="d1fae6b9-bd32-444c-9cbd-74a4928dc858"/>
+							<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
+								<pen lineWidth="1.0" lineStyle="Solid"/>
+							</box>
+							<textElement verticalAlignment="Middle">
+								<font isBold="false"/>
+							</textElement>
+							<textFieldExpression><![CDATA["Planeado"]]></textFieldExpression>
+						</textField>
+					</frame>
+				</frame>
+			</frame>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="20">
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+			<frame>
+				<reportElement mode="Opaque" x="0" y="0" width="1460" height="20" uuid="b47ea5a6-40df-4a9d-ad03-ff642a06b081"/>
+				<box>
+					<pen lineColor="#0533FF"/>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<frame>
+					<reportElement mode="Opaque" x="0" y="0" width="340" height="20" printWhenGroupChanges="GR_ID_TAREA" uuid="950f9790-cc82-4ede-b69a-9bf1682ca367"/>
+					<box>
+						<pen lineColor="#000000"/>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textField>
+						<reportElement key="" positionType="FixRelativeToBottom" isPrintRepeatedValues="false" mode="Opaque" x="0" y="0" width="340" height="20" uuid="3b7ff9a2-9f16-483d-bf51-ebceb63e4e49"/>
+						<box padding="2">
+							<pen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						</box>
+						<textElement verticalAlignment="Middle"/>
+						<textFieldExpression><![CDATA[$F{ID_TAREA}+" "+$F{DESCRIPCION_TAREA}]]></textFieldExpression>
+					</textField>
+				</frame>
+				<frame>
+					<reportElement mode="Opaque" x="340" y="0" width="140" height="20" uuid="d181bfff-0ec8-494e-a949-cb4c5e94d7f4">
+						<property name="com.jaspersoft.studio.layout" value="com.jaspersoft.studio.editor.layout.HorizontalRowLayout"/>
+					</reportElement>
+					<box>
+						<pen lineStyle="Solid" lineColor="#000000"/>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textField>
+						<reportElement isPrintRepeatedValues="false" mode="Opaque" x="0" y="0" width="70" height="20" printWhenGroupChanges="GR_ID_TAREA" uuid="6ff7610f-e685-4490-99e4-3416c289bb21"/>
+						<box padding="2">
+							<pen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						</box>
+						<textElement textAlignment="Center" verticalAlignment="Middle"/>
+						<textFieldExpression><![CDATA[$F{HITO}?"\u2705":"\u2610"]]></textFieldExpression>
+					</textField>
+					<textField>
+						<reportElement mode="Opaque" x="70" y="0" width="70" height="20" uuid="f4d47d60-bf02-498e-ae8d-9fc4e479650d"/>
+						<box padding="2">
+							<pen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						</box>
+						<textElement textAlignment="Center" verticalAlignment="Middle"/>
+						<textFieldExpression><![CDATA[$F{VIGENCIA}]]></textFieldExpression>
+					</textField>
+				</frame>
+				<frame>
+					<reportElement mode="Opaque" x="480" y="0" width="980" height="20" uuid="56ce70f8-e704-445a-abdc-8db614693495">
+						<property name="com.jaspersoft.studio.layout" value="com.jaspersoft.studio.editor.layout.HorizontalRowLayout"/>
+					</reportElement>
+					<box>
+						<pen lineWidth="0.0" lineColor="#000000"/>
+						<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textField>
+						<reportElement mode="Opaque" x="0" y="0" width="89" height="20" uuid="7ca96c1b-ea98-4a76-a002-a5d002391d5f"/>
+						<box padding="2">
+							<pen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						</box>
+						<textElement textAlignment="Center" verticalAlignment="Middle"/>
+						<textFieldExpression><![CDATA[$F{ENERO}]]></textFieldExpression>
+					</textField>
+					<textField>
+						<reportElement mode="Opaque" x="89" y="0" width="81" height="20" uuid="5af11d43-623d-49e1-bf71-3f689c5e3065"/>
+						<box padding="2">
+							<pen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						</box>
+						<textElement textAlignment="Center" verticalAlignment="Middle"/>
+						<textFieldExpression><![CDATA[$F{FEBRERO}]]></textFieldExpression>
+					</textField>
+					<textField>
+						<reportElement mode="Opaque" x="170" y="0" width="81" height="20" uuid="9cd96bf1-83a3-475d-a342-45ae7d104c1d"/>
+						<box padding="2">
+							<pen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						</box>
+						<textElement textAlignment="Center" verticalAlignment="Middle"/>
+						<textFieldExpression><![CDATA[$F{MARZO}]]></textFieldExpression>
+					</textField>
+					<textField>
+						<reportElement mode="Opaque" x="251" y="0" width="81" height="20" uuid="09e7254f-b922-4ebf-ad9d-d0e5050e751b"/>
+						<box padding="2">
+							<pen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						</box>
+						<textElement textAlignment="Center" verticalAlignment="Middle"/>
+						<textFieldExpression><![CDATA[$F{ABRIL}]]></textFieldExpression>
+					</textField>
+					<textField>
+						<reportElement mode="Opaque" x="332" y="0" width="81" height="20" uuid="1f258095-4f15-4556-843d-5f5933cd0a90"/>
+						<box padding="2">
+							<pen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						</box>
+						<textElement textAlignment="Center" verticalAlignment="Middle"/>
+						<textFieldExpression><![CDATA[$F{MAYO}]]></textFieldExpression>
+					</textField>
+					<textField>
+						<reportElement mode="Opaque" x="413" y="0" width="81" height="20" uuid="a44bdb38-1372-46ed-ae7f-81c29dfe4774"/>
+						<box padding="2">
+							<pen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						</box>
+						<textElement textAlignment="Center" verticalAlignment="Middle"/>
+						<textFieldExpression><![CDATA[$F{JUNIO}]]></textFieldExpression>
+					</textField>
+					<textField>
+						<reportElement mode="Opaque" x="494" y="0" width="81" height="20" uuid="ef26ffa9-8dfb-44b4-a035-210a4147f856"/>
+						<box padding="2">
+							<pen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						</box>
+						<textElement textAlignment="Center" verticalAlignment="Middle"/>
+						<textFieldExpression><![CDATA[$F{JULIO}]]></textFieldExpression>
+					</textField>
+					<textField>
+						<reportElement mode="Opaque" x="575" y="0" width="81" height="20" uuid="321b803c-e307-4ef5-92a5-481bcd8f806d"/>
+						<box padding="2">
+							<pen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						</box>
+						<textElement textAlignment="Center" verticalAlignment="Middle"/>
+						<textFieldExpression><![CDATA[$F{AGOSTO}]]></textFieldExpression>
+					</textField>
+					<textField>
+						<reportElement mode="Opaque" x="656" y="0" width="81" height="20" uuid="21a80bbd-eda1-4400-b9af-0222b428195e"/>
+						<box padding="2">
+							<pen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						</box>
+						<textElement textAlignment="Center" verticalAlignment="Middle"/>
+						<textFieldExpression><![CDATA[$F{SEPTIEMBRE}]]></textFieldExpression>
+					</textField>
+					<textField>
+						<reportElement mode="Opaque" x="737" y="0" width="81" height="20" uuid="5dc31b1e-0dfb-43ff-8ea5-53bc105824fc"/>
+						<box padding="2">
+							<pen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						</box>
+						<textElement textAlignment="Center" verticalAlignment="Middle"/>
+						<textFieldExpression><![CDATA[$F{OCTUBRE}]]></textFieldExpression>
+					</textField>
+					<textField>
+						<reportElement mode="Opaque" x="818" y="0" width="81" height="20" uuid="051cb881-3ebc-467f-b007-2aa56d7875d2"/>
+						<box padding="2">
+							<pen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						</box>
+						<textElement textAlignment="Center" verticalAlignment="Middle"/>
+						<textFieldExpression><![CDATA[$F{NOVIEMBRE}]]></textFieldExpression>
+					</textField>
+					<textField>
+						<reportElement mode="Opaque" x="899" y="0" width="81" height="20" uuid="e2e0f313-fb10-4614-8a9a-c8fede8f40c7"/>
+						<box padding="2">
+							<pen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+							<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+						</box>
+						<textElement textAlignment="Center" verticalAlignment="Middle"/>
+						<textFieldExpression><![CDATA[$F{DICIEMBRE}]]></textFieldExpression>
+					</textField>
+				</frame>
+			</frame>
+		</band>
+	</detail>
+	<pageFooter>
+		<band height="38">
+			<staticText>
+				<reportElement mode="Opaque" x="260" y="14" width="230" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="807756d9-fe4f-4888-95a4-0f076c383517"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" size="7"/>
+				</textElement>
+				<text><![CDATA[Código del Reporte:]]></text>
+			</staticText>
+			<textField pattern="EEEEE dd MMMMM yyyy hh:mm aaa">
+				<reportElement mode="Opaque" x="360" y="2" width="130" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="670a459f-ad7a-47c4-ae2c-c35de59f3b65">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Arial" size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[new java.util.Date()]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement mode="Opaque" x="0" y="26" width="260" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="8f665109-6be1-4862-a034-e6ef2d1a3046"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[ ]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="490" y="26" width="85" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="0de78b87-923f-4965-8bfb-e400e097e0b2"/>
+				<box rightPadding="14"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Arial" size="7"/>
+				</textElement>
+				<text><![CDATA[20/12/2020]]></text>
+			</staticText>
+			<textField>
+				<reportElement mode="Opaque" x="490" y="2" width="55" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="5bcd5450-5ca8-4c45-b322-cdb0a745866c">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Arial" size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Página " + $V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+			<textField evaluationTime="Report">
+				<reportElement mode="Opaque" x="545" y="2" width="30" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="df305675-294a-4476-9924-618bdacaf84c">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<box rightPadding="2"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial" size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[" de " + $V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement mode="Opaque" x="0" y="14" width="260" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="74a8e112-653d-44f4-ad9a-4421501d3fc4"/>
+				<box leftPadding="2"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" size="7"/>
+				</textElement>
+				<text><![CDATA[Herramienta de seguimiento al Plan de Desarrollo Distrital - SEGPLAN]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="260" y="2" width="100" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="1ba1e336-ec6c-4f3a-ab36-3f095b44b895"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" size="7"/>
+				</textElement>
+				<text><![CDATA[Fecha de Impresión:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="490" y="14" width="85" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="f5e3d450-09fb-4245-a0b6-88a1f7acaf2b"/>
+				<box bottomPadding="0" rightPadding="14"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Arial" size="7"/>
+				</textElement>
+				<text><![CDATA[1]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="260" y="26" width="230" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="00a49f38-f096-4411-96c4-680396da3cc4"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" size="7"/>
+				</textElement>
+				<text><![CDATA[Fecha de la versión del diseño:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="0" y="2" width="260" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="4a6ac41e-6659-497b-aafb-2f79b3547fef">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box leftPadding="2"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" size="7"/>
+				</textElement>
+				<text><![CDATA[Secretaria Distrital de Planeación / Subsecretaría de Planeación de la Inversión]]></text>
+			</staticText>
+		</band>
+	</pageFooter>
+</jasperReport>

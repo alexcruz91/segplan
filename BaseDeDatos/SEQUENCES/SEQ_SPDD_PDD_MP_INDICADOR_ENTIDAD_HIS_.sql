@@ -1,0 +1,5 @@
+--------------------------------------------------------
+--  DDL for Sequence SEQ_SPDD_PDD_MP_INDICADOR_ENTIDAD_HIS_
+--------------------------------------------------------
+
+   CREATE SEQUENCE  "SPDD"."SEQ_SPDD_PDD_MP_INDICADOR_ENTIDAD_HIS_"  MINVALUE 1 MAXVALUE 9999999999999999999999999999 INCREMENT BY 1 START WITH 8177 NOCACHE  NOORDER  NOCYCLE  NOKEEP  NOSCALE  GLOBAL

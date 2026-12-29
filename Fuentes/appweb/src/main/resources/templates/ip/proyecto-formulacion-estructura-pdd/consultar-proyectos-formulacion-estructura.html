@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:include="/header :: headFragment">
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+	<title id="pageTitle">Formulación de la Estructura del Plan de
+		Desarrollo</title>
+
+
+</head>
+<link rel="stylesheet" type="text/css" th:href="@{/css/afs/listas.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/filtros/yadcf-consultar-pg.css}">
+
+
+
+<body>
+	<header th:replace="/home:: header"></header>
+
+	<nav aria-label="breadcrumb">
+		<ul class="breadcrumb" id="migas">
+			<li class="breadcrumb-item"><em class="fa fa-home">&nbsp;&nbsp;|&nbsp;&nbsp;</em><a>Instrumentos de
+					Planeación</a></li>
+			<li class="breadcrumb-item " aria-current="page">Formulación Plan de Desarrollo</li>
+			<li class="breadcrumb-item active" aria-current="page" id="act">Formulación de la Estructura del Plan de Desarrollo</li>
+		</ul>
+	</nav>
+	<div class="form-container3">
+		<div class="abs-center">
+			<span>Formulación de la estructura del plan de
+				desarrollo</span><br>
+		</div>
+		<div class="hr-1"></div>
+		<br><br>
+		<div class="table-responsive">
+                    <div class="col-md-12">
+			<form th:action="@{/obtener-formulacion-estructura-pdd}" id="peticionFormulacion" th:object="${pddDTO}"
+				method="POST">
+				<input type="hidden" id="idPlanDesarrollo" name="idPlanDesarrollo">
+
+				<input type="hidden" id="idPlanDesarrolloVigencia" name="vigencia">
+
+				<input type="hidden" id="nombrePlan" name="nombrePlan">
+
+				<input type="hidden" id="programaGobierno" name="programaGobierno">
+
+				<input type="hidden" id="stringVersion" name="stringVersion">
+
+				<input type="hidden" id="estadoPlan" name="estadoPlan">
+				
+				<input type="hidden" id="inputArgumentoEstado" name="argumentoEstadoPlan">
+
+				<table id="dtabla" class="table-striped" style="width: 100%">
+					<caption><div class="hr-2"></div></caption>
+					<thead>
+						<tr class="color">
+							<th class="color-head">Programa de gobierno <br></th>
+							<th class="color-head">Alcalde <br></th>
+							<th class="color-head">Vigencia <br></th>
+							<th class="color-head">Año inicio <br></th>
+							<th class="color-head">Año fin <br></th>
+							<th class="color-head">Estado <br></th>
+							<th class="subir text-nowrap">Estructura<br>del PDD</th>
+						</tr>
+					</thead>
+					<tbody>
+
+					</tbody>
+				</table>
+			</form>
+                    </div>
+		</div>
+	</div>
+	<br><br>
+	<footer th:replace="/home:: footer"></footer>
+</body>
+<div th:include="afs/autenticacion/modal-cambiar-contrasena.html"></div>
+<script th:inline="javascript">
+	$(document).ready(function () {
+
+		/*<![CDATA[*/
+		var estados = /*[[${estadosPDD}]]*/;
+
+		/*]]>*/
+		
+
+		cargarDatos(estados);
+
+	});
+	function cargarDatos(estados) {
+
+var listaEstados = [];
+		
+		
+		
+		var myOptions = {
+				label: "Activo",
+				value: "1"
+			}
+		listaEstados.push(myOptions);
+		var myOptions = {
+				label: "Inactivo",
+				value: "2"
+			}
+			listaEstados.push(myOptions);
+		
+
+
+		'use strict';
+		var table = $('#dtabla')
+			.DataTable({
+				"colReorder": true,
+				"processing": true,
+				"serverSide": true,
+				"lengthChange": true,
+				"searching": true,
+				"ordering": true,
+				"info": true,
+				"autoWidth": true,
+				"lengthMenu" : [ [ 5, 10, 25, 50, -1 ],
+					[ 5, 10, 25, 50, "Todos" ] ],
+				"pageLength": 5,
+				"language": {
+					"processing": 'Cargando...',
+					"info": '<div class="formato">_END_ de _TOTAL_ registros</div>',
+					"infoEmpty": '<div class="formato">0 de 0.</div>',
+					"infoFiltered": "(filtrados de un total de _MAX_ registros)",
+					"zeroRecords": "No se han encontrado coincidencias.",
+					"responsive": true,
+					"paginate": {
+						"first": '<img src="css/img/icono-flecha-doble-izquierda.png" class="flecha-paginador">',
+						"last": '<img src="css/img/icono-flecha-doble-derecha.png" class="flecha-paginador">',
+						"next": '<img src="css/img/icono-flecha-derecha.png" class="flecha-paginador">',
+						"previous": '<img src="css/img/icono-flecha-izquierda.png" class="flecha-paginador">'
+					},
+					"lengthMenu": "_MENU_",
+				},
+				"pagingType": "full_numbers",
+				"dom": "<'row'<'col-sm-5 col-md-12'>>"
+					+ "<'row'<'col-sm-8 col-md-12'tr>>"
+
+					+ "<'row'<'col-sm-8 col-md-6'><'col-sm-2 col-md-1'l><'col-sm-1 col-md-2 text-nowrap'i><'col-sm-1 col-md-3 text-nowrap'p>>",
+
+					"order": [2, 'desc'],
+
+				"ajax": {
+					"url": "/Segplan/listaProgramaCompromisosByPage",
+					"type": "POST"
+				},
+				"columns": [
+					{
+						data: "programaGobierno"
+					},
+					{
+						data: "nombreAlcalde"
+					},
+					{
+						data: "vigencia", className : "derechaPresupuesto"
+					},
+					{
+						data: "yearInicio", className : "derechaPresupuesto"
+					},
+					{
+						data: "yearFinal", className : "derechaPresupuesto"
+					},
+					{
+						data: "stringEstadoPg"
+					},
+					{
+						"render": function () {
+							return '<button type="submit" id="ButtonEditar" class="ver m-0 p-0 w-100 text-center"><span class="hidden-xs">Ver</span></button>';
+						}, "orderable": false
+					}
+				],
+			})
+		yadcf.init(table, [{
+			column_number: 0,
+			filter_type: "text",
+			filter_reset_button_text: false,
+			filter_delay: 500
+		}, {
+			column_number: 1,
+			filter_type: "text",
+			filter_reset_button_text: false,
+			filter_delay: 500
+		}, {
+			column_number: 2,
+			filter_type: "text",
+			filter_reset_button_text: false,
+			filter_delay: 500
+		}, {
+			column_number: 3,
+			filter_type: "text",
+			filter_reset_button_text: false,
+			filter_delay: 500
+		}, {
+			column_number: 4,
+			filter_type: "text",
+			filter_reset_button_text: false,
+			filter_delay: 500
+		}, {
+			data: listaEstados,
+			column_number: 5,
+			select_type: 'select',
+			filter_reset_button_text: false,
+			select_type_options: {
+				width: '150px',
+				minimumResultsForSearch: -1
+			}
+		}
+
+		]);
+		$('div.dataTables_length select').addClass("formato-2");
+		ver("#dtabla tbody", table);
+                $("#dtabla_wrapper").css("width","99%");
+	}
+	function ver(tbody, table) {
+		$(tbody)
+			.on("click",
+				"button.ver",
+				function () {
+					if (table.row(this).child.isShown()) {
+						var data = table.row(this).data();
+					} else {
+						var data = table.row($(this).parents("tr"))
+							.data();
+					}
+					var data = table.row($(this).parents("tr")).data();
+					document.getElementById("programaGobierno").value = data.programaGobierno;
+					document.getElementById("idPlanDesarrollo").value = data.idPlanDesarrollo;
+					document.getElementById("nombrePlan").value = data.nombrePlan;
+					document.getElementById('idPlanDesarrolloVigencia').value = data.vigencia;
+					document.getElementById('stringVersion').value = data.stringVersion;
+					document.getElementById("estadoPlan").value = data.estadoPlan;
+					document.getElementById("inputArgumentoEstado").value = data.idLsEstadoPlan;
+
+					$('#peticionFormulacion').submit();
+
+				})
+	}
+</script>
+<script type="text/javascript" th:src="@{/js/src/jquery.dataTables.yadcf.js}"></script>
+
+
+</html>

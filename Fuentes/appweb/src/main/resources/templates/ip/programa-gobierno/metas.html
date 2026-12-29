@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+	content="width=device-width, initial-scale=1, shrink-to-fit=no">
+</head>
+
+<div align="left">
+	<button type="button" class="boton-agregar" onclick="crearMeta();" id="btnAgregarMeta"
+			th:disabled="${planSeleccionado.version.equals('3') && esCoordinadorFormulacion != 1 ? 'true' : 'false'}">
+	<img src="css/img/icono-agregar.png" class="agregar" alt="Icono agregar"> Agregar
+	</button>
+</div>
+<br>
+<div class="table-responsive">
+
+	<table id="dtablaMetas" class="table-striped dtabla-hover-aux-tablas-dtabla" style="width: 175%">
+		<caption><div class="hr-2"></div></caption>
+		<thead>
+			<tr class="color">
+				<th class="color-head">Compromiso específico <br></th>
+				<th class="color-head">Tipo de meta<br>	</th>
+				<th class="color-head">Meta<br></th>
+				<th class="color-head">Magnitud<br></th>
+				<th class="color-head text-nowrap">Acción</th>
+
+			</tr>
+		</thead>
+		<tbody>
+
+		</tbody>
+	</table>
+	
+</div>
+<div align="right" class="mt-4">
+	<button type="button" onclick="pasarObrasConcretas()"
+			class="boton-regresar">
+			<img src="css/img/continuar-over.png" class="volver" alt="Icono agregar">&nbsp;&nbsp;Seguir
+	</button>
+</div>
+<br>
+<div th:include="ip/programa-gobierno/modal-agregar-metas.html"></div>
+<div th:include="ip/programa-gobierno/modal-editar-metas.html"></div>
+<script th:inline="javascript">
+$(document).ready(function() {
+
+	$("#idEspecificoCompro").select2({
+						dropdownParent: $('#editarMetasModal'),
+						language: {
+									noResults: function() {
+										return "No hay resultado";        
+									},
+									searching: function() {
+										return "Buscando..";
+									}
+								}
+						});
+
+						$("#idTipoMetaLs").select2({
+						dropdownParent: $('#editarMetasModal'),
+						language: {
+									noResults: function() {
+										return "No hay resultado";        
+									},
+									searching: function() {
+										return "Buscando..";
+									}
+								}
+						});
+});
+
+
+	function limpiarFormularioTabMetas(){
+		// $('#selectorAggSectorCondicionId').val(null).trigger('change');
+		let $selectorCompromisoEsp = $("#idEspecMeta");
+		let $campoMeta = $("#idMeta");
+		let $selectorTipoMeta = $("#idTipoMeta");
+		let $campoMagnitud = $("#idMagnitud");
+
+		$selectorCompromisoEsp.val(null).trigger('change');
+		$selectorCompromisoEsp.next().find(".select2-selection").removeClass("requerido");
+
+		$selectorTipoMeta.val(null).trigger('change');
+		$selectorTipoMeta.next().find(".select2-selection").removeClass("requerido");
+
+		$campoMeta.removeClass("requerido");
+		$campoMeta.val("")
+
+		$campoMagnitud.removeClass("requerido");
+		$campoMagnitud.val("")
+	}
+
+	function crearMeta() {
+		if (estadoTo == estadoPddFo){
+		limpiarFormularioTabMetas();
+		$('#agregarMetasModal').modal('show');
+		}else {
+			Swal.fire({
+		        title: 'Información',
+		        text: 'El programa de gobierno se encuentra inactivo',
+		        confirmButtonText: 'Aceptar',
+		        allowOutsideClick: () => false
+		    });
+		}
+	}
+	function editarMeta(tbody, table){
+        $(tbody).on("click","button#botonEditarMeta", function(){
+            if(table.row(this).child.isShown()){
+                var data = table.row(this).data();
+            }else{
+                var data = table.row($(this).parents("tr")).data();
+            }
+            var data = table.row($(this).parents("tr")).data();
+            if (estadoTo == estadoPddFo){
+			$("#idEspecificoCompro").val(data.idEspecifico).trigger('change');
+			$("#idTipoMetaLs").val(data.idTipoMetaLs).trigger('change');
+			$("#metaNombre").val(data.meta);
+						
+				let cadena = data.stringMagnitud.replace('.', ',');
+				
+				if (cadena != null && !cadena.includes(',')){
+					cadena = cadena +',00';
+				}
+              
+				if (cadena!=null  &&  cadena.indexOf(",") > -1 && cadena.split(',')[1].toString().length == 1) {
+					cadena = cadena + '0';
+				}else if(cadena==null){
+					cadena ="";
+				}
+				if (cadena!=null  &&  cadena.indexOf(",") > -1 && cadena.split(',')[0].toString().length > 3) {
+					cadena = cadena.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+				}
+
+				$("#magnitud").val(cadena);
+
+			$('.requiredEditarMeta').removeClass('requerido');
+			$("#idEspecificoCompro").next().find(".select2-selection").removeClass("requerido");
+			$("#idTipoMetaLs").next().find(".select2-selection").removeClass("requerido");
+			$("#idMetaa").val(data.idMeta);
+          	$("#editarMetasModal").modal('show');
+            }else {
+    			Swal.fire({
+    		        title: 'Información',
+    		        text: 'El programa de gobierno se encuentra inactivo',
+    		        confirmButtonText: 'Aceptar',
+    		        allowOutsideClick: () => false
+    		    });
+    		}
+          })
+    }
+	function eliminarMeta(tbody, table){
+		
+
+		$(tbody).on("click","button#botonEliminarMeta", function(){
+            if(table.row(this).child.isShown()){
+                var data = table.row(this).data();
+            }else{
+                var data = table.row($(this).parents("tr")).data();
+            }
+			var data = table.row($(this).parents("tr")).data();
+			//limpiar datos select2
+			//$("#idMeta2").empty();
+			//
+            if (estadoTo == estadoPddFo){
+			Swal.fire({
+			  title: '¡Advertencia!',
+			  text: "¿Está seguro de eliminar esta meta?",
+			  icon: 'warning',
+			  showCancelButton: true,
+			  confirmButtonColor: '#3085d6',
+			  cancelButtonColor: '#d33',
+			  confirmButtonText: 'Aceptar',
+			  cancelButtonText: 'Cancelar'
+			}).then((result) => {
+			  if (result.value) {
+				eliminarMetaAjax(data.idMeta);
+			  }
+			})
+            }else {
+            	Swal.fire({
+    		        title: 'Información',
+    		        text: 'El programa de gobierno se encuentra inactivo',
+    		        confirmButtonText: 'Aceptar',
+    		        allowOutsideClick: () => false
+    		    });
+            }
+
+          })
+	}
+	
+	function eliminarMetaAjax(idMeta){
+		var data = $(this).serialize();
+		var promesa =$.ajax({
+			type: 'GET',
+			url: '/Segplan/' + 'eliminar-meta/'+idMeta,
+			data: data,
+			beforeSend: function () {
+				Swal.fire({
+					title: 'Cargando...',
+					position: 'top',
+					allowOutsideClick: () => !Swal.isLoading(),
+					onBeforeOpen: () => {
+						Swal.showLoading();
+					}
+				});
+			},
+
+			success: function (data) {
+				
+				if(data.codigoRespuesta === 200){
+					eliminarMetaSelect2(data.idMeta);
+				}
+
+				mensajeRespuesta = data.msgRespuesta;
+				
+			},
+			error:
+				function () {
+					
+
+				},
+
+			complete: function () {
+				
+
+				
+
+			}
+		});
+		$.when (promesa).done(function (datos) {
+		
+			Swal.close();
+			Swal.fire({
+				title: "¡Información!",
+				text: datos.msgRespuesta,
+				confirmButtonText: 'Aceptar',
+				allowOutsideClick: () => false
+			});
+			$('#dtablaMetas').DataTable().clear();
+            $('#dtablaMetas').empty();
+            cargarMetas(estadoTo);
+            
+           
+			
+		})
+		
+	}
+	
+	function cargarMetas(estadoTo){
+
+	'use strict';
+		// if(radio)
+		var table = $('#dtablaMetas')
+		.DataTable({
+			"colReorder":true,
+			"processing":true,
+			"serverSide":true,
+			"lengthChange":true,
+			"searching": true,
+			"ordering":true,
+			"info":true,
+			"destroy":true,
+			"lengthMenu":[ [ 5, 10, 25, 50, -1 ],
+				[ 5, 10, 25, 50, "Todos" ] ],
+			"pageLength":5,
+			"language":{
+				"processing" : 'Cargando...',
+				"info" : '<div class="formato">_END_ de _TOTAL_ registros</div>',
+				"infoEmpty" : '<div class="formato">0 de 0.</div>',
+				"infoFiltered" : "(filtrados de un total de _MAX_ registros)",
+				"zeroRecords" : "No se han encontrado coincidencias.",
+				"responsive" : true,
+				"paginate" : {
+					"first" : '<img src="css/img/icono-flecha-doble-izquierda.png" class="flecha-paginador">',
+					"last" : '<img src="css/img/icono-flecha-doble-derecha.png" class="flecha-paginador">',
+					"next" : '<img src="css/img/icono-flecha-derecha.png" class="flecha-paginador">',
+					"previous" : '<img src="css/img/icono-flecha-izquierda.png" class="flecha-paginador">'
+				},
+				"lengthMenu" : "_MENU_",
+			},
+			"pagingType": "full_numbers",
+			"dom" :"<'row'<'col-sm-5 col-md-7'>>"
+				+ "<'row'<'col-sm-8 col-md-7'tr>>"
+				+ "<'row'<'col-sm-8 col-md-6'><'col-sm-2 col-md-1'l><'col-sm-1 col-md-2'i><'col-sm-1 col-md-3'p>>",
+			"order":[0,'desc'],
+			"ajax": {
+				"url": "/Segplan/listaMetasByPage/"+radio,
+				"type": "POST",
+			},
+			"autoWidth": false,
+			"columns" : [
+				{
+					data:"stringEspecifico","width": "24%"
+				},
+				{
+					data: "nombreidTipoMetaLs","width": "18%"
+				},
+				{
+					data: "meta","width": "46%"
+				},
+				{
+					"render": function (param1, param2, row, param4) {
+
+						let cadena = row.stringMagnitud.replace('.', ',');
+						
+						if (cadena != null && !cadena.includes(',')){
+							cadena = cadena +',00';
+						}
+                      
+						if (cadena!=null  &&  cadena.indexOf(",") > -1 && cadena.split(',')[1].toString().length == 1) {
+							cadena = cadena + '0';
+						}else if(cadena==null){
+							cadena ="";
+						}
+						if (cadena!=null  &&  cadena.indexOf(",") > -1 && cadena.split(',')[0].toString().length > 3) {
+							cadena = cadena.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+						}
+						return `<div class="derechaPresupuesto">${cadena}</div>`;
+
+						}
+				},	
+				{
+					"render": function () {
+						if (estadoTo == estadoPddFo) {
+							if(planSeleccionado.version == "3" && esCoordinadorFormulacion != 1){
+								return `<div class="contenedor-botones-acciones">
+								<button type="button" disabled id="botonEditarMeta" class="botonEditarMeta contenedor-botones-acciones__btn-accion edit">
+									<img src="css/img/icono-1-azul.png" style="opacity:0.5" class="contenedor-botones-acciones__img editar">
+								</button>
+								<button type="button" disabled id="botonEliminarMeta" class="botonEliminarMeta contenedor-botones-acciones__btn-accion delete">
+									<img src="css/img/icono-eliminar.png" style="opacity:0.5" class="contenedor-botones-acciones__img eliminar">
+								</button>
+							</div>`
+							}else{
+								return `<div class="contenedor-botones-acciones">
+								<button type="button" id="botonEditarMeta" class="botonEditarMeta contenedor-botones-acciones__btn-accion edit">
+									<img src="css/img/icono-1-azul.png" class="contenedor-botones-acciones__img editar">
+								</button>
+								<button type="button" id="botonEliminarMeta" class="botonEliminarMeta contenedor-botones-acciones__btn-accion delete">
+									<img src="css/img/icono-eliminar.png" class="contenedor-botones-acciones__img eliminar">
+								</button>
+							</div>`
+							}
+						}else{
+							return `<div class="contenedor-botones-acciones">
+							<button type="button" id="botonEditarMeta" class="botonEditarMeta contenedor-botones-acciones__btn-accion edit">
+								<img src="css/img/icono-1-azul.png" style="opacity:0.5" class="contenedor-botones-acciones__img">
+							</button>
+							<button type="button" id="botonEliminarMeta" class="botonEliminarMeta contenedor-botones-acciones__btn-accion delete">
+								<img src="css/img/icono-eliminar.png" style="opacity:0.5" class="contenedor-botones-acciones__img">
+							</button>
+						</div>`
+						}
+						
+						
+					},"orderable": false, className:"icon", "width": "3%"
+				}
+			],
+			"initComplete": function(settings, json){
+					//se bloquea el boton editar, eliminar cuando el estado es "finalizado"
+					if(estadoTo == estadoPddFi){
+						let botonesEliminar = $(".botonEliminarMeta");
+						let botonesEditar = $(".botonEditarMeta");
+
+						for (let i = 0; i < botonesEliminar.length; i++) {
+							botonesEliminar[i].disabled = true;
+							botonesEditar[i].disabled = true;
+						}
+					}
+
+				$("#dtablaMetas").attr("style", "width: 175%");
+			}})
+		yadcf.init(table, [{
+			column_number : 0,
+			filter_type: "text",
+			filter_reset_button_text:false,
+			filter_delay:500
+		}, {
+			column_number : 1,
+			filter_type: "text",
+			filter_reset_button_text: false,
+			filter_delay:500
+		},{
+			column_number : 2,
+			filter_type: "text",
+			filter_reset_button_text: false,
+			filter_delay:500
+		},{
+			column_number : 3,
+			filter_type: "text",
+			filter_reset_button_text: false,
+			filter_delay:500
+		}
+			
+		]);
+		$('div.dataTables_length select').addClass("formato-2");
+		
+		editarMeta("#dtablaMetas tbody", table);
+		eliminarMeta("#dtablaMetas tbody", table);
+
+}
+
+// pasar a siguiente tab
+function pasarObrasConcretas(){
+
+	$('#tab002').removeClass('is-active');
+  	$('#tab003').addClass('is-active');
+    $('#tab02').hide();
+    $('#tab03').show();
+    $("#tab03").trigger("click");
+
+}
+
+</script>
+</html>

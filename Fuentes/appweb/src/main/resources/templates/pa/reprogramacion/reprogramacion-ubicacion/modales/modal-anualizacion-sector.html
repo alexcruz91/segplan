@@ -1,0 +1,417 @@
+<div class="modal fade" id="modalAgregarSectorCondicion" tabindex="-1" role="dialog"
+    aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div style="height: auto;" class="modal-header bg2 p-0">
+                <div class="d-flex flex-wrap align-items-center flex-grow-1 justify-content-around">
+                    <img id="logo-segPlan" src="/Segplan/css/img/icono-seg.png" class="m-0 p-0">
+                    <span class="titulo m-0 p-2 text-center" id="tituloModalAnualizacionSector">Agregar Grupos/Situaciones/Condiciones/Sectores</span>
+                </div>
+                <button id="" type="button" class="close m-0 p-0 pr-2 pt-3" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="formularioAgregarGSCSPoblacion" method="post" object="agregarGSCSPoblacion">
+                    <div class="container-fluid">
+                        <div class="row">
+                            <div class="col">
+                                <div class="form-group">
+                                    <label class="texto" for="selectTipologiaCondicionPoblacionalText">Tipología
+                                        condición poblacional: *
+                                    </label>
+                                    <select class="inputGenerico js-example-basic-single obligatoriedadGSCSPoblacion"
+                                        style="width: 100%;" name="idEtnico"
+                                        id="selectTipologiaCondicionPoblacional">
+                                        <option value="">Seleccione una opción</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-6">
+                                <div class="texto text-center mb-2">
+                                    Vigencia
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="texto text-center mb-2">
+                                    Magnitud: *
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="inputsAgregarGSCS"></div>
+                        <input type="hidden" class="form-control" id="idUbiEtarioGSCSPoblacion" name="idUbiEtario">
+                        <input type="hidden" class="form-control" id="idProyInversionGSCSPoblacion"
+                            name="idProyInversion">
+                        <input type="hidden" class="form-control" id="idEtGrupoGSCSPoblacion" name="idEtGrupo">
+                        <input type="hidden" name="idProyInv" id="idProyInvGSPobla">
+                        <input type="hidden" name="tipoPlanAccion" id="idTipoPlanGSCPobl">
+
+<!--                        <div class="row">-->
+<!--                            <div class="col-6 d-flex justify-content-end align-items-center">-->
+<!--                                <div class="texto text-center mb-2">-->
+<!--                                    Total-->
+<!--                                </div>-->
+<!--                            </div>-->
+<!--                            <div class="col-6">-->
+<!--                                <input class="form-control inputGenerico w-100 mb-2 text-right" type="text"-->
+<!--                                    id="totalGSCSPoblacion" disabled>-->
+<!--                            </div>-->
+<!--                        </div>-->
+                    </div>
+                    <br>
+                    <div class="hr"></div>
+                    <br>
+                    <div class="float-right">
+                        <a id="cancelar" href="#" data-dismiss="modal">Cancelar</a><span>&nbsp;&nbsp;</span>
+                        <button type="submit" class="myFormButton agregar" onclick="conversorPoblacionGSCS()" name="save" id="boton-modal"><img
+                                src="css/img/icono-guardar.png" class="guardar"
+                                alt="Icono guardar">&nbsp;&nbsp;Guardar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<script th:inline="javascript">
+
+    //Editar 1 - Agregar 2
+    let auxiliarAgregarModificarGSCSPoblacion;
+
+    $(document).ready(function () {
+        $('.obligatoriedadGSCSPoblacion').on("input", function () {
+            this.value = this.value.replace(/[^0-9]/g, "");
+        });
+        $(document).on('submit', '#formularioAgregarGSCSPoblacion', function (e) {
+            e.preventDefault();
+            $('#idProyInvGSPobla').val(GLOBAL_id_proyecto_inversion);
+            $('#idTipoPlanGSCPobl').val(GLOBAL_tipoPlanAccion);
+            var data = $(this).serialize();
+
+            let variables = $('.obligatoriedadGSCSPoblacion');
+            var contador = variables.length;
+            for (var i = 0; i < variables.length; i++) {
+                if ($(variables[i]).val() == '' || $(variables[i]).val() == undefined) {
+                    $(variables[i]).addClass('requerido');
+                    $(variables[i]).next().find('.select2-selection').addClass('requerido');
+                    contador = contador - 1;
+                } else {
+                    $(variables[i]).removeClass('requerido');
+                }
+            }
+
+            if (contador != variables.length) {
+                Swal.fire({
+                    title: '¡Información!',
+                    text: "Existen campos obligatorios que no se han registrado",
+                    confirmButtonText: 'Aceptar',
+                    allowOutsideClick: () => false
+                });
+                return false;
+            }
+
+            if (auxiliarAgregarModificarGSCSPoblacion == 1) {
+                $.ajax({
+                    type: "POST",
+                    url: "/Segplan/modificar-pa-act-ubi-etario-grupo-poblacion",
+                    data: data,
+                    beforeSend: function () {
+                        Swal.fire({
+                            title: 'Cargando...',
+                            allowOutsideClick: () => !Swal.isLoading(),
+                            onBeforeOpen: () => {
+                                Swal.showLoading();
+                            }
+                        });
+                    },
+                    success: function (response) {
+                        if (response.codigoRespuesta == 600) {
+                            Swal.fire({
+                                title: '¡Información!',
+                                text: response.msgRespuesta,
+                                confirmButtonText: 'Aceptar',
+                                allowOutsideClick: () => false
+                            }).then((result) => {
+                                if (result.value) {
+                                    window.location.href="/Segplan/home"
+                                }
+                            });
+
+                        }
+                        else if (response.codigoRespuesta == 200) {
+                            Swal.fire({
+                                title: '¡Información!',
+                                text: 'Información registrada correctamente',
+                                confirmButtonText: 'Aceptar',
+                                allowOutsideClick: () => false
+                            }).then((result) => {
+                                if (result.value) {
+                                    obtenerGruposSituacionesCondicionesSectores(document.getElementById("idUbiEtarioAnualizacionPoblacion").value);
+                                }
+                            });
+
+                        } else if (response.codigoRespuesta == 209) {
+                            Swal.fire({
+                                title: '¡Información!',
+                                text: 'La tipologia ya ha sido anualizada',
+                                confirmButtonText: 'Aceptar',
+                                allowOutsideClick: () => false
+                            });
+                        } else {
+                            Swal.fire({
+                                title: '¡Información!',
+                                text: 'Ha ocurrido un error al guardar la información',
+                                confirmButtonText: 'Aceptar',
+                                allowOutsideClick: () => false
+                            });
+                        }
+                        $("#modalAgregarSectorCondicion").modal('hide');
+                    }
+                });
+            } else if (auxiliarAgregarModificarGSCSPoblacion == 2) {
+                $.ajax({
+                    type: "POST",
+                    url: "/Segplan/registrar-pa-act-ubi-etario-grupo",
+                    data: data,
+                    beforeSend: function () {
+                        Swal.fire({
+                            title: 'Cargando...',
+                            allowOutsideClick: () => !Swal.isLoading(),
+                            onBeforeOpen: () => {
+                                Swal.showLoading();
+                            }
+                        });
+                    },
+                    success: function (response) {
+                        if (response.codigoRespuesta == 600) {
+                            Swal.fire({
+                                title: '¡Información!',
+                                text: response.msgRespuesta,
+                                confirmButtonText: 'Aceptar',
+                                allowOutsideClick: () => false
+                            }).then((result) => {
+                                if (result.value) {
+                                    window.location.href="/Segplan/home"
+                                }
+                            });
+
+                        }
+                        else if (response.codigoRespuesta == 200) {
+                            Swal.fire({
+                                title: '¡Información!',
+                                text: 'Información registrada correctamente',
+                                confirmButtonText: 'Aceptar',
+                                allowOutsideClick: () => false
+                            }).then((result) => {
+                                if (result.value) {
+                                    obtenerGruposSituacionesCondicionesSectores(document.getElementById("idUbiEtarioAnualizacionPoblacion").value);
+                                }
+                            });
+
+                        } else if (response.codigoRespuesta == 209) {
+                            Swal.fire({
+                                title: '¡Información!',
+                                text: 'La tipologia ya ha sido anualizada',
+                                confirmButtonText: 'Aceptar',
+                                allowOutsideClick: () => false
+                            });
+                        } else {
+                            Swal.fire({
+                                title: '¡Información!',
+                                text: 'Ha ocurrido un error al guardar la información',
+                                confirmButtonText: 'Aceptar',
+                                allowOutsideClick: () => false
+                            });
+                        }
+                        $("#modalAgregarSectorCondicion").modal('hide');
+                    }
+                });
+            } else {
+                Swal.fire({
+                    title: '¡Información!',
+                    text: 'Ha ocurrido un error!',
+                    confirmButtonText: 'Aceptar',
+                    allowOutsideClick: () => false
+                });
+            }
+        });
+    });
+
+    function conversorPoblacionGSCS() {
+
+        let variables = $('.magnitudGSCSPoblacion');
+        for (var i = 0; i < variables.length; i++) {
+            $(variables[i]).val($(variables[i]).val().replace(/\./g, "").replace(",", ".").toString());
+        }
+    }
+
+    function editarGSCSPoblacion(idEtGrupo, idLsTipologia, idEtAnual1, idEtAnual2, idEtAnual3, idEtAnual4, idEtAnual5, magnitud1, magnitud2, magnitud3, magnitud4, magnitud5,
+                                vigencia1, vigencia2, vigencia3, vigencia4, vigencia5) {
+
+        if(!tieneFinanciamientoReservas){
+            if((esAdmin || tienePermisosModificarDatos) && tieneGestionCrudHabilitada){
+                document.getElementById("tituloModalAnualizacionSector").innerHTML = "Editar Grupos/Situaciones/Condiciones/Sectores";
+
+                document.getElementById('idEtGrupoGSCSPoblacion').value = idEtGrupo;
+
+                let total = 0;
+
+                let variables = $('.obligatoriedadGSCSPoblacion');
+                for (var i = 0; i < variables.length; i++) {
+                    $(variables[i]).removeClass('requerido');
+                }
+
+                if (document.getElementById('idUbiGrAnual1'))
+                    document.getElementById('idUbiGrAnual1').value = "";
+                if (document.getElementById('idUbiGrAnual2'))
+                    document.getElementById('idUbiGrAnual2').value = "";
+                if (document.getElementById('idUbiGrAnual3'))
+                    document.getElementById('idUbiGrAnual3').value = "";
+                if (document.getElementById('idUbiGrAnual4'))
+                    document.getElementById('idUbiGrAnual4').value = "";
+                if (document.getElementById('idUbiGrAnual5'))
+                    document.getElementById('idUbiGrAnual5').value = "";
+
+                if (document.getElementById('magnitudGSCSPoblacion1')) {
+                    document.getElementById('magnitudGSCSPoblacion1').value = "";
+
+                }
+                if (document.getElementById('magnitudGSCSPoblacion2')) {
+                    document.getElementById('magnitudGSCSPoblacion2').value = "";
+
+                }
+                if (document.getElementById('magnitudGSCSPoblacion3')) {
+                    document.getElementById('magnitudGSCSPoblacion3').value = "";
+
+                }
+                if (document.getElementById('magnitudGSCSPoblacion4')) {
+                    document.getElementById('magnitudGSCSPoblacion4').value = "";
+
+                }
+                if (document.getElementById('magnitudGSCSPoblacion5')) {
+                    document.getElementById('magnitudGSCSPoblacion5').value = "";
+
+                }
+                if(vigencia1 != null){
+                    for (let index = 0; index < GLOBAL_ANIOS_VIGENCIA_PDD.length; index++) {
+                        if(GLOBAL_ANIOS_VIGENCIA_PDD[index] == vigencia1){
+                            if (document.getElementById('idUbiGrAnual'+(index+1)))
+                                document.getElementById('idUbiGrAnual'+(index+1)).value = idEtAnual1;
+                            document.getElementById('magnitudGSCSPoblacion'+(index+1)).value = magnitud1;
+                            total += magnitud1;
+                        }
+                    }
+                }
+
+                if(vigencia2 != null){
+                    for (let index = 0; index < GLOBAL_ANIOS_VIGENCIA_PDD.length; index++) {
+                        if(GLOBAL_ANIOS_VIGENCIA_PDD[index] == vigencia2){
+                            if (document.getElementById('idUbiGrAnual'+(index+1)))
+                                document.getElementById('idUbiGrAnual'+(index+1)).value = idEtAnual2;
+                            document.getElementById('magnitudGSCSPoblacion'+(index+1)).value = magnitud2;
+                            total += magnitud2;
+                        }
+                    }
+                }
+
+                if(vigencia3 != null){
+                    for (let index = 0; index < GLOBAL_ANIOS_VIGENCIA_PDD.length; index++) {
+                        if(GLOBAL_ANIOS_VIGENCIA_PDD[index] == vigencia3){
+                            if (document.getElementById('idUbiGrAnual'+(index+1)))
+                                document.getElementById('idUbiGrAnual'+(index+1)).value = idEtAnual3;
+                            document.getElementById('magnitudGSCSPoblacion'+(index+1)).value = magnitud3;
+                            total += magnitud3;
+                        }
+                    }
+                }
+
+                if(vigencia4 != null){
+                    for (let index = 0; index < GLOBAL_ANIOS_VIGENCIA_PDD.length; index++) {
+                        if(GLOBAL_ANIOS_VIGENCIA_PDD[index] == vigencia4){
+                            if (document.getElementById('idUbiGrAnual'+(index+1)))
+                                document.getElementById('idUbiGrAnual'+(index+1)).value = idEtAnual4;
+                            document.getElementById('magnitudGSCSPoblacion'+(index+1)).value = magnitud4;
+                            total += magnitud4;
+                        }
+                    }
+                }
+
+                if(vigencia5 != null){
+                    for (let index = 0; index < GLOBAL_ANIOS_VIGENCIA_PDD.length; index++) {
+                        if(GLOBAL_ANIOS_VIGENCIA_PDD[index] == vigencia5){
+                            if (document.getElementById('idUbiGrAnual'+(index+1)))
+                                document.getElementById('idUbiGrAnual'+(index+1)).value = idEtAnual5;
+                            document.getElementById('magnitudGSCSPoblacion'+(index+1)).value = magnitud5;
+                            total += magnitud5;
+                        }
+                    }
+                }
+                // document.getElementById('totalGSCSPoblacion').value = total;
+
+                $('#selectTipologiaCondicionPoblacional').next().find('.select2-selection').removeClass('requerido');
+                $('#selectTipologiaCondicionPoblacional').val(idLsTipologia).trigger('change');
+
+                auxiliarAgregarModificarGSCSPoblacion = 1;
+                $('#modalAgregarSectorCondicion').modal('show');
+            }else if(!esAdmin && !tienePermisosModificarDatos){
+                let mensaje = "No tiene permisos para modificar datos de la entidad seleccionada";
+                Swal.fire({
+                    title: "¡Información!",
+                    text: mensaje,
+                    confirmButtonText: 'Aceptar',
+                    allowOutsideClick: () => false
+                })
+            }else{
+                let mensaje = "La entidad ya se encuentra cerrada para gestionar información";
+                Swal.fire({
+                    title: "¡Información!",
+                    text: mensaje,
+                    confirmButtonText: 'Aceptar',
+                    allowOutsideClick: () => false
+                })
+            }
+        }
+    }
+
+    function calcularTotalGSCSPoblacion() {
+
+        let aux = true;
+        let contador = 1;
+        let resultado = 0;
+        let numAux;
+
+        while (aux) {
+            if (document.getElementById("magnitudGSCSPoblacion" + contador)) {
+                if (document.getElementById("magnitudGSCSPoblacion" + contador).value != "") {
+                    numAux = parseInt(document.getElementById("magnitudGSCSPoblacion" + contador).value, 10);
+                    resultado += numAux;
+                }
+            } else
+                aux = false;
+            contador++;
+        }
+        // document.getElementById('totalGSCSPoblacion').value = resultado;
+    }
+
+    function llenarTipologiaCondicionPoblacional(idProyInversion) {
+
+        $.ajax({
+            type: "GET",
+            url: "/Segplan/obtener-todos-bp-proy-inv-etnico-por-id-poblacion/" + idProyInversion,
+            success: function (response) {
+
+                console.log("HESOYAM2222")
+                console.log(response)
+
+                $("#selectTipologiaCondicionPoblacional").empty();
+                $("#selectTipologiaCondicionPoblacional").append('<option value="">Seleccione una opcion</option>');
+                response.lstObjectsDTO.forEach(element => {
+                    $("#selectTipologiaCondicionPoblacional").append('<option value="' + element.idEtnico + '" >' + element.stringLsEtnico + '</option>');
+                });
+            }
+        });
+    }
+   
+</script>

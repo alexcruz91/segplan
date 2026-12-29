@@ -1,0 +1,283 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.17.0.final using JasperReports Library version 6.4.3  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="PA_RepoPOAI_11_RESUMEN_PROYECTO_INVERSION" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="c03a65df-dc84-45e0-b9bf-2432f5b0dca2">
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="ConexionProyectos"/>
+	<property name="ireport.jasperserver.url" value="http://10.5.49.3:8081/jasperserver/"/>
+	<property name="ireport.jasperserver.user" value="jasperadmin"/>
+	<property name="ireport.jasperserver.report.resource" value="/reports/ReportesPA/PA_RepoPOAI_11_RESUMEN_PROYECTO_INVERSION_files/main_jrxml"/>
+	<property name="ireport.jasperserver.reportUnit" value="/reports/ReportesPA/PA_RepoPOAI_11_RESUMEN_PROYECTO_INVERSION"/>
+	<style name="Table_TH" mode="Opaque" backcolor="#F0F8FF">
+		<box>
+			<pen lineWidth="0.5" lineColor="#000000"/>
+			<topPen lineWidth="0.5" lineColor="#000000"/>
+			<leftPen lineWidth="0.5" lineColor="#000000"/>
+			<bottomPen lineWidth="0.5" lineColor="#000000"/>
+			<rightPen lineWidth="0.5" lineColor="#000000"/>
+		</box>
+	</style>
+	<style name="Table_CH" mode="Opaque" backcolor="#BFE1FF">
+		<box>
+			<pen lineWidth="0.5" lineColor="#000000"/>
+			<topPen lineWidth="0.5" lineColor="#000000"/>
+			<leftPen lineWidth="0.5" lineColor="#000000"/>
+			<bottomPen lineWidth="0.5" lineColor="#000000"/>
+			<rightPen lineWidth="0.5" lineColor="#000000"/>
+		</box>
+	</style>
+	<style name="Table_TD" mode="Opaque" backcolor="#FFFFFF">
+		<box>
+			<pen lineWidth="0.5" lineColor="#000000"/>
+			<topPen lineWidth="0.5" lineColor="#000000"/>
+			<leftPen lineWidth="0.5" lineColor="#000000"/>
+			<bottomPen lineWidth="0.5" lineColor="#000000"/>
+			<rightPen lineWidth="0.5" lineColor="#000000"/>
+		</box>
+	</style>
+	<subDataset name="Dataset1" uuid="3c17d7ab-9133-4a53-bfcc-1d664201e8d2">
+		<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+		<property name="com.jaspersoft.studio.data.defaultdataadapter" value="ConexionProyectos"/>
+		<queryString language="SQL">
+			<![CDATA[SELECT
+PINACT.DESCRIPCION AS ACTIVIDAD,
+POACT.RECURSOS AS VALOR
+FROM
+SPDD_PA_POAI_V_ACTIVIDAD POACT 
+INNER JOIN SPDD_PA_ACTIVIDAD_ASOCIADA ACTASO ON ACTASO.ID_PA_ACTIVIDAD = POACT.ID_PA_ACTIVIDAD
+INNER JOIN SPDD_PA_POAI_V_PROYECTO POAPRO ON POAPRO.ID_PA_POAI_V_PROY = POACT.ID_PA_POAI_V_PROY
+INNER JOIN SPDD_BP_PROY_INV_ACTIVIDAD PINACT ON PINACT.ID_ACTIVIDAD = ACTASO.ID_ACTIVIDAD
+WHERE
+POAPRO.ID_PROY_INVERSION = 1]]>
+		</queryString>
+		<field name="ACTIVIDAD" class="java.lang.String">
+			<property name="com.jaspersoft.studio.field.name" value="ACTIVIDAD"/>
+			<property name="com.jaspersoft.studio.field.label" value="ACTIVIDAD"/>
+		</field>
+		<field name="VALOR" class="java.math.BigDecimal">
+			<property name="com.jaspersoft.studio.field.name" value="VALOR"/>
+			<property name="com.jaspersoft.studio.field.label" value="VALOR"/>
+		</field>
+	</subDataset>
+	<parameter name="ANNO" class="java.lang.Integer">
+		<defaultValueExpression><![CDATA[2021]]></defaultValueExpression>
+	</parameter>
+	<queryString language="SQL">
+		<![CDATA[SELECT 
+
+PDD.NOMBRE_PLAN,
+PROINV.DESCRIPCION_UNIVERSO,
+NVL(( select nivel1.DESCRIPCION from  SPDD_PDD_NIVEL nivel1 where nivel1.ID_PDD_NIVEL = NIVATR.ID_PDD_NIVEL AND nivel1.COD_NIVEL = 1 ),' ') as NIVEL1,
+NVL(( select nivel1.DESCRIPCION from  SPDD_PDD_NIVEL nivel1 where nivel1.ID_PDD_NIVEL = NIVATR.ID_PDD_NIVEL AND nivel1.COD_NIVEL = 2 ), ' ') as NIVEL2,
+proinv.CODIGO,
+proinv.NOMBRE AS PROYECTO,
+
+PAACTUBI.ID_PA_UBICACION,
+UBIPG.NOM_LOCALIDAD,
+PAACTUBI.DENOMINACION,
+PAACTUBI.NOMBRE,
+SUM(POAUACT.MAGNITUD) ACT_MAGNITUD,
+SUM(POAUACT.RECURSOS) ACT_RECURSOS,
+SUM(POAIUBI.MAGNITUD) UBI_MAGNITUD,
+SUM(POAIUBI.RECURSOS) UBI_RECURSOS
+FROM
+SPDD_GEO_UBICACION_PG_ACT_TX GEOACTTX
+INNER JOIN SPDD_UBI_DETALLE_LOCALIDAD_PG UBIPG ON UBIPG.ID_UBIC_PG_TX = GEOACTTX.ID_UBIC_PG_TX
+INNER JOIN SPDD_PA_ACT_UBICACION PAACTUBI ON PAACTUBI.ID_PA_UBICACION = GEOACTTX.COD_ACTIVITY
+INNER JOIN SPDD_PA_POAI_V_UBICACION POAIUBI ON POAIUBI.ID_PA_UBICACION = PAACTUBI.ID_PA_UBICACION
+INNER JOIN SPDD_PA_POAI_V_ACTIVIDAD POAUACT ON  POAUACT.ID_PA_POAI_V_ACT = POAIUBI.ID_PA_POAI_V_ACT
+INNER JOIN SPDD_PA_POAI_PROYECTO POAIPROY ON POAIPROY.ID_POAI_PROYECTO = POAUACT.ID_PA_POAI_V_PROY
+INNER JOIN SPDD_PA_ACTIVIDAD_ASOCIADA POAIACT ON  POAIACT.ID_PA_ACTIVIDAD = POAUACT.ID_PA_ACTIVIDAD
+
+INNER JOIN SPDD_BP_PROYECTO_INVERSION PROINV on PROINV.ID_PROY_INVERSION = POAIPROY.ID_PROY_INVERSION
+INNER JOIN SPDD_BP_PROY_INV_ATRIB_PDD PRINAT on PRINAT.ID_PROY_INVERSION = PROINV.ID_PROY_INVERSION
+INNER JOIN SPDD_PDD_NIVEL_ATRIBUTO NIVATR on NIVATR.ID_ATRIBUTO = PRINAT.ID_ATRIBUTO
+INNER JOIN SPDD_PDD PDD ON PDD.ID_PLAN_DESARROLLO = PDD.ID_PLAN_DESARROLLO
+
+GROUP BY UBIPG.ID_UBIC_PG_TX
+,UBIPG.NOM_LOCALIDAD
+,PAACTUBI.DENOMINACION
+,PAACTUBI.ID_PA_UBICACION
+,PAACTUBI.NOMBRE
+,pdd.NOMBRE_PLAN
+,proinv.CODIGO
+,proinv.NOMBRE
+,NIVATR.ID_PDD_NIVEL
+,PROINV.DESCRIPCION_UNIVERSO]]>
+	</queryString>
+	<field name="NOMBRE_PLAN" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="NOMBRE_PLAN"/>
+		<property name="com.jaspersoft.studio.field.label" value="NOMBRE_PLAN"/>
+	</field>
+	<field name="DESCRIPCION_UNIVERSO" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="DESCRIPCION_UNIVERSO"/>
+		<property name="com.jaspersoft.studio.field.label" value="DESCRIPCION_UNIVERSO"/>
+	</field>
+	<field name="NIVEL1" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="NIVEL1"/>
+		<property name="com.jaspersoft.studio.field.label" value="NIVEL1"/>
+	</field>
+	<field name="NIVEL2" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="NIVEL2"/>
+		<property name="com.jaspersoft.studio.field.label" value="NIVEL2"/>
+	</field>
+	<field name="CODIGO" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="CODIGO"/>
+		<property name="com.jaspersoft.studio.field.label" value="CODIGO"/>
+	</field>
+	<field name="PROYECTO" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="PROYECTO"/>
+		<property name="com.jaspersoft.studio.field.label" value="PROYECTO"/>
+	</field>
+	<field name="ID_PA_UBICACION" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="ID_PA_UBICACION"/>
+		<property name="com.jaspersoft.studio.field.label" value="ID_PA_UBICACION"/>
+	</field>
+	<field name="NOM_LOCALIDAD" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="NOM_LOCALIDAD"/>
+		<property name="com.jaspersoft.studio.field.label" value="NOM_LOCALIDAD"/>
+	</field>
+	<field name="DENOMINACION" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="DENOMINACION"/>
+		<property name="com.jaspersoft.studio.field.label" value="DENOMINACION"/>
+	</field>
+	<field name="NOMBRE" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="NOMBRE"/>
+		<property name="com.jaspersoft.studio.field.label" value="NOMBRE"/>
+	</field>
+	<field name="ACT_MAGNITUD" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="ACT_MAGNITUD"/>
+		<property name="com.jaspersoft.studio.field.label" value="ACT_MAGNITUD"/>
+	</field>
+	<field name="ACT_RECURSOS" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="ACT_RECURSOS"/>
+		<property name="com.jaspersoft.studio.field.label" value="ACT_RECURSOS"/>
+	</field>
+	<field name="UBI_MAGNITUD" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="UBI_MAGNITUD"/>
+		<property name="com.jaspersoft.studio.field.label" value="UBI_MAGNITUD"/>
+	</field>
+	<field name="UBI_RECURSOS" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="UBI_RECURSOS"/>
+		<property name="com.jaspersoft.studio.field.label" value="UBI_RECURSOS"/>
+	</field>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band height="53" splitType="Stretch">
+			<textField>
+				<reportElement x="10" y="11" width="554" height="16" uuid="020b03ef-d2ef-4722-9a0c-4ae877f5e3ae">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Center">
+					<font fontName="Arial" size="13"/>
+				</textElement>
+				<textFieldExpression><![CDATA["PLAN OPERATIVO ANUAL DE INVERSIONES" + $P{ANNO}.toString()]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="0" y="29" width="554" height="16" uuid="b7b7bc56-8a49-4e99-81b8-8c2d91d9d747">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Center">
+					<font fontName="Arial" size="13"/>
+				</textElement>
+				<textFieldExpression><![CDATA["22. Resumen ejecutivo por entidad y sus proyectos de inversión"]]></textFieldExpression>
+			</textField>
+		</band>
+	</title>
+	<pageHeader>
+		<band height="48" splitType="Stretch">
+			<textField>
+				<reportElement mode="Opaque" x="0" y="0" width="554" height="12" backcolor="#86E1FF" uuid="b57d17ab-64bd-485e-84b8-0acfa4b0c8a0">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					<property name="com.jaspersoft.studio.unit.x" value="px"/>
+					<property name="com.jaspersoft.studio.unit.y" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Left">
+					<font fontName="Arial" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{NOMBRE_PLAN}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement mode="Opaque" x="0" y="12" width="554" height="12" backcolor="#C3FFC3" uuid="3d7cc7cb-8b27-42ec-be01-1953d89d39d5">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					<property name="com.jaspersoft.studio.unit.x" value="px"/>
+					<property name="com.jaspersoft.studio.unit.y" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Left">
+					<font fontName="Arial" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{NIVEL1}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement mode="Opaque" x="0" y="24" width="554" height="12" backcolor="#FFFFC3" uuid="b341db89-2828-46e8-9095-b50592892c23">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					<property name="com.jaspersoft.studio.unit.x" value="px"/>
+					<property name="com.jaspersoft.studio.unit.y" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Left">
+					<font fontName="Arial" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{NIVEL2}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement mode="Opaque" x="0" y="36" width="554" height="12" backcolor="#C3C3C3" uuid="f8807608-f8ad-4a17-b7b1-c6901ae4f101">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					<property name="com.jaspersoft.studio.unit.x" value="px"/>
+					<property name="com.jaspersoft.studio.unit.y" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Left">
+					<font fontName="Arial" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{PROYECTO}]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageHeader>
+	<detail>
+		<band height="229" splitType="Stretch">
+			<componentElement>
+				<reportElement x="0" y="29" width="200" height="200" uuid="e7d763eb-2f40-44b1-af7f-749d804d219b">
+					<property name="com.jaspersoft.studio.layout" value="com.jaspersoft.studio.editor.layout.VerticalRowLayout"/>
+					<property name="com.jaspersoft.studio.table.style.table_header" value="Table_TH"/>
+					<property name="com.jaspersoft.studio.table.style.column_header" value="Table_CH"/>
+					<property name="com.jaspersoft.studio.table.style.detail" value="Table_TD"/>
+				</reportElement>
+				<jr:table xmlns:jr="http://jasperreports.sourceforge.net/jasperreports/components" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports/components http://jasperreports.sourceforge.net/xsd/components.xsd">
+					<datasetRun subDataset="Dataset1" uuid="c2412063-7984-4799-85e4-479916586c59">
+						<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					</datasetRun>
+					<jr:column width="100" uuid="6fba6e57-d91e-4d06-b9e2-5bdd2d580d1a">
+						<jr:tableHeader style="Table_TH" height="30"/>
+						<jr:columnHeader style="Table_CH" height="30">
+							<staticText>
+								<reportElement x="0" y="0" width="100" height="30" uuid="1738e3a5-83a8-4133-9aa6-826f6a0cd875"/>
+								<text><![CDATA[ACTIVIDAD]]></text>
+							</staticText>
+						</jr:columnHeader>
+						<jr:detailCell style="Table_TD" height="30">
+							<textField>
+								<reportElement x="0" y="0" width="100" height="30" uuid="9c09c7b2-8855-4944-b618-2c6571edb090"/>
+								<textFieldExpression><![CDATA[$F{ACTIVIDAD}]]></textFieldExpression>
+							</textField>
+						</jr:detailCell>
+					</jr:column>
+					<jr:column width="100" uuid="dc957079-1eec-476a-82dc-a89b401d64fa">
+						<jr:tableHeader style="Table_TH" height="30"/>
+						<jr:columnHeader style="Table_CH" height="30">
+							<staticText>
+								<reportElement x="0" y="0" width="100" height="30" uuid="26f37375-4966-437d-8f82-a51e43c341a4"/>
+								<text><![CDATA[VALOR]]></text>
+							</staticText>
+						</jr:columnHeader>
+						<jr:detailCell style="Table_TD" height="30">
+							<textField>
+								<reportElement x="0" y="0" width="100" height="30" uuid="56b246b9-82c9-46ff-8648-faacb964517a"/>
+								<textFieldExpression><![CDATA[$F{VALOR}]]></textFieldExpression>
+							</textField>
+						</jr:detailCell>
+					</jr:column>
+				</jr:table>
+			</componentElement>
+		</band>
+	</detail>
+</jasperReport>

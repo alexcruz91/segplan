@@ -1,0 +1,2933 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:include="/header :: headFragment">
+<meta charset="UTF-8">
+<title id="pageTitle">Componente de Inversión</title>
+</head>
+<link rel="stylesheet" type="text/css" th:href="@{/css/afs/listas.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/modal/modal.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/ip/estructura-pdd.css}">
+<link th:href="@{/css/modal/select2.css}" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/js/select2.min.js"></script>
+
+<body>
+	<header th:replace="/home:: header"></header>
+	<nav aria-label="breadcrumb">
+		<ul class="breadcrumb" id="migas">
+			<li class="breadcrumb-item"><em class="fa fa-home">&nbsp;&nbsp;|&nbsp;&nbsp;</em><a>Plan de acción</a></li>
+			<li class="breadcrumb-item" aria-current="page">Reportes</li>
+			<li class="breadcrumb-item active" aria-current="page" id="act">Ubicación de la Inversión</li>
+		</ul>
+	</nav>
+	<div class="form-container3">
+		<div class="abs-center" style="font-size:25px">
+            <span>Ubicación de la Inversión</span><br>
+            <div class="hr-1"></div>
+        </div>
+		<br> <br>
+        <div class="row mt-3">
+            <div class="col-sm-12">
+                <div class="texto-archivo-plano mt-2 input-2">
+                    <label>Tipo de reporte: <b style="color: grey">*</b></label>
+                </div>
+                <select id="select_reporte" style="width: 100% !important;" class="form-control js-example-basic-single" onchange="cambiarReporte();">
+                    <option value="">Seleccione una opción</option>
+                    <option value="1">Reporte Ubicación de la Inversión por Entidad/AL y estructura del plan</option>
+                    <option value="2">Reporte Ubicación de la Inversión por Localización y estructura del plan</option>
+                    <option value="3">Reporte Tema Transversal por Entidad/AL</option>
+                    <option value="4">Reporte por Tema Transversal</option>
+                    <option value="5">Politíca pública por entidad</option>
+                    <option value="6">Política pública</option>
+                    <option value="7">Equipamientos por entidad</option>
+                    <option value="8">Reportes por Equipamientos</option>
+                    <option value="9">Reporte Población por Entidad/AL</option>
+                   <option value="10">Reporte Población por grupo etario</option>
+                    <option value="11">Reporte Población por Grupos/Situaciones/Condiciones/Sectores</option>
+<!--                    <option value="12">Ubicación de la Inversión – Mapa por entidad/alcaldía local y sus proyectos con equipamientos</option>
+                    <option value="13">Ubicación de la Inversión – Mapa por estructura del plan de desarrollo</option> -->
+                    <option value="14">Seguimiento POT por Entidad</option>
+                    <option value="15">Mapa por entidad/alcaldía local y sus proyectos con equipamientos</option>
+                    <option value="16">Mapa por estructura del plan de desarrollo</option>
+                </select>
+            </div>
+        </div>
+        <div class="row mt-3" id="col_parametros" style="display: none;">
+            <div class="col-sm-12">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="row mt-3">
+                            <div class="col-sm-6" id="col_pdd">
+                                <div class="texto-archivo-plano mt-2 input-2">
+                                    <label id="lbl_ppd">Plan de Desarrollo: <b style="color: grey">*</b></label>
+                                </div>
+                                <select id="select_pdd" style="width: 100% !important;" class="form-control js-example-basic-single" onchange="selectPdd(); EliminarMarcaRequerido(this.id);">
+                                </select>
+                            </div>
+                            <div class="col-sm-6" id="col_anio">
+                                <div class="texto-archivo-plano mt-2 input-2">
+                                    <label id="lbl_anio">Año: <b style="color: grey">*</b></label>
+                                </div>
+                                <select id="select_anio" style="width: 100% !important;" class="form-control js-example-basic-single" onchange="cambiarYear(); EliminarMarcaRequerido(this.id);">
+                                </select>
+                            </div>
+                            <div class="col-sm-6" id="col_version">
+                                <div class="texto-archivo-plano mt-2 input-2">
+                                    <label id="lbl_version">Versión: <b style="color: grey">*</b></label>
+                                </div>
+                                <select id="select_version" style="width: 100% !important;" class="form-control js-example-basic-single" onchange="cambioVersion(); EliminarMarcaRequerido(this.id);">
+                                </select>
+                            </div>
+                            <div class="col-sm-6" id="col_fecha">
+                                <div class="texto-archivo-plano mt-2 input-2">
+                                    <label id="lbl_fecha">Fecha de reporte: <b style="color: grey">*</b></label>
+                                </div>
+                                <select id="select_fecha" style="width: 100% !important;" class="form-control js-example-basic-single" onchange="cambioFechaReporte(); EliminarMarcaRequerido(this.id);">
+                                </select>
+                            </div>
+                            <div class="col-sm-6 par-col" id="col_equipamiento" style="display: none;">
+                                <div class="texto-archivo-plano mt-2 input-2">
+                                    <label id="lbl_equipamiento">Equipamiento: <b class="sav_report" style="color: grey">*</b></label>
+                                </div>
+                                <select id="select_equipamiento" style="width: 100% !important;" class="form-control js-example-basic-single" onchange="cambioEquipamiento(); EliminarMarcaRequerido(this.id);">
+                                </select>
+                            </div>
+                            <div class="col-sm-6 par-col" id="col_politica" style="display: none;">
+                                <div class="texto-archivo-plano mt-2 input-2">
+                                    <label id="lbl_politica">Política Pública: <b style="color: grey">*</b></label>
+                                </div>
+                                <select id="select_politica" style="width: 100% !important;" class="form-control js-example-basic-single" onchange="EliminarMarcaRequerido(this.id);">
+                                </select>
+                            </div>
+                            <div class="col-sm-6 par-col" id="col_sector" style="display: none;">
+                                <div class="texto-archivo-plano mt-2 input-2">
+                                    <label id="lbl_sector">Sector: <b style="color: grey">*</b></label>
+                                </div>
+                                <select id="select_sector" style="width: 100% !important;" class="form-control js-example-basic-single" onchange="cambioSector(); EliminarMarcaRequerido(this.id);">
+                                </select>
+                            </div>
+                            <div class="col-sm-6 par-col" id="col_temat" style="display: none;">
+                                <div class="texto-archivo-plano mt-2 input-2">
+                                    <label id="lbl_temat">Tema Transversal: <b style="color: grey">*</b></label>
+                                </div>
+                                <select id="select_temat" style="width: 100% !important;" class="form-control js-example-basic-single" onchange="cambioTemaTrasversal(); EliminarMarcaRequerido(this.id);">
+                                </select>
+                            </div>
+                            <div class="col-sm-6 par-col" id="col_entidad" style="display: none;">
+                                <div class="texto-archivo-plano mt-2 input-2">
+                                    <label id="lbl_entidad">Entidad/AL: <b style="color: grey">*</b></label>
+                                </div>
+                                <select id="select_entidad" style="width: 100% !important;" class="form-control js-example-basic-single" onchange="cambioEntidad(); EliminarMarcaRequerido(this.id);">
+                                </select>
+                            </div>
+                            <div class="col-sm-6 par-col" id="col_proyecto" style="display: none;">
+                                <div class="texto-archivo-plano mt-2 input-2">
+                                    <label id="lbl_proyecto">Proyecto: <b class="sav_report" style="color: grey">*</b></label>
+                                </div>
+                                <select id="select_proyecto" style="width: 100% !important;" class="form-control js-example-basic-single" onchange="cambioProyecto(); EliminarMarcaRequerido(this.id);">
+                                </select>
+                            </div>
+                            <div class="col-sm-6 par-col" id="col_etario" style="display: none;">
+                                <div class="texto-archivo-plano mt-2 input-2">
+                                    <label id="lbl_etario">Grupo Etario: <b style="color: grey">*</b></label>
+                                </div>
+                                <select id="select_etario" style="width: 100% !important;" class="form-control js-example-basic-single" onchange="cambioGrupoEtario(); EliminarMarcaRequerido(this.id);">
+                                </select>
+                            </div>
+                            <div class="col-sm-6 par-col" id="col_condiciones" style="display: none;">
+                                <div class="texto-archivo-plano mt-2 input-2">
+                                    <label id="lbl_condiciones">Condición poblacional:</label>
+                                </div>
+                                <select id="select_condiciones" style="width: 100% !important;" class="form-control js-example-basic-single" onchange="cambioCondicion(); EliminarMarcaRequerido(this.id);">
+                                </select>
+                            </div>
+                            <div class="col-sm-6 par-col" id="col_localizacion" style="display: none;">
+                                <div class="texto-archivo-plano mt-2 input-2">
+                                    <label id="lbl_localizacion">Localización: <b class="sav_report" style="color: grey">*</b></label>
+                                </div>
+                                <select id="select_localizacion" style="width: 100% !important;" class="form-control js-example-basic-single" onchange="cambioLocalizacion(); EliminarMarcaRequerido(this.id);">
+                                </select>
+                            </div>
+                            <div class="col-sm-6 par-col" id="col_localidad" style="display: none;">
+                                <div class="texto-archivo-plano mt-2 input-2">
+                                    <label id="lbl_localidad">Localidad: <b class="sav_report" style="color: grey">*</b></label>
+                                </div>
+                                <select id="select_localidad" style="width: 100% !important;" class="form-control js-example-basic-single" onchange="CambioLocalidad(); EliminarMarcaRequerido(this.id);">
+                                </select>
+                            </div>
+                            <div class="col-sm-6 par-col" id="col_upz" style="display: none;">
+                                <div class="texto-archivo-plano mt-2 input-2">
+                                    <label id="lbl_upz">UPZ:</label>
+                                </div>
+                                <select id="select_upz" style="width: 100% !important;" class="form-control js-example-basic-single" onchange="CambioUpz();EliminarMarcaRequerido(this.id);">
+                                </select>
+                            </div>
+                            <div class="col-sm-6 par-col" id="col_upr" style="display: none;">
+                                <div class="texto-archivo-plano mt-2 input-2">
+                                    <label id="lbl_upr">UPR:</label>
+                                </div>
+                                <select id="select_upr" style="width: 100% !important;" class="form-control js-example-basic-single" onchange="CambioUpr();EliminarMarcaRequerido(this.id);">
+                                </select>
+                            </div>
+                            <div class="col-sm-6 par-col" id="col_departamento" style="display: none;">
+                                <div class="texto-archivo-plano mt-2 input-2">
+                                    <label id="lbl_departamento">Departamento: <b style="color: grey">*</b></label>
+                                </div>
+                                <select id="select_departamento" style="width: 100% !important;" class="form-control js-example-basic-single" onchange="CambioDepartamento(); EliminarMarcaRequerido(this.id);">
+                                </select>
+                            </div>
+                            <div class="col-sm-6 par-col" id="col_municipio" style="display: none;">
+                                <div class="texto-archivo-plano mt-2 input-2">
+                                    <label id="lbl_municipio">Municipio: <b style="color: grey">*</b></label>
+                                </div>
+                                <select id="select_municipio" style="width: 100% !important;" class="form-control js-example-basic-single" onchange="CambioMunicipio();EliminarMarcaRequerido(this.id);">
+                                </select>
+                            </div>
+                            <div class="col-sm-6 par-col" id="col_entidad_sav" style="display: none;">
+                                <div class="texto-archivo-plano mt-2 input-2">
+                                    <label id="lbl_entidad_sav">Entidad/AL: <b style="color: grey">*</b></label>
+                                </div>
+                                <select id="select_entidad_sav" style="width: 100% !important;" class="form-control js-example-basic-single" onchange="cambioEntidad(); EliminarMarcaRequerido(this.id);">
+                                </select>
+                            </div>
+                            <div class="col-sm-6 par-col" id="col_proyecto_sav" style="display: none;">
+                                <div class="texto-archivo-plano mt-2 input-2">
+                                    <label id="lbl_proyecto_sav">Proyecto: <b class="sav_report" style="color: grey">*</b></label>
+                                </div>
+                                <select id="select_proyecto_sav" style="width: 100% !important;" class="form-control js-example-basic-single" onchange="cambioProyecto(); EliminarMarcaRequerido(this.id);">
+                                </select>
+                            </div>
+                            <div class="col-sm-6 par-col" id="col_equipamiento_2" style="display: none;">
+                                <div class="texto-archivo-plano mt-2 input-2">
+                                    <label id="lbl_equipamiento_2">Equipamiento: <b class="sav_report" style="color: grey">*</b></label>
+                                </div>
+                                <select id="select_equipamiento_2" style="width: 100% !important;" class="form-control js-example-basic-single" onchange="cambioEquipamiento(); EliminarMarcaRequerido(this.id);">
+                                </select>
+                            </div>
+                            <div class="col-sm-6 par-col" id="col_nivel" style="display: none;">
+                                <div class="texto-archivo-plano mt-2 input-2">
+                                    <label id="lbl_nivel">Municipio: <b style="color: grey">*</b></label>
+                                </div>
+                                <select id="select_nivel" style="width: 100% !important;" class="form-control js-example-basic-single" onchange="EliminarMarcaRequerido(this.id);">
+                                </select>
+                            </div>
+                            <div class="col-sm-6 par-col" id="col_nivelv" style="display: none;">
+                                <div class="texto-archivo-plano mt-2 input-2">
+                                    <label id="lbl_nivelv">Municipio: <b style="color: grey">*</b></label>
+                                </div>
+                                <select id="select_nivelv" style="width: 100% !important;" class="form-control js-example-basic-single" onchange="EliminarMarcaRequerido(this.id);">
+                                </select>
+                            </div>
+                            <div class="col-sm-6 par-col" id="col_metap" style="display: none;">
+                                <div class="texto-archivo-plano mt-2 input-2">
+                                    <label id="lbl_metap">Municipio: <b style="color: grey">*</b></label>
+                                </div>
+                                <select id="select_metap" style="width: 100% !important;" class="form-control js-example-basic-single" onchange="EliminarMarcaRequerido(this.id);">
+                                </select>
+                            </div>
+                            <div class="col-sm-6 par-col nivel" id="col_nivel1" style="display: none;">
+                                <div class="texto-archivo-plano mt-2 input-2">
+                                    <label id="lbl_nivel1">Nivel -1: </label><b style="color: grey">*</b>
+                                </div>
+                                <select id="select_nivel1" style="width: 100% !important;" class="form-control js-example-basic-single" onchange="CambioNivel1();EliminarMarcaRequerido(this.id);">
+                                </select>
+                            </div>
+                            <div class="col-sm-6 par-col nivel " id="col_nivel2" style="display: none;">
+                                <div class="texto-archivo-plano mt-2 input-2">
+                                    <label id="lbl_nivel2">Nivel -2: </label><b style="color: grey">*</b>
+                                </div>
+                                <select id="select_nivel2" style="width: 100% !important;" class="form-control js-example-basic-single" onchange="CambioNivel2();EliminarMarcaRequerido(this.id);">
+                                </select>
+                            </div>
+                            <div class="col-sm-6 par-col nivel" id="col_nivel3" style="display: none;">
+                                <div class="texto-archivo-plano mt-2 input-2">
+                                    <label id="lbl_nivel3">Nivel -3: <b style="color: grey">*</b></label>
+                                </div>
+                                <select id="select_nivel3" style="width: 100% !important;" class="form-control js-example-basic-single" onchange="CambioNivel3();EliminarMarcaRequerido(this.id);">
+                                </select>
+                            </div>
+                            <div class="col-sm-6 par-col nivel" id="col_nivel4" style="display: none;">
+                                <div class="texto-archivo-plano mt-2 input-2">
+                                    <label id="lbl_nivel4">Nivel -4: <b style="color: grey">*</b></label>
+                                </div>
+                                <select id="select_nivel4" style="width: 100% !important;" class="form-control js-example-basic-single" onchange="CambioNivel4();EliminarMarcaRequerido(this.id);">
+                                </select>
+                            </div>
+                            <div class="col-sm-6 par-col nivel" id="col_nivel5" style="display: none;">
+                                <div class="texto-archivo-plano mt-2 input-2">
+                                    <label id="lbl_nivel5">Nivel -5: <b style="color: grey">*</b></label>
+                                </div>
+                                <select id="select_nivel5" style="width: 100% !important;" class="form-control js-example-basic-single" onchange="CambioNivel5();EliminarMarcaRequerido(this.id);">
+                                </select>
+                            </div>
+                            <div class="col-sm-6 par-col nivel" id="col_nivel6" style="display: none;">
+                                <div class="texto-archivo-plano mt-2 input-2">
+                                    <label id="lbl_nivel6">Nivel -6: <b style="color: grey">*</b></label>
+                                </div>
+                                <select id="select_nivel6" style="width: 100% !important;" class="form-control js-example-basic-single" onchange="CambioNivel6();EliminarMarcaRequerido(this.id);">
+                                </select>
+                            </div>
+                            <div class="col-sm-6 par-col nivel" id="col_nivel7" style="display: none;">
+                                <div class="texto-archivo-plano mt-2 input-2">
+                                    <label id="lbl_nivel7">Nivel -7: <b style="color: grey">*</b></label>
+                                </div>
+                                <select id="select_nivel7" style="width: 100% !important;" class="form-control js-example-basic-single" onchange="CambioNivel7(); EliminarMarcaRequerido(this.id);">
+                                </select>
+                            </div>
+                            <div class="col-sm-6 par-col" id="col_meta" style="display: none;">
+                                <div class="texto-archivo-plano mt-2 input-2">
+                                    <label id="lbl_meta">Meta plan de desarrollo : <b style="color: grey">*</b></label>
+                                </div>
+                                <select id="select_meta" style="width: 100% !important;" class="form-control js-example-basic-single" onchange="EliminarMarcaRequerido(this.id);">
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+		<br>
+		<div class="row containerButonReporteIP">
+			<div class="col-sm-12 ">
+				<button class="btnReporteIP mt-1" id="pdf_button" onclick="generarReporte('0')">PDF</button>
+				<button class="btnReporteIP mt-1" id="excel_button" onclick="generarReporte('1')">Excel</button>
+				<button class="btnReporteIP mt-1" id="csv_button" onclick="generarReporte('2')">Archivo Plano</button>
+			</div>
+		</div>
+    </div>
+
+		<br>
+		<br>
+<script th:inline="javascript">
+
+    let idPlanAperturaAnterior;
+    let GLOBAL_ID_PDD;
+    let GLOBAL_VIGENCIA_SELECCIONADA;
+    let GLOBAL_ID_PLANIFICACION;
+    let idTemaTransversal;
+    let GLOBAL_SECTOR;
+    let validacion_niveles=false;
+    let validacion_plan=0;
+    let entidadesUsuario = /*[[${entidadesUsuario}]]*/
+
+	$(document).ready(function() {
+        $('.js-example-basic-single').select2({
+            language : {
+                noResults : function() {return "No hay resultado";},
+                searching : function() {return "Buscando..";}
+            }
+        });
+    });
+    let versionSeguimientoReglaNegocio= /*[[${versionSeguimiento}]]*/
+
+    function cambiarReporte(){
+        $("#csv_button").show();
+        $("#pdf_button").show();
+        $("#excel_button").show();
+        $(".sav_report").show();
+        $("#select_equipamiento_2").hide();
+    	LimpiarSeleccionReporte();
+        var select_reporte = $('#select_reporte').val();
+        $('#col_fecha').show();
+        cargarPlanDesarrollo();
+        if (select_reporte != "") {
+            clearRequired();
+            $('.par-col').hide();
+            $('#col_parametros').show();
+        } else{
+            MarcaRequerido('select_reporte');
+            $('#col_parametros').hide();
+        }
+        if (select_reporte<3) {
+            MostrarSelects(['col_entidad', 'col_proyecto', 'col_localizacion']);
+        }
+        if (select_reporte==3) {
+            MostrarSelects(['col_temat', 'col_entidad']);
+        }
+        if (select_reporte==4) {
+            MostrarSelects(['col_entidad']);
+        }
+        if (select_reporte==5) {
+            MostrarSelects(['col_sector', 'col_entidad', 'col_proyecto']);
+        }
+        if (select_reporte==6) {
+            MostrarSelects(['col_politica']);
+        }
+        if(select_reporte==8){
+            MostrarSelects(['col_equipamiento']);
+        }
+        if (select_reporte==7 || select_reporte==8 || select_reporte==14) {
+            MostrarSelects(['col_entidad', 'col_proyecto']);
+        }
+        if (select_reporte>8 && select_reporte<11) {
+            MostrarSelects(['col_entidad', 'col_proyecto', 'col_etario', 'col_localidad']);
+        }
+        if(select_reporte==11){
+            MostrarSelects(['col_entidad', 'col_proyecto', 'col_etario', 'col_condiciones', 'col_localidad']);
+        }
+        if (select_reporte==12) {
+            MostrarSelects(['col_localizacion', 'col_localidad', 'col_entidad', 'col_proyecto']);
+        }
+        if (select_reporte==13) {
+            MostrarSelects(['col_nivel', 'col_nivelv', 'col_metap']);
+        }
+
+        if($('#select_reporte').val() == 15){
+            MostrarSelects(['col_localizacion', 'col_entidad_sav','col_proyecto_sav','col_equipamiento_2']);
+        }
+        if($('#select_reporte').val() == 15 ||$('#select_reporte').val() == 16){
+            $("#csv_button").hide();
+            $("#pdf_button").show();
+            $("#excel_button").hide();
+            $(".sav_report").hide();
+        }
+
+    }
+
+    function clearRequired(){
+        $('#select_reporte').next().find('.select2-selection').removeClass('requerido');
+        $('#select_pdd').next().find('.select2-selection').removeClass('requerido');
+        $('#select_anio').next().find('.select2-selection').removeClass('requerido');
+        $('#select_version').next().find('.select2-selection').removeClass('requerido');
+        $('#select_fecha').next().find('.select2-selection').removeClass('requerido');
+        $('#select_entidad').next().find('.select2-selection').removeClass('requerido');
+        $('#select_temat').next().find('.select2-selection').removeClass('requerido');
+        $('#select_proyecto').next().find('.select2-selection').removeClass('requerido');
+        $('#select_localizacion').next().find('.select2-selection').removeClass('requerido');
+        $('#select_etario').next().find('.select2-selection').removeClass('requerido');
+        $('#select_condiciones').next().find('.select2-selection').removeClass('requerido');
+        $('#select_localidad').next().find('.select2-selection').removeClass('requerido');
+        $('#select_politica').next().find('.select2-selection').removeClass('requerido');
+        $('#select_sector').next().find('.select2-selection').removeClass('requerido');
+    }
+
+    function obtenerValidacionNivelesPdd(){
+        xUrl = "/Segplan/get_pa_ct_select_pdd_niveles/"+$("#select_reporte").val()+"-"+$("#select_pdd").val();
+        $.ajax({
+            type: "GET",
+            url: xUrl,
+            success: function (response) {
+                if(response.lstObjectsDTO.length>0){
+                    var reporte = $('#select_reporte').val();
+                    if(parseInt(response.lstObjectsDTO[0].nombre) > 0){
+                        llenarSelectnivel(3);
+                        MostrarSelects(['col_nivel3']);
+                        validacion_niveles= true;
+                    }else{
+                        $("#col_nivel3").hide();
+                        validacion_niveles=false;
+                        if($("#select_reporte").val()== "16"){
+                            $('#col_meta').show();
+                            llenarselectMeta();
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    function CambioNivel1(){
+        var valor = $('#select_nivel1').val();
+        if (valor != "") {
+            EliminarMarcaRequerido('select_nivel1');
+            llenarSelectnivel(2);
+        } else {
+            MarcaRequerido('select_nivel1');
+        }
+    }
+
+    function CambioNivel2(){
+        var valor = $('#select_nivel2').val();
+        if (valor != "") {
+            $('#select_nivel3').html("");
+            EliminarMarcaRequerido('select_nivel2');
+            obtenerValidacionNivelesPdd();
+        } else {
+            MarcaRequerido('select_nivel2');
+        }
+    }
+
+    function CambioNivel3(){
+        var valor = $('#select_nivel3').val();
+        if (valor != "") {
+            $('#select_nivel4').html("");
+            EliminarMarcaRequerido('select_nivel3');
+            llenarSelectnivel(4);
+        } else {
+            MarcaRequerido('select_nivel3');
+        }
+    }
+
+    function CambioNivel4(){
+        var valor = $('#select_nivel4').val();
+        if (valor != "") {
+            $('#select_nivel5').html("");
+            EliminarMarcaRequerido('select_nivel4');
+            llenarSelectnivel(5);
+        } else {
+            MarcaRequerido('select_nivel4');
+        }
+    }
+
+    function CambioNivel5(){
+        var valor = $('#select_nivel5').val();
+        if (valor != "") {
+            $('#select_nivel6').html("");
+            EliminarMarcaRequerido('select_nivel5');
+            llenarSelectnivel(6);
+        } else {
+            MarcaRequerido('select_nivel5');
+        }
+    }
+
+    function CambioNivel6(){
+        var valor = $('#select_nivel6').val();
+        if (valor != "") {
+            $('#select_nivel7').html("");
+            EliminarMarcaRequerido('select_nivel6');
+            llenarSelectnivel(7);
+        } else {
+            MarcaRequerido('select_nivel6');
+        }
+    }
+
+    function CambioNivel7(){
+        var valor = $('#select_nivel7').val();
+        if (valor != "") {
+            EliminarMarcaRequerido('select_nivel7');
+            if($("#select_reporte").val()== "16"){
+                $('#select_meta').html("");
+                $('#col_meta').show();
+              llenarselectMeta();
+            }
+        } else {
+            MarcaRequerido('select_nivel7');
+        }
+    }
+    function llenarSelectnivel(nivel){
+        var url= "/Segplan/get_pa_ui_select_nivel"+nivel+"/"+$("#select_pdd").val();
+        var urlx = "";
+        if(nivel == 1 || nivel == "1"){
+            urlx = "/Segplan/get_pa_poai_select_nivel1"+"/"+$("#select_pdd").val();
+        }
+        if(nivel == 2 || nivel == "2"){
+            urlx =  "/Segplan/get_pa_poai_select_nivel2"+"/"+$("#select_pdd").val()+"-"+$("#select_nivel1").val();
+        }
+        if(nivel == 3 || nivel == "3"){
+            urlx =  url+"-"+$("#select_nivel2").val();
+        }
+        if(nivel == 4 || nivel == "4"){
+            urlx =  url+"-"+$("#select_nivel3").val();
+        }
+        if(nivel == 5 || nivel == "5"){
+            urlx =  url+"-"+$("#select_nivel4").val();
+        }
+        if(nivel == 6 || nivel == "6"){
+            urlx =  url+"-"+$("#select_nivel5").val();
+        }
+        if(nivel == 7 || nivel == "7"){
+            urlx =  url+"-"+$("#select_nivel6").val();
+        }
+        let promesaRangos = $.ajax({
+            type: "GET",
+            url:urlx,
+            beforeSend: msgCargando(),
+        })
+        $.when(promesaRangos).done(function (response) {
+            Swal.close();
+            let opt = '<option value="">Seleccione una opción</option><option value="0">Todos</option>';
+            var label="";
+            for (let i = 0; i < response.lstObjectsDTO.length; i++) {
+                var nombre_labellist =response.lstObjectsDTO[i].nombre.split("_&_");
+                var nombre = nombre_labellist[0];
+                if(i==0){
+                    var pilar= nombre_labellist[1];
+                    label = pilar
+                }
+                if(response.lstObjectsDTO[i].valor===null){
+                    opt+= '<option value="' + response.lstObjectsDTO[i].valor2 + '" >' + nombre + '</option>';
+                } else{
+                    opt+= '<option value="' + response.lstObjectsDTO[i].valor + '" >' + nombre + '</option>';
+                }
+            }
+            if(response.lstObjectsDTO.length > 0){
+                $("#select_nivel"+nivel).html(opt);
+                $("#lbl_nivel"+nivel).html(label);
+                $('#col_nivel'+nivel).show();
+            }else{
+                $('#col_nivel'+nivel).hide();
+            }
+            if($("#select_reporte").val() == "16"){
+                $('#select_meta').html("");
+                $('#col_meta').show();
+                llenarselectMeta();
+            }
+        })
+    }
+
+    function llenarselectProyecto(){
+        let promesaRangos = $.ajax({
+            type: "GET",
+            url: "/Segplan/get_pa_ui_select_metas/"+$("#select_reporte").val()+"-"+$("#select_pdd").val(),
+            beforeSend: function () {
+                Swal.fire({
+                    title: 'Cargando...',
+                    position: 'top',
+                    allowOutsideClick: () => !Swal.isLoading(),
+                    onBeforeOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+            },
+        })
+        $.when(promesaRangos).done(function (response) {
+            Swal.close();
+            let opt = '<option value="" selected>Seleccione una opción</option>';
+            $('#select_meta').empty();
+            for (let i = 0; i < response.lstObjectsDTO.length; i++) {
+                if(response.lstObjectsDTO[i].valor===null){
+                    opt+= '<option value="' + response.lstObjectsDTO[i].valor2 + '" >' + response.lstObjectsDTO[i].nombre + '</option>';
+                } else{
+                    opt+= '<option value="' + response.lstObjectsDTO[i].valor + '" >' + response.lstObjectsDTO[i].nombre + '</option>';
+                }
+            }
+            if($("#select_reporte").val()=="16"){
+                $('#select_meta').append('<option value="0">Todos</option>');
+
+            }
+            $('#select_meta').append(opt);
+        })
+    }
+
+    function llenarselectEntidad(){
+        let promesaRangos = $.ajax({
+            type: "GET",
+            url: "/Segplan/get_pa_ui_select_metas/"+$("#select_reporte").val()+"-"+$("#select_pdd").val(),
+            beforeSend: function () {
+                Swal.fire({
+                    title: 'Cargando...',
+                    position: 'top',
+                    allowOutsideClick: () => !Swal.isLoading(),
+                    onBeforeOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+            },
+        })
+        $.when(promesaRangos).done(function (response) {
+            Swal.close();
+            let opt = '<option value="" selected>Seleccione una opción</option>';
+            $('#select_meta').empty();
+            for (let i = 0; i < response.lstObjectsDTO.length; i++) {
+                if(response.lstObjectsDTO[i].valor===null){
+                    opt+= '<option value="' + response.lstObjectsDTO[i].valor2 + '" >' + response.lstObjectsDTO[i].nombre + '</option>';
+                } else{
+                    opt+= '<option value="' + response.lstObjectsDTO[i].valor + '" >' + response.lstObjectsDTO[i].nombre + '</option>';
+                }
+            }
+            if($("#select_reporte").val()=="16"){
+                $('#select_meta').append('<option value="0">Todos</option>');
+
+            }
+            $('#select_meta').append(opt);
+        })
+    }
+
+    function llenarselectMeta(){
+        var nivel1 = $("#select_nivel1").val()=="" ||$("#select_nivel1").val() == null?"0":$("#select_nivel1").val();
+        var nivel2 = $("#select_nivel2").val()=="" ||$("#select_nivel2").val() == null?"0":$("#select_nivel2").val();
+        var nivel3 = $("#select_nivel3").val()=="" ||$("#select_nivel3").val() == null?"0":$("#select_nivel3").val();
+        var nivel4 = $("#select_nivel4").val()=="" ||$("#select_nivel4").val() == null?"0":$("#select_nivel4").val();
+        var nivel5 = $("#select_nivel5").val()=="" ||$("#select_nivel5").val() == null?"0":$("#select_nivel5").val();
+        var nivel6 = $("#select_nivel6").val()=="" ||$("#select_nivel6").val() == null?"0":$("#select_nivel6").val();
+        var nivel7 = $("#select_nivel7").val()=="" ||$("#select_nivel7").val() == null?"0":$("#select_nivel7").val();
+
+        let promesaRangos = $.ajax({
+            type: "GET",
+            url: "/Segplan/get_pa_ui_select_metas/"+$("#select_reporte").val()+"-"+$("#select_pdd").val()+"-"+nivel1+"-"+nivel2+"-"+nivel3+"-"+nivel4+"-"+nivel5+"-"+nivel6+"-"+nivel7,
+            beforeSend: function () {
+                Swal.fire({
+                    title: 'Cargando...',
+                    position: 'top',
+                    allowOutsideClick: () => !Swal.isLoading(),
+                    onBeforeOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+            },
+        })
+        $.when(promesaRangos).done(function (response) {
+            Swal.close();
+            let opt = '<option value="" selected>Seleccione una opción</option>';
+            $('#select_meta').empty();
+            for (let i = 0; i < response.lstObjectsDTO.length; i++) {
+                if(response.lstObjectsDTO[i].valor===null){
+                    opt+= '<option value="' + response.lstObjectsDTO[i].valor2 + '" >' + response.lstObjectsDTO[i].nombre + '</option>';
+                } else{
+                    opt+= '<option value="' + response.lstObjectsDTO[i].valor + '" >' + response.lstObjectsDTO[i].nombre + '</option>';
+                }
+            }
+            if($("#select_reporte").val()=="16"){
+                $('#select_meta').append('<option value="0">Todos</option>');
+
+            }
+            $('#select_meta').append(opt);
+        })
+    }
+    function cargarPlanDesarrollo(){
+        $('#select_pdd').empty();
+        let promesaProyecto = $.ajax({
+            type: "GET",
+            url: "/Segplan/get_pa_all_select_pdd",
+            beforeSend: function () {
+                Swal.fire({
+                    title: 'Cargando...',
+                    position: 'top',
+                    allowOutsideClick: () => !Swal.isLoading(),
+                    onBeforeOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+            },
+        });
+        $.when(promesaProyecto).done(function (datos) {
+            Swal.close();
+            for (let i = 0; i < datos.lstObjectsDTO.length; i++) {
+                if(datos.lstObjectsDTO[i].idPlanDesarrollo !== null){
+                     $('#select_pdd').append('<option value="' + datos.lstObjectsDTO[i].idPlanDesarrollo + '" >' + datos.lstObjectsDTO[i].idPlanDesarrollo + "-" + datos.lstObjectsDTO[i].nombrePlan + '</option>');
+                }
+            }
+            GLOBAL_ID_PDD = $('#select_pdd').val();
+            var valor = $('#select_pdd').val();
+            if (valor !== "") {
+                let id = valor.split(";");
+                obtenerIdPlanDesarrollo(id);
+            }
+        })
+    }
+
+    function seleccionarVersion(){
+        $('#select_version').empty();
+        let promesaProyecto = $.ajax({
+            type: "GET",
+            url: "/Segplan/get-pa-select-version/",
+        });
+        $.when(promesaProyecto).done(function (datos) {
+            Swal.close();
+            let sel = '<option value="">Seleccione una opción</option>';
+            $('#select_version').append(sel);
+            for (let i = 0; i < datos.lstObjectsDTO.length; i++) {
+                if(datos.lstObjectsDTO[i].idArgumento !== null){
+                    if($("#select_reporte").val()>=15 && datos.lstObjectsDTO[i].idArgumento == versionSeguimientoReglaNegocio){
+                        continue;
+                    }else{
+                        $('#select_version').append('<option value="' + datos.lstObjectsDTO[i].idArgumento + '" >' + datos.lstObjectsDTO[i].resultado + '</option>');
+                    }
+                }
+            }
+            let opt = '<option value="-1">Última Versión Oficial</option>';
+            $('#select_version').append(opt);
+        })
+    }
+
+    function cambioFechaReporte(){
+        $('#select_entidad').empty();
+        $('#select_equipamiento').empty();
+        $('#select_proyecto').empty();
+        $('#select_localizacion').empty();
+
+        if($('#select_reporte').val() === "1" || $('#select_reporte').val() === "2") {
+            $('#col_localidad').hide();
+            $('#col_departamento').hide();
+            $('#col_municipio').hide();
+        }
+        if($('#select_reporte').val() === "9" || $('#select_reporte').val() === "10"){
+            $('#select_etario').empty();
+            $('#select_localidad').empty();
+            $('#col_upz').hide();
+            $('#col_upr').hide();
+        }
+        if($('#select_reporte').val() === "11"){
+            $('#select_condiciones').empty();
+        }
+        if($('#select_reporte').val() === "6"){
+            $('#select_politica').empty();
+        }
+        if($('#select_reporte').val() === "15"){
+            $('#select_localizacion').append('<option value ="">Seleccione una opción</option>');
+            $('#select_localizacion').append('<option value ="Regional">Regional</option>');
+            $('#select_localizacion').append('<option value ="Localidad">Localidad</option>');
+            $('#select_equipamiento').hide();
+            llenarSelectEntidadSav();
+        }
+        if($('#select_reporte').val() === "16"){
+            obtenerValidacionPlanificacion();
+            llenarSelectEntidadSav();
+        }
+        var select = $("#select_reporte").val();
+        GLOBAL_ID_PLANIFICACION = $('#select_fecha').val();
+        if(idPlanAperturaAnterior !== "" && GLOBAL_ID_PLANIFICACION !== "" && select !=="5" && select !== "3" && select !== "8" && select !== "6" && select !== "15" && select !== "16"){
+            msgCargando();
+            llenarEntidades(idPlanAperturaAnterior, GLOBAL_ID_PLANIFICACION);
+        }
+        if(select === "6"){
+            msgCargando();
+            cargarPoliticaPublica(GLOBAL_ID_PDD);
+        }else if(idTemaTransversal !== "" && idTemaTransversal !== undefined && GLOBAL_ID_PLANIFICACION !== "" && select === "3"){
+            msgCargando();
+            entidadTemasTransversales(idTemaTransversal, GLOBAL_ID_PLANIFICACION);
+        }
+        if($('#select_reporte').val() === "8" && GLOBAL_ID_PDD !== ""){
+            msgCargando();
+            llenarEquipamiento(GLOBAL_ID_PDD);
+        }
+    }
+
+    function cambioVersion(){
+
+        $('#select_fecha').empty();
+        $('#select_entidad').empty();
+        $('#select_equipamiento').empty();
+        $('#select_temat').empty();
+        $('#select_proyecto').empty();
+        $('#select_localizacion').empty();
+
+        if($('#select_reporte').val() === "1" || $('#select_reporte').val() === "2") {
+            $('#col_localidad').hide();
+            $('#col_departamento').hide();
+            $('#col_municipio').hide();
+        }
+        if($('#select_reporte').val() === "9" || $('#select_reporte').val() === "10"){
+            $('#select_etario').empty();
+            $('#select_localidad').empty();
+            $('#col_upz').hide();
+            $('#col_upr').hide();
+        }
+        if($('#select_reporte').val() === "11"){
+            $('#select_condiciones').empty();
+        }
+        if($('#select_reporte').val() === "5"){
+            $('#select_sector').empty();
+        }
+        if($('#select_reporte').val() === "6"){
+            $('#select_politica').empty();
+        }
+
+        idPlanAperturaAnterior = $('#select_version').val();
+        if (idPlanAperturaAnterior !== "" && idPlanAperturaAnterior !== "-1" && GLOBAL_ID_PDD !== "" && GLOBAL_VIGENCIA_SELECCIONADA !== "" && GLOBAL_VIGENCIA_SELECCIONADA !== "1") {
+            msgCargando();
+            $('#col_fecha').show();
+            seleccionarFechaReporte(GLOBAL_ID_PDD, GLOBAL_VIGENCIA_SELECCIONADA, idPlanAperturaAnterior);
+            if($('#select_reporte').val() === "3"){
+                llenarTemasTransversales(GLOBAL_ID_PDD);
+            }
+        } else if(idPlanAperturaAnterior === "-1" && $('#select_reporte').val() !== "3" && $('#select_reporte').val() !== "5"  && $('#select_reporte').val() !== "6" && $('#select_reporte').val() !== "8"){
+            msgCargando();
+            $('#col_fecha').hide();
+            $('#select_fecha').next().find('.select2-selection').removeClass('requerido');
+            llenarEntidadesUltimaVersion(idPlanAperturaAnterior);
+        } else if(idPlanAperturaAnterior === "-1" && $('#select_reporte').val() === "3"){
+            $('#col_fecha').hide();
+            $('#select_fecha').next().find('.select2-selection').removeClass('requerido');
+            msgCargando();
+            llenarTemasTransversales(GLOBAL_ID_PDD);
+        } else if(idPlanAperturaAnterior === "-1"){
+            $('#col_fecha').hide();
+            $('#select_fecha').next().find('.select2-selection').removeClass('requerido');
+            if($('#select_reporte').val() !== "5" && $('#select_reporte').val() !== "6" && $('#sselect_reporte').val() !== "8"){
+                llenarEntidadesUltimaVersion(idPlanAperturaAnterior);
+            }else if($('#select_reporte').val() === "6"){
+                msgCargando();
+                cargarPoliticaPublica(GLOBAL_ID_PDD);
+            }
+        }
+        if(idPlanAperturaAnterior === "-1" && GLOBAL_ID_PDD !== "" && ($('#select_reporte').val() === "8" || $('#select_reporte').val() === "15")){
+            msgCargando();
+            llenarEquipamiento(GLOBAL_ID_PDD);
+        }
+        GLOBAL_VIGENCIA_SELECCIONADA = $('#select_anio').val();
+        if(GLOBAL_VIGENCIA_SELECCIONADA === "1" && GLOBAL_ID_PDD !== "" && $('#select_version').val() !== null && idPlanAperturaAnterior !== "-1"){
+            msgCargando();
+            fechaReporteTodos(GLOBAL_ID_PDD, $('#select_version').val());
+            if($('#select_reporte').val() === "3"){
+                llenarTemasTransversales(GLOBAL_ID_PDD);
+            }
+        }
+        if (idPlanAperturaAnterior !== "" && idPlanAperturaAnterior !== "-1" && GLOBAL_ID_PDD !== "" && GLOBAL_VIGENCIA_SELECCIONADA !== "" && GLOBAL_VIGENCIA_SELECCIONADA === "1") {
+            $('#col_fecha').show();
+        }
+        if($('#select_reporte').val() === "5"){
+            msgCargando();
+            llenarSectores();
+        }
+    }
+
+    function seleccionarFechaReporte(idPdd, vigencia, idLsProceso) {
+            let promesaRangos = $.ajax({
+                type: "GET",
+                url: "/Segplan/filtro-fecha-reporte/"+idPdd+"/"+vigencia+"/"+idLsProceso,
+            })
+            $.when(promesaRangos).done(function (datos) {
+                Swal.close();
+                let opt = '<option value="">Seleccione una opción</option>';
+                $('#select_fecha').empty();
+                $('#select_fecha').append(opt);
+                for (let i = 0; i < datos.lstObjectsDTO.length; i++) {
+                    if(datos.lstObjectsDTO[i].fechaReporte !== null){
+                        $('#select_fecha').append('<option value="' + datos.lstObjectsDTO[i].idPlanificacion + '" >' + datos.lstObjectsDTO[i].fechaReporte +' ('+datos.lstObjectsDTO[i].resultadoLsTipoPlan+')'+ '</option>');
+                    }
+                }
+            })
+    }
+
+    function fechaReporteTodos(idPdd,idLsProceso) {
+        let promesaRangos = $.ajax({
+            type: "GET",
+            url: "/Segplan/filtro-fecha-todos/"+idPdd+"/"+idLsProceso,
+        })
+        $.when(promesaRangos).done(function (datos) {
+            Swal.close();
+            let opt = '<option value="">Seleccione una opción</option>';
+            $('#select_fecha').empty();
+            $('#select_fecha').append(opt);
+            for (let i = 0; i < datos.lstObjectsDTO.length; i++) {
+                if(datos.lstObjectsDTO[i].fechaReporte !== null){
+                    $('#select_fecha').append('<option value="' + datos.lstObjectsDTO[i].idPlanificacion + '" >' + datos.lstObjectsDTO[i].fechaReporte +' ('+datos.lstObjectsDTO[i].resultadoLsTipoPlan+')'+ '</option>');
+                }
+            }
+        })
+    }
+
+    function llenarEntidades(idArgumento, idPlanificacion) {
+        if(idArgumento === "-1"){
+            let promesaRangos = $.ajax({
+                type: "GET",
+                url: "/Segplan/get-pa-select-entidades/"+idArgumento+"/"+idPlanificacion,
+            })
+            $.when(promesaRangos).done(function (datos) {
+                Swal.close();
+                let opt = '<option value="">Seleccione una opción</option>';
+                $('#select_entidad').empty();
+                $('#select_entidad').append(opt);
+                entidadesConcatenadas = "";
+                datos.lstObjectsDTO.forEach(element => {
+                    if (entidadesUsuario !== null && entidadesUsuario.length > 0 && $.inArray(element.codigoEntidad, entidadesUsuario) !== -1) {
+                        entidadesConcatenadas += element.codigoEntidad + ";";
+                        $('#select_entidad').append('<option value ="' + element.codigoEntidad + '">' + element.codigoEntidad + '-' + element.nombreEntidad + '</option>');
+                    } else if(entidadesUsuario === null || entidadesUsuario.length === 0) {
+                        entidadesConcatenadas += element.codigoEntidad + ";";
+                        $('#select_entidad').append('<option value ="' + element.codigoEntidad + '">' + element.codigoEntidad + '-' + element.nombreEntidad + '</option>');
+                    }
+                });
+                if(entidadesConcatenadas == ""){
+                    entidadesConcatenadas = "0"
+                }
+                if($("#select_reporte").val() !="15" && entidadesConcatenadas !== "0"){
+                    $('#select_entidad').append('<option value ="'+entidadesConcatenadas+'">Todas</option>');
+                    $('#select_entidad').append('<option value ="-1">Todas las AL</option>');
+                    $('#select_entidad').append('<option value ="-2">Todas las Entidades</option>');
+                }
+            })
+        }else{
+            let promesaRangos = $.ajax({
+                type: "GET",
+                url: "/Segplan/get-pa-select-entidades/"+idArgumento+"/"+idPlanificacion,
+            })
+            $.when(promesaRangos).done(function (datos) {
+                Swal.close();
+                let opt = '<option value="">Seleccione una opción</option>';
+                $('#select_entidad').empty();
+                $('#select_entidad').append(opt);
+                entidadesConcatenadas = "";
+                datos.lstObjectsDTO.forEach(element => {
+                    if (entidadesUsuario !== null && entidadesUsuario.length > 0 && $.inArray(element.codigoEntidad, entidadesUsuario) !== -1) {
+                        entidadesConcatenadas += element.codigoEntidad + ";";
+                        $('#select_entidad').append('<option value ="' + element.codigoEntidad + '">' + element.codigoEntidad + '-' + element.nombreEntidad + '</option>');
+                    } else if(entidadesUsuario === null || entidadesUsuario.length === 0) {
+                        entidadesConcatenadas += element.codigoEntidad + ";";
+                        $('#select_entidad').append('<option value ="' + element.codigoEntidad + '">' + element.codigoEntidad + '-' + element.nombreEntidad + '</option>');
+                    }
+                });
+                if(entidadesConcatenadas == ""){
+                    entidadesConcatenadas = "0"
+                }
+                if($('#select_reporte').val()!="15"){
+                    if($('#select_reporte').val()=="16"){
+                        $('#select_entidad').append('<option value ="'+entidadesConcatenadas+'" selected >Todas</option>');
+                    }else if(entidadesConcatenadas !== "0"){
+                        $('#select_entidad').append('<option value ="'+entidadesConcatenadas+'">Todas</option>');
+                    }
+                }
+            })
+        }
+    }
+
+    function llenarEntidadesUltimaVersion(idArgumento){
+        if(idArgumento === "-1"){
+            let promesaRangos = $.ajax({
+                type: "GET",
+                url: "/Segplan/get-pa-select-entidades_ultima_version/"+idArgumento,
+            })
+            $.when(promesaRangos).done(function (datos) {
+                Swal.close();
+                let opt = '<option value="">Seleccione una opción</option>';
+                $('#select_entidad').empty();
+                $('#select_entidad').append(opt);
+                entidadesConcatenadas = "";
+                datos.lstObjectsDTO.forEach(element => {
+                    if (entidadesUsuario !== null && entidadesUsuario.length > 0 && $.inArray(element.codigoEntidad, entidadesUsuario) !== -1) {
+                        entidadesConcatenadas += element.codigoEntidad + ";";
+                        $('#select_entidad').append('<option value ="' + element.codigoEntidad + '">' + element.codigoEntidad + '-' + element.nombreEntidad + '</option>');
+                    } else if(entidadesUsuario === null || entidadesUsuario.length === 0) {
+                        entidadesConcatenadas += element.codigoEntidad + ";";
+                        $('#select_entidad').append('<option value ="' + element.codigoEntidad + '">' + element.codigoEntidad + '-' + element.nombreEntidad + '</option>');
+                    }
+                });
+                if(entidadesConcatenadas == ""){
+                    entidadesConcatenadas = "0"
+                }
+                if($("#select_reporte").val() !="15"  && entidadesConcatenadas !== "0"){
+                    $('#select_entidad').append('<option value ="'+entidadesConcatenadas+'">Todas</option>');
+                    $('#select_entidad').append('<option value ="-1">Todas las AL</option>');
+                    $('#select_entidad').append('<option value ="-2">Todas las Entidades</option>');
+                }
+            })
+        }
+    }
+
+    function obtenerTodasLasEntidadesTemaTransversal(idArgumento){
+            $.ajax({
+                type: "POST",
+                url: "/Segplan/obtener_todas_entidades_tema_transversal",
+                responseType: 'Content-Type',
+                beforeSend: msgCargando(),
+                data:{
+                    idPdd: $('#select_pdd').val(),
+                    idTemaTransversal: $('#select_temat').val(),
+                },
+                success: function (datos) {
+                    Swal.close();
+                    let opt = '<option value="">Seleccione una opción</option>';
+                    $('#select_entidad').empty();
+                    $('#select_entidad').append(opt);
+                    entidadesConcatenadas = "";
+                    datos.lstObjectsDTO.forEach(element => {
+                        if (entidadesUsuario !== null && entidadesUsuario.length > 0 && $.inArray(element.codigoEntidad, entidadesUsuario) !== -1) {
+                            entidadesConcatenadas += element.codigoEntidad + ";";
+                            $('#select_entidad').append('<option value ="' + element.codigoEntidad + '">' + element.codigoEntidad + '-' + element.nombreEntidad + '</option>');
+                        } else if(entidadesUsuario === null || entidadesUsuario.length === 0) {
+                            entidadesConcatenadas += element.codigoEntidad + ";";
+                            $('#select_entidad').append('<option value ="' + element.codigoEntidad + '">' + element.codigoEntidad + '-' + element.nombreEntidad + '</option>');
+                        }
+                    });
+                    if(entidadesConcatenadas == ""){
+                        entidadesConcatenadas = "0"
+                    }
+                    if(entidadesConcatenadas !== "0"){
+                        $('#select_entidad').append('<option value ="'+entidadesConcatenadas+'">Todas</option>');
+                    }
+                    if(idArgumento === "-1") {
+                        $('#select_entidad').append('<option value ="-1">Todas las AL</option>');
+                        $('#select_entidad').append('<option value ="-2">Todas las Entidades</option>');
+                    }
+                }
+            });
+    }
+
+    function  llenarTemasTransversales(idPdd){
+        let promesaRangos = $.ajax({
+            type: "GET",
+            url: "/Segplan/get-pa-select-temaTransversal/"+idPdd,
+        })
+        $.when(promesaRangos).done(function (datos) {
+            Swal.close();
+            let opt = '<option value="">Seleccione una opción</option>';
+            $('#select_temat').empty();
+            $('#select_temat').append(opt);
+
+            transversalConcat = "";
+            let concatenador = "";
+            datos.lstObjectsDTO.forEach(element => {
+                transversalConcat += concatenador + element.idTema;
+                concatenador = ",";
+                $('#select_temat').append('<option value ="' + element.idTema + '">' + capitalizeWords(element.descripcion) + '</option>');
+            });
+            $('#select_temat').append('<option value ="'+transversalConcat+'">Todas</option>');
+        })
+    }
+
+    function cambioTemaTrasversal(){
+        $('#select_entidad').empty();
+        idTemaTransversal = $('#select_temat').val();
+        if($('#select_fecha').val() !== null && idTemaTransversal !== "" && !idTemaTransversal.includes(",")){
+            msgCargando();
+            entidadTemasTransversales(idTemaTransversal, $('#select_fecha').val());
+        }else if(idPlanAperturaAnterior === "-1" && idTemaTransversal !== "" && !idTemaTransversal.includes(",")){
+            msgCargando();
+            entidadPorIdTema(idTemaTransversal);
+        }else if($('#select_fecha').val() !== null  && idTemaTransversal.includes(",")){
+            msgCargando();
+            llenarEntidades(idPlanAperturaAnterior,GLOBAL_ID_PLANIFICACION);
+        }else if(idPlanAperturaAnterior === "-1"  && idTemaTransversal.includes(",")){
+            msgCargando();
+            obtenerTodasLasEntidadesTemaTransversal(idPlanAperturaAnterior);
+        }
+    }
+
+    function entidadTemasTransversales(idTema, idPlanificacion){
+        if(!idTema.includes(",")){
+            let promesaRangos;
+            if($('#select_version').val()==versionSeguimientoReglaNegocio){
+                promesaRangos = $.ajax({
+                    type: "GET",
+                    url: "/Segplan/get-pa-select-entidadTransversal-seg/"+idTema+"/"+idPlanificacion,
+                })
+            }else{
+                promesaRangos = $.ajax({
+                    type: "GET",
+                    url: "/Segplan/get-pa-select-entidadTransversal/"+idTema+"/"+idPlanificacion,
+                })
+            }
+            $.when(promesaRangos).done(function (datos) {
+                Swal.close();
+                let opt = '<option value="">Seleccione una opción</option>';
+                $('#select_entidad').append(opt);
+                entidadesConcatenadas = "";
+                datos.lstObjectsDTO.forEach(element => {
+                    if (entidadesUsuario !== null && entidadesUsuario.length > 0 && $.inArray(element.codigoEntidad, entidadesUsuario) !== -1) {
+                        entidadesConcatenadas += element.codigoEntidad + ";";
+                        $('#select_entidad').append('<option value ="' + element.codigoEntidad + '">' + element.codigoEntidad + '-' + element.nombreEntidad + '</option>');
+                    } else if(entidadesUsuario === null || entidadesUsuario.length === 0) {
+                        entidadesConcatenadas += element.codigoEntidad + ";";
+                        $('#select_entidad').append('<option value ="' + element.codigoEntidad + '">' + element.codigoEntidad + '-' + element.nombreEntidad + '</option>');
+                    }
+
+                });
+                if(entidadesConcatenadas == ""){
+                    entidadesConcatenadas = "0"
+                }
+                if(entidadesConcatenadas !== "0"){
+                    $('#select_entidad').append('<option value ="'+entidadesConcatenadas+'">Todas</option>');
+                    if(idPlanAperturaAnterior === "-1"){
+                        $('#select_entidad').append('<option value ="-1">Todas las AL</option>');
+                        $('#select_entidad').append('<option value ="-2">Todas las Entidades</option>');
+                    }
+                }
+            })
+        }
+    }
+
+
+    function entidadPorIdTema(idTema){
+        let promesaRangos = $.ajax({
+            type: "GET",
+            url: "/Segplan/get-pa-select-transversal-idTema/"+idTema,
+        })
+        $.when(promesaRangos).done(function (datos) {
+            Swal.close();
+            let opt = '<option value="">Seleccione una opción</option>';
+            $('#select_entidad').append(opt);
+            entidadesConcatenadas = "";
+            datos.lstObjectsDTO.forEach(element => {
+                if (entidadesUsuario !== null && entidadesUsuario.length > 0 && $.inArray(element.codigoEntidad, entidadesUsuario) !== -1) {
+                    entidadesConcatenadas += element.codigoEntidad + ";";
+                    $('#select_entidad').append('<option value ="' + element.codigoEntidad + '">' + element.codigoEntidad + '-' + element.nombreEntidad + '</option>');
+                } else if(entidadesUsuario === null || entidadesUsuario.length === 0) {
+                    entidadesConcatenadas += element.codigoEntidad + ";";
+                    $('#select_entidad').append('<option value ="' + element.codigoEntidad + '">' + element.codigoEntidad + '-' + element.nombreEntidad + '</option>');
+                }
+            });
+            if(entidadesConcatenadas == ""){
+                entidadesConcatenadas = "0"
+            }
+            if($("#select_reporte").val() !="15" && entidadesConcatenadas !== "0"){
+                $('#select_entidad').append('<option value ="'+entidadesConcatenadas+'">Todas</option>');
+                $('#select_entidad').append('<option value ="-1">Todas las AL</option>');
+                $('#select_entidad').append('<option value ="-2">Todas las Entidades</option>');
+            }
+        })
+    }
+
+
+
+    function llenarSelectVigencias(response) {
+        let anioInicial = 0;
+        let anioFinal = 0;
+        if (response !== undefined) {
+            anioInicial = parseInt(response.yearInicio);
+            anioFinal = parseInt(response.yearFinal);
+            let opt = '<option value="">Seleccione una opción</option>';
+            let tod = '<option value="1">Todos</option>';
+            if($("#select_reporte").val()>14){
+                tod="";
+            }
+            $('#select_anio').empty();
+            $('#select_anio').append(opt);
+            for (let i = anioInicial; i <= anioFinal; i++) {
+                $("#select_anio").append('<option value="' + i + '" >' + i + '</option>');
+            }
+            $('#select_anio').append(tod);
+            GLOBAL_VIGENCIA_SELECCIONADA = $('#select_anio').val();
+        }
+    }
+
+    function cambiarYear(){
+        $('#select_version').empty();
+        $('#select_fecha').empty();
+        $('#select_equipamiento').empty();
+        $('#select_entidad').empty();
+        $('#select_temat').empty();
+        $('#select_proyecto').empty();
+        $('#select_localizacion').empty();
+
+        if($('#select_reporte').val() === "1" || $('#select_reporte').val() === "2") {
+            $('#col_localidad').hide();
+            $('#col_departamento').hide();
+            $('#col_municipio').hide();
+        }
+        if($('#select_reporte').val() === "9" || $('#select_reporte').val() === "10"){
+            $('#select_etario').empty();
+            $('#select_localidad').empty();
+            $('#col_upz').hide();
+            $('#col_upr').hide();
+        }
+        if($('#select_reporte').val() === "11"){
+            $('#select_condiciones').empty();
+        }
+        if($('#select_reporte').val() === "5"){
+            $('#select_sector').empty();
+        }
+        if($('#select_reporte').val() === "6"){
+            $('#select_politica').empty();
+        }
+        if($('#col_fecha').val() === ""){
+            $('#col_fecha').show();
+        }
+        GLOBAL_VIGENCIA_SELECCIONADA = $('#select_anio').val();
+        seleccionarVersion();
+    }
+
+    function obtenerIdPlanDesarrollo(idPdd) {
+        $.ajax({
+            type: "get",
+            url: "/Segplan/obtener-info-pdd-cierre-versiones/" + idPdd,
+            data: "data",
+            beforeSend: msgCargando(),
+            success: function (response) {
+                Swal.close();
+                llenarSelectVigencias(response);
+                if($('#select_reporte').val() === "16"){
+                    $('#col_nivel1').show();
+                    llenarSelectnivel(1);
+                }
+            }
+        });
+    }
+
+    function selectPdd(){
+        $('#select_version').empty();
+        $('#select_fecha').empty();
+        $('#select_equipamiento').empty();
+        $('#select_entidad').empty();
+        $('#select_temat').empty();
+        $('#select_proyecto').empty();
+        $('#select_localizacion').empty();
+
+        if($('#select_reporte').val() === "1" || $('#select_reporte').val() === "2") {
+            $('#col_localidad').hide();
+            $('#col_departamento').hide();
+            $('#col_municipio').hide();
+            $('.col_nivel').hide();
+            $('#col_meta').hide();
+        }
+        if($('#select_reporte').val() === "9" || $('#select_reporte').val() === "10"){
+            $('#select_etario').empty();
+            $('#select_localidad').empty();
+            $('#col_upz').hide();
+            $('#col_upr').hide();
+            $('.col_nivel').hide();
+            $('#col_meta').hide();
+        }
+        if($('#select_reporte').val() === "11"){
+            $('#select_condiciones').empty();
+        }
+        if($('#select_reporte').val() === "5"){
+            $('#select_sector').empty();
+            $('.col_nivel').hide();
+            $('#col_meta').hide();
+        }
+        if($('#select_reporte').val() === "6"){
+            $('#select_politica').empty();
+            $('.col_nivel').hide();
+            $('#col_meta').hide();
+        }
+
+        if($('#col_fecha').val() === ""){
+            $('#col_fecha').show();
+            $('.col_nivel').hide();
+            $('#col_meta').hide();
+        }
+
+        GLOBAL_ID_PDD = $('#select_pdd').val();
+        var valor = $('#select_pdd').val();
+        if (valor !== "") {
+            let id = valor.split(";");
+            obtenerIdPlanDesarrollo(id);
+        }
+    }
+
+    function LimpiarSeleccionReporte(){
+		$('#select_pdd').val("");
+		$('#select_anio').html("");
+		$('#select_version').html("");
+		$('#select_fecha').html("");
+		$('#select_politica').html("");
+		$('#select_sector').html("");
+		$('#select_temat').html("");
+		$('#select_entidad').html("");
+		$('#select_proyecto').html("");
+		$('#select_etario').html("");
+		$('#select_condiciones').html("");
+		$('#select_localizacion').html("");
+		$('#select_localidad').html("");
+		$('#select_upz').html("");
+		$('#select_upr').html("");
+		$('#select_departamento').html("");
+		$('#select_municipio').html("");
+		$('#select_nivel').html("");
+		$('#select_nivelv').html("");
+		$('#select_metap').html("");
+		$('#select_equipamiento').html("");
+        $('#select_entidad_sav').html("");
+        $('#select_proyecto_sav').html("");
+        $('#select_equipamiento_2').html("");
+    }
+    function cambioEntidad(){
+        var valor = $('#select_entidad').val();
+
+        if($('#select_reporte').val() === "1" || $('#select_reporte').val() === "2") {
+            $('#col_localidad').hide();
+            $('#col_departamento').hide();
+            $('#col_municipio').hide();
+        }
+        if($('#select_reporte').val() === "9" || $('#select_reporte').val() === "10"){
+            $('#select_etario').empty();
+            $('#select_localidad').empty();
+            $('#col_upz').hide();
+            $('#col_upr').hide();
+        }
+        if($('#select_reporte').val() === "11"){
+            $('#select_condiciones').empty();
+        }
+        if($('#select_reporte').val() === "6"){
+            $('#select_politica').empty();
+        }
+        if($('#select_reporte').val() === "15"){
+            llenarSelectProyectoSav();
+            cargarEquipamientos();
+            obtenerValidacionPlanificacion();
+        }else if (valor !== "" && $('#select_reporte').val() != "15") {
+            EliminarMarcaRequerido('select_entidad');
+            var select_reporte = $('#select_reporte').val();
+            if (select_reporte<3 || select_reporte==="7" || select_reporte==="8" || select_reporte==="12" || select_reporte==="14") {
+                msgCargando();
+                if($('#select_entidad option:selected').text().search("Todas") != -1 || $('#select_entidad option:selected').text().search("Todos") != -1 ){
+                    valor = "0";
+                }
+                cargarProyectosInversion(valor,GLOBAL_ID_PDD,GLOBAL_VIGENCIA_SELECCIONADA,idPlanAperturaAnterior,GLOBAL_ID_PLANIFICACION);
+            }
+            if (select_reporte=== "5") {
+                msgCargando();
+                cargarProyectosInversion(valor,GLOBAL_ID_PDD,GLOBAL_VIGENCIA_SELECCIONADA,idPlanAperturaAnterior,GLOBAL_ID_PLANIFICACION);
+            }
+            if (select_reporte>8 && select_reporte<12) {
+                msgCargando();
+                cargarProyectosInversion(valor,GLOBAL_ID_PDD,GLOBAL_VIGENCIA_SELECCIONADA,idPlanAperturaAnterior,GLOBAL_ID_PLANIFICACION);
+            }
+        } else {
+            MarcaRequerido('select_entidad');
+        }
+    }
+
+    function cambioProyecto(){
+        if($("#select_reporte").val()!="15"){
+            $('#select_localizacion').empty();
+        }
+
+        if($('#select_reporte').val() === "1" || $('#select_reporte').val() === "2") {
+            $('#col_localidad').hide();
+            $('#col_departamento').hide();
+            $('#col_municipio').hide();
+        }
+        if($('#select_reporte').val() === "9" || $('#select_reporte').val() === "10"){
+            $('#select_etario').empty();
+            $('#select_localidad').empty();
+            $('#col_upz').hide();
+            $('#col_upr').hide();
+        }
+        if($('#select_reporte').val() === "11"){
+            $('#select_condiciones').empty();
+        }
+        if($('#select_reporte').val() === "6"){
+            $('#select_politica').empty();
+        }
+
+        if($('#select_reporte').val() === "15"){
+            cargarEquipamientos();
+        }
+
+        var valor = $('#select_proyecto').val();
+        if (valor !== "") {
+            if($('#select_reporte').val() === "9" || $('#select_reporte').val() === "10" || $('#select_reporte').val() === "11" && $("#select_reporte").val()!="15"){
+                msgCargando();
+                obtenerGrupoEtario();
+            }
+            if($("#select_reporte").val()!="15"){
+                valor = valor + "-" + $('#select_entidad').val() + "-" + $('#select_reporte').val() + "-" + $('#select_version').val() + "-" + $('#select_pdd').val();
+                EliminarMarcaRequerido('select_proyecto');
+                $('#select_localizacion').empty();
+                $('#select_localizacion').append('<option value ="">Seleccione una opción</option>');
+                $('#select_localizacion').append('<option value ="Localidades">Localidades</option>');
+                $('#select_localizacion').append('<option value ="Distrital">Distrital</option>');
+                $('#select_localizacion').append('<option value ="Regionales">Regionales</option>');
+                $('#select_localizacion').append('<option value ="Especial">Especial</option>');
+            }
+        } else {
+            MarcaRequerido('select_proyecto');
+        }
+
+    }
+
+    function cambioGrupoEtario(){
+        if($('#select_reporte').val() === "9" || $('#select_reporte').val() === "10"){
+            $('#select_localidad').empty();
+            $('#col_upz').hide();
+            $('#col_upr').hide();
+        }
+        if($('#select_reporte').val() === "11"){
+            $('#select_condiciones').empty();
+            $('#select_localidad').empty();
+            $('#col_upz').hide();
+            $('#col_upr').hide();
+        }
+        var valor = $('#select_etario').val();
+        let idPoblacion = valor.split(',');
+        if (valor !== "") {
+            msgCargando();
+            if($('#select_reporte').val() === "11") {
+                llenarCondicionPoblacional(idPoblacion[1]);
+            }
+            cargarLocalidades();
+        }
+    }
+
+    function cambioCondicion(){
+        if($('#select_reporte').val() === "9" || $('#select_reporte').val() === "10" || $('#select_reporte').val() === "11"){
+            $('#select_localidad').empty();
+            $('#col_upz').hide();
+            $('#col_upr').hide();
+        }
+        var valor = $('#select_proyecto').val();
+        if (valor !== "") {
+            msgCargando();
+            cargarLocalidades();
+        }
+    }
+
+    function obtenerGrupoEtario() {
+        $.ajax({
+            type: "POST",
+            url: "/Segplan/get-pa-select-grupos-etarios-front",
+            beforeSend: function () {
+                Swal.fire({
+                    title: "Cargando...",
+                    allowOutsideClick: () => !Swal.isLoading(),
+                    onBeforeOpen: () => {
+                        Swal.showLoading();
+                    },
+                });
+            },
+            data:{
+                codigoEntidad: $('#select_entidad').val(),
+                idProyecto: $('#select_proyecto').val(),
+                idPdd: $('#select_pdd').val(),
+            },
+            success: function (datos) {
+                Swal.close();
+                $('#select_etario').empty();
+                Swal.close();
+                let opt = '<option value="">Seleccione una opción</option>';
+                $('#select_etario').append(opt);
+                concatenadoGrupeEtar="";
+                var valorGrupoEtario = [];
+                for (let i = 0; i < datos.lstObjectsDTO.length; i++) {
+                    if(datos.lstObjectsDTO[i].idPoblacion !== null){
+                        valorGrupoEtario = [datos.lstObjectsDTO[i].idPoblacion,datos.lstObjectsDTO[i].idLsEtario];
+                        if(i+1 == datos.lstObjectsDTO.length){
+                            concatenadoGrupeEtar += valorGrupoEtario;
+                        }else{
+                            concatenadoGrupeEtar += valorGrupoEtario+";";
+                        }
+                        $('#select_etario').append('<option value="' + valorGrupoEtario + '" >' + datos.lstObjectsDTO[i].stringLsEtario + '</option>');
+                    }
+                }
+                $('#select_etario').append('<option value="' + concatenadoGrupeEtar + '" >Todos</option>');
+            }
+        });
+    }
+
+    function cargarEquipamientos() {
+        var pdd = $("#select_pdd").val();
+        var entidad= $("#select_entidad_sav").val();
+        var proyecto= $("#select_proyecto_sav").val()== null ||$("#select_proyecto_sav").val()==''?"0":$("#select_proyecto_sav").val();
+        datos = "";
+        $.ajax({
+            type: "GET",
+            url: "/Segplan/get_pa_ui_select_equipamiento/"+pdd+'-'+entidad+'-'+proyecto,
+            beforeSend: function () {
+                Swal.fire({
+                    title: "Cargando...",
+                    allowOutsideClick: () => !Swal.isLoading(),
+                    onBeforeOpen: () => {
+                        Swal.showLoading();
+                    },
+                });
+            },
+            success: function (datos) {
+                Swal.close();
+                $('#select_equipamiento_2').empty();
+                Swal.close();
+                let opt = '<option value="" selected>Seleccione una opción</option>';
+                $('#select_equipamiento_2').append(opt);
+                concatenadoGrupeEtar="";
+                for (let i = 0; i < datos.lstObjectsDTO.length; i++) {
+                    if(datos.lstObjectsDTO[i].valor !== null){
+                        $('#select_equipamiento_2').append('<option value="' + datos.lstObjectsDTO[i].valor + '" >' + datos.lstObjectsDTO[i].nombre + '</option>');
+                    }else{
+                        $('#select_equipamiento_2').append('<option value="' + datos.lstObjectsDTO[i].valor2 + '" >' + datos.lstObjectsDTO[i].nombre + '</option>');
+                    }
+                }
+                $('#select_equipamiento_2').append('<option value="0" >Todos</option>');
+            }
+        });
+    }
+
+    function llenarCondicionPoblacional(idPoblacion){
+        if(idPoblacion === "0" || idPoblacion.includes(";")){
+            $('#select_condiciones').empty();
+            $('#select_condiciones').append('<option value ="">Seleccione una opción</option>');
+            $('#select_condiciones').append('<option value ="0">Todos</option>');
+        }else{
+            let promesaProyecto = $.ajax({
+                type: "POST",
+                url: "/Segplan/pareportes/obtenerCondicionPoblacion",
+                data:{
+                    idPoblacion: idPoblacion,
+                    codigoEntidad: $('#select_entidad').val(),
+                    idPdd: $('#select_pdd').val(),
+                    proyectoConcat: $('#select_proyecto').val(),
+                },
+            });
+            $.when(promesaProyecto).done(function (datos) {
+                Swal.close();
+                $('#select_condiciones').empty();
+                let opt = '<option value="">Seleccione una opción</option>';
+                $('#select_condiciones').append(opt);
+                concatenadoCondiciones="";
+                for (let i = 0; i < datos.lstObjectsDTO.length; i++) {
+                    if(datos.lstObjectsDTO[i].idEtnico !== null){
+                        if(i+1 == datos.lstObjectsDTO.length){
+                            concatenadoCondiciones+= datos.lstObjectsDTO[i].idArgumento;
+                        }else{
+                            concatenadoCondiciones+= datos.lstObjectsDTO[i].idArgumento+";";
+                        }
+                        $('#select_condiciones').append('<option value="' + datos.lstObjectsDTO[i].idArgumento + '" >' + datos.lstObjectsDTO[i].resultado + '</option>');
+                    }
+                }
+                $('#select_condiciones').append('<option value ="0">Todos</option>');
+            })
+        }
+    }
+
+    function llenarEquipamiento(idPlanDesarrollo){
+        let promesaProyecto = $.ajax({
+            type: "GET",
+            url: "/Segplan/get-pa-select-equipamientoIdPlanDesarrollo/"+idPlanDesarrollo,
+        });
+        $.when(promesaProyecto).done(function (datos) {
+            Swal.close();
+            $('#select_equipamiento').empty();
+            let opt = '<option value="">Seleccione una opción</option>';
+            $('#select_equipamiento').append(opt);
+            equipamientosConcatenados= "";
+            for (let i = 0; i < datos.lstObjectsDTO.length; i++) {
+                if(datos.lstObjectsDTO[i].idEquipamento !== null){
+                    if(i+1 == datos.lstObjectsDTO.length){
+                        equipamientosConcatenados+= datos.lstObjectsDTO[i].idEquipamento;
+                    }else{
+                        equipamientosConcatenados+= datos.lstObjectsDTO[i].idEquipamento+";";
+                    }
+
+                    $('#select_equipamiento').append('<option value="' + datos.lstObjectsDTO[i].idEquipamento + '" >' + datos.lstObjectsDTO[i].nombre + '</option>');
+                }
+            }
+            if(equipamientosConcatenados==""){
+                equipamientosConcatenados="0";
+            }
+            $('#select_equipamiento').append('<option value="' + equipamientosConcatenados + '" >Todos</option>');
+        })
+    }
+
+    function cambioEquipamiento(){
+        var valor = $('#select_equipamiento').val();
+        if(valor !== "" && GLOBAL_ID_PLANIFICACION !== "" && GLOBAL_ID_PLANIFICACION !== undefined && $("#select_reporte").val()!="15"){
+            $('#select_entidad').empty();
+            $('#select_proyecto').empty();
+            msgCargando();
+            obtenerEntidadesPorEquipamientoPlanificacion(valor, GLOBAL_ID_PLANIFICACION);
+        }else if(valor !== "" && GLOBAL_ID_PLANIFICACION !== "" && GLOBAL_ID_PLANIFICACION === undefined && $("#select_reporte").val()!="15"){
+            $('#select_entidad').empty();
+            $('#select_proyecto').empty();
+            msgCargando();
+            obtenerEntidadesPorIdEquipamiento(valor);
+        }
+    }
+
+    function obtenerEntidadesPorEquipamientoPlanificacion(idEquipamento, idPlanificacion){
+        $.ajax({
+            type: "POST",
+            url: "/Segplan/get-pa-select-entidadEquipamientoPlanificacion",
+            beforeSend: msgCargando(),
+            data:{
+                idPlanificacion: idPlanificacion,
+                equipamiento: idEquipamento
+            },
+            success: function (datos) {
+                Swal.close();
+                let opt = '<option value="">Seleccione una opción</option>';
+                $('#select_entidad').append(opt);
+                entidadesConcatenadas = "";
+                datos.lstObjectsDTO.forEach(element => {
+                    if(element.codigoEntidad !== null){
+                        if (entidadesUsuario !== null && entidadesUsuario.length > 0 && $.inArray(element.codigoEntidad, entidadesUsuario) !== -1) {
+                            entidadesConcatenadas += element.codigoEntidad +";";
+                            $('#select_entidad').append('<option value="' + element.codigoEntidad + '" >' + element.codigoEntidad + '-' + element.nombreEntidad + '</option>');
+                        } else if(entidadesUsuario === null || entidadesUsuario.length === 0) {
+                            entidadesConcatenadas += element.codigoEntidad +";";
+                            $('#select_entidad').append('<option value="' + element.codigoEntidad + '" >' + element.codigoEntidad + '-' + element.nombreEntidad + '</option>');
+                        }
+                    }
+                });
+                if(entidadesConcatenadas === ""){
+                    entidadesConcatenadas = "0"
+                }
+                if($("#select_reporte").val() !=="15"){
+                    $('#select_entidad').append('<option value="' + entidadesConcatenadas + '" >Todas</option>');
+
+                    if( $('#select_version').val() == "-1"){
+                        $('#select_entidad').append('<option value ="-1">Todas las AL</option>');
+                        $('#select_entidad').append('<option value ="-2">Todas las Entidades</option>');
+                    }
+                }
+            }
+        });
+    }
+
+    function obtenerEntidadesPorIdEquipamiento(idEquipamento){
+        $.ajax({
+            type: "POST",
+            url: "/Segplan/get-pa-select-entidadIdEquipamiento",
+            responseType: 'Content-Type',
+            beforeSend: msgCargando(),
+            data:{
+                equipamiento: idEquipamento
+            },
+            success: function (datos) {
+                Swal.close();
+                let opt = '<option value="">Seleccione una opción</option>';
+                $('#select_entidad').append(opt);
+                entidadesConcatenadas = "";
+                for (let i = 0; i < datos.lstObjectsDTO.length; i++) {
+                    if(datos.lstObjectsDTO[i].codigoEntidad !== null){
+                        if (entidadesUsuario !== null && entidadesUsuario.length > 0 && $.inArray(element.codigoEntidad, entidadesUsuario) !== -1) {
+                            entidadesConcatenadas += datos.lstObjectsDTO[i].codigoEntidad +";";
+                            $('#select_entidad').append('<option value="' + datos.lstObjectsDTO[i].codigoEntidad + '" >' + datos.lstObjectsDTO[i].codigoEntidad + '-' + datos.lstObjectsDTO[i].nombreEntidad + '</option>');
+                        } else if(entidadesUsuario === null || entidadesUsuario.length === 0) {
+                            entidadesConcatenadas += datos.lstObjectsDTO[i].codigoEntidad +";";
+                            $('#select_entidad').append('<option value="' + datos.lstObjectsDTO[i].codigoEntidad + '" >' + datos.lstObjectsDTO[i].codigoEntidad + '-' + datos.lstObjectsDTO[i].nombreEntidad + '</option>');
+                        }
+
+                    }
+                }
+                if(entidadesConcatenadas == ""){
+                    entidadesConcatenadas = "0"
+                }
+                if($("#select_reporte").val() !="15"){
+                    $('#select_entidad').append('<option value="' + entidadesConcatenadas + '" >Todas</option>');
+                    if( $('#select_version').val() == "-1"){
+                        $('#select_entidad').append('<option value ="-1">Todas las AL</option>');
+                        $('#select_entidad').append('<option value ="-2">Todas las Entidades</option>');
+                    }
+                }
+            }
+        });
+    }
+
+    function cambioLocalizacion(){
+        $('#select_localidad').val("");
+        $('#select_departamento').val("");
+        $('#select_municipio').val("");
+        var valor = $('#select_localizacion').val();
+        if (valor != "") {
+            EliminarMarcaRequerido('select_localizacion');
+            valor = valor + "-" + $('#select_proyecto').val() + "-" + $('#select_entidad').val() + "-" + $('#select_reporte').val() + "-" + $('#select_version').val() + "-" + $('#select_pdd').val();
+            if ($('#select_localizacion').val()=="Localidades" || $('#select_localizacion').val()=="Localidad") {
+                $('#col_localidad').show();
+                $('#col_departamento').hide();
+                $('#col_municipio').hide();
+                $('#col_upz').hide();
+                $('#col_upr').hide();
+                cargarLocalidades();
+            }
+            if ($('#select_localizacion').val()=="Distrital") {
+                $('#col_localidad').hide();
+                $('#col_departamento').hide();
+                $('#col_municipio').hide();
+                $('#col_upz').hide();
+                $('#col_upr').hide();
+            }
+            if ($('#select_localizacion').val()=="Regionales" || $("#select_localizacion").val()=='Regional') {
+                cargarDepartamentos();
+                $('#col_departamento').show();
+                $('#col_localidad').hide();
+                $('#col_municipio').hide();
+                $('#col_upz').hide();
+                $('#col_upr').hide();
+            }
+        } else {
+            MarcaRequerido('select_localizacion');
+            $('#col_localidad').hide();
+            $('#col_departamento').hide();
+            $('#col_municipio').hide();
+            $('#col_upz').hide();
+            $('#col_upr').hide();
+        }
+    }
+
+    function CambioDepartamento() {
+        var valor = $('#select_departamento').val();
+        if (valor != "") {
+            EliminarMarcaRequerido('select_departamento');
+            valor = valor + "-" + $('#select_localizacion').val() + "-" + $('#select_proyecto').val() + "-" + $('#select_entidad').val() + "-" + $('#select_reporte').val() + "-" + $('#select_version').val() + "-" + $('#select_pdd').val();
+            cargarCiudades($('#select_departamento').val().split(";")[0]);
+            $('#col_municipio').show();
+            llenarSelectEntidadSav();
+        } else {
+            MarcaRequerido('select_departamento');
+            $('#col_municipio').hide();
+        }
+    }
+
+    function CambioMunicipio() {
+        var valor = $('#select_municipio').val();
+        if (valor != "") {
+            EliminarMarcaRequerido('select_municipio');
+            llenarSelectEntidadSav();
+        } else {
+            MarcaRequerido('select_municipio');
+        }
+    }
+
+    function CambioUpr() {
+        var valor = $('#select_upr').val();
+        if (valor != "") {
+            EliminarMarcaRequerido('select_upr');
+            llenarSelectEntidadSav();
+        } else {
+            MarcaRequerido('select_upr');
+        }
+    }
+
+    function CambioUpz() {
+        var valor = $('#select_upz').val();
+        if (valor != "") {
+            EliminarMarcaRequerido('select_upz');
+            llenarSelectEntidadSav();
+        } else {
+            MarcaRequerido('select_upz');
+        }
+    }
+
+    function CambioLocalidad(){
+        var valor = $('#select_localidad').val();
+        if (valor !== "" && $('#select_reporte').val() === "9" || $('#select_reporte').val() === "10" || $('#select_reporte').val() === "11"|| $('#select_reporte').val() === "15") {
+            EliminarMarcaRequerido('select_localidad');
+            llenarUpz(valor);
+            llenarUpr(valor);
+            $('#col_upz').show();
+            $('#col_upr').show();
+            llenarSelectEntidadSav();
+        } else {
+            MarcaRequerido('select_localidad');
+            $('#col_upz').hide();
+            $('#col_upr').hide();
+        }
+    }
+
+    function MostrarSelects(selects) {
+        for (let index = 0; index < selects.length; index++) {
+            $('#'+selects[index]).show();
+        }
+    }
+
+    function MarcaRequerido(parametro) {
+        $('#'+parametro).next().find('.select2-selection').addClass('requerido');
+    }
+
+    function EliminarMarcaRequerido(parametro){
+        $('#'+parametro).next().find('.select2-selection').removeClass('requerido');
+    }
+
+	function generarReporte(tipoarchivo) {
+        var validado = true;
+        var parametros = [];
+        if($('#select_reporte').val() === "1" || $('#select_reporte').val() === "2" ){
+            parametros = ["select_reporte","select_pdd","select_anio","select_version","select_fecha","select_entidad", "select_proyecto", "select_localizacion"];
+        }else if($('#select_reporte').val() === "3" || $('#select_reporte').val() === "4"){
+            parametros = ["select_reporte","select_pdd","select_anio","select_version","select_fecha","select_entidad"];
+        }else if($('#select_reporte').val() === "5"){
+            parametros = ["select_reporte","select_pdd","select_anio","select_version","select_fecha","select_entidad", "select_proyecto", "select_sector"];
+        }else if($('#select_reporte').val() === "6"){
+            parametros = ["select_reporte","select_pdd","select_anio","select_version","select_fecha","select_politica"];
+        }else if($('#select_reporte').val() === "7" || $('#select_reporte').val() === "8" || $('#select_reporte').val() === "14"){
+            parametros = ["select_reporte","select_pdd","select_anio","select_version","select_fecha","select_entidad", "select_proyecto"];
+        }else if($('#select_reporte').val() === "9" || $('#select_reporte').val() === "10" || $('#select_reporte').val() === "11"){
+            parametros = ["select_reporte","select_pdd","select_anio","select_version","select_fecha","select_entidad", "select_proyecto","select_etario","select_localidad"];
+        }else if($('#select_reporte').val() === "14"){
+            parametros = ["select_reporte","select_pdd","select_anio","select_version","select_fecha","select_entidad", "select_proyecto"];
+        }else if($('#select_reporte').val()==="15"){
+            parametros = ["select_reporte","select_pdd","select_anio","select_version","select_fecha","select_entidad_sav"];
+        }else if($('#select_reporte').val()==="16"){
+            parametros = ["select_reporte","select_pdd","select_anio","select_version","select_fecha","select_nivel1","select_nivel2","select_meta"];
+        }
+
+        if ($('#select_localizacion').val()=="Localidades") {
+            parametros.push('select_localidad');
+        }
+        if ($('#select_localizacion').val()=="Regionales") {
+            parametros.push('select_departamento', 'select_municipio');
+        }
+        if($('#select_fecha').val() === null && idPlanAperturaAnterior === "-1"){
+            parametros.splice(4,1);
+        }
+
+        for (let i = 0; i < parametros.length; i++) {
+            var valor = $('#'+parametros[i]).val();
+            if (valor=="" || valor===null) {
+                validado = false;
+                MarcaRequerido(parametros[i]);
+            }
+        }
+
+        if (validado) {
+            if($('#select_reporte').val() === "1" || $('#select_reporte').val() === "2"){
+                reportesUbicacion(tipoarchivo);
+            }
+            else if($('#select_reporte').val() === "3" || $('#select_reporte').val() === "4"){
+                reportesTemasTransversales(tipoarchivo);
+            }
+            else if($('#select_reporte').val() === "5"){
+                reportesPoliticaPublicaPorEntidad(tipoarchivo);
+            }
+            else if($('#select_reporte').val() === "6"){
+                reportesPoliticaPublica(tipoarchivo);
+            }
+            else if($('#select_reporte').val() === "7" || $('#select_reporte').val() === "8"){
+                reportesEquipamiento(tipoarchivo);
+            }
+            else if($('#select_reporte').val() === "9" || $('#select_reporte').val() === "10" || $('#select_reporte').val() === "11"){
+                reportesPoblacion(tipoarchivo);
+            }
+            else if($('#select_reporte').val() === "14"){
+                reportesSeguimientoPOT(tipoarchivo);
+            }
+            else if($('#select_reporte').val() === "15"){
+                reportesAlcaldiaEquipamiento(tipoarchivo);
+            }
+            else if($('#select_reporte').val() === "16"){
+                reportesPlanDesarrollo(tipoarchivo);
+            }
+        } else {
+            Swal.fire({
+                title: "¡Información!",
+                text: "Existen campos obligatorios que no se han registrado",
+                confirmButtonText: 'Aceptar',
+                allowOutsideClick: () => false
+            });
+        }
+
+	}
+    function obtenerValidacionPlanificacion(){
+        reporte = $("#select_reporte").val();
+        var entidad_id = "select_entidad_sav";
+        if(reporte == 7 || reporte == 8 || reporte == 9){
+            entidad_id= "select_alcaldia"
+        }
+        var entidad = $("#"+entidad_id).val() == null?"0":$("#"+entidad_id).val() ;
+        var version = $("#select_version").val();
+        if(version != "_1"){
+            if($('#'+entidad_id+' option:selected').text().search("Todas") != -1 || $('#'+entidad_id+' option:selected').text().search("Todos") != -1 ){
+                entidad = "0";
+            }
+            if(entidad == null || entidad  == undefined){
+                entidad = "0";
+            }
+            xUrl = "/Segplan/get_pa_cg_select_valid_planificacion/"+$("#select_version").val()+"-"+$("#select_fecha").val()+"-"+entidad;
+            console.log(xUrl);
+            $.ajax({
+                type: "GET",
+                url: xUrl,
+                success: function (response) {
+                    for (let i = 0; i < response.lstObjectsDTO.length; i++) {
+                        console.log( response.lstObjectsDTO[i].nombre)
+                        if(version == versionSeguimientoReglaNegocio){
+                            if( response.lstObjectsDTO[i].nombre == "0"){
+                                validacion_plan = response.lstObjectsDTO[i].nombre;
+                                break;
+                            }
+                            validacion_plan = response.lstObjectsDTO[i].nombre;
+                        }else{
+                            if( response.lstObjectsDTO[i].nombre == "1"){
+                                validacion_plan = response.lstObjectsDTO[i].nombre;
+                                break;
+                            }
+                            validacion_plan = response.lstObjectsDTO[i].nombre;
+                        }
+                    }
+                }
+            });
+        }else{
+            validacion_plan = 0;
+        }
+        return validacion_plan;
+    }
+
+    function llenarSelectEntidadSav(){
+        var upr= $('#select_upr').val() == null || $('#select_upr').val() == '-1' || $('#select_upr').val() =='' ?"0":$('#select_upr').val();
+        var upz= $('#select_upz').val() == null || $('#select_upz').val() == '-1' || $('#select_upz').val() =='' ?"0":$('#select_upz').val();
+        var localidad= $('#select_localidad').val()== null ?"0":$('#select_localidad').val();
+        var departamento= $('#select_departamento').val()== null || $('#select_departamento').val()=='' ?"0":$('#select_departamento').val();
+        var municipio= $('#select_municipio').val()== null || $('#select_municipio').val()=='' ?"0":$('#select_municipio').val();
+        if(departamento.search(";") != -1){
+            deparray=departamento.split(";");
+            departamento= deparray[1];
+        }
+        if(municipio.search(";") != -1){
+            munarray=municipio.split(";");
+            municipio= munarray[1];
+        }
+        var depmuni= departamento+'_'+municipio;
+        if($("#select_localizacion").val()=="Regional"){
+            localidad="0";
+            upr="0";
+            upz="0";
+        }else{
+            depmuni="0_0";
+        }
+        var historico= "no";
+        if ($('#select_version').val()==versionSeguimientoReglaNegocio) {
+            if (!validacion_plan=="0") {
+                historico = "si";
+            }
+        } else if ($('#select_version').val()=="-1") {
+            historico = "si";
+        } else {
+            if (!validacion_plan=="1") {
+                historico = "si";
+            }
+        }
+        var valores = historico+'-'+$("#select_pdd").val()+'-'+upr+'-'+upz+'-'+localidad+'-'+depmuni;
+        let promesaRangos = $.ajax({
+            type: "GET",
+            url: "/Segplan/get_pa_ui_select_entidad/"+valores,
+            beforeSend: msgCargando(),
+        })
+        $.when(promesaRangos).done(function (datos) {
+            $('#select_entidad_sav').html("");
+            Swal.close();
+            let opt = '<option value="">Seleccione una opción</option>';
+            $('#select_entidad_sav').append(opt);
+            entidadesConcatenadas = "";
+            datos.lstObjectsDTO.forEach(element => {
+                if(element.valor===null && entidadesUsuario !== null && entidadesUsuario.length > 0 && $.inArray(element.valor2, entidadesUsuario) !== -1){
+                    $('#select_entidad_sav').append('<option value ="' + element.valor2 + '">' +element.nombre + '</option>');
+                    entidadesConcatenadas += element.valor2 + "_";
+                } else if(element.valor!==null && entidadesUsuario !== null && entidadesUsuario.length > 0 && $.inArray(element.valor, entidadesUsuario) !== -1){
+                    $('#select_entidad_sav').append('<option value ="' + element.valor + '">' + element.nombre + '</option>');
+                    entidadesConcatenadas += element.valor + "_";
+                }
+            });
+            if(entidadesConcatenadas == ""){
+                entidadesConcatenadas = "0"
+            }
+            if($("#select_reporte").val() !="15"){
+                if($('#select_reporte').val()=="16"){
+                    $('#select_entidad_sav').append('<option value ="'+entidadesConcatenadas+'" selected >Todas</option>');
+                }else{
+                    $('#select_entidad_sav').append('<option value ="'+entidadesConcatenadas+'">Todas</option>');
+                }
+                $('#select_entidad_sav').append('<option value ="-1">Todas las AL</option>');
+                $('#select_entidad_sav').append('<option value ="-2">Todas las Entidades</option>');
+            }
+        })
+    }
+
+    function llenarSelectProyectoSav(){
+        var valores = $("#select_reporte").val()+'-'+$("#select_pdd").val()+'-'+$("#select_anio").val()+'-'+$("#select_entidad_sav").val();
+        $('#select_proyecto_sav').html("");
+        let promesaRangos = $.ajax({
+            type: "GET",
+            url: "/Segplan/get_pa_ui_select_proyectos/"+valores,
+            beforeSend: msgCargando(),
+        })
+        $.when(promesaRangos).done(function (datos) {
+            Swal.close();
+            let opt = '<option value="">Seleccione una opción</option>';
+            $('#select_proyecto_sav').append(opt);
+            datos.lstObjectsDTO.forEach(element => {
+                var valor_real= element.valor==null?element.valor2:element.valor;
+                $('#select_proyecto_sav').append('<option value ="' + valor_real + '">' + element.nombre+ '</option>');
+            });
+        })
+    }
+    function reportesAlcaldiaEquipamiento(tipoarchivo){
+        var equipamiento= $('#select_equipamiento_2').val();
+        var fecha_text=$('#select_fecha option:selected').text()==""?"0": $('#select_fecha option:selected').text().substring(0,10);
+        if($('#select_equipamiento_2 option:selected').text().search("Todos") != -1 ){
+            equipamiento = "0";
+        }
+        var upr= $('#select_upr').val() == null?"0":$('#select_upr').val();
+        var upz= $('#select_upz').val() == null?"0":$('#select_upz').val();
+        $.ajax({
+            type: "POST",
+            url: "/Segplan/obtener_reportes_alcaldia_equipamiento",
+            responseType: 'Content-Type',
+            beforeSend: msgCargando(),
+            data:{
+                idPdd: $('#select_pdd').val(),
+                year: $('#select_anio').val(),
+                version: $('#select_version').val(),
+                fechaReporte: $('#select_fecha').val(),
+                codigoEntidad: $('#select_entidad_sav').val(),
+                idProyecto: $('#select_proyecto').val()== null || $('#select_proyecto').val()== '' ?"0":$('#select_proyecto').val(),
+                localizacion: $('#select_localizacion').val()== null ?"0":$('#select_localizacion').val(),
+                localidad: $('#select_localidad').val()== null ?"0":$('#select_localidad').val(),
+                departamento: $('#select_departamento').val()== null ?"null":$('#select_departamento').val(),
+                municipio: $('#select_municipio').val()== null ?"null":$('#select_municipio').val(),
+                upz: upz == "-1" || upz == ''? "0":upz,
+                upr: upr == "-1" || upr == ''? "0":upr,
+                equipamiento: equipamiento == null || equipamiento == '' ?"0":equipamiento,
+                selectReporte: $('#select_reporte').val()+'_'+validacion_plan+'_'+fecha_text,
+                tipoDoc: tipoarchivo
+            },
+            success: function (response) {
+                Swal.close();
+                if (response.codigoRespuesta == 200) {
+                    if (response.reporteEnBytes == null) {
+                        Swal.fire({
+                            title: "¡Información!",
+                            text: response.mensajeRespuesta,
+                            confirmButtonText: 'Aceptar',
+                            allowOutsideClick: () => false
+                        });
+                    } else {
+                        var arrrayBuffer = base64ToArrayBuffer(response.reporteEnBytes); //data is the base64 encoded string
+                        function base64ToArrayBuffer(base64) {
+                            var binaryString = window.atob(base64);
+                            var binaryLen = binaryString.length;
+                            var bytes = new Uint8Array(binaryLen);
+                            for (var i = 0; i < binaryLen; i++) {
+                                var ascii = binaryString.charCodeAt(i);
+                                bytes[i] = ascii;
+                            }
+                            return bytes;
+                        }
+
+                        if (tipoarchivo === "0") {
+                            var blob = new Blob([arrrayBuffer], {type: "application/pdf"});
+                        } else if (tipoarchivo === "1") {
+                            var blob = new Blob([arrrayBuffer], {type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+                        } else if (tipoarchivo === "2") {
+                            var blob = new Blob([arrrayBuffer], {type: "text/csv"});
+                        }
+                        var link = document.createElement('a');
+                        link.href = window.URL.createObjectURL(blob);
+                        link.download = response.nombrePlantilla;
+                        link.click();
+                    }
+                } else if(response.codigoRespuesta == 500 || response.codigoRespuesta == 400) {
+                    Swal.fire({
+                        title: "¡Información!",
+                        text: "No se encuentra información para los criterios de búsqueda ingresados",
+                        confirmButtonText: 'Aceptar',
+                        allowOutsideClick: () => false
+                    });
+                }else{
+                    Swal.fire({
+                        title: '¡Información!',
+                        text: 'Ha ocurrido un error!',
+                        confirmButtonText: 'Aceptar',
+                        allowOutsideClick: () => false
+                    });
+                }
+            }
+        });
+    }
+
+
+    function getXURL(tipoarchivo){
+        var entidades= $("#select_entidad_sav").val();
+        if(entidades==""){
+            entidades= "0";
+        }
+        entidades =entidades.replaceAll(";","_");
+        var nivel1=$('#select_nivel1').val()== null || $('#select_nivel1').val() == '' ?"0":$('#select_nivel1').val();
+        var nivel2=$('#select_nivel2').val()== null || $('#select_nivel2').val() == '' ?"0":$('#select_nivel2').val();
+        var nivel3=$('#select_nivel3').val()== null || $('#select_nivel3').val() == '' ?"0":$('#select_nivel3').val();
+        var nivel4=$('#select_nivel4').val()== null || $('#select_nivel4').val() == '' ?"0":$('#select_nivel4').val();
+        var nivel5=$('#select_nivel5').val()== null || $('#select_nivel5').val() == '' ?"0":$('#select_nivel5').val();
+        var nivel6=$('#select_nivel6').val()== null || $('#select_nivel6').val() == '' ?"0":$('#select_nivel6').val();
+        var nivel7=$('#select_nivel7').val()== null || $('#select_nivel7').val() == '' ?"0":$('#select_nivel7').val();
+        var version = $('#select_version').val()== '-1'?"_1":$('#select_version').val();
+        var fecha= $('#select_fecha option:selected').text().substring(0,10).replaceAll("/","_");
+        return "/Segplan/obtener_reportes_plan_desarrollo/"+tipoarchivo+"/"+$('#select_pdd').val()+"-"+$('#select_anio').val()+"-"+version
+        +"-"+nivel1+"-"+nivel2+"-"+nivel3+"-"+nivel4+"-"+nivel5+"-"+nivel6+"-"+nivel7
+        +"-"+$('#select_meta').val()+"-"+entidades+'-'+validacion_plan+'-'+fecha+'-'+$('#select_fecha').val();
+    }
+
+    function reportesPlanDesarrollo(tipoarchivo){
+        var urlx =getXURL(tipoarchivo)
+        $.ajax({
+            type: "POST",
+            url: urlx,
+            responseType: 'Content-Type',
+            beforeSend: msgCargando(),
+            success: function (response) {
+                Swal.close();
+                if (response.codigoRespuesta == 200) {
+                    if (response.reporteEnBytes == null) {
+                        Swal.fire({
+                            title: "¡Información!",
+                            text: response.mensajeRespuesta,
+                            confirmButtonText: 'Aceptar',
+                            allowOutsideClick: () => false
+                        });
+                    } else {
+                        var arrrayBuffer = base64ToArrayBuffer(response.reporteEnBytes); //data is the base64 encoded string
+                        function base64ToArrayBuffer(base64) {
+                            var binaryString = window.atob(base64);
+                            var binaryLen = binaryString.length;
+                            var bytes = new Uint8Array(binaryLen);
+                            for (var i = 0; i < binaryLen; i++) {
+                                var ascii = binaryString.charCodeAt(i);
+                                bytes[i] = ascii;
+                            }
+                            return bytes;
+                        }
+
+                        if (tipoarchivo === "0") {
+                            var blob = new Blob([arrrayBuffer], {type: "application/pdf"});
+                        } else if (tipoarchivo === "1") {
+                            var blob = new Blob([arrrayBuffer], {type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+                        } else if (tipoarchivo === "2") {
+                            var blob = new Blob([arrrayBuffer], {type: "text/csv"});
+                        }
+                        var link = document.createElement('a');
+                        link.href = window.URL.createObjectURL(blob);
+                        link.download = response.nombrePlantilla;
+                        link.click();
+                    }
+                } else if(response.codigoRespuesta == 500 || response.codigoRespuesta == 400) {
+                    Swal.fire({
+                        title: "¡Información!",
+                        text: "No se encuentra información para los criterios de búsqueda ingresados",
+                        confirmButtonText: 'Aceptar',
+                        allowOutsideClick: () => false
+                    });
+                }else{
+                    Swal.fire({
+                        title: '¡Información!',
+                        text: 'Ha ocurrido un error!',
+                        confirmButtonText: 'Aceptar',
+                        allowOutsideClick: () => false
+                    });
+                }
+            }
+        });
+    }
+
+    function reportesUbicacion(tipoarchivo){
+        $.ajax({
+            type: "POST",
+            url: "/Segplan/obtener_reportes_ubicacion_inversion",
+            responseType: 'Content-Type',
+            beforeSend: msgCargando(),
+            data:{
+                idPdd: $('#select_pdd').val(),
+                year: $('#select_anio').val(),
+                version: $('#select_version').val(),
+                fechaReporte: $('#select_fecha').val(),
+                codigoEntidad: $('#select_entidad').val(),
+                idProyecto: $('#select_proyecto').val(),
+                localizacion: $('#select_localizacion').val(),
+                localidad: $('#select_localidad').val() == null || $('#select_localidad').val() ==''?"0":$('#select_localidad').val(),
+                departamento: $('#select_departamento').val(),
+                municipio: $('#select_municipio').val(),
+                selectReporte: $('#select_reporte').val(),
+                tipoDoc: tipoarchivo
+            },
+            success: function (response) {
+                Swal.close();
+                if (response.codigoRespuesta == 200) {
+                    if(response.reporteEnBytes == null){
+                        Swal.fire({
+                            title: "¡Información!",
+                            text: response.mensajeRespuesta,
+                            confirmButtonText: 'Aceptar',
+                            allowOutsideClick: () => false
+                        });
+                    }else{
+                        var arrrayBuffer = base64ToArrayBuffer(response.reporteEnBytes); //data is the base64 encoded string
+                        function base64ToArrayBuffer(base64) {
+                            var binaryString = window.atob(base64);
+                            var binaryLen = binaryString.length;
+                            var bytes = new Uint8Array(binaryLen);
+                            for (var i = 0; i < binaryLen; i++) {
+                                var ascii = binaryString.charCodeAt(i);
+                                bytes[i] = ascii;
+                            }
+                            return bytes;
+                        }
+                        if(tipoarchivo === "0"){
+                            var blob = new Blob([arrrayBuffer], {type: "application/pdf"});
+                        }else if(tipoarchivo === "1"){
+                            var blob = new Blob([arrrayBuffer], {type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+                        }else if(tipoarchivo === "2"){
+                            var blob = new Blob([arrrayBuffer], {type: "text/csv"});
+                        }
+                        var link = document.createElement('a');
+                        link.href = window.URL.createObjectURL(blob);
+                        link.download = response.nombrePlantilla;
+                        link.click();
+                    }
+                } else if(response.codigoRespuesta == 500) {
+                    Swal.fire({
+                        title: "¡Información!",
+                        text: "No se encuentra información para los criterios de búsqueda ingresados",
+                        confirmButtonText: 'Aceptar',
+                        allowOutsideClick: () => false
+                    });
+                }else{
+                    Swal.fire({
+                        title: '¡Información!',
+                        text: 'Ha ocurrido un error!',
+                        confirmButtonText: 'Aceptar',
+                        allowOutsideClick: () => false
+                    });
+                }
+            }
+        });
+    }
+
+    function reportesTemasTransversales(tipoarchivo){
+        $.ajax({
+            type: "POST",
+            url: "/Segplan/obtener_reportes_temas_transversales",
+            responseType: 'Content-Type',
+            beforeSend: msgCargando(),
+            data:{
+                idPdd: $('#select_pdd').val(),
+                year: $('#select_anio').val(),
+                version: $('#select_version').val(),
+                fechaReporte: $('#select_fecha').val(),
+                codigoEntidad: $('#select_entidad').val(),
+                idTemaTransversal: $('#select_temat').val(),
+                selectReporte: $('#select_reporte').val(),
+                tipoDoc: tipoarchivo
+            },
+            success: function (response) {
+                Swal.close();
+                if (response.codigoRespuesta == 200) {
+                    if (response.reporteEnBytes == null) {
+                        Swal.fire({
+                            title: "¡Información!",
+                            text: response.mensajeRespuesta,
+                            confirmButtonText: 'Aceptar',
+                            allowOutsideClick: () => false
+                        });
+                    } else {
+                        var arrrayBuffer = base64ToArrayBuffer(response.reporteEnBytes); //data is the base64 encoded string
+                        function base64ToArrayBuffer(base64) {
+                            var binaryString = window.atob(base64);
+                            var binaryLen = binaryString.length;
+                            var bytes = new Uint8Array(binaryLen);
+                            for (var i = 0; i < binaryLen; i++) {
+                                var ascii = binaryString.charCodeAt(i);
+                                bytes[i] = ascii;
+                            }
+                            return bytes;
+                        }
+
+                        if (tipoarchivo === "0") {
+                            var blob = new Blob([arrrayBuffer], {type: "application/pdf"});
+                        } else if (tipoarchivo === "1") {
+                            var blob = new Blob([arrrayBuffer], {type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+                        } else if (tipoarchivo === "2") {
+                            var blob = new Blob([arrrayBuffer], {type: "text/csv"});
+                        }
+                        var link = document.createElement('a');
+                        link.href = window.URL.createObjectURL(blob);
+                        link.download = response.nombrePlantilla;
+                        link.click();
+                    }
+                }else if(response.codigoRespuesta == 500) {
+                    Swal.fire({
+                        title: "¡Información!",
+                        text: "No se encuentra información para los criterios de búsqueda ingresados",
+                        confirmButtonText: 'Aceptar',
+                        allowOutsideClick: () => false
+                    });
+                }else{
+                    Swal.fire({
+                        title: '¡Información!',
+                        text: 'Ha ocurrido un error!',
+                        confirmButtonText: 'Aceptar',
+                        allowOutsideClick: () => false
+                    });
+                }
+            }
+        });
+    }
+
+    function reportesPoliticaPublicaPorEntidad(tipoarchivo){
+        $.ajax({
+            type: "POST",
+            url: "/Segplan/obtener_reportes_politica_publica_por_entidad",
+            responseType: 'Content-Type',
+            beforeSend: msgCargando(),
+            data:{
+                idPdd: $('#select_pdd').val(),
+                year: $('#select_anio').val(),
+                version: $('#select_version').val(),
+                fechaReporte: $('#select_fecha').val(),
+                idSector: $('#select_sector').val(),
+                codigoEntidad: $('#select_entidad').val(),
+                idProyecto: $('#select_proyecto').val(),
+                selectReporte: $('#select_reporte').val(),
+                tipoDoc: tipoarchivo
+            },
+            success: function (response) {
+                Swal.close();
+                if (response.codigoRespuesta == 200) {
+                    if (response.reporteEnBytes == null) {
+                        Swal.fire({
+                            title: "¡Información!",
+                            text: response.mensajeRespuesta,
+                            confirmButtonText: 'Aceptar',
+                            allowOutsideClick: () => false
+                        });
+                    } else {
+                        var arrrayBuffer = base64ToArrayBuffer(response.reporteEnBytes); //data is the base64 encoded string
+                        function base64ToArrayBuffer(base64) {
+                            var binaryString = window.atob(base64);
+                            var binaryLen = binaryString.length;
+                            var bytes = new Uint8Array(binaryLen);
+                            for (var i = 0; i < binaryLen; i++) {
+                                var ascii = binaryString.charCodeAt(i);
+                                bytes[i] = ascii;
+                            }
+                            return bytes;
+                        }
+
+                        if (tipoarchivo === "0") {
+                            var blob = new Blob([arrrayBuffer], {type: "application/pdf"});
+                        } else if (tipoarchivo === "1") {
+                            var blob = new Blob([arrrayBuffer], {type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+                        } else if (tipoarchivo === "2") {
+                            var blob = new Blob([arrrayBuffer], {type: "text/csv"});
+                        }
+                        var link = document.createElement('a');
+                        link.href = window.URL.createObjectURL(blob);
+                        link.download = response.nombrePlantilla;
+                        link.click();
+                    }
+                }else if(response.codigoRespuesta == 500) {
+                    Swal.fire({
+                        title: "¡Información!",
+                        text: "No se encuentra información para los criterios de búsqueda ingresados",
+                        confirmButtonText: 'Aceptar',
+                        allowOutsideClick: () => false
+                    });
+                }else{
+                    Swal.fire({
+                        title: '¡Información!',
+                        text: 'Ha ocurrido un error!',
+                        confirmButtonText: 'Aceptar',
+                        allowOutsideClick: () => false
+                    });
+                }
+            }
+        });
+    }
+
+    function reportesPoliticaPublica(tipoarchivo){
+        $.ajax({
+            type: "POST",
+            url: "/Segplan/obtener_reportes_politica_publica",
+            responseType: 'Content-Type',
+            beforeSend: msgCargando(),
+            data:{
+                idPdd: $('#select_pdd').val(),
+                year: $('#select_anio').val(),
+                version: $('#select_version').val(),
+                fechaReporte: $('#select_fecha').val(),
+                idPoliticaPublica: $('#select_politica').val(),
+                selectReporte: $('#select_reporte').val(),
+                tipoDoc: tipoarchivo
+            },
+            success: function (response) {
+                Swal.close();
+                if (response.codigoRespuesta == 200) {
+                    if (response.reporteEnBytes == null) {
+                        Swal.fire({
+                            title: "¡Información!",
+                            text: response.mensajeRespuesta,
+                            confirmButtonText: 'Aceptar',
+                            allowOutsideClick: () => false
+                        });
+                    } else {
+                        var arrrayBuffer = base64ToArrayBuffer(response.reporteEnBytes); //data is the base64 encoded string
+                        function base64ToArrayBuffer(base64) {
+                            var binaryString = window.atob(base64);
+                            var binaryLen = binaryString.length;
+                            var bytes = new Uint8Array(binaryLen);
+                            for (var i = 0; i < binaryLen; i++) {
+                                var ascii = binaryString.charCodeAt(i);
+                                bytes[i] = ascii;
+                            }
+                            return bytes;
+                        }
+
+                        if (tipoarchivo === "0") {
+                            var blob = new Blob([arrrayBuffer], {type: "application/pdf"});
+                        } else if (tipoarchivo === "1") {
+                            var blob = new Blob([arrrayBuffer], {type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+                        } else if (tipoarchivo === "2") {
+                            var blob = new Blob([arrrayBuffer], {type: "text/csv"});
+                        }
+                        var link = document.createElement('a');
+                        link.href = window.URL.createObjectURL(blob);
+                        link.download = response.nombrePlantilla;
+                        link.click();
+                    }
+                }else if(response.codigoRespuesta == 500) {
+                    Swal.fire({
+                        title: "¡Información!",
+                        text: "No se encuentra información para los criterios de búsqueda ingresados",
+                        confirmButtonText: 'Aceptar',
+                        allowOutsideClick: () => false
+                    });
+                }else{
+                    Swal.fire({
+                        title: '¡Información!',
+                        text: 'Ha ocurrido un error!',
+                        confirmButtonText: 'Aceptar',
+                        allowOutsideClick: () => false
+                    });
+                }
+            }
+        });
+    }
+
+    function reportesSeguimientoPOT(tipoarchivo){
+        $.ajax({
+            type: "POST",
+            url: "/Segplan/obtener_reportes_seguimiento_pot",
+            responseType: 'Content-Type',
+            beforeSend: msgCargando(),
+            data:{
+                idPdd: $('#select_pdd').val(),
+                year: $('#select_anio').val(),
+                version: $('#select_version').val(),
+                fechaReporte: $('#select_fecha').val(),
+                codigoEntidad: $('#select_entidad').val(),
+                idProyecto: $('#select_proyecto').val(),
+                selectReporte: $('#select_reporte').val(),
+                tipoDoc: tipoarchivo
+            },
+            success: function (response) {
+                Swal.close();
+                if (response.codigoRespuesta == 200) {
+                    if (response.reporteEnBytes == null) {
+                        Swal.fire({
+                            title: "¡Información!",
+                            text: response.mensajeRespuesta,
+                            confirmButtonText: 'Aceptar',
+                            allowOutsideClick: () => false
+                        });
+                    } else {
+                        var arrrayBuffer = base64ToArrayBuffer(response.reporteEnBytes); //data is the base64 encoded string
+                        function base64ToArrayBuffer(base64) {
+                            var binaryString = window.atob(base64);
+                            var binaryLen = binaryString.length;
+                            var bytes = new Uint8Array(binaryLen);
+                            for (var i = 0; i < binaryLen; i++) {
+                                var ascii = binaryString.charCodeAt(i);
+                                bytes[i] = ascii;
+                            }
+                            return bytes;
+                        }
+
+                        if (tipoarchivo === "0") {
+                            var blob = new Blob([arrrayBuffer], {type: "application/pdf"});
+                        } else if (tipoarchivo === "1") {
+                            var blob = new Blob([arrrayBuffer], {type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+                        } else if (tipoarchivo === "2") {
+                            var blob = new Blob([arrrayBuffer], {type: "text/csv"});
+                        }
+                        var link = document.createElement('a');
+                        link.href = window.URL.createObjectURL(blob);
+                        link.download = response.nombrePlantilla;
+                        link.click();
+                    }
+                }else if(response.codigoRespuesta == 500) {
+                    Swal.fire({
+                        title: "¡Información!",
+                        text: "No se encuentra información para los criterios de búsqueda ingresados",
+                        confirmButtonText: 'Aceptar',
+                        allowOutsideClick: () => false
+                    });
+                }else{
+                    Swal.fire({
+                        title: '¡Información!',
+                        text: 'Ha ocurrido un error!',
+                        confirmButtonText: 'Aceptar',
+                        allowOutsideClick: () => false
+                    });
+                }
+            }
+        });
+    }
+
+    function reportesEquipamiento(tipoarchivo){
+        $.ajax({
+            type: "POST",
+            url: "/Segplan/obtener_reportes_equipamiento",
+            responseType: 'Content-Type',
+            beforeSend: msgCargando(),
+            data:{
+                idPdd: $('#select_pdd').val(),
+                year: $('#select_anio').val(),
+                version: $('#select_version').val(),
+                idProyecto: $('#select_proyecto').val(),
+                fechaReporte: $('#select_fecha').val(),
+                codigoEntidad: $('#select_entidad').val(),
+                equipamiento: $('#select_equipamiento').val(),
+                selectReporte: $('#select_reporte').val(),
+                tipoDoc: tipoarchivo
+            },
+            success: function (response) {
+                Swal.close();
+                if (response.codigoRespuesta == 200) {
+                    if (response.reporteEnBytes == null) {
+                        Swal.fire({
+                            title: "¡Información!",
+                            text: response.mensajeRespuesta,
+                            confirmButtonText: 'Aceptar',
+                            allowOutsideClick: () => false
+                        });
+                    } else {
+                        var arrrayBuffer = base64ToArrayBuffer(response.reporteEnBytes); //data is the base64 encoded string
+                        function base64ToArrayBuffer(base64) {
+                            var binaryString = window.atob(base64);
+                            var binaryLen = binaryString.length;
+                            var bytes = new Uint8Array(binaryLen);
+                            for (var i = 0; i < binaryLen; i++) {
+                                var ascii = binaryString.charCodeAt(i);
+                                bytes[i] = ascii;
+                            }
+                            return bytes;
+                        }
+
+                        if (tipoarchivo === "0") {
+                            var blob = new Blob([arrrayBuffer], {type: "application/pdf"});
+                        } else if (tipoarchivo === "1") {
+                            var blob = new Blob([arrrayBuffer], {type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+                        } else if (tipoarchivo === "2") {
+                            var blob = new Blob([arrrayBuffer], {type: "text/csv"});
+                        }
+                        var link = document.createElement('a');
+                        link.href = window.URL.createObjectURL(blob);
+                        link.download = response.nombrePlantilla;
+                        link.click();
+                    }
+                }else if(response.codigoRespuesta == 500) {
+                    Swal.fire({
+                        title: "¡Información!",
+                        text: "No se encuentra información para los criterios de búsqueda ingresados",
+                        confirmButtonText: 'Aceptar',
+                        allowOutsideClick: () => false
+                    });
+                }else{
+                    Swal.fire({
+                        title: '¡Información!',
+                        text: 'Ha ocurrido un error!',
+                        confirmButtonText: 'Aceptar',
+                        allowOutsideClick: () => false
+                    });
+                }
+            }
+        });
+    }
+
+    function reportesPoblacion(tipoarchivo){
+        $.ajax({
+            type: "POST",
+            url: "/Segplan/obtener_reportes_poblacion",
+            responseType: 'Content-Type',
+            beforeSend: msgCargando(),
+            data:{
+                idPdd: $('#select_pdd').val(),
+                year: $('#select_anio').val(),
+                version: $('#select_version').val(),
+                idProyecto: $('#select_proyecto').val(),
+                fechaReporte: $('#select_fecha').val(),
+                codigoEntidad: $('#select_entidad').val(),
+                idPoblacion:$('#select_etario').val(),
+                condicionPoblacional:$('#select_condiciones').val(),
+                localidad:$('#select_localidad').val(),
+                upr:$('#select_upr').val(),
+                upz:$('#select_upz').val(),
+                selectReporte: $('#select_reporte').val(),
+                tipoDoc: tipoarchivo
+            },
+            success: function (response) {
+                Swal.close();
+                if (response.codigoRespuesta == 200) {
+                    if (response.reporteEnBytes == null) {
+                        Swal.fire({
+                            title: "¡Información!",
+                            text: response.mensajeRespuesta,
+                            confirmButtonText: 'Aceptar',
+                            allowOutsideClick: () => false
+                        });
+                    } else {
+                        var arrrayBuffer = base64ToArrayBuffer(response.reporteEnBytes); //data is the base64 encoded string
+                        function base64ToArrayBuffer(base64) {
+                            var binaryString = window.atob(base64);
+                            var binaryLen = binaryString.length;
+                            var bytes = new Uint8Array(binaryLen);
+                            for (var i = 0; i < binaryLen; i++) {
+                                var ascii = binaryString.charCodeAt(i);
+                                bytes[i] = ascii;
+                            }
+                            return bytes;
+                        }
+
+                        if (tipoarchivo === "0") {
+                            var blob = new Blob([arrrayBuffer], {type: "application/pdf"});
+                        } else if (tipoarchivo === "1") {
+                            var blob = new Blob([arrrayBuffer], {type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+                        } else if (tipoarchivo === "2") {
+                            var blob = new Blob([arrrayBuffer], {type: "text/csv"});
+                        }
+                        var link = document.createElement('a');
+                        link.href = window.URL.createObjectURL(blob);
+                        link.download = response.nombrePlantilla;
+                        link.click();
+                    }
+                }else if(response.codigoRespuesta == 500) {
+                    Swal.fire({
+                        title: "¡Información!",
+                        text: "No se encuentra información para los criterios de búsqueda ingresados",
+                        confirmButtonText: 'Aceptar',
+                        allowOutsideClick: () => false
+                    });
+                }else{
+                    Swal.fire({
+                        title: '¡Información!',
+                        text: 'Ha ocurrido un error!',
+                        confirmButtonText: 'Aceptar',
+                        allowOutsideClick: () => false
+                    });
+                }
+            }
+        });
+    }
+
+    function msgCargando(){
+        Swal.fire({
+            title: 'Cargando...',
+            position: 'top',
+            allowOutsideClick: () => !Swal.isLoading(),
+            onBeforeOpen: () => { Swal.showLoading(); }
+        });
+    }
+
+    function cargarProyectosInversion(codigoEntidad, idPlanDesarrollo, vigencia, version, fechaReporte){
+        if(codigoEntidad.includes(';') || codigoEntidad === "-1" || codigoEntidad === "-2" && $("#select_reporte").val()<15){
+            $('#select_proyecto').empty();
+            $('#select_proyecto').append('<option value ="">Seleccione una opción</option>');
+            $('#select_proyecto').append('<option value ="0">Todos</option>');
+            Swal.close();
+        }else{
+            $.ajax({
+                type:"GET",
+                url:"/Segplan/pareportes/obtenerProyectosInversion/"+codigoEntidad+"/"+idPlanDesarrollo+"/"+vigencia+"/"+version+"/"+fechaReporte,
+                success: function (datos){
+                    Swal.close();
+                    $('#select_proyecto').empty();
+                    $('#select_proyecto').append('<option value ="">Seleccione una opción</option>');
+                    $("#select_reporte").val()>14?"":$('#select_proyecto').append('<option value ="0">Todos</option>');
+                    if(datos.lstObjectsDTO != null && datos.lstObjectsDTO.length>0){
+                        for(var i=0; i< datos.lstObjectsDTO.length; i++){
+                            let proyecto = datos.lstObjectsDTO[i];
+                            $('#select_proyecto').append('<option value ="'+proyecto.idProyInversion + '">'+ proyecto.codigoProyecto + ' - '+ capitalizeWords(proyecto.nombreProyecto) +'</option>');
+                        }
+                    }
+                }
+            });
+        }
+
+    }
+
+    function cargarLocalidades(){
+        $.ajax({
+           type:"GET",
+           url:"/Segplan/obtenerLocalidadesReportesPa",
+            success : function(response){
+               $('#select_localidad').empty();
+               $('#select_localidad').append('<option value ="">Seleccione una opción</option>');
+                Swal.close();
+               if(response.lstObjectsDTO != null && response.lstObjectsDTO.length>0){
+                   for(var i=0; i< response.lstObjectsDTO.length; i++){
+                       let localidad = response.lstObjectsDTO[i];
+                       $('#select_localidad').append('<option value ="'+localidad.nombre + '">'+ localidad.codLocalidad + '-' +capitalizeWords(localidad.nombre) +'</option>');
+                   }
+
+                   if($('#select_reporte').val()== "9" || $('#select_reporte').val() == "10" || $('#select_reporte').val()=="11"){
+                       $('#select_localidad').append('<option value ="-1">Todas</option>');
+                   }
+                   if($('#select_reporte').val()=="15"){
+                       $('#select_localidad').append('<option value ="0">Todas</option>');
+                   }
+               }
+           }
+        });
+    }
+
+    function capitalizeWords(string) {
+        return string.replace(/\w\S*/g, function(txt){return txt.charAt(0).toUpperCase() + txt.substr(1).toLowerCase();});
+    };
+
+    function cargarDepartamentos(){
+        $.ajax({
+            type:"GET",
+            url:"/Segplan/pareportes/obtenerDepartamentos",
+            success:function(response){
+                $('#select_departamento').empty();
+                $('#select_departamento').append('<option value ="">Seleccione una opción</option>');
+                if(response.lstObjectsDTO != null && response.lstObjectsDTO.length>0){
+                    for(var i=0; i< response.lstObjectsDTO.length; i++){
+                        let departamento = response.lstObjectsDTO[i];
+                        $('#select_departamento').append('<option value ="'+departamento.codDepartamento+';'+departamento.nomDepartamento+ '">'+ capitalizeWords(departamento.nomDepartamento) +'</option>');
+                    }
+                }
+            }
+        });
+    }
+
+    function cargarCiudades(codDepartamento){
+        $.ajax({
+            type:"GET",
+            url:"/Segplan/pareportes/obtenerCiudades/"+codDepartamento,
+            success:function(response){
+                $('#select_municipio').empty();
+                $('#select_municipio').append('<option value ="">Seleccione una opción</option>');
+                $('#select_municipio').append('<option value ="0">Todos</option>');
+                if(response.lstObjectsDTO != null && response.lstObjectsDTO.length>0){
+                    for(var i=0; i< response.lstObjectsDTO.length; i++){
+                        let ciudad = response.lstObjectsDTO[i];
+                        $('#select_municipio').append('<option value ="'+ciudad.codMunicipio +';'+ciudad.nomMunicipio+ '">'+ capitalizeWords(ciudad.nomMunicipio) +'</option>');
+                    }
+                }
+            }
+        });
+    }
+
+    function cargarPoliticaPublica(idPlanDesarrollo){
+        $.ajax({
+            type:"GET",
+            url:"/Segplan/pareportes/obtenerPoliticaPublicaPorPlanDesarrollo/"+idPlanDesarrollo,
+            success:function(datos){
+                Swal.close();
+                $('#select_politica').empty();
+                $('#select_politica').append('<option value ="">Seleccione una opción</option>');
+                politicasConcatenadas = "";
+                let concatenador = "";
+                datos.lstObjectsDTO.forEach(polPublica => {
+                    politicasConcatenadas += concatenador + polPublica.idPolPub;
+                    concatenador = ",";
+                    $('#select_politica').append('<option value ="' + polPublica.idPolPub + '">'+ capitalizeWords(polPublica.politica) + '</option>');
+                });
+                $('#select_politica').append('<option value ="'+politicasConcatenadas+'">Todas</option>');
+            }
+        });
+    }
+
+    function llenarSectores(){
+        $.ajax({
+            type:"GET",
+            url:"/Segplan/pareportes/obtenerTodosSectoresSeguridad",
+            success:function(response){
+                Swal.close();
+                $('#select_sector').empty();
+                $('#select_sector').append('<option value ="">Seleccione una opción</option>');
+                if(response.objetos != null && response.objetos.length>0){
+                    for(var i=0; i< response.objetos.length; i++){
+                        let sector = response.objetos[i];
+                        $('#select_sector').append('<option value ="'+sector.codigoSector + '">'+sector.codigoSector + '-' + capitalizeWords(sector.descripcion) +'</option>');
+                    }
+                    $('#select_sector').append('<option value ="0">Todos los sectores</option>');
+                }
+            }
+        });
+    }
+
+    function llenarUpz(valor){
+        $.ajax({
+            type:"GET",
+            url:"/Segplan/pareportes/obtenerTodosUpz/"+valor,
+            success:function(response){
+                $('#select_upz').empty();
+                $('#select_upz').append('<option value ="">Seleccione una opción</option>');
+                if(response.lstObjectsDTO != null && response.lstObjectsDTO.length>0){
+                    for(var i=0; i< response.lstObjectsDTO.length; i++){
+                        let upz = response.lstObjectsDTO[i];
+                        $('#select_upz').append('<option value ="'+upz + '">'+ capitalizeWords(upz) +'</option>');
+                    }
+                    $('#select_upz').append('<option value ="-1">Todo</option>');
+                }
+            }
+        });
+    }
+
+    function llenarUpr(valor){
+        $.ajax({
+            type:"GET",
+            url:"/Segplan/pareportes/obtenerTodosUpr/"+valor,
+            success:function(response){
+                $('#select_upr').empty();
+                $('#select_upr').append('<option value ="">Seleccione una opción</option>');
+                if(response.lstObjectsDTO != null && response.lstObjectsDTO.length>0){
+                    for(var i=0; i< response.lstObjectsDTO.length; i++){
+                        let upr = response.lstObjectsDTO[i];
+                        $('#select_upr').append('<option value ="'+upr + '">'+ capitalizeWords(upr) +'</option>');
+                    }
+                    $('#select_upr').append('<option value ="-1">Todo</option>');
+                }
+            }
+        });
+    }
+
+    function cambioSector(){
+        $('#select_entidad').empty();
+        GLOBAL_SECTOR = $('#select_sector').val();
+        if(idPlanAperturaAnterior !== "" && idPlanAperturaAnterior !== "-1" && GLOBAL_ID_PLANIFICACION !== "" && GLOBAL_SECTOR !== "0"){
+            msgCargando();
+            llenarEntidadSector(idPlanAperturaAnterior,GLOBAL_ID_PLANIFICACION,GLOBAL_SECTOR);
+            $('#select_proyecto').empty();
+        }else if(idPlanAperturaAnterior === "-1"  && GLOBAL_SECTOR !== "0"){
+            msgCargando();
+            ultimaVersionEntidadesSector(idPlanAperturaAnterior,GLOBAL_SECTOR);
+        }else if(idPlanAperturaAnterior !== "" && idPlanAperturaAnterior !== "-1" && GLOBAL_ID_PLANIFICACION !== "" && GLOBAL_SECTOR === "0"){
+            msgCargando();
+            llenarEntidadSector(idPlanAperturaAnterior,GLOBAL_ID_PLANIFICACION,GLOBAL_SECTOR);
+        }else if(idPlanAperturaAnterior === "-1"  && GLOBAL_SECTOR === "0"){
+            msgCargando();
+            llenarEntidadesUltimaVersion(idPlanAperturaAnterior);
+        }
+    }
+
+    function llenarEntidadSector(version,idPlanificacion, sector){
+        $.ajax({
+            type:"GET",
+            url:"/Segplan/pareportes/obtenerEntidadesSector/"+version+"/"+idPlanificacion+"/"+sector,
+            success:function(datos){
+                Swal.close();
+                let opt = '<option value="">Seleccione una opción</option>';
+                $('#select_entidad').empty();
+                $('#select_entidad').append(opt);
+                entidadesConcatenadas = "";
+                datos.lstObjectsDTO.forEach(element => {
+                    if (entidadesUsuario !== null && entidadesUsuario.length > 0 && $.inArray(element.codigoEntidad, entidadesUsuario) !== -1) {
+                        entidadesConcatenadas += element.codigoEntidad + ";";
+                        $('#select_entidad').append('<option value ="' + element.codigoEntidad + '">' + element.codigoEntidad + '-' + element.nombreEntidad + '</option>');
+                    } else if(entidadesUsuario === null || entidadesUsuario.length === 0) {
+                        entidadesConcatenadas += element.codigoEntidad + ";";
+                        $('#select_entidad').append('<option value ="' + element.codigoEntidad + '">' + element.codigoEntidad + '-' + element.nombreEntidad + '</option>');
+                    }
+                });
+                if(entidadesConcatenadas == ""){
+                    entidadesConcatenadas = "0"
+                }
+                if(entidadesConcatenadas !== "0"){
+                    $('#select_entidad').append('<option value ="'+entidadesConcatenadas+'">Todas</option>');
+                    if($('#select_version').val() === "-1") {
+                        $('#select_entidad').append('<option value ="-1">Todas las AL</option>');
+                        $('#select_entidad').append('<option value ="-2">Todas las Entidades</option>');
+                    }
+                }
+            }
+        });
+    }
+
+    function ultimaVersionEntidadesSector(version,sector){
+        $.ajax({
+            type:"GET",
+            url:"/Segplan/pareportes/obtenerEntidadesPorSectorUltimaVersion/"+version+"/"+sector,
+            success:function(datos){
+                Swal.close();
+                let opt = '<option value="">Seleccione una opción</option>';
+                $('#select_entidad').empty();
+                $('#select_entidad').append(opt);
+                entidadesConcatenadas = "";
+                datos.lstObjectsDTO.forEach(element => {
+                    if (entidadesUsuario !== null && entidadesUsuario.length > 0 && $.inArray(element.codigoEntidad, entidadesUsuario) !== -1) {
+                        entidadesConcatenadas += element.codigoEntidad + ";";
+                        $('#select_entidad').append('<option value ="' + element.codigoEntidad + '">' + element.codigoEntidad + '-' + element.nombreEntidad + '</option>');
+                    } else if(entidadesUsuario === null || entidadesUsuario.length === 0) {
+                        entidadesConcatenadas += element.codigoEntidad + ";";
+                        $('#select_entidad').append('<option value ="' + element.codigoEntidad + '">' + element.codigoEntidad + '-' + element.nombreEntidad + '</option>');
+                    }
+                });
+                if(entidadesConcatenadas == ""){
+                    entidadesConcatenadas = "0"
+                }
+                if(entidadesConcatenadas !== "0"){
+                    $('#select_entidad').append('<option value ="'+entidadesConcatenadas+'">Todas</option>');
+                    if($('#select_version').val() === "-1") {
+                        $('#select_entidad').append('<option value ="-1">Todas las AL</option>');
+                        $('#select_entidad').append('<option value ="-2">Todas las Entidades</option>');
+                    }
+                }
+            }
+        });
+    }
+
+
+</script>
+    <br/>
+    <footer th:replace="/home:: footer"></footer>
+</body>
+</html>

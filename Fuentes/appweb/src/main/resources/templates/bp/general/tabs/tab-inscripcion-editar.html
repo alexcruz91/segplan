@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+	content="width=device-width, initial-scale=1, shrink-to-fit=no">
+</head>
+<body>
+	<form id="formEditarProyectoInscripcion" method="post">
+		<input type="hidden" id="idProyInvEdit" name="idProyInversion">
+		<input type="hidden" id="codigoEntiDistriEdit" name="codigoEntidad">
+		<input type="hidden" id="idLsSectorAlLocalEdit" name="idLsSectorAl">
+		<input type="hidden" id="booleanSeModificoElCampoPOAI" name="seModificoElCampoPOAI">
+		<input type="hidden" id="campoNombrePOAI_original" name="nombrePoaiOriginal">
+		<input type="hidden" id="campoAuxIdVersionOriginalFichaEBI" name="idProyInversionUltimaVersionOficialFichaEbi">
+		<input type="hidden" id="nombreFechaDelEstado" name="nombreFechaDelEstado">
+		<div class="row mt-2">
+			<div class="col-sm-12">
+				<div class="texto-archivo-plano ">Código proyecto:</div>
+			</div>
+		</div>
+		<div class="row mt-2">
+			<div class="col-sm-6">
+				<input type="text" class="form-control" readonly="readonly"
+					id="codigoProyectoInscripcionEdit" name="codigoProyecto">
+			</div>
+		</div>
+		<div class="row mt-2">
+			<div class="col-sm-12">
+				<div class="texto-archivo-plano ">Nombre del proyecto:*</div>
+			</div>
+		</div>
+		<div class="row mt-2">
+			<div class="col-sm-12">
+				<textarea class="form-control requiredInscripcionEdit" cols="3"
+					placeholder="máximo 500 caracteres" maxlength="500"
+					id="nombreProyectoInscripcionEdit" name="nombreProyecto"></textarea>
+			</div>
+		</div>
+		<div class="row mt-2">
+			<div class="col-sm-12">
+				<div class="texto-archivo-plano ">Código BPIN:</div>
+			</div>
+		</div>
+		<div class="row mt-2">
+
+			<div class="col-sm-6">
+				<input type="text" class="form-control inputGenerico"
+					id="bpinInscripcionEdit" name="codigoBpin" maxlength="20" onkeypress='return event.charCode >= 48 && event.charCode <= 57'>
+			</div>
+		</div>
+		<div class="row mt-2">
+			<div class="col-sm-6">
+				<div class="form-group">
+					<div class="texto">
+						<div class="texto-archivo-plano ">Tipo de proyecto:*</div>
+					</div>
+					<select style="width: 100% !important" multiple="multiple" data-maximum-selection-length="3"
+						class="js-example-basic-single"
+						id="tipoProyEditInscripcion" name="valorBanderaTipo">
+						<option th:each="lista : ${listTipoProyecto}"
+							th:value="${lista.idArgumento}" th:text="${lista.resultado}" />
+					</select> <input type="hidden" class="requiredInscripcionEdit" id="tipoProyConcatenado" name="idsTipoProy">
+				</div>
+			</div>
+			<div class="col-sm-6">
+				<div class="texto-archivo-plano ">Etapa:*</div>
+
+				<select style="width: 100% !important"
+					class="form-control select-Etapa requiredInscripcionEdit"
+					id="etapaInscripcionEdit" name="idLsEtapa">
+					<option value="">Selecccione una opción</option>
+					<option th:each="lista : ${listEtapaProyecto}"
+						th:value="${lista.idArgumento}" th:text="${lista.resultado}" />
+				</select>
+				<input type="hidden" name="idLsEtapa" id="idLsEtapaHidden">
+			</div>
+		</div>
+		<div class="row mt-3" style="display: none" id="seccionNombrePoaiEdit">
+			<div class="col-sm-12">
+				<div class="texto-archivo-plano " >Nombre del proyecto de POAI:</div>
+				<textarea class="form-control" cols="3" name="nombrePoai"
+					id="nombreProyectoInscripcionEditar" maxlength="500"
+					placeholder="máximo 500 caracteres"></textarea>
+			</div>
+		</div>
+		<input type="hidden" value="0" name="bloqueo"> <br> <br>
+		<div class="float-right">
+			<a th:href="@{/consultar-proyecto-entidad/1}" id="cancelar"
+			th:class="'cancelar '+${actualizacion10BP != null ? 'd-none' : ''}">Cancelar</a><span>&nbsp;&nbsp;</span>
+			<a th:href="@{/consultar-actualizar-proyecto-entidad}" id="cancelar"
+			th:class="'cancelar '+${actualizacion10BP != null ? '' : 'd-none'}">Cancelar</a><span>&nbsp;&nbsp;</span>
+			<button class="botonEditarInscripcion" type="submit" id="boton-modal">
+				<img src="css/img/icono-guardar.png" class="guardar"
+					alt="Icono guardar">&nbsp;&nbsp;Guardar
+			</button>
+			<span>
+				<button th:class="'botonEditarInscripcion text-nowrap w-auto botonGuardarEnviar10BP_tab_inscripcion_editar '+${actualizacion10BP != null ? '' : 'd-none'}" 
+					type="button" id="boton-modal" >
+					<img src="css/img/icono-guardar.png" class="guardar"
+						alt="Icono guardar">&nbsp;&nbsp;Guardar y enviar
+				</button>
+			</span>
+		</div>
+		
+	</form>
+	<div class="float-right">
+			<a th:href="@{/consultar-proyecto-entidad/1}"><button type="button"
+					class="boton-regresar">
+					<img src="css/img/volver-over.png" class="volver" alt="Iconos volver">&nbsp;&nbsp;
+					Volver
+				</button></a>
+		</div>
+		<input type="hidden" id="campoAuxParaNombrePOAI">
+</body>
+<script th:inline="javascript">
+var auxParada2 = true;
+$(document).ready(function() {
+	/*<![CDATA[*/
+	var tipoProyecto = /*[[${listTipoProyecto}]]*/;	
+	var editar = /*[[${editar}]]*/;
+	idLsTipoPiPrivada = /*[[${idLsTipoPiPrivada}]]*/;
+	idLsTipoPiPublico = /*[[${idLsTipoPiPublico}]]*/;
+	idLsTipoPiPublicoPrivada = /*[[${idLsTipoPiPublicoPrivada}]]*/;
+	/*]]>*/	
+	
+	$.fn.modal.Constructor.prototype._enforceFocus = function() {};
+	$('.select-Etapa').select2({
+		language : {
+
+			noResults : function() {
+
+				return "No hay resultado";
+			},
+			searching : function() {
+
+				return "Buscando..";
+			}
+		}
+	});
+	
+	$('#tipoProyEditInscripcion').on('change', function () {
+	    var valor = $(this).val();
+	    
+	    let valor2 = valor.filter(x => x.includes(idLsTipoPiPrivada.toString()) || x.includes(idLsTipoPiPublico.toString()) || x.includes(idLsTipoPiPublicoPrivada.toString()));
+
+	    if (valor2.length >0 && auxParada2 == true){
+	    	 for (var j=0; j<tipoProyecto.length; j++){
+		    		if (tipoProyecto[j].idArgumento == valor2[0]){
+		    			var array = [tipoProyecto[j].idArgumento];
+		    			auxParada2 = false;
+		    			$('#tipoProyEditInscripcion').val(array).trigger('change');
+		    			concatenarProyectos(array, tipoProyecto);
+		    		}
+	    	}
+	    }else {
+		    	concatenarProyectos(valor, tipoProyecto);
+ 		    }
+	    auxParada2 = true;	
+	});
+	
+	
+	if(editar == "1"){
+	$('#nombreProyectoInscripcionEdit').change(function() {
+		var nombre = $(this).val();
+		document.getElementById("nombreProyGeneral").value = nombre;
+	});
+	$('#bpinInscripcionEdit').change(function() {
+		var nombre = $(this).val();
+		document.getElementById("nombreBpinGeneral").value = nombre;
+	});
+	$('#tipoSectorAlLocal').change(function() {
+		var id = $(this).val();
+		document.getElementById("idLsSectorAlLocalEdit").value = id;
+	});
+	$('#nombreProyectoInscripcionEditar').change(function() {
+		let valor = $(this).val();
+	});
+
+	 $('.botonEditarInscripcion').click(function () {
+		 let variables = $('.requiredInscripcionEdit');
+		   var contador = variables.length;
+		   for (var i = 0; i < variables.length; i++) {
+				if($(variables[i].id == 'tipoProyConcatenado' && ($(variables[i]).val()=='' || $(variables[i]).val()==undefined))){
+				   $('#btnIdAgregarProyectoPot').addClass('requerido');
+				   $('#btnIdAgregarProyectoPot').next().find('.select2-selection').addClass('requerido');
+
+				   contador = contador-1;
+				}else if($(variables[i]).val()=='' || $(variables[i]).val()==undefined){
+	   	 		     $(variables[i]).addClass('requerido');
+	   	 	    	 $(variables[i]).next().find('.select2-selection').addClass('requerido');
+	   	 			
+	   	 			contador = contador-1;
+	   	 		}else{
+	   	 			$(variables[i]).removeClass('requerido');
+	   	 		    $(variables[i]).next().find('.select2-selection').removeClass('requerido');
+	   	 		}
+	   	 	}
+		 var nombre = document.getElementById("nombreProyectoInscripcionEdit").value;
+		 var tipo = document.getElementById("tipoProyConcatenado").value;
+		 var etapa = document.getElementById("etapaInscripcionEdit").value;
+		 if (nombre === "" || tipo === "" || etapa === ""){
+			 Swal.fire({
+			        title:"¡Advertencia!",
+				    text: "Existen campos obligatorios que no se han registrado",
+			        icon: "warning",
+			        confirmButtonText: 'Aceptar',
+			        allowOutsideClick: () => false
+		   })
+		    return false;
+		 }
+	  });
+	
+
+	//llenar lista tipo Proyecto
+	
+	$(document).on('click', '.botonGuardarEnviar10BP_tab_inscripcion_editar', function (e) {
+			var data = $("#formEditarProyectoInscripcion").serialize();
+			var mensajeRespuesta = "";
+	        // AJAX.
+	        $.ajax({
+	            type: 'POST',
+	            url: '/Segplan/'+'editarIdentificacionProyecto',
+	            data: data,
+	            beforeSend: function () {
+	                Swal.fire({
+	                    title: 'Cargando...',
+	                    position: 'top',
+	                    allowOutsideClick: () => !Swal.isLoading(),
+	                    onBeforeOpen: () => {
+	                        Swal.showLoading();
+	                    }
+	                });
+	            },
+	            success: function (data) {
+	                Swal.close();
+	                mensajeRespuesta = data.msgRespuesta;
+	                if (data.codigoRespuesta == 200){
+	                	 var argumTipoProyecto = document.getElementById("tipoProyEditInscripcion").value;
+	                	 if (argumTipoProyecto.includes(idLsTipoPiPrivada.toString())){
+	       	   			  $('#idTab007').addClass('deshabilitar-tab'); 
+	       	     		  $('#idTab008').addClass('deshabilitar-tab'); 
+	       	   			   }else {
+	       	   				  $('#idTab007').removeClass('deshabilitar-tab'); 
+	       		     		  $('#idTab008').removeClass('deshabilitar-tab'); 
+	       	   			   }
+	                	 
+	                }
+	            },
+	            error: function () {
+	                Swal.close();
+                 },         
+	            complete: function () {
+	                        Swal.close();
+	                      
+	                        Swal.fire({
+	    	 			        title:"¡Información!",
+	    	 				    text: mensajeRespuesta,
+	    	 			        icon: "warning",
+	    	 			        confirmButtonText: 'Aceptar',
+	    	 			        allowOutsideClick: () => false
+	    	 		      	 }).then((result) => {
+		    	 				  if (result.value) {
+									Swal.fire({
+									title: "¡Advertencia!",
+									text:
+									"¿Desea notificar al Jefe de Planeación o quien haga sus veces para la aprobación de la nueva versión?",
+									showCancelButton: true,
+									confirmButtonColor: "#3085d6",
+									cancelButtonColor: "#d33",
+									confirmButtonText: "Aceptar",
+									cancelButtonText: "Cancelar",
+								}).then((result) => {
+									if (result.value) {
+										// alert("notificacion")
+										// console.log(enviarNotificacionActualizacion10BP);
+										enviarNotificacionActualizacion10BP(proyecto.idProyInversion);
+										// alert(proyecto.idProyInversion);
+									}else{
+										$('#check1').removeClass('quitarIcono'); 
+										$('#idTab001').removeClass('is-active');
+										$('#idTab002').addClass('is-active');
+										$('#tab01').hide();
+										$('#tab02').show();
+										$("#idTab002").trigger("click");
+									}
+								});
+				    			}
+				    			})
+	                    }
+	             });
+	        return false;
+		});
+	$(document).on('submit', '#formEditarProyectoInscripcion', function (e) {
+		
+			e.preventDefault();
+			if(actualizacion10BP !== null){
+				// campoAuxParaNombrePOAI -> es el valor que carga en la pantalla inicialmente para el campo POAI
+				if ($("#campoAuxParaNombrePOAI").val() !== $("#nombreProyectoInscripcionEditar").val()) {
+					// caso en que se modifique el campo nombre POAI
+					$("#booleanSeModificoElCampoPOAI").val(true);
+				} else {
+					// caso en que no se modificó el campo nombre POAI
+					$("#booleanSeModificoElCampoPOAI").val(false);
+				}
+				$("#campoNombrePOAI_original").val($("#campoAuxParaNombrePOAI").val());
+				var data = $(this).serialize();
+				var mensajeRespuesta = "";
+				// AJAX.
+				$.ajax({
+				type: 'POST',
+				url: '/Segplan/' + 'editarIdentificacionProyecto10BP',
+				data: data,
+				beforeSend: function () {
+					Swal.fire({
+					title: 'Cargando...',
+					position: 'top',
+					allowOutsideClick: () => !Swal.isLoading(),
+					onBeforeOpen: () => {
+						Swal.showLoading();
+					}
+					});
+				},
+				success: function (data) {
+					Swal.close();
+				
+					if(data.lstObjectsDTO.length === 2){
+						Swal.fire({
+							title: "¡Información!",
+							text: data.lstObjectsDTO[0].msgRespuesta,
+							confirmButtonText: 'Aceptar',
+							allowOutsideClick: () => false
+						}).then((result) => {
+							if (result.value) {
+								Swal.fire({
+									title: "¡Información!",
+									text: data.lstObjectsDTO[1].msgRespuesta,
+									confirmButtonText: 'Aceptar',
+									allowOutsideClick: () => false
+								}).then((result) => {
+									if (result.value) {
+										if (data.lstObjectsDTO[1].codigoRespuesta == 200) {
+											$('#codigoProyectoInscripcionEdit').val(data.lstObjectsDTO[1].codigoProyecto);
+											$('#nombreProyectoInscripcionEdit').val(data.lstObjectsDTO[1].nombreProyecto);
+											$('#bpinInscripcionEdit').val(data.lstObjectsDTO[1].codigoBpin);
+											$('#tipoProyEditInscripcion').val(data.lstObjectsDTO[1].idLsTipoProyecto);
+											$('#tipoProyEditInscripcion').val(data.lstObjectsDTO[1].idLsTipoProyecto);
+											$('#etapaInscripcionEdit').val(data.lstObjectsDTO[1].idLsEtapa);
+											$('#nombreProyectoInscripcionEditar').val(data.lstObjectsDTO[1].nombrePoai);
+											var argumTipoProyecto = document.getElementById("tipoProyEditInscripcion").value;
+											if (argumTipoProyecto.includes(idLsTipoPiPrivada.toString())) {
+												$('#idTab007').addClass('deshabilitar-tab');
+												$('#idTab008').addClass('deshabilitar-tab');
+											} else {
+												$('#idTab007').removeClass('deshabilitar-tab');
+												$('#idTab008').removeClass('deshabilitar-tab');
+											}
+										}
+										$('#check1').removeClass('quitarIcono');
+										$('#idTab001').removeClass('is-active');
+										$('#idTab002').addClass('is-active');
+										$('#tab01').hide();
+										$('#tab02').show();
+										$("#idTab002").trigger("click");
+									}
+								})
+							}
+						})
+					}else{
+						Swal.fire({
+							title: "¡Información!",
+							text: data.lstObjectsDTO[0].msgRespuesta,
+							confirmButtonText: 'Aceptar',
+							allowOutsideClick: () => false
+						}).then((result) => {
+							if (result.value) {
+								$('#check1').removeClass('quitarIcono');
+								$('#idTab001').removeClass('is-active');
+								$('#idTab002').addClass('is-active');
+								$('#tab01').hide();
+								$('#tab02').show();
+								$("#idTab002").trigger("click");
+							}
+						})
+					}
+					//
+					$("#nombreProyectoInscripcionEditar").val($("#campoAuxParaNombrePOAI").val());
+					mensajeRespuesta = data.msgRespuesta;
+					if (data.lstObjectsDTO[0].codigoRespuesta == 200) {
+						var argumTipoProyecto = document.getElementById("tipoProyEditInscripcion").value;
+						if (argumTipoProyecto.includes(idLsTipoPiPrivada.toString())) {
+							$('#idTab007').addClass('deshabilitar-tab');
+							$('#idTab008').addClass('deshabilitar-tab');
+						} else {
+							$('#idTab007').removeClass('deshabilitar-tab');
+							$('#idTab008').removeClass('deshabilitar-tab');
+						}
+					}
+					//
+				},
+				error: function () {
+					Swal.close();
+				},
+				complete: function () {
+				}
+				});
+			}else{
+				let data = $(this).serialize();
+				let mensajeRespuesta = "";
+				// AJAX.
+				$.ajax({
+					type: 'POST',
+					url: '/Segplan/' + 'editarIdentificacionProyecto',
+					data: data,
+					beforeSend: function () {
+					Swal.fire({
+						title: 'Cargando...',
+						position: 'top',
+						allowOutsideClick: () => !Swal.isLoading(),
+						onBeforeOpen: () => {
+						Swal.showLoading();
+						}
+					});
+					},
+					success: function (data) {
+					Swal.close();
+					mensajeRespuesta = data.msgRespuesta;
+					if (data.codigoRespuesta == 200) {
+						var argumTipoProyecto = document.getElementById("tipoProyEditInscripcion").value;
+						if (argumTipoProyecto.includes(idLsTipoPiPrivada.toString())) {
+						$('#idTab007').addClass('deshabilitar-tab');
+						$('#idTab008').addClass('deshabilitar-tab');
+						} else {
+						$('#idTab007').removeClass('deshabilitar-tab');
+						$('#idTab008').removeClass('deshabilitar-tab');
+						}
+
+					}
+					},
+					error: function () {
+					Swal.close();
+					},
+					complete: function () {
+					Swal.close();
+
+					Swal.fire({
+						title: "¡Información!",
+						text: mensajeRespuesta,
+						icon: "warning",
+						confirmButtonText: 'Aceptar',
+						allowOutsideClick: () => false
+					}).then((result) => {
+						if (result.value) {
+						$('#check1').removeClass('quitarIcono');
+						$('#idTab001').removeClass('is-active');
+						$('#idTab002').addClass('is-active');
+						$('#tab01').hide();
+						$('#tab02').show();
+						$("#idTab002").trigger("click");
+						}
+					})
+					}
+				});
+			}
+		});
+	}
+	
+});
+function concatenarProyectos(valor,tipoProyecto){
+	    var concatenar = "";
+	    document.getElementById("tipoProyConcatenado").value = concatenar;
+	    for (var i=0; i< valor.length; i++){
+	    	for (var j = 0; j < tipoProyecto.length; j++){
+	            if (tipoProyecto[j].idArgumento == valor[i]){
+	  		       concatenar += tipoProyecto[j].idArgumento +";";
+	  		       document.getElementById("tipoProyConcatenado").value = concatenar;
+	            }    		
+	     }
+	    }
+    
+}
+</script>
+<script type="text/javascript" th:src="@{/js/dist/bundle.min.js}"></script>
+</html>

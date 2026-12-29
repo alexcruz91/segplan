@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="utf-8">
+<meta name="viewport"
+	content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+<title>Insert title here</title>
+</head>
+<body>
+	<div class="modal fade" id="modalEditarEntidad" tabindex="-1"
+		role="dialog" aria-labelledby="exampleModalCenterTitle"
+		aria-hidden="true">
+		<div class="modal-dialog modal-dialog-centered" role="document">
+			<div class="modal-content">
+				<div class="modal-header bg2">
+					<div class="row">
+						<div class="col-sm-5">
+							<img id="logo-segPlan" src="/Segplan/css/img/icono-seg.png">
+						</div>
+						<div class="col-sm-7">
+							<span class="tituloEje" style="font-size: 20px; margin-left: 20px;">Editar entidad</span>
+						</div>
+					</div>
+					<button type="button" class="close" data-dismiss="modal"
+						aria-label="Close">
+						<span aria-hidden="true">&times;</span>
+					</button>
+				</div>
+				<div class="modal-body">
+					<div class="form-container2">
+						<form id="formEditarEntidad" method="post" th:object="${entidad}">
+							<input type="hidden"
+								id="formEditarEntidad_nombreEntidadAnterior_auxEditar"
+								name="nombreEntidadAnteriorEditarAuxAuditoria"> <input
+								type="hidden" id="idAuxiliarEntidad" name="idMpIndEntidad">
+							<div class="row mt-2">
+								<div class="col-sm-12">
+									<label class="texto">Indicador</label>
+								</div>
+							</div>
+							<div class="row mt-1">
+								<div class="col-sm-12">
+									<input type="text" style="text-align: right;"
+										class="form-control" readonly="readonly"
+										id="idIndicadorEntidadEdit">
+								</div>
+							</div>
+							<input type="hidden" style="text-align: right;"
+								   class="form-control" readonly="readonly"
+								   id="idIndicadorEntidadEditAux" name="idMetaProdInd">
+							<div class="row mt-2">
+								<div class="col-sm-12">
+									<label class="texto">Código entidad/AL: *</label>
+								</div>
+							</div>
+							<div class="row mt-1">
+								<div class="col-sm-12">
+									<select
+										class="form-control selectNecesaryEdit requeridoEditEntidad"
+										id="idEntidadesCodigoEdit" name="codigoEntidad"
+										style="width: 100%;">
+										<option value="">Seleccione una opción</option>
+										<option th:each="entidad : ${entidades}"
+											th:value="${entidad.codigoEntidad}"
+											th:text="${entidad.codigoEntidad}" />
+									</select>
+								</div>
+							</div>
+							<div class="row mt-2">
+								<div class="col-sm-12">
+									<label class="texto">Denominación entidad/AL: *</label>
+								</div>
+							</div>
+							<div class="row mt-1">
+								<div class="col-sm-12">
+									<select
+										class="form-control selectNecesaryEdit requeridoEditEntidad"
+										id="idNombreEntidadEdit" name="auxEntiEdit"
+										style="width: 100%;">
+										<option value="">Seleccione una opción</option>
+										<option th:each="entidad : ${entidades}"
+											th:value="${entidad.codigoEntidad}"
+											th:text="${entidad.codigoEntidad}+' - '+${entidad.nombreEntidad}" />
+									</select> <input type="hidden" id="auxIdNombreEntidadEdit"
+										name="nombreEntidad">
+								</div>
+							</div>
+							<div class="row mt-2">
+								<div class="col-sm-6">
+									<label class="texto">Magnitud: *</label>
+								</div>
+								<div class="col-sm-6">
+									<label class="texto">Tipo de anualización: *</label>
+								</div>
+							</div>
+							<div class="row mt-2">
+								<div class="col-sm-6">
+
+									<input type="text" class="form-control requeridoEditEntidad  text-right"
+										id="idMagnitudEntidadEdit"
+										data-type="currencyMagnitud" onkeyup="validarMagnitud('idMagnitudEntidadEdit')"
+										style="text-align: right;">
+
+								</div>
+								<input type="hidden" id="magniEntidadEditar" name="magnitud">
+								<div class="col-sm-6">
+									<select class="form-control requeridoEditEntidad"
+										id="idAnualizacionEntidadEdit" name="idLsTipoAnualizacion">
+										<option value="">Selecciona una opción</option>
+										<option th:each="lista : ${anualizacion}"
+											th:value="${lista.idArgumento}" th:text="${lista.resultado}" />
+									</select>
+								</div>
+							</div>
+							<div class="row mt-2">
+								<div class="col-sm-12">
+									<label class="texto">Ponderación:</label>
+								</div>
+							</div>
+							<div class="row mt-1">
+								<div class="col-sm-12">
+
+									<input type="text" class="form-control" maxlength="7"
+										data-type="currency2" onkeyup="validarPonde('idPonderacionEntidadEdit')"
+										id="idPonderacionEntidadEdit" placeholder="Longitud 3"
+										style="text-align: right;"> <input type="hidden"
+										name="ponderacion" id="idPonderacionEntidadEditReal">
+
+								</div>
+							</div>
+							<br>
+							<div class="col-md-12">
+								<div class="hr"></div>
+							</div>
+							<br>
+							<div class="float-right">
+								<a href="#" data-dismiss="modal" id="cancelar">Cancelar</a><span>&nbsp;&nbsp;</span>
+								<button class="btnEditarEntidad" name="btnAgregarNivel1"
+									type="submit" id="boton-modal">
+									<img src="css/img/icono-guardar.png" class="guardar"
+										alt="Icono guardar">&nbsp;&nbsp;Guardar
+								</button>
+							</div>
+						</form>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</body>
+<script th:inline="javascript">
+$(document).ready(function() {
+	
+
+	$.fn.modal.Constructor.prototype._enforceFocus = function() {};
+	$('.selectNecesaryEdit').select2({
+		language : {
+
+			noResults : function() {
+
+				return "No hay resultado";
+			},
+			searching : function() {
+
+				return "Buscando..";
+			}
+		}
+	});
+
+	/*<![CDATA[*/
+	 entidades = /*[[${entidades}]]*/;
+	 $("#idEntidadesCodigoEdit").on("select2:select",function(e) {
+		 let data = e.params.data.id;
+		 $('#idNombreEntidadEdit').val(data).trigger('change');
+	 
+	 });
+	 $("#idNombreEntidadEdit").on("select2:select",function(e) {
+		 let data = e.params.data.id;
+		 $('#idEntidadesCodigoEdit').val(data).trigger('change');
+		
+	 });
+	 
+	 $('#idPonderacionEntidadEdit').on('change', function () {
+			let valor = this.value;
+			var ponde = valor.replace('%',"");
+			var aux = ponde.substr(0, ponde.indexOf(','));
+			
+			if (valor.includes(',')){
+			if (aux.length >3){
+	    		 Swal.fire({
+				        title:"¡Advertencia!",
+					    text: "La longitud del campo supera lo establecido en base de datos (longitud entera = 3, longitud decimal = 2), intente nuevamente",
+				        icon: "warning",
+				        confirmButtonText: 'Aceptar',
+				        allowOutsideClick: () => false
+			   }) 
+			   this.value = "";
+	    	}
+			}else {
+	    		if (ponde.length >3){
+	   			 Swal.fire({
+				        title:"¡Advertencia!",
+					    text: "La longitud del campo supera lo establecido en base de datos (longitud entera = 3, longitud decimal = 2), intente nuevamente",
+				        icon: "warning",
+				        confirmButtonText: 'Aceptar',
+				        allowOutsideClick: () => false
+			   }) 
+			   this.value = "";
+	   		}
+	   	}
+			
+		});
+	 /*]]>*/
+});
+
+// accion de guardar la entidad
+$('.btnEditarEntidad').click(function(){
+	 let magnitud = $('#idMagnitudEntidadEdit').val().replaceAll(".","").replace(',','.');
+	 $("#magniEntidadEditar").val(magnitud);
+
+let variables2 = $('.requeridoEditEntidad');
+let contador2 = variables2.length;
+for (var j = 0; j < variables2.length; j++) {
+	if ($(variables2[j]).val() == '' || $(variables2[j]).val() == undefined) {
+		$(variables2[j]).addClass('requerido');
+		$(variables2[j]).next().find('.select2-selection').addClass('requerido');
+		contador2 = contador2 - 1;
+	} else {
+		$(variables2[j]).removeClass('requerido');
+		$(variables2[j]).next().find('.select2-selection').removeClass('requerido');
+	}
+
+}
+
+if (contador2 != variables2.length) {
+
+	Swal.fire({
+		title: '¡Información!',
+		text: "Existen campos obligatorios que no se han registrado",
+		confirmButtonText: 'Aceptar',
+		allowOutsideClick: () => false
+	})
+
+	return false;
+}
+
+let valorPonderacion= $('#idPonderacionEntidadEdit').val().replace('%',"").replace(/\,/g, ".");
+
+if (parseInt(valorPonderacion) > 999) {
+
+	Swal.fire({
+		title: "¡Advertencia!",
+		text: "La longitud del campo supera lo establecido en base de datos (longitud entera = 3, longitud decimal = 2), intente nuevamente",
+		confirmButtonText: 'Aceptar',
+		allowOutsideClick: () => false
+	})
+	return false;
+}
+
+$('#idPonderacionEntidadEditReal').val(valorPonderacion);
+
+});
+
+
+</script>
+</html>

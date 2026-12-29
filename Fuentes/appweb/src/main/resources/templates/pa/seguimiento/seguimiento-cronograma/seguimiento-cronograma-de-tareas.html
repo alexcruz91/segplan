@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<meta charset="UTF-8" />
+
+<head th:include="/header :: headFragment">
+	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+	<title id="pageTitle">Cronograma de Tareas</title>
+</head>
+<link rel="stylesheet" type="text/css" th:href="@{/css/pa/programacion.css}" />
+<link th:href="@{/css/modal/select2.css}" rel="stylesheet" />
+<link rel="stylesheet" type="text/css" th:href="@{/css/afs/listas.css}" />
+<link rel="stylesheet" type="text/css" th:href="@{/css/ip/modal.css}" />
+<link rel="stylesheet" type="text/css" th:href="@{/css/modal/modal.css}" />
+<script src="js/ext/select2.min.js"></script>
+
+<body>
+	<header th:replace="/home:: header"></header>
+
+	<nav aria-label="breadcrumb">
+		<ul class="breadcrumb" id="migas">
+			<li class="breadcrumb-item"><em class="fa fa-home">&nbsp;&nbsp;|&nbsp;&nbsp;</em>Plan
+				de acción</li>
+			<li class="breadcrumb-item" aria-current="page">Seguimiento</li>
+			<li class="breadcrumb-item active" aria-current="page" id="act">
+				Cronograma de tareas</li>
+		</ul>
+	</nav>
+	<br />
+
+	<div class="form-container3">
+		<br />
+		<div class="row">
+			<div class="col-sm-">
+				<div class="texto-archivo-plano mt-2">
+					<label>Plan de desarrollo:*</label>
+				</div>
+			</div>
+			<div class="col-sm-3">
+				<select id="select_plan_desarrollo" style="width: 100% !important;"
+					class="form-control js-example-basic-single">
+					<option value="">Seleccione una opción</option>
+				</select>
+				<input type="hidden" name="idPlanDesarrollo" id="idPlanDesarrollo">
+			</div>
+			<div class="col-sm-0">
+				<div class="texto-archivo-plano mt-2">
+					<label>Año:*</label>
+				</div>
+			</div>
+			<div class="col-sm-3">
+				<select name="vigencia" id="select_anio" style="width: 100% !important;"
+					class="form-control js-example-basic-single">
+					<option value="">Seleccione una opción</option>
+				</select>
+			</div>
+			<div class="col-sm-">
+				<div class="texto-archivo-plano mt-2">
+					<label>Entidad:*</label>
+				</div>
+			</div>
+			<div class="col-sm-3">
+				<select name="codigoEntidad" id="select_entidad" style="width: 100% !important;"
+					class="form-control js-example-basic-single">
+					<option value="">Seleccione una opción</option>
+				</select>
+			</div>
+		</div>
+		<br />
+		<div class="row">
+			<div class="col-sm-">
+				<div class="texto-archivo-plano mt-2">
+					<label>Nombre proyecto:*</label>
+				</div>
+			</div>
+			<div class="col-sm-4">
+				<select name="idProyInversion" id="select_proyecto_inversion" style="width: 100% !important;"
+					class="form-control js-example-basic-single">
+					<option value="">Seleccione una opción</option>
+				</select>
+			</div>
+			<div class="col-sm-">
+				<div class="texto-archivo-plano mt-2 input-2">
+					<label>Versión: </label>
+				</div>
+			</div>
+			<div class="col-sm-2">
+				<input class="form-control text-center" type="text" id="versionFichaEBI" name="versionFichaEBI" disabled />
+			</div>
+			<div class="col-sm-3">
+				<div class="texto-archivo-plano mt-2 input-2">
+					<label>Total ponderación tareas por PY: </label>
+				</div>
+			</div>
+			<div class="col-sm-1">
+				<input class="form-control text-right" type="text" id="ponderacionTareasPY" name="ponderacionTareasPY" disabled />
+			</div>
+		</div>
+		<div class="row">
+			<div class="col-sm-0">
+				<div class="texto-archivo-plano mt-3">
+					<label>Cronograma de tareas</label>
+				</div>
+			</div>
+		</div>
+
+		<div class="tabs">
+			<div class="tab-button-outer">
+				<ul id="tab-button">
+					<li style="width: 9%; pointer-events: none;" id="idTab001"><a href="#tab01">Ponderación</a></li>
+					<li style="width: 9%;" id="idTab002"><a href="#tab02" id="tab-clasificacion">Periodicidad </a></li>
+				</ul>
+			</div>
+			<div class="tab-select-outer">
+				<select id="tab-select" onchange="onChange(this)">
+					<option value="#tab01">Ponderación</option>
+					<option value="#tab02">Periodicidad</option>
+				</select>
+			</div>
+			<div id="tab01" class="tab-contents">
+			</div>
+			<div id="tab02" class="tab-contents">
+				<div
+					th:include="pa/seguimiento/seguimiento-cronograma/componentes/tabs/tab-programacion-cronograma-periodicidad.html">
+				</div>
+			</div>
+		</div>
+		<br />
+		<br />
+	</div>
+	<br />
+	<br />
+	<footer th:replace="/home:: footer"></footer>
+</body>
+<script th:inline="javascript">
+
+	/*<![CDATA[*/
+	let esAdmin = /*[[${esAdmin}]]*/;
+	let ENTIDADESGLOBAL = /*[[${entidades}]]*/;
+	let IDLSESTADOACTIVOGLOBAL =/*[[${idLsEstadoActivo}]]*/;
+	let IDLSNODESAGREGAGLOBAL =/*[[${idLsNoDesagrega}]]*/;
+	let PLANIFICACIONSEGUIMIENTOGLOBAL =/*[[${planificacionSeguimiento}]]*/;
+	let PLANIFICACIONLOCALGLOBAL =/*[[${planificacionLocal}]]*/;
+	let PLANIFICACIONDISTRITALGLOBAL =/*[[${planificacionDistrital}]]*/;
+	let ENTIDADALCALDIAGLOBAL =/*[[${entidadAlcaldia}]]*/;
+	/*]]>*/
+	let tienePermisosModificarDatos;
+	let tieneGestionCrudHabilitada;
+	let idValidacionActual;
+
+	let listaPDD = /*[[${listaPDD}]]*/;
+	let listaPDL = /*[[${listaPDL}]]*/;
+	let PDLESTADOVIGENTEGLOBAL = /*[[${pdlEstadoVigente}]]*/;
+	let PDDESTADOVIGENTEGLOBAL = /*[[${pddEstadoVigente}]]*/;
+	let TIPO_SEGUIMIENTO_DOS_PLANES = /*[[${tipoSeguimientoDosPlanes}]]*/;
+
+	let idPlanAperturaAnterior = 0;
+	let tipoSeguimiento = 0;
+
+	$(document).ready(function () {
+		$(".js-example-basic-single").select2({
+			language: {
+				noResults: function () {
+
+					return "No hay resultado";
+				},
+				searching: function () {
+
+					return "Buscando..";
+				}
+			}
+		});
+
+		llenarPdd();
+		llenarEntidades();
+		construirTablaCronograma();
+		construirTablaProgramaCronograma();
+		inicializarTablaSeguimitoTarea();
+		
+		
+		$("#select_plan_desarrollo").on('change', function () {
+			let idPdd = $(this).val();
+			if(idPdd != ""){
+				if(listaPDD != null){
+					$('#idPlanDesarrollo').val(idPdd);
+					let promesa = $.ajax({
+						type: 'GET',
+						url: '/Segplan/obtener-info-pdd-cierre-versiones/'.concat(idPdd),
+						beforeSend: function () {
+							Swal.fire({
+								title: 'Cargando...',
+								position: 'top',
+								allowOutsideClick: () => !Swal.isLoading(),
+								onBeforeOpen: () => {
+									Swal.showLoading();
+								}
+							});
+						},
+						error: function () {
+							Swal.close();
+						}
+					});
+					$.when(promesa).done(function (data) {
+						Swal.close();
+						let anioInicio = data.yearInicio;
+						let anioFin = data.yearFinal;
+						$('#select_anio').empty();
+						$('#select_anio').append(new Option("Seleccione una opción", ""));
+						for (let index = anioInicio; index <= anioFin; index++) {
+							$('#select_anio').append(new Option(index, index));
+						}
+						$('#select_proyecto_inversion').empty();
+						$('#select_proyecto_inversion').append(new Option("Seleccione una opción", ""));
+					});
+				}
+				if(listaPDL != null){
+					$('#select_proyecto_inversion').empty();
+					$('#select_proyecto_inversion').append(new Option("Seleccione una opción", ""));
+					$('#select_anio').empty();
+					$('#select_anio').append(new Option("Seleccione una opción", ""));
+					for(let index = 0; index < listaPDL.length; index++){
+						if(idPdd==listaPDL[index].idPlanLocal){
+							$('#idPlanDesarrollo').val(listaPDL[index].idPlanDesarrollo);
+							let anioInicio = listaPDL[index].yearInicio;
+							let anioFin = listaPDL[index].yearFinal;
+							for (let i = anioInicio; i <= anioFin; i++) {
+								$("#select_anio").append('<option value="' + i + '" >' + i + '</option>');
+							}
+						}
+					}
+				}
+			}
+		});
+
+		$("#select_anio").on('change', function () {
+			let anio = $(this).val();
+			let codigoEntidad = $('#select_entidad').val()[0];
+			if (codigoEntidad != "" && codigoEntidad != null)
+				llenarProyectos();
+		});
+
+		$("#select_entidad").on('change', function () {
+			let entidad = $(this).val();
+			let vigencia = $('#select_anio').val();
+			if (vigencia != "" && vigencia != null)
+				llenarProyectos();
+		});
+
+		$("#select_proyecto_inversion").on('change', function () {
+			let proy = $(this).val();
+			$('#agregarUltimate').attr('disabled',true);
+			$('#editarUltimate').attr('disabled',true);
+			$('#eliminarUltimate').attr('disabled',true);
+			$('#versionFichaEBI').val("Versión Oficial");
+			$('#ponderacionTareasPY').val("");
+			let idProyInversion = proy.split(",")[0];
+			let vigencia = $('#select_anio').val();
+			obtenerTotalPonderacion(idProyInversion, vigencia);
+			consultarCronogramaTareas(idProyInversion, vigencia, IDLSNODESAGREGAGLOBAL, IDLSESTADOACTIVOGLOBAL)
+		    obtenerCronogramaSeguimientoTareas(idProyInversion, vigencia, IDLSNODESAGREGAGLOBAL, IDLSESTADOACTIVOGLOBAL);
+			//
+			$('#idTablaSeguimientoCronograma').DataTable().clear().destroy();
+			// construirMesesDinamicos();
+			inicializarTablaSeguimitoTarea();
+	
+		});
+	});
+
+	$(function () {
+		var $tabButtonItem = $("#tab-button li"),
+			$tabSelect = $("#tab-select"),
+			$tabContents = $(".tab-contents"),
+			activeClass = "is-active";
+		$tabButtonItem.first().addClass(activeClass);
+		$tabContents.not(":first").hide();
+		$tabButtonItem.find("a").on("click", function (e) {
+			var target = $(this).attr("href");
+			$tabButtonItem.removeClass(activeClass);
+			$(this).parent().addClass(activeClass);
+			$tabSelect.val(target);
+			$tabContents.hide();
+			$(target).show();
+			e.preventDefault();
+		});
+
+		$tabSelect.on("change", function () {
+			var target = $(this).val(),
+				targetSelectNum = $(this).prop("selectedIndex");
+
+			$tabButtonItem.removeClass(activeClass);
+			$tabButtonItem.eq(targetSelectNum).addClass(activeClass);
+			$tabContents.hide();
+			$(target).show();
+		});
+		$(".nav-tabs > .active").next("li").find("a").trigger("click");
+
+		$("#idTab001").removeClass("is-active");
+		$("#idTab002").addClass("is-active");
+		$("#tab01").hide();
+		$("#tab02").show();
+	});
+
+	function llenarPdd() {
+		if (listaPDD != null){
+			for (let i=0; i<listaPDD.length; i++){
+				$("#select_plan_desarrollo").append('<option value="' + listaPDD[i].idPlanDesarrollo + '" >' + listaPDD[i].idPlanDesarrollo.toString().concat(" - ").concat(listaPDD[i].nombrePlan) + '</option>');
+			}
+		}
+		if (listaPDL != null){
+			for (let i=0; i<listaPDL.length; i++){
+				if(listaPDL[i].consecutivo !== null) {
+					let nombrePdl = listaPDL[i].consecutivo.toString().concat(" - ").concat(listaPDL[i].nombrePlan)
+					$("#select_plan_desarrollo").append('<option value="' + listaPDL[i].idPlanLocal + '" >' + nombrePdl + '</option>');
+				}
+			}
+		}
+	}
+
+	function llenarEntidades() {
+		$('#select_entidad').empty();
+		$('#select_entidad').append(new Option("Seleccione una opción", ""));
+		ENTIDADESGLOBAL.forEach(element => {
+			$('#select_entidad').append(new Option(element.codigoEntidad + ' - ' + element.nombreEntidad, [element.codigoEntidad, element.idLsClasificacionEntidad]));
+		});
+	}
+
+	function llenarProyectos() {
+		let idPdd = $('#idPlanDesarrollo').val();
+		let codigoEntidad = ($('#select_entidad').val()).split(",")[0];
+		let vigencia = $('#select_anio').val();
+		let promesa = $.ajax({
+			type: "GET",
+			url: "/Segplan/obtenerProyectoInversionCronogramaTareas/" + idPdd + "/" + codigoEntidad + "/" + vigencia + "/PA_AFS_PLANIFICACION_SEGUIMIENTO/1",
+			beforeSend: function () {
+				Swal.fire({
+					title: 'Cargando...',
+					position: 'top',
+					allowOutsideClick: () => !Swal.isLoading(),
+					onBeforeOpen: () => {
+						Swal.showLoading();
+					}
+				});
+			},
+			error: function () {
+				Swal.close();
+			}
+		});
+		$.when(promesa).done(function (data) {
+			Swal.close();
+			tienePermisosModificarDatos = data.tienePermisosModificarDatosEntidad;
+			tieneGestionCrudHabilitada = data.tieneGestionCrudHabilitada;
+			idValidacionActual = data.planificacionActual;
+			idPlanAperturaAnterior = data.idPlanAperturaAnterior;
+			tipoSeguimiento = data.tipoSeguimiento;
+			if(idPlanAperturaAnterior == null){
+				idPlanAperturaAnterior = 0;
+			}
+			if(tipoSeguimiento == null){
+				tipoSeguimiento = 0;
+			}
+			if(idValidacionActual == null){
+				idValidacionActual = 0;
+			}
+			if (data.fechaReportePlanificacion != null){
+				$('#idFechaCorte').val(data.fechaReportePlanificacion);
+				$('#idFechaCorteModal').val(data.fechaReportePlanificacion);
+				$('#idValidacion').val(idValidacionActual);
+				$('#idVigencia').val(vigencia);
+			} else{
+				$('#idFechaCorte').val("");
+				$('#idFechaCorteModal').val("");
+				$('#idValidacion').val("");
+				$('#idVigencia').val("");
+			}
+			$('#select_proyecto_inversion').empty();
+			$('#select_proyecto_inversion').append(new Option("Seleccione una opción", ""));
+			data.lstObjectsDTO.forEach(element => {
+				$('#select_proyecto_inversion').append(new Option(element.codigoProyecto + ' - ' + element.nombreProyecto, [element.idProyInversion, element.version]));
+			});
+		});
+	}
+
+	function obtenerTotalPonderacion(idProyectoInversion, vigencia) {
+		let promesa = $.ajax({
+			type: "GET",
+			url: "/Segplan/obtenerPonderacionDeTaresPorIdPadreVersionSeguimiento/".concat(idProyectoInversion).concat("/").concat(vigencia),
+			beforeSend: function () {
+				Swal.fire({
+					title: 'Cargando...',
+					position: 'top',
+					allowOutsideClick: () => !Swal.isLoading(),
+					onBeforeOpen: () => {
+						Swal.showLoading();
+					}
+				});
+			},
+			error: function () {
+				Swal.close();
+			}
+		});
+		$.when(promesa).done(function (response) {
+			Swal.close();
+			let sumaTotal = 0;
+			response.lstObjectsDTO.forEach(element => {
+				if (element.ponderacion != null)
+					sumaTotal += element.ponderacion;
+			});
+			sumaTotal = Number(sumaTotal.toFixed(2));
+			if (sumaTotal != 100.00) {
+				$('#ponderacionTareasPY').css('color', 'red');
+			} else {
+				$('#ponderacionTareasPY').css('color', 'black');
+			}
+			$('#ponderacionTareasPY').val(sumaTotal);
+		});
+	}
+
+</script>
+<script type="text/javascript" th:src="@{/js/src/jquery.dataTables.yadcf.js}"></script>
+
+</html>

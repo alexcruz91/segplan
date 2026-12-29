@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+	content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<title>Agregar proyectos-instrumentos</title>
+<link th:href="@{/css/modal/select2.css}" rel="stylesheet">
+<script src="js/ext/select2.min.js"></script>
+</head>
+
+<div class="modal fade" id="modalPotCrear" tabindex="-1" role="dialog"
+	aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+	<div class="modal-dialog modal-dialog-centered" role="document">
+		<div class="modal-content">
+			<div class="modal-header bg2">
+				<div class="row">
+					<div class="col-5 col-sm-3 col-md-5 col-lg-5">
+						<img id="logo-segPlan" th:src="@{/css/img/icono-seg.png}" alt="icono segplan">
+					</div>
+					<div class="col-7 col-sm-3 col-md-7 col-lg-7">
+						<span class="tituloPot" style="font-size: 18px">Agregar POT proyectos-instrumentos</span>
+					</div>
+				</div>
+
+
+				<button type="button" class="close" data-dismiss="modal"
+					aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+			</div>
+			<div class="modal-body">
+				<div class="form-container2">
+					<form id="form" class="formPot" th:object="${proyecto}" method="post"
+						th:action="@{crear_pot}">
+						<div class="col-lg-12 col-md-15">
+							<div class="form-group">
+								<div class="texto">
+									<label for="idLsPotProyectoPot">POT Proyecto:*</label>
+								</div>
+								<select style="width: 100% !important" name="idPotProyecto"
+									id="idLsPotProyectoPot" class="form-control js-example-basic-single select-agregar-pot">
+									<option value="">Seleccione una opción</option>
+<!-- 									<option th:each="potProyectoInstrumento : ${potProyecto}" -->
+<!-- 										th:value="${potProyectoInstrumento.idObraProyPot}" -->
+<!-- 										th:text="${potProyectoInstrumento.obra}"></option> -->
+								</select>
+
+								<div class="texto">
+									<label for="idLsInstrumentoPot">Instrumento:*</label>
+								</div>
+								<select style="width: 100% !important" multiple="multiple" 
+									id="idLsInstrumentoPot" class="form-control selectpicker js-example-basic-single select-agregar-pot">
+									
+									<option th:each="instrumento : ${instrumentos}"
+										th:value="${instrumento.idInstrumentoPot}"
+										th:text="${instrumento.stringLsDenominacion}"></option>
+								</select>
+								<input type="hidden" id="idInstrumentosConcatena" name="idPotInstrumentoConcatenado">
+							</div>
+						</div>
+						<div class="col-lg-12 col-md-15">
+							<div class="form-group">
+								<div class="texto">
+									<label for="estado">Estado:</label>
+								</div>
+								<input type="checkbox" id="estado" checked="checked" disabled>
+								<label for="resultado">Activo</label>
+								<input type="hidden" name="estado" value="1">
+							</div>
+						</div>
+						<div class="col-md-12">
+							<div class="hr"></div>
+						</div>
+						<br>
+						<div class="float-right">
+							<a href="#" data-dismiss="modal" id="cancelar">Cancelar</a><span>&nbsp;&nbsp;</span>
+							<button type="submit" class="btnAgregarPot" name="save" id="boton-modal">
+							 <img src="css/img/icono-guardar.png" class="guardar" alt="icono guardar">
+								Guardar</button>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+ <script type="text/javascript">
+	$(document).ready(function() {
+
+		$.fn.modal.Constructor.prototype._enforceFocus = function() {};
+		$('.select-agregar-pot').select2({
+			  //minimumResultsForSearch: Infinity
+			  dropdownParent: $('#modalPotCrear'),
+				language: {
+
+				    noResults: function() {
+
+				      return "No hay resultado";        
+				    },
+				    searching: function() {
+
+				      return "Buscando..";
+				    }
+				  }
+			  
+			  
+		});
+		
+		$('#idLsInstrumentoPot').on('change', function () {	
+			let valor = $(this).val();
+			let concatenar = "";
+			if (valor.length >0){
+				 for (let i = 0; i < valor.length; i++){
+		 			   auxi = valor[i];
+		 			   concatenar += valor[i] +";";
+		 				$('#idInstrumentosConcatena').val(concatenar)
+		 	    }	
+			}else{
+				$('#idInstrumentosConcatena').val("")
+			}
+
+		});
+		$('#idLsPotProyectoPot').change(function (){
+			let valor = $(this).val();
+			if(valor!=""){
+				$.ajax({
+				type: "GET",
+				url: "obtenerInstrumentosAgregados/".concat(valor),
+				beforeSend: function () {
+				Swal.fire({
+					title: 'Cargando...',
+					position: 'top',
+					allowOutsideClick: () => !Swal.isLoading(),
+					onBeforeOpen: () => {
+						Swal.showLoading();
+					}
+				});
+			},
+				success: function (response) {
+					Swal.close();
+					console.log(response);
+					if(response.idPotInstrumentoConcatenado != null && response.idPotInstrumentoConcatenado!=""){
+						let val = response.idPotInstrumentoConcatenado.split(";");
+						$('#idLsInstrumentoPot').val(val).trigger('change');
+					}
+				}
+			});
+			}else{
+				$('#idLsInstrumentoPot').val(null).trigger('change');
+			}
+			
+		})
+		 $('.btnAgregarPot').click(function(){
+			 
+			    var selected_value = $('#idLsPotProyectoPot').val();
+				var selected_value2 = $('#idLsInstrumentoPot').val();
+						
+			    if (selected_value=="" && selected_value2=="") {
+			        $('#idLsPotProyectoPot').next().find('.select2-selection').addClass('requerido');
+			        $('#idLsInstrumentoPot').next().find('.select2-selection').addClass('requerido');
+			        Swal.fire({
+				        title: 'Información',
+				        text: "Por favor diligenciar todos los campos obligatorios",
+				        icon: 'warning',
+				        confirmButtonText: 'Aceptar',
+				        allowOutsideClick: () => false
+				    })
+				    return false;
+			    }
+			    
+			    if (selected_value== "" && selected_value2 != ""){
+			    	 $('#idLsPotProyectoPot').next().find('.select2-selection').addClass('requerido');
+			    	 $('#idLsInstrumentoPot').next().find('.select2-selection').removeClass('requerido');
+			    	 Swal.fire({
+					        title: 'Información',
+					        text: "Por favor diligenciar todos los campos obligatorios",
+					        icon: 'warning',
+					        confirmButtonText: 'Aceptar',
+					        allowOutsideClick: () => false
+					    })
+					    return false;
+			    }
+			    
+			    if (selected_value != "" && selected_value2 =="" ){
+			    	 $('#idLsInstrumentoPot').next().find('.select2-selection').addClass('requerido');
+			    	 $('#idLsPotProyectoPot').next().find('.select2-selection').removeClass('requerido');
+			    	 Swal.fire({
+					        title: 'Información',
+					        text: "Por favor diligenciar todos los campos obligatorios",
+					        icon: 'warning',
+					        confirmButtonText: 'Aceptar',
+					        allowOutsideClick: () => false
+					    })
+					    return false;
+			    }
+			    
+			    if (selected_value != "" && selected_value2 !=""){
+			    	 $('#idLsInstrumentoPot').next().find('.select2-selection').removeClass('requerido');
+			    	 $('#idLsPotProyectoPot').next().find('.select2-selection').removeClass('requerido');
+			    	 return true;
+			    }
+			    
+			});
+	})
+   </script> 
+
+</html>

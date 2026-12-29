@@ -1,0 +1,193 @@
+<div class="modal fade" id="modalAgregarPoblacion" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle"
+    aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div style="height: auto;" class="modal-header bg2 p-0">
+                <div class="d-flex flex-wrap align-items-center flex-grow-1 justify-content-around">
+                    <img id="logo-segPlan" src="/Segplan/css/img/icono-seg.png" class="m-0 p-0">
+                    <span class="titulo m-0 p-2" style="font-size: 20px;" id="tituloModalAgregarGrupo">Agregar grupo etario</span>
+                </div>
+                <button id="" type="button" class="close m-0 p-0 pr-2 pt-3" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="container-fluid">
+                    <div class="row">
+                        <div class="col-12 col-md-6 d-flex align-items-end">
+                            <div class="form-group w-100">
+                                <label class="texto" for="selectGrupoEtarioModalAggPoblacionText">Grupo etario: *
+                                </label>
+                                <select
+                                    class="inputGenerico js-example-basic-single-modal-agregar-grupo requiredUbiEtarioPoblacion"
+                                    style="width: 100%;" name="" id="selectGrupoEtarioModalAggPoblacion">
+                                    <option value="">Seleccione una opción</option>
+                                </select>
+                            </div>
+                        </div>
+                        <input type="hidden" class="form-control" id="agregarIdUbiEtario" name="idUbiEtario">
+                        <div class="col-12 col-md-6">
+                            <div class="form-group">
+                                <label class="texto" for="inputTotalPersonasPorUbicacion">Total personas por ubicación: *
+                                </label>
+                                <input class="inputGenerico w-100 requiredUbiEtarioPoblacion derechaPresupuesto"
+                                    id="inputTotalPersonasPorUbicacion" type="text" onkeypress='return event.charCode >= 48 && event.charCode <= 57' placeholder=" Longitud 8  " maxlength="10" data-type="currencyMagnitud">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-12 col-md-6">
+                            <div class="form-group">
+                                <label class="texto">Total distribuido por actividad:</label>
+                                <input class="inputGenerico w-100 derechaPresupuesto" id="inputTotalDistribuidoPorActividad" type="text"
+                                    disabled>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-6 d-flex align-items-end">
+                            <div class="form-group w-100">
+                                <label class="texto">Total Ficha EBI:</label>
+                                <input class="inputGenerico w-100 derechaPresupuesto" id="inputTotalFichaEBIPoblacion" type="text"
+                                    disabled>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <br>
+                <div class="hr"></div>
+                <br>
+                <div class="float-right">
+                    <a id="cancelar" href="#" data-dismiss="modal">Cancelar</a><span>&nbsp;&nbsp;</span>
+                    <button type="submit" class="myFormButton agregar" name="save" id="boton-modal"
+                        onclick="guardarGrupoEtariosPoblacion()"><img src="css/img/icono-guardar.png" class="guardar"
+                            alt="Icono guardar">&nbsp;&nbsp;Guardar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script th:inline="javascript">
+
+    function obtenerGruposEtariosPoblacion(idProyInversion) {
+
+        document.getElementById('idProyInversionAnualizacionPoblacion').value = idProyInversion;
+        document.getElementById('idProyInversionGSCSPoblacion').value = idProyInversion;
+
+        $.ajax({
+            type: "POST",
+            url: "/Segplan/obtener-grupo-etario-por-id-proy-inversion",
+            data: { idProyInversion: idProyInversion },
+            success: function (response) {
+
+                $("#selectGrupoEtarioModalAggPoblacion").empty();
+                $("#selectGrupoEtarioModalAggPoblacion").append(new Option("Seleccione una opción",""));
+
+                response.lstObjectsDTO.forEach(element => {
+                    $("#selectGrupoEtarioModalAggPoblacion").append('<option value="' + element.idPoblacion + '" data-value2="' + element.numero + '">' + element.stringLsEtario + '</option>');
+                });
+            }
+        });
+    }
+
+    function guardarGrupoEtariosPoblacion() {
+
+
+        let variables = $('.requiredUbiEtarioPoblacion');
+        var contador = variables.length;
+        for (var i = 0; i < variables.length; i++) {
+            if ($(variables[i]).val() == '' || $(variables[i]).val() == undefined) {
+                $(variables[i]).addClass('requerido');
+                $(variables[i]).next().find('.select2-selection').addClass('requerido');
+                contador = contador - 1;
+            } else {
+                $(variables[i]).removeClass('requerido');
+                $(variables[i]).next().find('.select2-selection').removeClass('requerido');
+            }
+        }
+
+        if (contador != variables.length) {
+            Swal.fire({
+                title: '¡Información!',
+                text: "Existen campos obligatorios que no se han registrado",
+                confirmButtonText: 'Aceptar',
+                allowOutsideClick: () => false
+            });
+            return false;
+        }
+
+        let idPoblacion = document.getElementById("selectGrupoEtarioModalAggPoblacion").value;
+        let idPaUbicacion = GLOBAL_id_pa_ubicacion_seleccionada;
+        let magnitud = document.getElementById("inputTotalPersonasPorUbicacion").value;
+        let idUbiEtario = document.getElementById("agregarIdUbiEtario").value;
+        let idProyInv = document.getElementById("idProyCopiarAsociacion").value;
+
+        let magnitudAux = validarCampoMonedaBigJs(magnitud)[1];
+
+        $.ajax({
+            type: "POST",
+            url: "/Segplan/guardar-pa-act-ubicacion-poblacion",
+            data: { idUbiEtario: idUbiEtario, magnitud: magnitudAux, idPoblacion: idPoblacion, idPaUbicacion: idPaUbicacion, idProyInv: idProyInv, tipoPlanAccion:'PA_AFS_PLANIFICACION_PROGRAMACION'},
+            beforeSend: function () {
+                Swal.fire({
+                    title: 'Cargando...',
+                    allowOutsideClick: () => !Swal.isLoading(),
+                    onBeforeOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+            },
+            success: function (response) {
+                if(response.codigoRespuesta == 600){
+                    Swal.fire({
+                        title: '¡Información!',
+                        text: response.msgRespuesta,
+                        confirmButtonText: 'Aceptar',
+                        allowOutsideClick: () => false
+                    }).then((result) => {
+
+                        window.location.href="/Segplan/home"
+                    });
+                }else if (response.codigoRespuesta == 200) {
+                    Swal.fire({
+                        title: '¡Información!',
+                        text: 'Información guardada con exito',
+                        confirmButtonText: 'Aceptar',
+                        allowOutsideClick: () => false
+                    }).then((result) => {
+                        if (result.value) {
+                            if(response.codigoRespuesta == 600){
+                                window.location.href="/Segplan/home"
+                            } else{
+                                obtenerGrupoEtario();
+                            }
+
+                        }
+                    });
+                } else if (response.codigoRespuesta == 209) {
+                    Swal.fire({
+                        title: '¡Información!',
+                        text: 'La asosiación creada ya se encuentra registrada',
+                        confirmButtonText: 'Aceptar',
+                        allowOutsideClick: () => false
+                    });
+                }else if(response.codigoRespuesta == 500){
+                    Swal.fire({
+                        title: '¡Información!',
+                        text: response.msgRespuesta,
+                        confirmButtonText: 'Aceptar',
+                        allowOutsideClick: () => false
+                    })
+                } else {
+                    Swal.fire({
+                        title: '¡Información!',
+                        text: 'Ha ocurrido un error',
+                        confirmButtonText: 'Aceptar',
+                        allowOutsideClick: () => false
+                    });
+                }
+                
+                $("#modalAgregarPoblacion").modal('hide');
+            }
+        });
+    }
+
+</script>

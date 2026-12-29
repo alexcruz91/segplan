@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html>
+
+<head xmlns:th="http://www.thymeleaf.org">
+<meta charset="utf-8">
+<meta name="viewport"
+	content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+
+</head>
+
+<body>
+	<form id="formAgregarResponsableProyecto" method="post">
+		<div class="abs-center mt-2 " style="font-size: 16px">
+			<span><b>Gerencia o Responsable del Proyecto</b></span><br>
+
+		</div>
+
+		<div class="row mt-3">
+			<div class="col-sm-6">
+				<div class="texto-archivo-plano">
+					<label>Nombre del Gerente del Proyecto: <b
+						style="color: red">*</b></label>
+				</div>
+			</div>
+			<div class="col-sm-6">
+				<div class="texto-archivo-plano">
+					<label>Correo Electrónico: <b style="color: red">*</b></label>
+				</div>
+			</div>
+		</div>
+		<div class="row mt-2">
+			<div class="col-sm-6">
+				<input type="text" id="inputNombreResponsable" name="nombreGerente"
+					maxlength="50" placeholder="máximo 50 caracteres"
+					class="form-control requiredGerenciaAgregar"></input>
+			</div>
+			<div class="col-sm-6">
+				<input type="email" id="inputCorreoResponsable" name="correo"
+					maxlength="50" placeholder="máximo 50 caracteres"
+					class="form-control requiredGerenciaAgregar"></input>
+			</div>
+		</div>
+		<div class="row mt-3">
+			<div class="col-sm-6">
+				<div class="texto-archivo-plano">
+					<label>Teléfono: <b style="color: red">*</b></label>
+				</div>
+			</div>
+			<div class="col-sm-6">
+				<div class="texto-archivo-plano">
+					<label>Cargo: <b style="color: red">*</b></label>
+				</div>
+			</div>
+		</div>
+		<div class="row mt-2">
+			<div class="col-sm-6">
+				<input type="text" id="inputTelefonoResponsable" name="telefono"
+					maxlength="15" placeholder="máximo 15 caracteres"
+					class="form-control requiredGerenciaAgregar"></input>
+			</div>
+			<div class="col-sm-6">
+				<input type="text" id="inputCargoResponsable" name="cargo"
+					maxlength="50" placeholder="máximo 50 caracteres"
+					class="form-control requiredGerenciaAgregar"></input>
+			</div>
+		</div>
+		<div class="row mt-3">
+			<div class="col-sm-6">
+				<div class="texto-archivo-plano">
+					<label>Area: <b style="color: red">*</b></label>
+				</div>
+			</div>
+			<div class="col-sm-6">
+				<div class="texto-archivo-plano">
+					<label>Fecha:</label>
+				</div>
+			</div>
+		</div>
+		<div class="row mt-2">
+			<div class="col-sm-6">
+				<input type="text" id="inputAreaResponsable" name="area"
+					maxlength="50" placeholder="máximo 50 caracteres"
+					class="form-control requiredGerenciaAgregar"></input>
+			</div>
+			<div class="col-sm-6">
+				<input type="text" id="dateResponsable" class="form-control"
+					readonly="readonly"  placeholder="dd-MM-yyyy" >
+			</div>
+		</div>
+
+		<input type="hidden" id="idProyInversionResponsable"
+			name="idProyInversion">
+
+		<div align="right" class="mt-3">
+			<a th:href="@{/consultar-proyecto-entidad/1}" id="cancelar" class="cancelar">Cancelar</a>
+			<button class="botonguardarResponsable" type="submit"
+				id="boton-modal" name="save">
+				<img src="css/img/icono-guardar.png" class="guardar"
+					alt="Icono guardar">Guardar
+			</button>
+		</div>
+
+	</form>
+	<div class="float-right">
+			<a th:href="@{/consultar-proyecto-entidad/1}"><button type="button"
+					class="boton-regresar">
+					<img src="css/img/volver-over.png" class="volver" alt="Iconos volver">&nbsp;&nbsp;
+					Volver
+				</button></a>
+		</div>
+           <br><br>
+</body>
+	<script th:inline="javascript">
+		$(document).ready(function () {
+
+			let banderaAbrirTabResponsable = false;
+	
+			
+			$('#tap-Responsabe-proyecto').click(function (e) {
+				
+				$('.requerido').removeClass('requerido');
+
+				$('#idProyInversionResponsable').val(idProyectoDeInversion);
+				
+
+				banderaAbrirTabResponsable = true;
+				
+				//Si es para editar el id debe de existir
+				if(idProyectoDeInversion != ""){
+
+					$.ajax({
+						type: "GET",
+						url: '/Segplan/' + `obtenerProyectoInversionPorId/${idProyectoDeInversion}`,
+						beforeSend: function () {
+			                Swal.fire({
+			                  title: 'Cargando...',
+			                  allowOutsideClick: () => !Swal.isLoading(),
+			                  onBeforeOpen: () => {
+			                    Swal.showLoading();
+			                  }
+			                });
+			              },
+						success: function (response) {
+							$('#inputNombreResponsable').val(response.nombreGerente);
+							$('#inputCorreoResponsable').val(response.correo);
+							$('#inputTelefonoResponsable').val(response.telefono);
+							$('#inputCargoResponsable').val(response.cargo);
+							$('#inputAreaResponsable').val(response.area);
+							$('#dateResponsable').val(response.fechaResponsable);
+
+						},complete: function () {
+							Swal.close();
+			              }
+					
+			              
+					});
+				}
+
+				$('.botonguardarResponsable').click(function (e) {
+
+					
+					var variables = $('.requiredGerenciaAgregar');
+			   	 	console.log(variables);
+			   	 	var contador = variables.length;
+			   	 	for (var i = 0; i < variables.length; i++) {
+			   	 		if($(variables[i]).val()=='' || $(variables[i]).val()==undefined){
+			   	 			$(variables[i]).addClass('requerido');
+			   	 			
+			   	 			contador = contador-1;
+			   	 		}else{
+			   	 			$(variables[i]).removeClass('requerido');
+			   	 		}
+			   	 	}
+					
+					
+					
+					let valNombre = $('#inputNombreResponsable').val();
+					let valCorreo = $('#inputCorreoResponsable').val();
+					let valTelefono = $('#inputTelefonoResponsable').val();
+					let valCargo = $('#inputCargoResponsable').val();
+					let valArea = $('#inputAreaResponsable').val();
+
+					// validar que el nombre se haya escrito
+					if (valNombre === '') {
+						Swal.fire({
+							title: "¡Advertencia!",
+							text: "No se ha registrado el nombre del responsable",
+							confirmButtonText: 'Aceptar',
+							allowOutsideClick: () => false
+						});
+						return false;
+					}
+					// validar que el correo se haya escrito
+					if (valCorreo === '') {
+						Swal.fire({
+							title: "¡Advertencia!",
+							text: "No se ha registrado el correo del responsable",
+							confirmButtonText: 'Aceptar',
+							allowOutsideClick: () => false
+						});
+						return false;
+					}
+					// validar que el correo tenga formato de correo
+					if (/^(([^<>()[\]\.,;:\s@\"]+(\.[^<>()[\]\.,;:\s@\"]+)*)|(\".+\"))@(([^<>()[\]\.,;:\s@\"]+\.)+[^<>()[\]\.,;:\s@\"]{2,})$/i.test(valCorreo)) {
+						
+					} else {
+						Swal.fire({
+							title: "¡Advertencia!",
+							text: "El correo registrado no tiene el formado adecuado",
+							confirmButtonText: 'Aceptar',
+							allowOutsideClick: () => false
+						});
+						return false;
+					}
+
+					// Validar que el correo sea oficial de la entidad que está haciendo la inscripción
+
+					// validar que el télefono se haya ingresado
+					if(valTelefono === ""){
+						Swal.fire({
+							title: "¡Advertencia!",
+							text: "No se ha registrado el teléfono del responsable",
+							confirmButtonText: 'Aceptar',
+							allowOutsideClick: () => false
+						});
+						return false;
+					}
+
+					// validar que el cargo del responsable se haya ingresado
+					if(valCargo === ""){
+						Swal.fire({
+							title: "¡Advertencia!",
+							text: "No se ha registrado el cargo del responsable",
+							confirmButtonText: 'Aceptar',
+							allowOutsideClick: () => false
+						});
+
+						return false;
+					}
+
+					// validar que el area del responsable se haya ingresado
+					if(valArea === ""){
+						Swal.fire({
+							title: "¡Advertencia!",
+							text: "No se ha registrado el área donde trabaja el responsable",
+							confirmButtonText: 'Aceptar',
+							allowOutsideClick: () => false
+						});
+
+						return false;
+					}
+
+				});
+
+				$(document).on('submit', '#formAgregarResponsableProyecto', function (e) {
+					e.preventDefault();
+					
+					let data = $(this).serialize();
+				
+					$.ajax({
+						type: "POST",
+						url: '/Segplan/'+'modificarResponsableDelProyecto',
+						data: data,
+						beforeSend:function (){
+							Swal.fire({
+			            	 title: 'Cargando...',
+			            	 allowOutsideClick: () => !Swal.isLoading(),
+			            	 onBeforeOpen: () => {
+			              	 Swal.showLoading();
+			            		}			
+			          		});
+						},
+						success: function (response) {
+							Swal.close();
+							if(response.msgRespuesta==="El responsable del proyecto de inversion fue registrado correctamente"){
+								
+								$('#dateResponsable').val(response.fechaResponsable);
+
+								
+							}
+							
+						},error: function () {  
+							Swal.close();
+			                Swal.fire({
+			                  title: 'Oops...',
+			                  text: 'Algo salio mal',
+			                  footer: '<a href>"No tiene conexión a internet por favor verifique la conexión e intente nuevamente."</a>'
+			                })
+						}
+					});
+
+
+				});
+
+
+
+			});
+
+
+
+
+
+		});
+
+	</script>
+</html>

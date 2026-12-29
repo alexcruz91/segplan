@@ -1,0 +1,3 @@
+ALTER TABLE SPDD.V_PLAN_DESARROLLO_NIVEL ADD PLAN_ACTUAL NUMBER(1,0);
+COMMENT ON COLUMN SPDD.V_PLAN_DESARROLLO_NIVEL.PLAN_ACTUAL IS 'Indica si está vigente el plan 1: Si, 0: No';
+COMMENT ON COLUMN SPDD.V_PLAN_DESARROLLO_NIVEL.VIGENCIA IS 'Indica la vigencia de la ultima planificacion cerrada asociada al plan distrital';

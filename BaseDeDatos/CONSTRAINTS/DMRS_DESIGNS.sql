@@ -1,0 +1,8 @@
+--------------------------------------------------------
+--  Constraints for Table DMRS_DESIGNS
+--------------------------------------------------------
+
+  ALTER TABLE "SPDD"."DMRS_DESIGNS" MODIFY ("DESIGN_ID" NOT NULL ENABLE)
+  ALTER TABLE "SPDD"."DMRS_DESIGNS" MODIFY ("DESIGN_OVID" NOT NULL ENABLE)
+  ALTER TABLE "SPDD"."DMRS_DESIGNS" MODIFY ("DESIGN_NAME" NOT NULL ENABLE)
+  ALTER TABLE "SPDD"."DMRS_DESIGNS" MODIFY ("PERSISTENCE_VERSION" NOT NULL ENABLE)

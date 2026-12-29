@@ -1,0 +1,15 @@
+--------------------------------------------------------
+--  DDL for Trigger TRG_SPDD_BP_PROY_INV_UPL_ID
+--------------------------------------------------------
+
+  CREATE OR REPLACE EDITIONABLE TRIGGER "SPDD"."TRG_SPDD_BP_PROY_INV_UPL_ID" 
+	BEFORE INSERT 
+	ON SPDD.SPDD_BP_PROY_INV_UPL
+	FOR EACH ROW 
+	BEGIN 
+		SELECT SPDD.SEQ_SPDD_BP_PROY_INV_UPL_ID.NEXTVAL 
+		INTO :NEW.ID_UPL
+		FROM DUAL; 
+END;
+
+ALTER TRIGGER "SPDD"."TRG_SPDD_BP_PROY_INV_UPL_ID" ENABLE

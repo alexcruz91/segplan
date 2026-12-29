@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html>
+
+<head xmlns:th="http://www.thymeleaf.org">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+    <link rel="stylesheet" type="text/css" th:href="@{/css/bootstrap/bootstrap.css}">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/afs/home.css}">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/afs/archivo-plano.css}">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/bootstrap/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/ext/font-awesome.min.css}">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/bootstrap/jquery.dataTables.yadcf.css}">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/bootstrap/jquery.dataTables.css}">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/bp/tabs-versiones.css}">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/modal/modal.css}">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/afs/select.css}">
+    <link th:href="@{/css/modal/select2.css}" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/bootstrap/sweetalert2.css}">
+
+    <script src="js/ext/jquery-3.5.1.js"></script>
+    <script src="js/ext/jquery.dataTables.min.js"></script>
+    <script type="text/javascript" th:src="@{/js/src/sweetalert2.js}"></script>
+    <script src="js/src/stomp.js"></script>
+    <script src="js/src/menu.js"></script>
+    <script src="js/ext/popper.min.js"
+            integrity="sha384-UO2eT0CpHqdSJQ6hJty5KVphtPhzWj9WO1clHTMGa3JDZwrnQq4sF86dIHNDz0W1"
+            crossorigin="anonymous"></script>
+    <script src="js/src/sockjs.min.js"></script>
+    <script src="js/ext/select2.min.js"></script>
+    <script src="js/ext/es.js"></script>
+    <script type="text/javascript" th:src="@{/js/nhspdd/datatable-consultas.js}"></script>
+    <title>Reporte Ficha EBI</title>
+</head>
+
+<body>
+<header th:replace="/home:: header"></header>
+<nav aria-label="breadcrumb">
+    <ul class="breadcrumb" id="migas">
+        <li class="breadcrumb-item"><i class="fa fa-home">&nbsp;&nbsp;|&nbsp;&nbsp;</i>Banco distrital de programas y proyectos
+        </li>
+        <li class="breadcrumb-item " aria-current="page" id="act">Reportes</li>
+        <li class="breadcrumb-item active" aria-current="page" id="act">Ficha EBI</li>
+    </ul>
+</nav>
+
+<div class="form-container3">
+    <form id="buscarConsolidadosFichaEBI" method="post">
+        <div class="row mt-2">
+
+            <div class="col-sm-4">
+                <div class="texto-archivo-plano mt-2">
+                    <label>Sector</label>
+                </div>
+            </div>
+
+            <div class="col-sm-4">
+                <div class="texto-archivo-plano mt-2">
+                    <label>Entidad/AL</label>
+                </div>
+            </div>
+            <div class="col-sm-4">
+                <div class="texto-archivo-plano mt-2">
+                    <label>Estado</label>
+                </div>
+            </div>
+
+        </div>
+        <div class="row">
+
+
+            <div class="col-sm-4">
+                <select class="form-control selectFichaEbi isRequired" style="width: 100%;" id="idSelectSector">
+                    <option value="">Seleccione una opción</option>
+                    <option th:each="option: ${sectoresAL}" th:value="${option.argumento}"
+                            th:text="${option.resultado}">
+                    </option>
+
+                </select>
+            </div>
+            <div class="col-sm-4">
+                <select class="form-control selectFichaEbi isRequired" style="width: 100%;" id="optionsENtidades">
+                    <option value="">Seleccione una opción</option>
+                    <option th:each="entidad : ${entidades}" th:value="${entidad.codigoEntidad}"
+                            th:text="${entidad.codigoEntidad} + ' - ' + ${entidad.nombreEntidad}"></option>
+                </select>
+            </div>
+            <div class="col-sm-4">
+                <select class="form-control selectFichaEbi isRequired" style="width: 100%;" id="selectEstado">
+                    <option value="">Seleccione una opción</option>
+                    <option th:each="option: ${estadosPI}" th:value="${option.idArgumento}"
+                            th:text="${option.resultado}">
+                    </option>
+
+                </select>
+            </div>
+
+        </div>
+        <div class="row mt-3">
+            <div class="col-sm-4">
+                <div class="texto-archivo-plano mt-2">
+                    <label>Plan de Desarrollo Distrital</label>
+                </div>
+            </div>
+            <div class="col-sm-4">
+                <div class="texto-archivo-plano mt-2">
+                    <label>PDD Nivel 1</label>
+                </div>
+            </div>
+            <div class="col-sm-4">
+                <div class="texto-archivo-plano mt-2">
+                    <label>PDD Nivel 2</label>
+                </div>
+            </div>
+
+        </div>
+        <div class="row mt">
+            <div class="col-sm-4">
+                <select class="form-control selectFichaEbi isRequired" style="width: 100%;" id="selectPddistrital">
+                    <option value="">Seleccione una opción</option>
+                    <option th:each="option: ${pddTodos}" th:value="${option.idPlanDesarrollo}"
+                            th:text="${option.idPlanDesarrollo} + ' - ' + ${option.nombrePlan}">
+
+                </select>
+            </div>
+            <div class="col-sm-4">
+                <select id="nivel_1" class="form-control selectFichaEbi isRequired" style="width: 100%;">
+                    <option value="">Seleccione una opción</option>
+                </select>
+            </div>
+            <div class="col-sm-4">
+                <select id="nivel_2" class="form-control selectFichaEbi isRequired" style="width: 100%;">
+                    <option value="">Seleccione una opción</option>
+                </select>
+            </div>
+
+        </div>
+
+        <div class="row mt-4">
+            <div class="col-sm-4 texto-archivo-plano">
+                <div class="row mt-2">
+                    <div class="texto-archivo-plano ">
+                        <div class="col-sm-12">
+                            <label>Palabra Clave</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="row mt-2">
+                    <div class="col-sm-12">
+                        <input type="text" maxlength="100" id="palabraClaveRFE" placeholder="Longitud 100"
+                               class="form-control input-style isRequired">
+                    </div>
+                </div>
+                <div class="row mt-2">
+                    <div class="col-sm-1">
+                        <input type="checkbox" id="chack1" class="chk_registro1">
+                    </div>
+                    <div class="col-sm-11">
+                        <label>Identificación del Problema o Necesidad (Descripción del Universo)</label>
+                    </div>
+                </div>
+                <div class="row mt-2">
+
+                    <div class="col-sm-1">
+                        <input type="checkbox" id="chack2" class="chk_registro1">
+                    </div>
+                    <div class="col-sm-11">
+                        <label>Descripción del Proyecto</label>
+                    </div>
+
+                </div>
+                <div class="row mt-2">
+
+                    <div class="col-sm-1">
+                        <input type="checkbox" id="chack3" class="chk_registro1">
+                    </div>
+                    <div class="col-sm-11">
+                        <label>Cadena de Valor (Objetivo General,Objetivos Específicos, Actividades)</label>
+                    </div>
+
+                </div>
+                <div class="row mt-2">
+
+                    <div class="col-sm-1">
+                        <input type="checkbox" id="chack4" class="chk_registro1">
+                    </div>
+                    <div class="col-sm-11">
+                        <label>Población Objetivo (enfoque de Género)</label>
+                    </div>
+
+                </div>
+
+            </div>
+            <div class="col-sm-4 mt-5">
+                <div class="row">
+                    <div class="col-sm-8">
+                        <div class="texto-archivo-plano">
+                            <label>Mostrar solo las actividades del proyecto del Plan de Desarrollo Vigente </label>
+                        </div>
+                    </div>
+
+                    <div class="col-sm-4">
+                        <input type="checkbox" id="chack5" class="chk_registro2">
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-sm-4 mt-5 d-flex align-items-end">
+
+
+                <button type="submit" class="boton-agregar" id="busquedaConsolidado">
+                    <img src="css/img/lupa-over.png" class="agregar" alt="icono buscar">Buscar
+                </button>
+
+
+            </div>
+        </div>
+    </form>
+    <div class="abs-center mt-4 mb-4 " style="font-size: 16px">
+        <span>Proyectos Ficha Ebi</span><br>
+        <div class="hr-1"></div>
+    </div>
+    <div class="table-responsive">
+        <table class="table-striped" id="dtableBpFichaEbi" style="width: 100%">
+            <caption>
+                <div class="hr-2"></div>
+            </caption>
+            <thead>
+            <tr>
+                <th class="color-head">Código del proyecto<br></th>
+                <th  class="color-head" id="nombreProyectoHeader"> Nombre del
+                    proyecto<br></th>
+                <th style="display: none;" class="color-head">Entidad<br></th>
+                <th  class="color-head" id="nivel1Header">Nombre de nivel 1<br>
+                </th>
+                <th  class="color-head" id="nivel2Header">Nombre de nivel 2<br>
+                </th>
+                <th  class="color-head" id="numeroVersionHeader">Número de Versión<br></th>
+                <th  class="color-head">Fecha de Versión<br></th>
+                <th class="color-head">Seleccione Ficha<br>
+                    <div class="centrado"><input type="checkbox" name="checkTopAll" value="-1" id="checkAll"
+                                                 onclick="asignarTodos();"></div>
+                </th>
+                <th  class="color-head">Ficha EBI<br>
+                </th>
+                <th  class="color-head">Adicionar Adjuntos<br>
+                    <div class="centrado"><input type="checkbox" name="checkTopAll2" value="-1" id="checkAll2"
+                                                 onclick="asignarTodos2();"></div>
+                </th>
+                <th class="color-head">Arbol de problemas<br></th>
+                <th class="color-head">Formulación del Proyecto<br></th>
+                <th class="color-head">Participación Ciudadana<br></th>
+                <th style="display: none;" class="color-head">idProyecto<br></th>
+            </tr>
+            </thead>
+            <tbody>
+            </tbody>
+        </table>
+        <div class="float-Left mt-4" id="newLink">
+            <button style="width: 20%;" type="button" class="boton-archivo" id="boton-cargar"
+                    onclick="getAllPdfChecked()">
+                "Generar archivo consolidado de Fichas EBI con proyectos seleccionados"
+            </button>
+        </div>
+    </div>
+    <form id="descargaArchivoArbolProblemas">
+        <input type="hidden" name="pdf" id="nombreArchivoArbolProblemas">
+        <input type="hidden" name="ruta" id="rutaArchivoArbolProblemas">
+    </form>
+    <form id="InformeFormulacionDelProyecto">
+        <input type="hidden" name="pdf" id="nombreArchivoFormulacion">
+        <input type="hidden" name="ruta" id="rutaArchivoFormulacion">
+    </form>
+</div>
+<footer th:replace="/home:: footer"></footer>
+</body>
+<script type="text/javascript" th:src="@{/js/src/jquery.dataTables.yadcf.js}"></script>
+<script type="text/javascript" th:src="@{/js/src/jquery.sortElements.js}"></script>
+<script type="text/javascript" th:src="@{/js/nhspdd/home.js}"></script>
+<script type="text/javascript" th:src="@{/js/src/bootstrap.min.js}"></script>
+<script th:inline="javascript">
+
+    let contadorVerdadero = 0;
+    $(document).ready(function () {
+        $('.filter').on('click', function (e) {
+            e.stopPropagation();
+        });
+
+        cargarNivel1();
+        variablesDocumento();
+        cargarAtributosModelo();
+        accionBotonBuscarRFE();
+        agregarSelect2RFE();
+        accionesSelects();
+        cargar();
+        $("#nivel_1").on('change', function () {
+            let idNivel1 = $(this).val();
+            cargarNivel2(idNivel1);
+        });
+
+        $("#selectPddistrital").on('change', function () {
+            let idPdd = $(this).val();
+            cargarNivel1(idPdd);
+        });
+
+    });
+
+    function variablesDocumento() {
+
+
+    }
+
+
+    function cargar() {
+        $.ajax({
+            type: "GET",
+            url: "/Segplan/core_controller_sp_consulta_con_maestro",
+            success: function (response) {
+                if (response.objetos.length > 0) {
+                    response.objetos.forEach(consolidados => {
+                        console.log('consolidados:', consolidados);
+                        $('#newLink').append("<button style=\"width: 20%;\" type=\"button\" class=\"boton-archivo\"" +
+                            "        onclick=\"openTab('" + consolidados.urlDescargaPrivada + "')\">\n" +
+                            consolidados.adjunto +
+                            "            </button>");
+                    });
+                }
+            }
+        });
+    }
+
+    function openTab(url) {
+        var data = {
+            'idSolicitud': 0,
+            'idArchivoUCMArbol': '',
+            'idArchivoUCMFormulacion': '',
+            'usuario': '',
+            'idProyInversion': '',
+            'nombreEntidad': '',
+            'aplicaMeta': '',
+            'adjunto': '',
+            'version': '',
+            'urlDescargaPublica': '',
+            //'urlDescargaPrivada': url,
+            'urlDescargaPrivada': url,
+            'rol': '',
+            'fechaSolicitud': '',
+        };
+        $.ajax({
+            type: "POST",
+            headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/json'
+            },
+            url: `/Segplan/obtener_reporte_consolidado`,
+            data: JSON.stringify(data),
+            beforeSend: function () {
+                Swal.fire({
+                    title: 'Cargando...',
+                    position: 'top',
+                    allowOutsideClick: () => !Swal.isLoading(),
+                    onBeforeOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+            },
+            success: function (response) {
+                Swal.close();
+                if (response.codigoRespuesta == 200) {
+                    var arrayBuffer = base64ToArrayBuffer(response.reporteEnBytes); //data is the base64 encoded string
+                    function base64ToArrayBuffer(base64) {
+                        var binaryString = window.atob(base64);
+                        var binaryLen = binaryString.length;
+                        var bytes = new Uint8Array(binaryLen);
+                        for (var i = 0; i < binaryLen; i++) {
+                            var ascii = binaryString.charCodeAt(i);
+                            bytes[i] = ascii;
+
+                        }
+                        return bytes;
+                    }
+
+                    var blob = new Blob([arrayBuffer], {type: "application/pdf"});
+                    var link = document.createElement('a');
+                    link.href = window.URL.createObjectURL(blob);
+                    link.download = response.nombrePlantilla;
+                    link.click();
+                } else {
+                    Swal.fire({
+                        title: "¡Información!",
+                        text: "No se encuentra información para los criterios de búsqueda ingresados",
+                        confirmButtonText: 'Aceptar',
+                        allowOutsideClick: () => false
+                    });
+                }
+            }
+        });
+    }
+
+    function buscarFichaEbi() {
+        let idSelectSector = $("#idSelectSector").val() ? $("#idSelectSector").val() : 0;
+        let optionsENtidades = $("#optionsENtidades").val() ? $("#optionsENtidades").val() : 0;
+        let selectEstado = $("#selectEstado").val() ? $("#selectEstado").val() : 0;
+        let selectProyecto = 0;
+        let selectPlan = $("#selectPddistrital").val() ? $("#selectPddistrital").val() : 0;
+        let nivel_1 = $("#nivel_1").val() ? $("#nivel_1").val() : 0;
+        let nivel_2 = $("#nivel_2").val() ? $("#nivel_2").val() : 0;
+        let palabraClave = $("#palabraClaveRFE").val() ? $("#palabraClaveRFE").val() : "n";
+        let check1 = $('#chack1').is(":checked") == true ? 1 : 0;
+        let check2 = $('#chack2').is(":checked") == true ? 1 : 0;
+        let check3 = $('#chack3').is(":checked") == true ? 1 : 0;
+        let check4 = $('#chack4').is(":checked") == true ? 1 : 0;
+        $.ajax({
+            type: "GET",
+            url: "/Segplan/core_controller_bpreporte_reporte_ficha_ebi_buscar/" + idSelectSector + "/" + optionsENtidades + "/" + selectEstado + "/" + selectProyecto + "/" + selectPlan + "/" + nivel_1 + "/" + nivel_2 + "/" + palabraClave + "/" + check1 + "/" + check2 + "/" + check3 + "/" + check4,
+            success: function (response) {
+                console.log('buscar fichaEbi', response);
+                $('#dtableBpFichaEbi').DataTable().destroy();
+                $('#dtableBpFichaEbi > tbody').empty();
+                i = 1;
+                if (response.length > 0) {
+                    response.forEach(proyectos => {
+                        let d = new Date(proyectos.fechaVersion);
+                        let ye = new Intl.DateTimeFormat('en', {year: 'numeric'}).format(d);
+                        let mo = new Intl.DateTimeFormat('en', {month: '2-digit'}).format(d);
+                        let da = new Intl.DateTimeFormat('en', {day: '2-digit'}).format(d);
+                        let inicioContenido = '<tr role="row">';
+                        let tdCodigoProyecto = '<td class="azul" style="padding: 10px 8px; text-align: right;">' + proyectos.codigoPRoyecto + '</td>';
+                        let tdNombreProyecto = '<td class="azul" style="padding: 10px 8px;">' + (proyectos.nombreProyecto ? proyectos.nombreProyecto : "") + '</td>';
+                        let tdEntidad = '<td class="azul" style="display: none;"><div align="center">' + proyectos.entidad + '</div></td>';
+                        let tdNivel1 = '<td class="azul" style="padding: 10px 8px;">' + (proyectos.nivel1 ? proyectos.nivel1 : "") + '</td>';
+                        let tdNivel2 = '<td class="azul" style="padding: 10px 8px;">' + (proyectos.nivel2 ? proyectos.nivel2 : "") + '</td>';
+                        let tdVersion = '<td class="azul" style="padding: 10px 8px; text-align: right;">' + (proyectos.version ? proyectos.version : "") + '</td>';
+                        let tdFichaEBI = '<td><div align=center><button type="button" class="boton-pdf"  onclick="accionBotonFichaEBIPDF(' + proyectos.idProyecto + ',\'' + proyectos.entidad + '\')"><img src="css/img/pdf-over.png" class="pdf" alt="icono pdf" ></button></div></td>';
+                        let tdFechaVersion = '<td class="azul" style="padding: 10px 8px; text-align: center;">' + ye + '-' + mo + '-' + da + '</td>';
+                        let tdSelected = '<td ><div align=center><input type="checkbox" name="checkSelect" id="selected' + i + '" /></div></td>';
+                        let tdAdicionarAdjunto = '<td ><div align=center><input type="checkbox" name="checkAdjunto" id="adjunto' + i + '" onclick="updateSelected(' + i + ')" /></div></td>';
+                        let tdArbolproblemas = '<td ><div align=center><button type="button" class="boton-pdf"  onclick="accionBotonArbolDeProblemasPDF(' + proyectos.idProyecto + ')"><img src="css/img/pdf-over.png" class="pdf" alt="icono pdf" ></button></div></td>';
+                        let tdFormulacion = '<td><div align=center><button type="button" class="boton-pdf"  onclick="accionBotonFormulacionProyectoPDF(' + proyectos.idProyecto + ')"><img src="css/img/pdf-over.png" class="pdf" alt="icono pdf" ></button></div></td>';
+                        let tdCiudadana = '<td><div align=center><button type="button" class="boton-pdf"  onclick="accionBotonParticipacionCiudadanaPDF(' + proyectos.idProyecto + ')"><img src="css/img/pdf-over.png" class="pdf" alt="icono pdf" ></button></div></td>';
+                        let tdIdProyecto = '<td style="display: none"><div align=center>' + proyectos.idProyecto + '</div></td>';
+                        let finContenido = '</tr>';
+                        $("#dtableBpFichaEbi").append(inicioContenido.concat(tdCodigoProyecto).concat(tdNombreProyecto).concat(tdEntidad).concat(tdNivel1).concat(tdNivel2).concat(tdVersion).concat(tdFechaVersion).concat(tdSelected).concat(tdFichaEBI).concat(tdAdicionarAdjunto).concat(tdArbolproblemas).concat(tdFormulacion).concat(tdCiudadana).concat(tdIdProyecto).concat(finContenido));
+                        i++;
+                    });
+                    hoverFichaEbi();
+                }
+            }
+        });
+    }
+
+    function updateSelected(i) {
+        $('#selected' + i).prop('checked', true);
+    }
+
+    function cargarNivel1(idPdd) {
+        if (idPdd) {
+            $.ajax({
+                type: "GET",
+                url: "/Segplan/core_controller_bpreporte_reporte_estado_proyecto_nivel_1_pdd/" + idPdd,
+                success: function (response) {
+                    $("#nivel_1").empty().append('<option value="" >Seleccione una opción</option>');
+                    for (let i = 0; i < response.length; i++) {
+                        $("#nivel_1").append('<option value="' + response[i].idEje + '" >' + response[i].eje + '</option>');
+                    }
+                }
+            });
+        } else {
+            $("#nivel_1").empty().append('<option value="" >Seleccione una opción</option>');
+        }
+    }
+
+    function cargarNivel2(idNivel1) {
+        if (idNivel1) {
+            $.ajax({
+                type: "GET",
+                url: "/Segplan/core_controller_bpreporte_reporte_estado_proyecto_nivel_2/" + idNivel1,
+                success: function (response) {
+                    $("#nivel_2").empty().append('<option value="" >Seleccione una opción</option>');
+                    for (let i = 0; i < response.length; i++) {
+                        $("#nivel_2").append('<option value="' + response[i].idPrograma + '" >' + response[i].programa + '</option>');
+                    }
+                }
+            });
+        } else {
+            $("#nivel_2").empty().append('<option value="" >Seleccione una opción</option>');
+        }
+    }
+
+    function cargarAtributosModelo() {
+
+        /*<![CDATA[*/
+
+        entidadesUsuario = /*[[${entidades}]]*/;
+        estadosPI = /*[[${estadosPI}]]*/;
+        sectoresAL = /*[[${sectoresAL}]]*/;
+        pddTodos = /*[[${pddTodos}]]*/;
+        /*]]>*/
+
+    }
+
+    function accionBotonParticipacionCiudadanaPDF(idProyInvBuscado) {
+        $.ajax({
+            type: "Get",
+            url: `/Segplan/reporte-especifico-participacion-ciudadana/${idProyInvBuscado}`,
+            beforeSend: function () {
+                Swal.fire({
+                    title: 'Cargando...',
+                    position: 'top',
+                    allowOutsideClick: () => !Swal.isLoading(),
+                    onBeforeOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+            },
+            success: function (response) {
+
+                Swal.close();
+                if (response.codigoRespuesta == 200) {
+                    var arrayBuffer = base64ToArrayBuffer(response.reporteEnBytes); //data is the base64 encoded string
+                    function base64ToArrayBuffer(base64) {
+                        var binaryString = window.atob(base64);
+                        var binaryLen = binaryString.length;
+                        var bytes = new Uint8Array(binaryLen);
+                        for (var i = 0; i < binaryLen; i++) {
+                            var ascii = binaryString.charCodeAt(i);
+                            bytes[i] = ascii;
+
+                        }
+                        return bytes;
+                    }
+
+                    var blob = new Blob([arrayBuffer], {type: "application/pdf"});
+                    var link = document.createElement('a');
+                    link.href = window.URL.createObjectURL(blob);
+                    link.download = response.nombrePlantilla;
+                    link.click();
+                } else {
+                    Swal.fire({
+                        title: "¡Información!",
+                        text: "No se encuentra información para los criterios de búsqueda ingresados",
+                        confirmButtonText: 'Aceptar',
+                        allowOutsideClick: () => false
+                    });
+                }
+            }
+        });
+
+    }
+
+    function accionBotonReporteUnido(idProyInvBuscado, nombreEntidad) {
+        let idArbol = 0;
+        let idFormulacion = 0;
+        $.ajax({
+            type: "get",
+            url: `/Segplan/obtener_archivo_arbol_por_id_proyecto/${idProyInvBuscado}`,
+            async: false,
+            beforeSend: function () {
+
+            },
+            success: function (response) {
+                if (response.codigoRespuesta == 200) {
+                    idArbol = response.lstObjectsDTO[0].idArchUcm;
+                }
+            }
+        });
+        $.ajax({
+            type: "get",
+            url: `/Segplan/consultar_bpproyinvfileformula_asociado_proyinv/${idProyInvBuscado}`,
+            async: false,
+            beforeSend: function () {
+                Swal.fire({
+                    title: 'Cargando...',
+                    allowOutsideClick: () => !Swal.isLoading(),
+                    onBeforeOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+            },
+            success: function (response) {
+                Swal.close();
+                if (response.codigoRespuesta == 200) {
+                    idFormulacion = response.idArchUcm;
+                }
+            }
+        });
+        if (nombreEntidad.length < 2) {
+            nombreEntidad = 'NA'
+        }
+        let opcionMetaPlanDesarrollo = $("#idRadioMetaPlanDesarrollo").is(":checked") == true ? 1 : 0;
+        $.ajax({
+            type: "Get",
+            url: `/Segplan/generar_reporte_unidos/${idProyInvBuscado}/0/${encodeURIComponent(nombreEntidad)}/${opcionMetaPlanDesarrollo}/${idArbol}/${idFormulacion}`,
+            beforeSend: function () {
+                Swal.fire({
+                    title: 'Cargando...',
+                    position: 'top',
+                    allowOutsideClick: () => !Swal.isLoading(),
+                    onBeforeOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+            },
+            success: function (response) {
+                Swal.close();
+                if (response.codigoRespuesta == 200) {
+                    var arrayBuffer = base64ToArrayBuffer(response.reporteEnBytes); //data is the base64 encoded string
+                    function base64ToArrayBuffer(base64) {
+                        var binaryString = window.atob(base64);
+                        var binaryLen = binaryString.length;
+                        var bytes = new Uint8Array(binaryLen);
+                        for (var i = 0; i < binaryLen; i++) {
+                            var ascii = binaryString.charCodeAt(i);
+                            bytes[i] = ascii;
+
+                        }
+                        return bytes;
+                    }
+
+                    var blob = new Blob([arrayBuffer], {type: "application/pdf"});
+                    var link = document.createElement('a');
+                    link.href = window.URL.createObjectURL(blob);
+                    link.download = response.nombrePlantilla;
+                    link.click();
+                } else {
+                    Swal.fire({
+                        title: "¡Información!",
+                        text: "No se encuentra información para los criterios de búsqueda ingresados",
+                        confirmButtonText: 'Aceptar',
+                        allowOutsideClick: () => false
+                    });
+                }
+            }
+        });
+    }
+
+
+    function getAllPdfChecked() {
+        let listId = [];
+        let listEntidad = [];
+        let idArbol = [];
+        let idFormulacion = [];
+        let Adjuntos = [];
+        let peso = 0;
+        if ($("#dtableBpFichaEbi input[name='checkSelect']:checked").length < 1) {
+            Swal.fire({
+                title: "¡Información!",
+                text: "Se debe seleccionar mínimo un proyecto en la columna \"seleccionar ficha\"",
+                confirmButtonText: 'Aceptar',
+                allowOutsideClick: () => false
+            });
+            return null;
+        }
+        $("#dtableBpFichaEbi").DataTable().page.len(-1).draw();
+        $("#dtableBpFichaEbi input[name='checkSelect']:checked").each(function () {
+            var row = $(this).closest("tr")[0];
+            var idProyecto = row.cells[13].innerHTML.replace('<div align="center">', '').replace('</div>', '');
+            var idCell = row.cells[9].innerHTML.replace('<div align="center"><input type="checkbox" name="checkAdjunto" id="', '').replace('"></div>', '');
+            var selectAdjunto = $('#' + idCell.split('"')[0]).is(':checked');
+            listId.push(idProyecto);
+            Adjuntos.push(selectAdjunto === true ? 1 : 0)
+            const entidad = encodeURIComponent(row.cells[2].innerHTML.replace('<div align="center">', '').replace('</div>', ''));
+            if(!listEntidad.includes(entidad)){
+                listEntidad.push(entidad);
+            }
+            $.ajax({
+                type: "get",
+                url: `/Segplan/obtener_archivo_arbol_por_id_proyecto/${idProyecto}`,
+                async: false,
+                beforeSend: function () {
+
+                },
+                success: function (response) {
+                    if (response.codigoRespuesta == 200) {
+                        if (response.lstObjectsDTO.length > 0) {
+                            idArbol.push(response.lstObjectsDTO[0].idArchUcm);
+                            if (response.lstObjectsDTO[0].peso) {
+                                peso = peso + response.lstObjectsDTO[0].peso;
+                            }
+                            console.log('arbol arreglo del archivo: ', response.lstObjectsDTO);
+                        } else {
+                            idArbol.push(0);
+                        }
+                    } else {
+                        idArbol.push(0);
+                    }
+                }
+            });
+            $.ajax({
+                type: "get",
+                url: `/Segplan/consultar_bpproyinvfileformula_asociado_proyinv/${idProyecto}`,
+                async: false,
+                beforeSend: function () {
+                    Swal.fire({
+                        title: 'Cargando...',
+                        allowOutsideClick: () => !Swal.isLoading(),
+                        onBeforeOpen: () => {
+                            Swal.showLoading();
+                        }
+                    });
+                },
+                success: function (response) {
+                    Swal.close();
+                    if (response.codigoRespuesta == 200) {
+                        console.log('formulacion arreglo del archivo: ', response);
+                        idFormulacion.push(response.idArchUcm);
+                        if (response.peso) {
+                            peso = peso + response.peso;
+                        }
+                    } else {
+                        idFormulacion.push(0);
+                    }
+                }
+            });
+        });
+        $("#dtableBpFichaEbi").DataTable().page.len(5).draw();
+        let opcionMetaPlanDesarrollo = $("#idRadioMetaPlanDesarrollo").is(":checked") == true ? 1 : 0;
+        $.ajax({
+            type: "POST",
+            url: "/Segplan/obtener_reporte_unidos_lista",
+             data: {idProyInv : listId.toString(),
+                    version : 0,
+                    nombreEntidad : listEntidad.toString(),
+                    arbolProblemas : idArbol.toString(),
+                    formulacion : idFormulacion.toString(),
+                    aplicaMeta : opcionMetaPlanDesarrollo,
+                    adjuntos: Adjuntos.toString(),
+                    peso: peso
+                },
+                beforeSend: function () {
+                Swal.fire({
+                    title: 'Cargando...',
+                    position: 'top',
+                    allowOutsideClick: () => !Swal.isLoading(),
+                    onBeforeOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+            },
+            success: function (response) {
+                Swal.close();
+                if (response.codigoRespuesta == 200) {
+                    var arrayBuffer = base64ToArrayBuffer(response.reporteEnBytes); //data is the base64 encoded string
+                    function base64ToArrayBuffer(base64) {
+                        var binaryString = window.atob(base64);
+                        var binaryLen = binaryString.length;
+                        var bytes = new Uint8Array(binaryLen);
+                        for (var i = 0; i < binaryLen; i++) {
+                            var ascii = binaryString.charCodeAt(i);
+                            bytes[i] = ascii;
+
+                        }
+                        return bytes;
+                    }
+
+                    var blob = new Blob([arrayBuffer], {type: "application/pdf"});
+                    var link = document.createElement('a');
+                    link.href = window.URL.createObjectURL(blob);
+                    link.download = response.nombrePlantilla;
+                    link.click();
+                } else if (response.codigoRespuesta == 205) {
+                    Swal.fire({
+                        title: "¡Información!",
+                        text: response.mensajeRespuesta,
+                        confirmButtonText: 'Aceptar',
+                        allowOutsideClick: () => false
+                    });
+                } else {
+                    Swal.fire({
+                        title: "¡Información!",
+                        text: "No se encuentra información para los criterios de búsqueda ingresados",
+                        confirmButtonText: 'Aceptar',
+                        allowOutsideClick: () => false
+                    });
+                }
+            }
+        });
+    }
+
+
+    function agregarSelect2RFE() {
+
+        // agregar select2 a los select de la pantalla
+        $('.selectFichaEbi').select2({
+            language: {
+
+                noResults: function () {
+
+                    return "No hay resultado";
+                },
+                searching: function () {
+
+                    return "Buscando..";
+                }
+            }
+        });
+
+    }
+
+
+    function accionBotonBuscarRFE() {
+
+        $('#busquedaConsolidado').click(function () {
+            contadorVerdadero = 0;
+            // metodo para validar si hay por lo menos
+            // un filtro seleccionado
+            let filtro = validarFiltro();
+            if (!filtro) {
+                return null;
+            }
+            // validar Palabras clave
+            validarPalabraClave();
+            if (contadorVerdadero != 0) {
+                return false;
+            }
+        });
+        $(document).on('submit', '#buscarConsolidadosFichaEBI', function (e) {
+            e.preventDefault();
+        });
+
+    }
+
+    function accionBotonFichaEBIPDF(idProyInvBuscado, nombreEntidad) {
+        let opcionMetaPlanDesarrollo = $("#idRadioMetaPlanDesarrollo").is(":checked") == true ? 1 : 0;
+
+        if (nombreEntidad.length < 2) {
+            nombreEntidad = 'NA'
+        }
+        $.ajax({
+            type: "Get",
+            url: `/Segplan/obtener_reporte_ficha_ebi_sin_adjuntos/${idProyInvBuscado}/0/${opcionMetaPlanDesarrollo}`,
+            beforeSend: function () {
+                Swal.fire({
+                    title: 'Cargando...',
+                    position: 'top',
+                    allowOutsideClick: () => !Swal.isLoading(),
+                    onBeforeOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+            },
+            success: function (response) {
+                Swal.close();
+                if (response.codigoRespuesta == 200) {
+                    var arrayBuffer = base64ToArrayBuffer(response.reporteEnBytes); //data is the base64 encoded string
+                    function base64ToArrayBuffer(base64) {
+                        var binaryString = window.atob(base64);
+                        var binaryLen = binaryString.length;
+                        var bytes = new Uint8Array(binaryLen);
+                        for (var i = 0; i < binaryLen; i++) {
+                            var ascii = binaryString.charCodeAt(i);
+                            bytes[i] = ascii;
+
+                        }
+                        return bytes;
+                    }
+
+                    var blob = new Blob([arrayBuffer], {type: "application/pdf"});
+                    var link = document.createElement('a');
+                    link.href = window.URL.createObjectURL(blob);
+                    link.download = response.nombrePlantilla;
+                    link.click();
+                } else {
+                    Swal.fire({
+                        title: "¡Información!",
+                        text: "No se encuentra información para los criterios de búsqueda ingresados",
+                        confirmButtonText: 'Aceptar',
+                        allowOutsideClick: () => false
+                    });
+                }
+            }
+        });
+    }
+
+    function accionBotonParticipacionCiudadanaPDF(idProyInvBuscado) {
+        $.ajax({
+            type: "Get",
+            url: `/Segplan/reporte-especifico-participacion-ciudadana/${idProyInvBuscado}`,
+            beforeSend: function () {
+                Swal.fire({
+                    title: 'Cargando...',
+                    position: 'top',
+                    allowOutsideClick: () => !Swal.isLoading(),
+                    onBeforeOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+            },
+            success: function (response) {
+
+                Swal.close();
+                if (response.codigoRespuesta == 200) {
+                    var arrayBuffer = base64ToArrayBuffer(response.reporteEnBytes); //data is the base64 encoded string
+                    function base64ToArrayBuffer(base64) {
+                        var binaryString = window.atob(base64);
+                        var binaryLen = binaryString.length;
+                        var bytes = new Uint8Array(binaryLen);
+                        for (var i = 0; i < binaryLen; i++) {
+                            var ascii = binaryString.charCodeAt(i);
+                            bytes[i] = ascii;
+
+                        }
+                        return bytes;
+                    }
+
+                    var blob = new Blob([arrayBuffer], {type: "application/pdf"});
+                    var link = document.createElement('a');
+                    link.href = window.URL.createObjectURL(blob);
+                    link.download = response.nombrePlantilla;
+                    link.click();
+                } else {
+                    Swal.fire({
+                        title: "¡Información!",
+                        text: "No se encuentra información para los criterios de búsqueda ingresados",
+                        confirmButtonText: 'Aceptar',
+                        allowOutsideClick: () => false
+                    });
+                }
+            }
+        });
+
+    }
+
+    function accionBotonArchivosUcmPDF(iducm, module) {
+        $.ajax({
+            type: "POST",
+            url: "/Segplan/consulta-documento-ucm",
+            data: {
+                'idUcm': iducm
+            },
+            beforeSend: function () {
+                Swal.fire({
+                    title: 'Cargando...',
+                    position: 'top',
+                    allowOutsideClick: () => !Swal.isLoading(),
+                    onBeforeOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+            },
+            success: function (response) {
+                Swal.close();
+                if (response.contenFile) {
+                    var arrayBuffer = base64ToArrayBuffer(response.contenFile); //data is the base64 encoded string
+                    function base64ToArrayBuffer(base64) {
+                        var binaryString = atob(base64);
+                        var binaryLen = binaryString.length;
+                        var bytes = new Uint8Array(binaryLen);
+                        for (var i = 0; i < binaryLen; i++) {
+                            var ascii = binaryString.charCodeAt(i);
+                            bytes[i] = ascii;
+                        }
+                        return bytes;
+                    }
+
+                    var blob = new Blob([arrayBuffer], {type: "application/pdf"});
+                    var link = document.createElement('a');
+                    link.href = window.URL.createObjectURL(blob);
+                    link.download = response.nombreDocumento;
+                    link.click();
+                } else {
+                    var msg;
+                    if (module === 1) {
+                        msg = 'No se encontro arbol de problemas';
+                    } else {
+                        msg = 'No se encontro la formulación del proyecto';
+                    }
+                    Swal.fire({
+                        title: "¡Información!",
+                        text: msg,
+                        confirmButtonText: 'Aceptar',
+                        allowOutsideClick: () => false
+                    });
+                }
+            }
+        });
+
+    }
+
+    function accionBotonArbolDeProblemasPDF(idProyInvBuscado) {
+        $.ajax({
+            type: "get",
+            url: `/Segplan/obtener_archivo_arbol_por_id_proyecto/${idProyInvBuscado}`,
+            async: false,
+            beforeSend: function () {
+
+            },
+            success: function (response) {
+
+                if (response.lstObjectsDTO.length > 0) {
+                    if (response.lstObjectsDTO[0].idArchUcm > 1) {
+                        accionBotonArchivosUcmPDF(response.lstObjectsDTO[0].idArchUcm, 1);
+                    } else {
+                        loadTemporalFile(idProyInvBuscado, 1);
+                    }
+
+                } else {
+                    Swal.fire({
+                        title: '¡Información!',
+                        text: "No se encontro arbol de problemas",
+                        confirmButtonText: 'Aceptar',
+                        allowOutsideClick: () => false
+                    });
+                }
+
+
+            }
+        });
+    }
+
+
+    function accionBotonFormulacionProyectoPDF(idProyInvBuscado) {
+        $.ajax({
+            type: "get",
+            url: `/Segplan/consultar_bpproyinvfileformula_asociado_proyinv/${idProyInvBuscado}`,
+            async: false,
+            beforeSend: function () {
+                Swal.fire({
+                    title: 'Cargando...',
+                    allowOutsideClick: () => !Swal.isLoading(),
+                    onBeforeOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+            },
+            success: function (response) {
+                Swal.close();
+
+                if (response.codigoRespuesta == 200) {
+
+                    if (response.idArchUcm > 1) {
+                        accionBotonArchivosUcmPDF(response.idArchUcm, 2);
+                    } else {
+                        loadTemporalFile(idProyInvBuscado, 2);
+
+                    }
+
+                } else {
+                    Swal.fire({
+                        title: '¡Información!',
+                        text: "No se encontro la formulación del proyecto",
+                        confirmButtonText: 'Aceptar',
+                        allowOutsideClick: () => false
+                    });
+                }
+            }
+        });
+
+
+    }
+
+    function loadTemporalFile(idProyInv, module) {
+        $.ajax({
+            type: "get",
+            url: `/Segplan/core_controller_consulta_archivo_temporal/${module}/${idProyInv}`,
+            async: false,
+            beforeSend: function () {
+
+            },
+            success: function (response) {
+                if (response.lstObjectsDTO.length > 0) {
+                    var ruta = response.lstObjectsDTO[0].argumento;
+                    var nombre = response.lstObjectsDTO[0].nombre;
+                    if (module === 2) {
+
+                        $('#nombreArchivoFormulacion').val(response.lstObjectsDTO[0].nombre);
+                        $('#rutaArchivoFormulacion').val(response.lstObjectsDTO[0].argumento);
+                        $('#InformeFormulacionDelProyecto').unbind('submit');
+                        $('#InformeFormulacionDelProyecto').submit(function (e) {
+                            e.preventDefault();
+                            $.ajax({
+                                type: 'GET',
+                                url: '/Segplan/' + 'obtenerArchivoTemporal',
+                                headers: {
+                                    "name": nombre,
+                                    "ruta": ruta
+                                },
+                                xhrFields: {
+                                    responseType: 'blob'
+                                },
+                                beforeSend: function () {
+                                    Swal.fire({
+                                        title: 'Cargando...',
+                                        position: 'top',
+                                        allowOutsideClick: () => !Swal.isLoading(),
+                                        onBeforeOpen: () => {
+                                            Swal.showLoading();
+                                        }
+                                    });
+                                },
+                                success: function (data) {
+                                    Swal.close();
+
+                                    var blob = new Blob([data], {type: 'application/pdf'});
+                                    var link = document.createElement('a');
+                                    link.href = window.URL.createObjectURL(blob);
+                                    link.download = $('#nombreArchivoFormulacion').val();
+                                    link.click();
+                                }
+                            });
+
+                        });
+                        $('#InformeFormulacionDelProyecto').submit();
+                    } else {
+                        $('#nombreArchivoArbolProblemas').val(response.lstObjectsDTO[0].nombre);
+                        $('#rutaArchivoArbolProblemas').val(response.lstObjectsDTO[0].argumento);
+                        $('#descargaArchivoArbolProblemas').unbind('submit');
+                        $('#descargaArchivoArbolProblemas').submit(function (e) {
+                            e.preventDefault();
+                            $.ajax({
+                                type: 'GET',
+                                url: '/Segplan/' + 'obtenerArchivoTemporal',
+                                headers: {
+                                    "name": nombre,
+                                    "ruta": ruta
+                                },
+                                xhrFields: {
+                                    responseType: 'blob'
+                                },
+                                beforeSend: function () {
+                                    Swal.fire({
+                                        title: 'Cargando...',
+                                        position: 'top',
+                                        allowOutsideClick: () => !Swal.isLoading(),
+                                        onBeforeOpen: () => {
+                                            Swal.showLoading();
+                                        }
+                                    });
+                                },
+                                success: function (data) {
+                                    Swal.close();
+
+                                    var blob = new Blob([data], {type: 'application/pdf'});
+                                    var link = document.createElement('a');
+                                    link.href = window.URL.createObjectURL(blob);
+                                    link.download = $('#nombreArchivoArbolProblemas').val();
+                                    link.click();
+                                    console.log(link)
+
+                                }
+                            });
+                        });
+                        $('#descargaArchivoArbolProblemas').submit();
+                    }
+                }
+            }
+        });
+    }
+
+    //Metodo que pemrite validar las palabras clave
+    function validarPalabraClave() {
+
+        let contador = 0;
+        let palabraClave = $('#palabraClaveRFE').val();
+
+        let checks = $('.chk_registro1');
+
+        for (let i = 0; i < checks.length; i++) {
+
+            if ($(checks[i]).prop('checked')) {
+
+                contador++;
+
+            }
+
+        }
+
+        if (palabraClave == "" && contador != 0) {
+
+            Swal.fire({
+                title: '¡Información!',
+                text: "Debe ingresar una palabra clave",
+                confirmButtonText: 'Aceptar',
+                allowOutsideClick: () => false
+            });
+
+            contadorVerdadero++;
+            return null;
+
+        }
+
+        if (palabraClave != "" && contador == 0) {
+
+            Swal.fire({
+                title: '¡Información!',
+                text: "Debe marcar por lo menos un check-box para consultar la palabra clave ingresada",
+                confirmButtonText: 'Aceptar',
+                allowOutsideClick: () => false
+            });
+
+            contadorVerdadero++;
+            return null;
+        } else {
+            buscarFichaEbi();
+        }
+
+
+    }
+
+    // metodo para validar si hay por lo menos
+    // un filtro seleccionado
+    function validarFiltro() {
+
+        let camposFiltroRFE = $('.isRequired');
+        let contadorAuxRFE = 0;
+        for (let i = 0; i < camposFiltroRFE.length; i++) {
+
+            if ($(camposFiltroRFE[i]).val() == "" || $(camposFiltroRFE[i]).val() == null || $(camposFiltroRFE[i]).val() == undefined) {
+
+                contadorAuxRFE++;
+
+            }
+
+        }
+
+        if (contadorAuxRFE == 7) {
+
+            Swal.fire({
+                title: '¡Información!',
+                text: "Debe seleccionar por lo menos un filtro",
+                confirmButtonText: 'Aceptar',
+                allowOutsideClick: () => false
+            });
+
+            contadorVerdadero++;
+            return false;
+        }
+        return true;
+
+
+    }
+
+    // metodo que contiene las acciones de los selects
+    function accionesSelects() {
+
+        $('#selectPddistrital').change(function () {
+
+
+        });
+
+    }
+
+    /*Método que se encarga de limpiar los campos de los filtros*/
+    function limpiarCamposFiltros(identificadorClave) {
+        $(identificadorClave).empty();
+        let newOption = new Option("Seleccione una opción", "", false, false);
+        $(identificadorClave).append(newOption).trigger('change');
+        data.forEach(function (item) {
+            let data = {
+                id: item.idProducto,
+                text: item.stringLsDenominacion
+            }
+            let newOption = new Option(data.text, data.id, false, false);
+            $(identificadorClave).append(newOption).trigger('change');
+        });
+    }
+
+
+    function asignarTodos() {
+        var contador = 1;
+        var checkboxTodos = document.getElementById("checkAll").checked;
+        if (!checkboxTodos) {
+            $("#checkAll2").prop('checked', checkboxTodos);
+        }
+        $("#dtableBpFichaEbi").DataTable().rows().data().each(function () {
+            $("#selected" + contador).prop('checked', checkboxTodos);
+            contador++;
+            if (!checkboxTodos) {
+                $("#adjunto" + contador).prop('checked', checkboxTodos);
+            }
+        });
+
+    }
+
+    function asignarTodos2() {
+        var contador = 1;
+        var checkboxTodos = document.getElementById("checkAll2").checked;
+        $("#checkAll").prop('checked', checkboxTodos);
+        $("#dtableBpFichaEbi").DataTable().rows().data().each(function () {
+            $("#selected" + contador).prop('checked', checkboxTodos);
+            $("#adjunto" + contador).prop('checked', checkboxTodos);
+            contador++;
+        });
+
+    }
+
+</script>
+<script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.8.4/moment.min.js"></script>
+<script type="text/javascript" src="https://cdn.datatables.net/plug-ins/1.10.15/sorting/datetime-moment.js"></script>
+</html>

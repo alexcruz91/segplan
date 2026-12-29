@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.17.0.final using JasperReports Library version 6.17.0-6d93193241dd8cc42629e188b94f9e0bc5722efd  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="subreporte2" pageWidth="565" pageHeight="842" columnWidth="565" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="7934e0a0-37bf-4294-b61c-0a388045c2ed">
+	<property name="com.jaspersoft.studio.unit." value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.pageHeight" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.pageWidth" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.topMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.bottomMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.leftMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.rightMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.columnWidth" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.columnSpacing" value="pixel"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="New Data Adapter "/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w1" value="285"/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w2" value="708"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<parameter name="CODIGO_DISTRITAL" class="java.lang.String"/>
+	<parameter name="ID_PLAN_DE_DESARROLLO" class="java.lang.Long"/>
+	<parameter name="ID_PROY_INVERSION" class="java.lang.Long"/>
+	<parameter name="VIGENCIA" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[SELECT
+       repo.denominacion,
+       repo.suma_recursos,
+       repo.recursos_distribuidos
+       from(
+       SELECT DISTINCT bppi.CODIGO || ' ' ||
+	       bppi.nombre AS denominacion,
+	       sum(actividad.RECURSOS) AS suma_recursos, 
+	       FN_RECURSOS_DISTRIBUIDOS_POAI(proyecto.codigo_entidad ,proyecto.id_plan_desarrollo, proyecto.ID_PROY_INVERSION ,proyecto.VIGENCIA) AS RECURSOS_DISTRIBUIDOS
+       FROM SPDD_BP_PROYECTO_INVERSION bppi
+       INNER JOIN SPDD_PA_POAI_V_PROYECTO proyecto ON bppi.ID_PROY_INVERSION = proyecto.ID_PROY_INVERSION 
+       INNER JOIN SPDD_PA_POAI_V_ACTIVIDAD actividad ON actividad.ID_PA_POAI_V_PROY = proyecto.ID_PA_POAI_V_PROY 
+       WHERE 
+       	   proyecto.VIGENCIA = $P{VIGENCIA} AND bppi.CODIGO_ENTIDAD = $P{CODIGO_DISTRITAL} 
+       	   AND (CASE WHEN $P{ID_PROY_INVERSION} IS NULL THEN 1 WHEN $P{ID_PROY_INVERSION} IS NOT NULL AND bppi.id_proy_inversion = $P{ID_PROY_INVERSION} THEN 1 ELSE 0 END = 1)
+       GROUP BY  bppi.CODIGO, 
+	       bppi.nombre , 
+	        FN_RECURSOS_DISTRIBUIDOS_POAI(proyecto.codigo_entidad ,proyecto.id_plan_desarrollo, proyecto.ID_PROY_INVERSION ,proyecto.VIGENCIA)
+        HAVING
+    	SUM(actividad.recursos) <>  FN_RECURSOS_DISTRIBUIDOS_POAI(proyecto.codigo_entidad ,proyecto.id_plan_desarrollo, proyecto.ID_PROY_INVERSION ,proyecto.VIGENCIA)
+       ) repo]]>
+	</queryString>
+	<field name="DENOMINACION" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="DENOMINACION"/>
+		<property name="com.jaspersoft.studio.field.label" value="DENOMINACION"/>
+	</field>
+	<field name="SUMA_RECURSOS" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="SUMA_RECURSOS"/>
+		<property name="com.jaspersoft.studio.field.label" value="SUMA_RECURSOS"/>
+	</field>
+	<field name="RECURSOS_DISTRIBUIDOS" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="RECURSOS_DISTRIBUIDOS"/>
+		<property name="com.jaspersoft.studio.field.label" value="RECURSOS_DISTRIBUIDOS"/>
+	</field>
+	<variable name="V_DIFERENCIA" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$F{RECURSOS_DISTRIBUIDOS}.add($F{SUMA_RECURSOS}.negate())]]></variableExpression>
+	</variable>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<columnHeader>
+		<band height="20" splitType="Stretch">
+			<staticText>
+				<reportElement mode="Transparent" x="0" y="0" width="130" height="20" forecolor="#000000" backcolor="#DEEBF7" uuid="a26795fd-fda9-499b-9608-f841e321f338"/>
+				<box leftPadding="5">
+					<pen lineWidth="0.5" lineColor="#4494CD"/>
+					<topPen lineWidth="0.5" lineColor="#4494CD"/>
+					<leftPen lineWidth="0.5" lineColor="#4494CD"/>
+					<bottomPen lineWidth="0.5" lineColor="#4494CD"/>
+					<rightPen lineWidth="0.5" lineColor="#4494CD"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8" isBold="false"/>
+				</textElement>
+				<text><![CDATA[Proyecto de Inversión]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Transparent" x="130" y="0" width="145" height="20" forecolor="#000000" backcolor="#DEEBF7" uuid="bcf49f8a-94ed-4da9-95bb-cbf03a12047b"/>
+				<box leftPadding="5">
+					<pen lineWidth="0.5" lineColor="#4494CD"/>
+					<topPen lineWidth="0.5" lineColor="#4494CD"/>
+					<leftPen lineWidth="0.5" lineColor="#4494CD"/>
+					<bottomPen lineWidth="0.5" lineColor="#4494CD"/>
+					<rightPen lineWidth="0.5" lineColor="#4494CD"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8" isBold="false"/>
+				</textElement>
+				<text><![CDATA[Valor en Plan de Acción]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Transparent" x="275" y="0" width="145" height="20" forecolor="#000000" backcolor="#DEEBF7" uuid="5d848f37-ea6c-4597-95f6-b71b3671dd6b">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<box leftPadding="5">
+					<pen lineWidth="0.5" lineColor="#4494CD"/>
+					<topPen lineWidth="0.5" lineColor="#4494CD"/>
+					<leftPen lineWidth="0.5" lineColor="#4494CD"/>
+					<bottomPen lineWidth="0.5" lineColor="#4494CD"/>
+					<rightPen lineWidth="0.5" lineColor="#4494CD"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8" isBold="false"/>
+				</textElement>
+				<text><![CDATA[Valor en POAI]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Transparent" x="420" y="0" width="145" height="20" forecolor="#000000" backcolor="#DEEBF7" uuid="94a746da-b0ce-4b5a-8003-e3b847277377"/>
+				<box leftPadding="5">
+					<pen lineWidth="0.5" lineColor="#4494CD"/>
+					<topPen lineWidth="0.5" lineColor="#4494CD"/>
+					<leftPen lineWidth="0.5" lineColor="#4494CD"/>
+					<bottomPen lineWidth="0.5" lineColor="#4494CD"/>
+					<rightPen lineWidth="0.5" lineColor="#4494CD"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8" isBold="false"/>
+				</textElement>
+				<text><![CDATA[Diferencia]]></text>
+			</staticText>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="20" splitType="Stretch">
+			<textField textAdjust="StretchHeight" pattern="" isBlankWhenNull="true">
+				<reportElement mode="Opaque" x="0" y="0" width="130" height="20" forecolor="#000000" backcolor="#DEEBF7" uuid="fcd865dc-14ac-43f3-b078-1d2b5c45982e"/>
+				<box>
+					<pen lineColor="#4494CD"/>
+					<topPen lineWidth="0.5" lineColor="#4494CD"/>
+					<leftPen lineWidth="0.5" lineColor="#4494CD"/>
+					<bottomPen lineWidth="0.5" lineColor="#4494CD"/>
+					<rightPen lineWidth="0.5" lineColor="#4494CD"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle" rotation="None" markup="none">
+					<font fontName="SansSerif" size="8" isBold="false" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfEncoding="Cp1252" isPdfEmbedded="false"/>
+					<paragraph lineSpacing="Single" leftIndent="5" rightIndent="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{DENOMINACION}]]></textFieldExpression>
+			</textField>
+			<textField textAdjust="StretchHeight" pattern="#,##0.00#;#,##0.00#-" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="130" y="0" width="145" height="20" forecolor="#000000" backcolor="#DEEBF7" uuid="0562511d-518a-4d2e-ab73-13872d918191"/>
+				<box>
+					<pen lineColor="#4494CD"/>
+					<topPen lineWidth="0.5" lineColor="#4494CD"/>
+					<leftPen lineWidth="0.5" lineColor="#4494CD"/>
+					<bottomPen lineWidth="0.5" lineColor="#4494CD"/>
+					<rightPen lineWidth="0.5" lineColor="#4494CD"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle" rotation="None" markup="none">
+					<font fontName="SansSerif" size="8" isBold="false" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfEncoding="Cp1252" isPdfEmbedded="false"/>
+					<paragraph lineSpacing="Single" leftIndent="5" rightIndent="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA["$ "+new DecimalFormat("#,##0.00").format($F{RECURSOS_DISTRIBUIDOS})]]></textFieldExpression>
+			</textField>
+			<textField textAdjust="StretchHeight" pattern="#,##0.00#;#,##0.00#-" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="275" y="0" width="145" height="20" forecolor="#000000" backcolor="#DEEBF7" uuid="1886d369-10bb-49af-8740-1b7f9ce44863"/>
+				<box>
+					<pen lineColor="#4494CD"/>
+					<topPen lineWidth="0.5" lineColor="#4494CD"/>
+					<leftPen lineWidth="0.5" lineColor="#4494CD"/>
+					<bottomPen lineWidth="0.5" lineColor="#4494CD"/>
+					<rightPen lineWidth="0.5" lineColor="#4494CD"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle" rotation="None" markup="none">
+					<font fontName="SansSerif" size="8" isBold="false" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfEncoding="Cp1252" isPdfEmbedded="false"/>
+					<paragraph lineSpacing="Single" leftIndent="5" rightIndent="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA["$ "+new DecimalFormat("#,##0.00").format($F{SUMA_RECURSOS})]]></textFieldExpression>
+			</textField>
+			<textField textAdjust="StretchHeight" pattern="#,##0.00#;#,##0.00#" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="420" y="0" width="145" height="20" forecolor="#FF0400" backcolor="#DEEBF7" uuid="3e31dd69-8f37-40a6-bba2-c52973c3b3ef"/>
+				<box>
+					<pen lineColor="#4494CD"/>
+					<topPen lineWidth="0.5" lineColor="#4494CD"/>
+					<leftPen lineWidth="0.5" lineColor="#4494CD"/>
+					<bottomPen lineWidth="0.5" lineColor="#4494CD"/>
+					<rightPen lineWidth="0.5" lineColor="#4494CD"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle" rotation="None" markup="none">
+					<font fontName="SansSerif" size="8" isBold="false" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfEncoding="Cp1252" isPdfEmbedded="false"/>
+					<paragraph lineSpacing="Single" leftIndent="5" rightIndent="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA["$ "+new DecimalFormat("#,##0.00").format($V{V_DIFERENCIA})]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

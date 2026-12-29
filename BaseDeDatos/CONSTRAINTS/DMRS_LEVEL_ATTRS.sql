@@ -1,0 +1,8 @@
+--------------------------------------------------------
+--  Constraints for Table DMRS_LEVEL_ATTRS
+--------------------------------------------------------
+
+  ALTER TABLE "SPDD"."DMRS_LEVEL_ATTRS" MODIFY ("LEVEL_ID" NOT NULL ENABLE)
+  ALTER TABLE "SPDD"."DMRS_LEVEL_ATTRS" MODIFY ("LEVEL_NAME" NOT NULL ENABLE)
+  ALTER TABLE "SPDD"."DMRS_LEVEL_ATTRS" MODIFY ("LEVEL_OVID" NOT NULL ENABLE)
+  ALTER TABLE "SPDD"."DMRS_LEVEL_ATTRS" MODIFY ("DESIGN_OVID" NOT NULL ENABLE)

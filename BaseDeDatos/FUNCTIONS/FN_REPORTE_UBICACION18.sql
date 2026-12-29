@@ -1,0 +1,102 @@
+--------------------------------------------------------
+--  DDL for Function FN_REPORTE_UBICACION18
+--------------------------------------------------------
+
+  CREATE OR REPLACE EDITIONABLE FUNCTION "SPDD"."FN_REPORTE_UBICACION18" 
+(
+P_ID_PLAN_DESARROLLO SPDD_PDD.ID_PLAN_DESARROLLO%type,
+P_VIGENCIA spdd_pa_inconsistencia.vigencia%type,
+P_CODIGO_ENTIDAD SPDD_BP_PROYECTO_INVERSION.CODIGO_ENTIDAD%type, 
+P_ID_PROY_INVERSION spdd_pa_inconsistencia.id_proy_inversion%type,
+P_MOMENTO spdd_pa_inconsistencia.momento%TYPE
+)
+RETURN INT
+AS
+/*
+Módulo: Inconsistencias
+Creado por: Andrés Morales - SoftManagement S.A
+Fecha Creación: 28/09/2021
+Fecha Actualización: 20/03/2026
+Función: Consulta y registra las inconsistencias reporte 18
+Nombre: Proyecto de Inversión con políticas públicas asociadas en Banco de proyectos sin programación en Plan de Acción asociación
+*/
+V_RETORNO INT:=1;
+BEGIN
+INSERT INTO spdd_pa_inconsistencia (
+SELECT DISTINCT
+0, 
+'Ubicación de la inversión', 
+'Políticas Públicas', 
+1,
+0,
+18, 
+'Proyecto de Inversión con políticas públicas asociadas en Banco de proyectos sin programación en Plan de Acción asociación',
+(SELECT VALOR FROM SPDD.SPDD_REGLA_NEGOCIO_LS WHERE LLAVE = 'PA_INCONSISTENCIA_ACTIVA'),
+'',
+SPDD_INFORMACION_PRESUPUESTAL.YEAR,--FLUJO.VIGENCIA,
+PROY.ID_PROY_INVERSION ID_PROY_INVESION,
+P_MOMENTO, NULL, NULL
+FROM
+spdd_pdd_politica_publica pp
+INNER JOIN spdd_bp_proy_inv_politica pip on pip.id_pol_pub = pp.id_pol_pub
+INNER JOIN SPDD_BP_PROYECTO_INVERSION Proy
+ON Proy.ID_PROY_INVERSION = pip.id_proy_inversion
+INNER JOIN SPDD_INFORMACION_PRESUPUESTAL ON SPDD_INFORMACION_PRESUPUESTAL.CODIGO_PROYECTO = PROY.CODIGO 
+AND SPDD_INFORMACION_PRESUPUESTAL.CODIGO_DISTRITAL = PROY.CODIGO_ENTIDAD
+AND SPDD_INFORMACION_PRESUPUESTAL.ID_PLAN_DESARROLLO = PROY.ID_PLAN_DESARROLLO 
+-- Subconsulta para obtener la versión máxima
+INNER JOIN (
+ SELECT 
+ CODIGO, 
+ CODIGO_ENTIDAD, 
+ ID_PLAN_DESARROLLO,
+ MAX(VERSION) AS MAX_VERSION
+ FROM 
+ SPDD_BP_PROYECTO_INVERSION 
+ WHERE 
+ ACTUALIZADO = 0
+ GROUP BY 
+ CODIGO, CODIGO_ENTIDAD, ID_PLAN_DESARROLLO
+) max_pro ON Proy.CODIGO = max_pro.CODIGO 
+ AND Proy.CODIGO_ENTIDAD = max_pro.CODIGO_ENTIDAD
+ AND Proy.ID_PLAN_DESARROLLO = max_pro.ID_PLAN_DESARROLLO
+ AND Proy.VERSION = max_pro.MAX_VERSION
+WHERE
+PROY.ACTUALIZADO = 0 
+AND pip.id_proy_politica not in (select aup.id_proy_politica from spdd_pa_act_ubi_politica aup)
+AND Proy.ID_LS_ESTADO = (SELECT VALOR FROM SPDD.SPDD_REGLA_NEGOCIO_LS WHERE LLAVE = 'BP_PROY_INV_ESTADO_REGISTRADO')
+AND NOT EXISTS
+(
+SELECT 
+1
+FROM 
+spdd_pa_inconsistencia 
+INNER JOIN SPDD_BP_PROYECTO_INVERSION P ON P.ID_PROY_INVERSION = spdd_pa_inconsistencia.ID_PROY_INVERSION
+WHERE 
+Proy.ID_PROY_INVERSION = spdd_pa_inconsistencia.ID_PROY_INVERSION AND 
+spdd_pa_inconsistencia.CONSECUTIVO = 18 AND spdd_pa_inconsistencia.MODULO = 'Ubicación de la inversión' 
+AND spdd_pa_inconsistencia.VIGENCIA = SPDD_INFORMACION_PRESUPUESTAL.YEAR
+AND P.ID_PLAN_DESARROLLO = PROY.ID_PLAN_DESARROLLO 
+AND EXISTS (
+SELECT 
+1 
+FROM 
+SPDD.SPDD_REGLA_NEGOCIO_LS REGLA
+WHERE 
+spdd_pa_inconsistencia.ID_LS_ESTADO_INC = REGLA.VALOR AND
+(LLAVE = 'PA_INCONSISTENCIA_CERRADA' OR LLAVE = 'PA_INCONSISTENCIA_SOLICITUD'))
+)
+AND PROY.id_plan_desarrollo = P_ID_PLAN_DESARROLLO
+AND SPDD_INFORMACION_PRESUPUESTAL.YEAR = P_VIGENCIA
+AND Proy.CODIGO_ENTIDAD = P_CODIGO_ENTIDAD
+AND (PROY.ID_PROY_INVERSION = P_ID_PROY_INVERSION OR P_ID_PROY_INVERSION = 0)
+);
+
+RETURN V_RETORNO;
+EXCEPTION
+WHEN OTHERS THEN 
+V_RETORNO := 0;
+RETURN V_RETORNO;
+END FN_REPORTE_UBICACION18;
+  GRANT EXECUTE ON "SPDD"."FN_REPORTE_UBICACION18" TO "SPDD_ADMIN"
+  GRANT EXECUTE ON "SPDD"."FN_REPORTE_UBICACION18" TO "SPDD_CONSULTA"

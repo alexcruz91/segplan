@@ -1,0 +1,19 @@
+--------------------------------------------------------
+--  DDL for Table SPDD_HIS_V_PDD_META
+--------------------------------------------------------
+
+  CREATE TABLE "SPDD"."SPDD_HIS_V_PDD_META" ("ID_META" NUMBER(10,0), "ID_ESPECIFICO" NUMBER(10,0), "META" VARCHAR2(300 BYTE), "ID_TIPO_META_LS" NUMBER(5,0), "MAGNITUD" NUMBER(20,0), "VERSION" VARCHAR2(5 BYTE)) SEGMENT CREATION DEFERRED PCTFREE 10 PCTUSED 40 INITRANS 1 MAXTRANS 255 NOCOMPRESS LOGGING TABLESPACE "USERS" 
+
+   COMMENT ON COLUMN "SPDD"."SPDD_HIS_V_PDD_META"."ID_META" IS 'Identificador único del registro.'
+   COMMENT ON COLUMN "SPDD"."SPDD_HIS_V_PDD_META"."ID_ESPECIFICO" IS 'Id del compromiso específico al cual pertenece la meta'
+   COMMENT ON COLUMN "SPDD"."SPDD_HIS_V_PDD_META"."META" IS 'Descripcion de la meta.'
+   COMMENT ON COLUMN "SPDD"."SPDD_HIS_V_PDD_META"."ID_TIPO_META_LS" IS 'Id del argumento de tipo de meta, el cual proviene de una lista simple.'
+   COMMENT ON COLUMN "SPDD"."SPDD_HIS_V_PDD_META"."MAGNITUD" IS 'Magnitud asociada a la meta.'
+   COMMENT ON COLUMN "SPDD"."SPDD_HIS_V_PDD_META"."VERSION" IS 'Version'
+   COMMENT ON TABLE "SPDD"."SPDD_HIS_V_PDD_META"  IS 'Tabla donde se almacena el histórico de las versiones de las metas asociadas al plan de desarrollo.'
+  GRANT SELECT ON "SPDD"."SPDD_HIS_V_PDD_META" TO "CON_BDG"
+  GRANT DELETE ON "SPDD"."SPDD_HIS_V_PDD_META" TO "SPDD_ADMIN"
+  GRANT INSERT ON "SPDD"."SPDD_HIS_V_PDD_META" TO "SPDD_ADMIN"
+  GRANT SELECT ON "SPDD"."SPDD_HIS_V_PDD_META" TO "SPDD_ADMIN"
+  GRANT UPDATE ON "SPDD"."SPDD_HIS_V_PDD_META" TO "SPDD_ADMIN"
+  GRANT SELECT ON "SPDD"."SPDD_HIS_V_PDD_META" TO "SPDD_CONSULTA"

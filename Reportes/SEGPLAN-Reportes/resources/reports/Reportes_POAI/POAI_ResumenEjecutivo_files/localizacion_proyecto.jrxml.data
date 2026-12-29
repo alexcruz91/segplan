@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.19.1.final using JasperReports Library version 6.4.3  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Blank_A4_2" pageWidth="270" pageHeight="300" columnWidth="270" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="b8751aec-6046-4d30-aea8-ae98494f3fb0">
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="SPDD"/>
+	<property name="ireport.jasperserver.url" value="http://10.5.49.3:8081/jasperserver/"/>
+	<property name="ireport.jasperserver.user" value="jasperadmin"/>
+	<property name="ireport.jasperserver.report.resource" value="/reports/Reportes_POAI/POAI_ResumenEjecutivo_files/localizacion_proyecto.jrxml"/>
+	<property name="ireport.jasperserver.reportUnit" value="/reports/Reportes_POAI/POAI_ResumenEjecutivo"/>
+	<parameter name="ID_PDD" class="java.lang.Integer"/>
+	<parameter name="ANIO" class="java.lang.Integer"/>
+	<parameter name="ID_ENTIDAD" class="java.lang.Integer"/>
+	<parameter name="ID_PROYECTO" class="java.lang.Integer"/>
+	<queryString language="SQL">
+		<![CDATA[WITH cod_ubicacion AS (
+			SELECT DISTINCT ubicacion.cod_limit, poai_ubicacion.ID_PA_POAI_V_UBI 
+			FROM SPDD_PA_POAI_V_UBICACION poai_ubicacion
+			INNER JOIN SPDD_PA_ACT_UBICACION ubicacion ON ubicacion.ID_PA_UBICACION= poai_ubicacion.ID_PA_UBICACION
+	),
+localizacion AS (
+			SELECT DISTINCT poai_proyecto.ID_PROY_INVERSION, poai_actividad.ID_PA_POAI_V_ACT , geo_limit_view.COD_LIMIT  ||' - '||geo_limit_view.NOMBRE AS localizacion, poai_ubicacion.RECURSOS AS recursos_localizacion, poai_proyecto.CODIGO_ENTIDAD 
+			FROM SPDD_PA_POAI_V_ACTIVIDAD_HIS poai_actividad
+			INNER JOIN SPDD_PA_POAI_V_PROYECTO_HIS poai_proyecto
+				ON poai_proyecto.ID_PA_POAI_V_PROY = poai_actividad.ID_PA_POAI_V_PROY 
+			INNER JOIN SPDD_PA_POAI_V_UBICACION_HIS poai_ubicacion
+				ON poai_ubicacion.ID_PA_POAI_V_ACT = poai_actividad.ID_PA_POAI_V_ACT 
+			INNER JOIN SPDD_PA_ACT_UBICACION ubicacion
+				ON poai_ubicacion.ID_PA_UBICACION = ubicacion.ID_PA_UBICACION 
+			INNER JOIN SPDD_GEO_LIMIT_TX geo_limit
+				ON geo_limit.ID_GEO_LIMIT_TX = ubicacion.COD_LIMIT
+			INNER JOIN SPDD_GEO_LIMIT_EVW geo_limit_view 
+				ON geo_limit.ID_GEO_LIMIT = geo_limit_view.OBJECTID 
+			INNER JOIN cod_ubicacion
+				ON geo_limit.ID_GEO_LIMIT_TX = cod_ubicacion.cod_limit
+			WHERE poai_proyecto.ID_PLAN_DESARROLLO = $P{ID_PDD}
+			AND poai_proyecto.VIGENCIA = $P{ANIO}
+			AND poai_proyecto.CODIGO_ENTIDAD = $P{ID_ENTIDAD}
+			AND poai_proyecto.ID_PROY_INVERSION = $P{ID_PROYECTO}
+			ORDER BY localizacion ASC)
+SELECT ID_PROY_INVERSION, LOCALIZACION, SUM(recursos_localizacion) AS recursos_localizacion
+	FROM localizacion
+	GROUP BY ID_PROY_INVERSION, localizacion
+	ORDER BY recursos_localizacion DESC]]>
+	</queryString>
+	<field name="ID_PROY_INVERSION" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="ID_PROY_INVERSION"/>
+		<property name="com.jaspersoft.studio.field.label" value="ID_PROY_INVERSION"/>
+	</field>
+	<field name="LOCALIZACION" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="LOCALIZACION"/>
+		<property name="com.jaspersoft.studio.field.label" value="LOCALIZACION"/>
+	</field>
+	<field name="RECURSOS_LOCALIZACION" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="RECURSOS_LOCALIZACION"/>
+		<property name="com.jaspersoft.studio.field.label" value="RECURSOS_LOCALIZACION"/>
+	</field>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<detail>
+		<band height="19" splitType="Stretch">
+			<textField>
+				<reportElement x="0" y="0" width="190" height="19" uuid="2eaf897c-4267-41ee-af78-42521e282dc6">
+					<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
+				</reportElement>
+				<box>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<paragraph leftIndent="3"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{LOCALIZACION}]]></textFieldExpression>
+			</textField>
+			<textField pattern="¤ #,##0.00;¤-#,##0.00">
+				<reportElement x="190" y="0" width="80" height="19" uuid="0ad490ad-e237-482e-9a5e-4314120e600a">
+					<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
+					<property name="com.jaspersoft.studio.unit.rightIndent" value="px"/>
+				</reportElement>
+				<box>
+					<topPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<paragraph rightIndent="3"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{RECURSOS_LOCALIZACION}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:include="/header :: headFragment">
+	<meta charset="UTF-8">
+	<title id="pageTitle">Consulta</title>
+</head>
+<link rel="stylesheet" type="text/css" th:href="@{/css/afs/listas.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/modal/modal.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/filtros/yadcf-consultar-ic.css}">
+<link rel="stylesheet" th:href="@{/css/ext/jquery-ui.min.css}" />
+
+<body>
+	<header th:replace="/home:: header"></header>
+	<nav aria-label="breadcrumb">
+		<ul class="breadcrumb" id="migas">
+			<li class="breadcrumb-item"><em class="fa fa-home">&nbsp;&nbsp;|&nbsp;&nbsp;</em><a>Banco
+					distrital de programas y proyectos </a></li>
+			<li class="breadcrumb-item" aria-current="page">Ficha EBI</li>
+			<li class="breadcrumb-item active" aria-current="page" id="act">Consultar actualización de proyectos</li>
+		</ul>
+	</nav>
+
+	<div class="form-container3">
+		<br>
+		<div class="abs-center">
+			<span>Actualización de proyectos</span><br>
+		</div>
+		<div class="hr-1"></div>
+
+		<br> <br> <br>
+		<form id="idFormDesbloquearProyInv" th:action="@{/desbloquear-proyectos-inversion-actualizacion}" method="GET">
+			<input type="hidden" id="idProyInv" name="id"></input>
+		</form>
+		<form id="formModificarProyecto" th:action="@{/modificar-proyecto-actualizacion}" method="POST">
+			<input type="hidden" id="inputIdProy" name="idProyInversion">
+		</form>
+		<div class="table-responsive">
+			<table class="table-striped" id="dtableBp_table" style="width: 280%">
+				<caption>
+					<div class="hr-2"></div>
+				</caption>
+				<thead>
+					<tr>
+						<th style="width: 10%;" class="color-head">idProyecto</th>
+						<th  class="color-head">Plan de Desarrollo<br></th>
+						<th  class="color-head">Sector<br></th>
+						<th  class="color-head">Alcaldía Local/Entidad<br></th>
+						<th  class="color-head">Código proyecto<br></th>
+						<th  class="color-head">Nombre Proyecto<br></th>
+						<th  class="color-head">Versión<br></th>
+						<th  class="color-head">Fecha Versión<br></th>
+						<th  class="color-head">Estado<br></th>
+						<th  class="color-head">Fecha Estado<br></th>
+						<th  class="color-head">Tipo de Proyecto<br></th>
+						<th  class="color-head">Etapa Actual<br></th>
+						<th id="idThAccionConsultarProyectoEntidad" style="width: 4%; white-space: nowrap;" class="color-head">Acción<button type="button" data-toggle="modal" data-target="#bloquearProyectosXEntidad"
+								th:disabled="${isAdminAfs == true ? 'false' : 'true'}" id="idBotonEliminarXEntidad"
+								class="elimina-bp">
+								<img src="css/img/icono-bloquear.png" class="eliminar-bp" style="margin-left: 10px;">
+							</button>
+							<br>
+							</td>
+						</th>
+					</tr>
+				</thead>
+				<tbody>
+				</tbody>
+
+			</table>
+		</div>
+	</div>
+	<br>
+	<br>
+	<footer th:replace="/home:: footer"></footer>
+	<div th:include="/bp/actualizacion-proyectos/modales/modal-bloquear-proyectos-entidad.html"></div>
+	<div th:include="afs/autenticacion/modal-cambiar-contrasena.html"></div>
+</body>
+<script th:inline="javascript">
+	var isJefePlan;
+	var isCertificadorPOT;
+	var isOperador;
+	var isAdminAfs;
+	var codigoEntidadModificarDatos;
+	var tipoConsulta;
+	let respuestaBloquear;
+	$(document).ready(function () {
+		$.fn.dataTable.moment('DD/MM/YYYY');
+
+		$('.filter').on('click', function (e) {
+			e.stopPropagation();
+		});
+
+		/*<![CDATA[*/
+		tipoConsulta = /*[[${tipoConsulta}]]*/;
+		respuestaBloquear = /*[[${respuestaDesbloquear}]]*/;
+		codigoEntidadModificarDatos = /*[[${codigoEntidadModificarDatos}]]*/;
+		isCertificadorPOT = /*[[${isCertificadorPOT}]]*/;
+		isJefePlan = /*[[${isJefePlan}]]*/;
+		isOperador = /*[[${isOperador}]]*/;
+		isAdminAfs = /*[[${isAdminAfs}]]*/;
+
+
+		if (tipoConsulta != null) {
+
+			console.log(tipoConsulta);
+
+		}
+
+		/*]]>*/
+
+		if (respuestaBloquear !== null) {
+			Swal.fire({
+				title: "¡Información!",
+				text: respuestaBloquear.msgRespuesta,
+				confirmButtonText: 'Aceptar',
+				allowOutsideClick: () => false
+			});
+		}
+		//
+		// $('#dtableBp_table  thead th').each(function () {
+		// 	var title = $(this).text();
+		// 	if (title !== "Acción" && title !== "Sector" && title !== "Versión" && title !== "Estado" && $(this).attr('id') !== "idThAccionConsultarProyectoEntidad") {
+		// 		$(this).html('<div class="form-group" id="centrado2">' + '<label for="th" style="word-break: break-word; !important;">' + title + '</label>' + '<div class="centrado">' + '<input class="form-control filter" id="nombre1" type="text"  placeholder="&#xf0b0; Filtrar ' + title + '" />' + '</div>' + '</div>');
+		// 	}else if(title === "Sector" || title === "Versión" || title === "Estado"){
+		// 		$(this).html('<div class="form-group" id="centrado2">' + '<label for="th">' + title + '</label>' + '<div class="centrado">' + '<input class="form-control filter" id="nombre1" type="text"  placeholder="&#xf0b0; Filtrar ' + title + '" />' + '</div>' + '</div>');
+		// 	} else if(title === "Acción"){
+		// 		$(this).html('<div class="form-group" id="centrado2">' + '<label for="th">' + title + '</label>');
+		// 	}
+		// });
+		'use strict';
+		$.fn.DataTable.ext.pager.numbers_length = 5;
+
+		var tableBp = $('#dtableBp_table').DataTable({
+			"colReorder" : true,
+			"processing" : true,
+			"serverSide" : true,
+			"lengthChange" : true,
+			"searching" : true,
+			"ordering" : true,
+			"info" : true,
+			"destroy": true,
+			"autoWidth" : true,
+			"orderCellsTop": true,
+			"order": [6, 'desc'],
+			"columnDefs": [
+				{"orderable": false, "targets": 12},
+				{ "width": "10%", "targets": [3] },
+				{ "width": "6%", "targets": [12] }
+			],
+			"language": {
+				"processing" : 'Cargando...',
+				"info": '<div class="formato">_END_ de _TOTAL_ registros</div>',
+				"infoEmpty": '<div class="formato">0 de 0.</div>',
+				"infoFiltered": "(filtrados de un total de _MAX_ registros)",
+				"zeroRecords": "No se han encontrado coincidencias.",
+				"responsive": true,
+				"paginate": {
+					"first": '<img src="css/img/icono-flecha-doble-izquierda.png" class="flecha-paginador">',
+					"last": '<img src="css/img/icono-flecha-doble-derecha.png" class="flecha-paginador">',
+					"next": '<img src="css/img/icono-flecha-derecha.png" class="flecha-paginador">',
+					"previous": '<img src="css/img/icono-flecha-izquierda.png" class="flecha-paginador">'
+				},
+				"lengthMenu": "_MENU_",
+			},
+			"lengthMenu":  [ [ 5, 10, 25, 50, -1 ],
+				[ 5, 10, 25, 50, "Todos" ] ],
+			"pageLength": 5,
+			"pagingType": "full_numbers",
+			"dom": "<'row'<'col-sm-5 col-md-7'>>" +
+				"<'row'<'col-sm-8 col-md-7'tr>>" +
+				"<'row'<'col-sm-8 col-md-6'><'col-sm-2 col-md-1'l><'col-sm-1 col-md-2'i><'col-sm-1 col-md-3'p>>",
+			ajax: {
+				"url" : "/Segplan/listaProyectosPorPagina/actualizacion",
+				"type" : "POST"
+			},
+			"columns" : [
+				{
+					data: "idProyInversion"
+				},
+				{
+					data : "stringPlanDesarrolloDistrital", className: 'azul'
+				},
+				{
+					data : "stringSector", className: 'azul'
+				},
+				{
+					data: "codigoEntidad", className: 'azul', render: function (data, type, row) {
+						return row.codigoEntidad + " - " + row.nombreEntidad;
+					}
+				},
+				{
+					data : "codigoProyecto", className: 'azul derechaPresupuesto'
+				},
+				{
+					data : "nombreProyecto", className: 'azul'
+				},
+				{
+					data : "versionUltimaVersionOficialFichaEbi", className: 'azul derechaPresupuesto'
+				},
+				{
+					data: "fechaVersionUltimaVersionOficialFichaEbi", className: 'azul'
+				},
+				{
+					data : "stringLsEstado", className: 'azul'
+				},
+				{
+					data : "fechaEstado", className: 'azul'
+				},
+				{
+					data : "stringstipoProy", className: 'azul'
+				},
+				{
+					data : "stringLsEtapa", className: 'azul'
+				},
+				{
+					"render" : function(data, type, row) {
+						return `<button href="" type="button" id="ButtonEditar"	class="edit"
+								${(isAdminAfs && row.bloqueo === 0) ? '' : ((isJefePlan || isOperador || isCertificadorPOT) && codigoEntidadModificarDatos.split(';').indexOf(row.codigoEntidad) > -1 && row.bloqueo === 0) ? '' : 'disabled'}
+								onclick="editarBp('${row.idProyInversion}')">
+								<img src="css/img/icono-1-azul.png" class="editar" alt="editar">
+							</button>
+							<button href="" type="button" style="visibility: ${row.bloqueo === 0 ? 'hidden' : 'visible'}"
+							${isAdminAfs ? 'false' : 'disabled'}
+							class="bloquear-bp m-0 p-0 auxRemoveClick"
+							onclick="desbloquearProyecto('${row.idProyInversion}')">
+							<img src="css/img/icono-desbloquear.png" class="bloquear-bp m-0 p-0" alt="desbloquear">
+							</button>`;
+					},  "orderable": false, className: "azul"
+				},
+
+			],
+
+		});
+		$('div.dataTables_length select').addClass("formato-2");
+		// tableBp.columns().every(function () {
+		// 	var that = this;
+		//
+		// 	$('input', this.header()).on('keyup change clear', function () {
+		// 		if (that.search() !== this.value) {
+		// 			that
+		// 				.search(this.value)
+		// 				.draw();
+		// 		}
+		// 	});
+		// });
+		/*yadcf.init(tableBp, [{
+			column_number: 6,
+			filter_type: "date",
+			filter_reset_button_text: false,
+			filter_delay: 500
+		}
+		]);*/
+		yadcf.init(tableBp, [ {
+			column_number : 0,
+			filter_type : "text",
+			filter_reset_button_text : false,
+			filter_delay : 500
+
+		} ,
+
+			{
+				column_number : 1,
+				filter_type : "text",
+				filter_reset_button_text : false,
+				filter_delay : 500
+
+			},
+			{
+				column_number : 2,
+				filter_type : "text",
+				filter_reset_button_text : false,
+				filter_delay : 500
+			},
+			{
+				column_number : 3,
+				filter_type : "text",
+				filter_reset_button_text : false,
+				filter_delay : 500
+			}, {
+				column_number : 4,
+				filter_type : "text",
+				filter_reset_button_text : false,
+				filter_delay : 500
+			}, {
+				column_number : 5,
+				filter_type : "text",
+				filter_reset_button_text : false,
+				filter_delay : 500
+			}, {
+				column_number : 6,
+				filter_type : "text",
+				filter_reset_button_text : false,
+				filter_delay : 500
+			}, {
+				column_number: 7,
+				filter_type: 'date',
+				filter_reset_button_text: "X",
+				filter_reset_button_date : true,
+				filter_delay : 500,
+			}, {
+				column_number : 8,
+				filter_type : "text",
+				filter_reset_button_text : false,
+				filter_delay : 500
+			}, {
+				column_number : 9,
+				filter_type : "date",
+				filter_reset_button_text : "X",
+				filter_reset_button_date : true,
+				filter_delay : 500
+			}, {
+				column_number : 10,
+				filter_type : "text",
+				filter_reset_button_text : false,
+				filter_delay : 500
+			},{
+				column_number : 11,
+				filter_type : "text",
+				filter_reset_button_text : false,
+				filter_delay : 500
+			}
+
+		]);
+		tableBp.column(0).visible(false);
+
+		$('.yadcf-filter-date').attr('readonly', true);
+		$("#dtabla_wrapper").css("width","99%")
+		accionFila("#dtableBp_table tbody", tableBp);
+
+		$('#dtableBp_table tbody').on('mouseover', 'tr', function () {
+
+		//Clase del botón, clase de la imagen
+
+		$(this).find('.edit').find('.editar').attr("src", "css/img/editar-rollover.png");
+		});
+		$('#dtableBp_table tbody').on('mouseleave', 'tr', function () {
+
+		$(this).find('.edit').find('.editar').attr("src", "css/img/icono-1-azul.png");
+		});
+	});
+
+	function accionFila(tbody, table) {
+    $(tbody).on("click", 'tr', function () {
+        var data = table.row(this).data();
+        $.when(data).done(function (datos) {
+        	if(data!= undefined){
+				
+        	}
+        });
+        $(tbody).children().removeClass('seleccionada-fila-aux-taba-dtabla');
+        $(this).addClass('seleccionada-fila-aux-taba-dtabla');
+    })
+}
+	function editarBp(idProyecto) {
+
+		$('#ButtonEditar').prop('disabled', true)
+
+		$("#inputIdProy").val(idProyecto);
+
+		Swal.fire({
+			title: 'Cargando...',
+			position: 'top',
+			allowOutsideClick: () => !Swal.isLoading(),
+			onBeforeOpen: () => {
+				Swal.showLoading();
+			}
+		});
+
+		$('#formModificarProyecto').submit();
+
+	}
+
+	function desbloquearProyecto(idProyecto) {
+
+		$("#idProyInv").val(idProyecto);
+		$(".auxRemoveClick").prop("onclick", null).off("click");
+		$("#idBotonEliminarXEntidad").prop("disabled", true);
+
+		$('#idFormDesbloquearProyInv').submit();
+		Swal.fire({
+			title: 'Cargando...',
+			position: 'top',
+			allowOutsideClick: () => !Swal.isLoading(),
+			onBeforeOpen: () => {
+				Swal.showLoading();
+			}
+		});
+
+	}
+
+	function eliminarProyecto(argumentoEstado, idProyecto) {
+		if (argumentoEstado === "SinIn") {
+			Swal.fire({
+				title: '¡Advertencia!',
+				text: "¿Está seguro que desea eliminar este proyecto de inversión?",
+				showCancelButton: true,
+				confirmButtonColor: '#3085d6',
+				cancelButtonColor: '#d33',
+				confirmButtonText: 'Aceptar',
+				cancelButtonText: 'Cancelar'
+			}).then((result) => {
+				if (result.value) {
+					window.location = "eliminarProyecto/" + idProyecto;
+				}
+			})
+		}
+	}
+	function consultarProyecto(argumentoTipo, argumentoEstado, idProyecto, plan, sector, codProyecto, nombreProyecto,
+		fecha, etapa, idLsSectorAl, codBPIN, idLsEtapa, poai, tipo,
+		codigoEntidad, stringEntidad, banco, sectorEnt, descripcion, idPlan, objetivo, planLocal,
+		nivel1, nivel2, enfoqueGenero, vigenciaFutura, observacion, aporteCiudadano, pestana, stringTipoPro) {
+
+
+
+		if (etapa != "null") {
+			document.getElementById("inputStringEtapa").value = etapa;
+		}
+		if (stringTipoPro != "null") {
+			document.getElementById("inputStringTipo").value = stringTipoPro;
+		}
+
+		if (aporteCiudadano != "null") {
+			$('#aporteCiudadano').val(aporteCiudadano);
+		}
+
+		if (argumentoTipo != "null") {
+			document.getElementById("inputTipoProyecto").value = argumentoTipo;
+		}
+
+		if (idProyecto != "null") {
+			document.getElementById("inputIdProy").value = idProyecto;
+		}
+		if (codProyecto != "null") {
+			document.getElementById("inputCodigoProyecto").value = codProyecto;
+		}
+		if (nombreProyecto != "null") {
+			document.getElementById("inputNombreProyecto").value = nombreProyecto;
+		}
+		if (codBPIN != "null") {
+			document.getElementById("inputCodigoBPIN").value = codBPIN;
+		}
+
+		if (idLsEtapa != "null") {
+			document.getElementById("inputIdLsEtapa").value = idLsEtapa;
+		}
+		if (tipo != "null") {
+			document.getElementById("inputTipo").value = tipo;
+		}
+		if (poai != "null") {
+			document.getElementById("inputIdNombrePoai").value = poai;
+		}
+		if (sector != "null") {
+			document.getElementById("inputSector").value = sector;
+		}
+		if (stringEntidad != "") {
+			document.getElementById("inputClasificacion").value = stringEntidad;
+		}
+		if (banco != "null") {
+			document.getElementById("inputBanco").value = banco;
+		}
+		if (sectorEnt != "null") {
+			document.getElementById("inputSectorEntidad").value = sectorEnt;
+		}
+		if (idPlan != "null") {
+			document.getElementById("inputIdPdd").value = idPlan;
+		}
+		if (objetivo != "null") {
+			document.getElementById("inputObjetivo").value = objetivo;
+		}
+		if (planLocal != "null") {
+			document.getElementById("inputIdPlanLocal").value = planLocal;
+		}
+		if (nivel1 != "null") {
+			document.getElementById("inputNivel1").value = nivel1;
+		}
+		if (nivel2 != "null") {
+			document.getElementById("inputNivel2").value = nivel2;
+		}
+
+		if (enfoqueGenero != "null") {
+			document.getElementById("inputEnfoque").value = enfoqueGenero;
+		}
+		if (vigenciaFutura != "null") {
+			document.getElementById("inputVigenciaFutura").value = vigenciaFutura;
+		}
+		if (observacion != "null") {
+			document.getElementById("inputObservacion").value = observacion;
+		}
+		if (idLsSectorAl != "null") {
+			document.getElementById("inputIdLsSectorAl").value = idLsSectorAl;
+		} else {
+			document.getElementById("inputIdLsSectorAl").value = "";
+		}
+		document.getElementById("inputCodigoEntidad").value = codigoEntidad;
+
+		if (descripcion != "null") {
+			document.getElementById("inputDescripcion").value = descripcion;
+		}
+		if (pestana != "null") {
+			document.getElementById("registroPestana").value = pestana;
+		}
+		document.getElementById("inputTipoAccion").value = "consul";
+		$('#formModificarProyecto').submit();
+	}	
+</script>
+<script type="text/javascript" src="js/ext/moment.min.js"></script>
+<script type="text/javascript" src="js/ext/datetime-moment.js"></script>
+<script type="text/javascript" src="js/ext/jquery-ui.min.js"></script>
+<script type="text/javascript" th:src="@{/js/src/jquery.dataTables.yadcf.js}"></script>
+</html>

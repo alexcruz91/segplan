@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<meta charset="UTF-8">
+<head th:include="/header :: headFragment">
+<meta name="viewport"
+	content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<title id="pageTitle">Reporte resultado recursos por sector</title>
+</head>
+<link rel="stylesheet" type="text/css"
+	th:href="@{/css/afs/archivo-plano.css}">
+<link th:href="@{/css/modal/select2.css}" rel="stylesheet">
+<link rel="stylesheet" type="text/css"
+	th:href="@{/css/ip/reportesip.css}">
+<script
+    src="js/ext/select2.min.js"></script>
+    
+<body>
+	<header th:replace="/home:: header"></header>
+	<nav aria-label="breadcrumb">
+		<ul class="breadcrumb" id="migas">
+			<li class="breadcrumb-item"><i class="fa fa-home">&nbsp;&nbsp;|&nbsp;&nbsp;</i><a
+				href="">Instrumentos de Planeación</a></li>
+			<li class="breadcrumb-item " aria-current="page" id="act">Reportes</li>
+			<li class="breadcrumb-item active" aria-current="page" id="act">Reporte resultado recursos por sector y nivel</li>
+		</ul>
+	</nav>
+    <div class="form-container3">
+
+		<div class="abs-center mt-2 " style="font-size: 25px">
+			<span>Resultados recursos por sector y nivel</span><br>
+			<div class="hr-1"></div>
+		</div>
+		<br>
+        <div class="row">
+			<div class="col-sm-4">
+				<div class="texto-archivo-plano mt-2">
+					<label>PDD *</label>
+				</div>
+			</div>
+			<div class="col-sm-4">
+				<div class="texto-archivo-plano mt-2">
+					<label>Versión</label>
+				</div>
+			</div>
+			<div class="col-sm-4">
+				<div class="texto-archivo-plano mt-2">
+					<label>Sector</label>
+				</div>
+			</div>
+		</div>
+		<div class="row">
+			<div class="col-sm-4">
+				<select id="select_PDD_reporte_RPSN" style="width: 100% !important"
+					class="form-control js-example-basic-single">
+					<option value="">Seleccione una opción</option>
+				</select>
+			</div>
+			<div class="col-sm-4">
+				<select id="select_version_reporte_RPSN"
+					style="width: 100% !important"
+					class="form-control js-example-basic-single">
+					<option value="vacio">Seleccione una opción</option>
+					<option value="1">Versión PDD 1-CTPD</option>
+					<option value="2">Versión PDD 2-Radicada concejo Bogotá</option>
+					<option value="3">Versión PDD 3-Ajuste y trabajo en CB</option>
+				</select>
+			</div>
+			<div class="col-sm-4">
+				<select id="select_sector_reporte_RPSN"
+					style="width: 100% !important"
+					class="form-control js-example-basic-single">
+					<option value="vacio">Seleccione una opción</option>
+				</select>
+			</div>
+		</div>
+		<br>
+		<div class="row containerButonReporteIP">
+            <div class="col-sm-12 ">
+                <button class="btnReporteIP mt-1" onclick="generarReportePDF()">PDF</button>
+                <button class="btnReporteIP mt-1" onclick="generarReporteExcel()">Excel</button>
+                <button class="btnReporteIP mt-1" onclick="generarReporteArchivoPlano()">Archivo Plano</button>
+            </div>
+        </div>
+
+    </div>
+<br>
+<br>
+<br>
+<br>
+<footer th:replace="/home:: footer"></footer>
+</body>
+
+<script th:inline="javascript">
+	let tipoDocEstructuraPdd = 0;
+	let version = "vacio";
+	let idPdd = 0;
+	let sector = "vacio";
+$(document).ready(function() {
+	$('.js-example-basic-single').select2({
+    //minimumResultsForSearch: Infinity
+    //dropdownParent : $('#editarEquipamientoModal'),
+    language : {
+
+        noResults : function() {
+
+            return "No hay resultado";
+        },
+        searching : function() {
+
+            return "Buscando..";
+        }
+    		}
+
+	});
+	
+	cargarPdd();
+	 cargarSectores();
+	 $('#select_PDD_reporselect_PDD_reporte_RPSNte_RPS').next().find('.select2-selection').removeClass('requerido');
+	$("#select_PDD_reporte_RPSN").on('change', function () {
+		$('#select_PDD_reporte_RPSN').next().find('.select2-selection').removeClass('requerido');
+		idPdd = $(this).val();
+		console.log("Este es el id pdd: "+idPdd)
+	});
+
+	$("#select_version_reporte_RPSN").on('change', function () {
+		version = $(this).val();
+	});
+
+	$("#select_sector_reporte_RPSN").on('change', function () {
+		sector = $(this).val();
+	});
+
+});
+
+function cargarPdd() {
+		let datos = 'pagina=&tamanioPagina='
+		$.ajax({
+			type: "POST",
+			url: "/Segplan/obtener-todos-pdd-reportes-ip",
+			data: datos,
+			beforeSend: function () {
+	                Swal.fire({
+	                    title: 'Cargando...',
+	                    position: 'top',
+	                    allowOutsideClick: () => !Swal.isLoading(),
+	                    onBeforeOpen: () => {
+	                        Swal.showLoading();
+	                    }
+	                });
+	            },
+			success: function (response) {
+				Swal.close();
+				console.log(response)
+				llenarSelectPdd(response)
+			}
+		});
+	}
+
+	function llenarSelectPdd(response) {
+		for (let i = 0; i < response.lstObjectsDTO.length; i++) {
+			$("#select_PDD_reporte_RPSN").append('<option value="' + response.lstObjectsDTO[i].idPlanDesarrollo + '" >' + response.lstObjectsDTO[i].nombrePlan + '</option>');
+		}
+	}
+
+	function cargarSectores() {
+		$.ajax({
+			type: "GET",
+			url: "/Segplan/cargar-todos-sectores-seguridad",
+			beforeSend: function () {
+	                Swal.fire({
+	                    title: 'Cargando...',
+	                    position: 'top',
+	                    allowOutsideClick: () => !Swal.isLoading(),
+	                    onBeforeOpen: () => {
+	                        Swal.showLoading();
+	                    }
+	                });
+	            },
+			success: function (response) {
+				Swal.close();
+				console.log(response)
+				llenarSelectSectores(response)
+			}
+		});
+	}
+
+	function llenarSelectSectores(response) {
+		for (let i = 0; i < response.objetos.length; i++) {
+			$("#select_sector_reporte_RPSN").append('<option value="' + response.objetos[i].codigoSector + '" >' + response.objetos[i].descripcion + '</option>');
+		}
+	}
+
+
+
+	function generarReportePDF() {
+		tipoDocEstructuraPdd = 0;
+		if(idPdd != ""){
+		$.ajax({
+			type: "GET",
+			url: "/Segplan/reporte-resultado-recursos-por-sector-nivel/" +idPdd+ "/" +version+ "/" +tipoDocEstructuraPdd+ "/" +sector,
+			
+			responseType: 'Content-Type',
+			beforeSend: function () {
+	                Swal.fire({
+	                    title: 'Cargando...',
+	                    position: 'top',
+	                    allowOutsideClick: () => !Swal.isLoading(),
+	                    onBeforeOpen: () => {
+	                        Swal.showLoading();
+	                    }
+	                });
+	            },
+			success: function (response) {
+				Swal.close();
+                if(response.reporteEnBytes == null && response.reporteEnBytes == undefined){
+                    Swal.fire({
+                            title: '¡Información!',
+                            text: response.mensajeRespuesta,
+                            confirmButtonText: 'Aceptar',
+                            allowOutsideClick: () => false
+                        });
+                }else{
+                console.log(response.mensajeRespuesta)
+                console.log(response.reporteEnBytes)
+                var arrrayBuffer = base64ToArrayBuffer(response.reporteEnBytes); //data is the base64 encoded string
+                function base64ToArrayBuffer(base64) {
+                    var binaryString = window.atob(base64);
+                    var binaryLen = binaryString.length;
+                    var bytes = new Uint8Array(binaryLen);
+                    for (var i = 0; i < binaryLen; i++) {
+                        var ascii = binaryString.charCodeAt(i);
+                        bytes[i] = ascii;
+                    }
+                    return bytes;
+                }
+                var blob = new Blob([arrrayBuffer], { type: "application/pdf" });
+                var link=document.createElement('a');
+                link.href = window.URL.createObjectURL(blob);
+                link.download=response.nombrePlantilla;
+                link.click();
+            }
+			},
+		});
+	}else{
+		validarSeleccionPdd();
+	}
+	}
+
+	function generarReporteExcel() {
+		tipoDocEstructuraPdd = 1;
+		if(idPdd != ""){
+		$.ajax({
+			type: "GET",
+			url: "/Segplan/reporte-resultado-recursos-por-sector-nivel/" +idPdd+ "/" +version+ "/" +tipoDocEstructuraPdd+ "/" +sector,
+			
+			responseType: 'Content-Type',
+			beforeSend: function () {
+	                Swal.fire({
+	                    title: 'Cargando...',
+	                    position: 'top',
+	                    allowOutsideClick: () => !Swal.isLoading(),
+	                    onBeforeOpen: () => {
+	                        Swal.showLoading();
+	                    }
+	                });
+	            },
+			success: function (response) {
+				Swal.close();
+				if(response.reporteEnBytes == null && response.reporteEnBytes == undefined){
+					Swal.fire({
+					        title: '¡Información!',
+					        text: response.mensajeRespuesta,
+					        confirmButtonText: 'Aceptar',
+					        allowOutsideClick: () => false
+					    });
+
+				}else{
+				console.log(response.mensajeRespuesta)
+				console.log(response.reporteEnBytes)
+                var arrrayBuffer = base64ToArrayBuffer(response.reporteEnBytes); //data is the base64 encoded string
+				function base64ToArrayBuffer(base64) {
+					var binaryString = window.atob(base64);
+					var binaryLen = binaryString.length;
+					var bytes = new Uint8Array(binaryLen);
+					for (var i = 0; i < binaryLen; i++) {
+						var ascii = binaryString.charCodeAt(i);
+						bytes[i] = ascii;
+					}
+					return bytes;
+				}
+				var blob = new Blob([arrrayBuffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64," });
+				var link=document.createElement('a');
+				link.href = window.URL.createObjectURL(blob);
+				link.download=response.nombrePlantilla;
+				link.click();
+			}
+			},
+		});
+	}else{
+		validarSeleccionPdd();
+	}
+	}
+
+	function generarReporteArchivoPlano() {
+		tipoDocEstructuraPdd = 2;
+		if(idPdd != ""){
+		$.ajax({
+			type: "GET",
+			url: "/Segplan/reporte-resultado-recursos-por-sector-nivel/" +idPdd+ "/" +version+ "/" +tipoDocEstructuraPdd+ "/" +sector,
+			
+			responseType: 'Content-Type',
+			beforeSend: function () {
+	                Swal.fire({
+	                    title: 'Cargando...',
+	                    position: 'top',
+	                    allowOutsideClick: () => !Swal.isLoading(),
+	                    onBeforeOpen: () => {
+	                        Swal.showLoading();
+	                    }
+	                });
+	            },
+			success: function (response) {
+				Swal.close();
+				if(response.reporteEnBytes == null && response.reporteEnBytes == undefined){
+					Swal.fire({
+					        title: '¡Información!',
+					        text: response.mensajeRespuesta,
+					        confirmButtonText: 'Aceptar',
+					        allowOutsideClick: () => false
+					    });
+
+				}else{
+				console.log(response.mensajeRespuesta)
+				console.log(response.reporteEnBytes)
+                var arrrayBuffer = base64ToArrayBuffer(response.reporteEnBytes); //data is the base64 encoded string
+				function base64ToArrayBuffer(base64) {
+					var binaryString = window.atob(base64);
+					var binaryLen = binaryString.length;
+					var bytes = new Uint8Array(binaryLen);
+					for (var i = 0; i < binaryLen; i++) {
+						var ascii = binaryString.charCodeAt(i);
+						bytes[i] = ascii;
+					}
+					return bytes;
+				}
+				var blob = new Blob([arrrayBuffer], { type: "text/plain;charset=utf-8," });
+				var link=document.createElement('a');
+				link.href = window.URL.createObjectURL(blob);
+				link.download=response.nombrePlantilla;
+				link.click();
+			}
+			},
+		});
+	}else{
+		validarSeleccionPdd();
+	}
+	}
+
+	function validarSeleccionPdd() {
+         $('#select_PDD_reporte_RPSN').next().find('.select2-selection').addClass('requerido');
+            Swal.fire({
+                title: "¡Información!",
+                text: "Debe seleccionar al menos un Plan de desarrollo",
+                confirmButtonText: 'Aceptar',
+                allowOutsideClick: () => false
+            }); 
+    }
+	</script>
+</html>

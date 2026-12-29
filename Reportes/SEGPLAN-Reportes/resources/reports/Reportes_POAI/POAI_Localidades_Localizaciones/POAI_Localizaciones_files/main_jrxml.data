@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.21.2.final using JasperReports Library version 6.21.2-8434a0bd7c3bbc37cbf916f2968d35e4b165821a  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="POAIGEOV2.1" pageWidth="600" pageHeight="1600" orientation="Landscape" whenNoDataType="NoPages" columnWidth="600" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" whenResourceMissingType="Empty" uuid="f88614fc-a6b1-46d8-a5c8-84ecb8d3df93">
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="ireport.jasperserver.url" value="http://10.8.14.46:8080/jasperserver/"/>
+	<property name="ireport.jasperserver.user" value="admin_reportes"/>
+	<property name="ireport.jasperserver.report.resource" value="/reports/Reportes_POAI/POAI_Localidades_Localizaciones/POAI_Localizaciones_files/main_jrxml"/>
+	<property name="ireport.jasperserver.reportUnit" value="/reports/Reportes_POAI/POAI_Localidades_Localizaciones/POAI_Localizaciones"/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w1" value="208"/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w2" value="784"/>
+	<property name="net.sf.jasperreports.export.xls.ignore.graphics" value="false"/>
+	<property name="net.sf.jasperreports.export.xls.ignore.paginated" value="false"/>
+	<property name="net.sf.jasperreports.export.csv.write.bom" value="true"/>
+	<property name="net.sf.jasperreports.export.xls.remove.empty.space.between.rows" value="true"/>
+	<property name="net.sf.jasperreports.export.xls.one.page.per.sheet" value="false"/>
+	<property name="net.sf.jasperreports.print.create.bookmarks" value="false"/>
+	<property name="net.sf.jasperreports.export.xls.detect.cell.type" value="true"/>
+	<property name="net.sf.jasperreports.export.jxl.cell.complex.format" value="true"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="Database Oracle Dev Segplan"/>
+	<parameter name="PDD" class="java.lang.String"/>
+	<parameter name="ANIO" class="java.lang.String"/>
+	<parameter name="output" class="java.lang.String"/>
+	<parameter name="P_LOGO_ALCALDIA" class="java.lang.String"/>
+	<queryString language="SQL">
+		<![CDATA[WITH LOCALIZACIONES AS ( 
+	SELECT 
+		'Regional' AS NOMBRE, 
+		ROUND(SUM(puh.RECURSOS)/1000000,2) AS MONTO
+	FROM V_DATOS_UBICACION du 
+	INNER JOIN SPDD_PA_POAI_V_UBICACION puh ON puh.ID_PA_UBICACION = du.ID_PA_UBICACION 
+	INNER JOIN SPDD_PA_POAI_V_ACTIVIDAD pah ON pah.ID_PA_POAI_V_ACT = puh.ID_PA_POAI_V_ACT 
+	INNER JOIN SPDD_PA_POAI_V_PROYECTO pph ON pph.ID_PA_POAI_V_PROY = pah.ID_PA_POAI_V_PROY 
+	WHERE du.NIVEL_GEOGRAFICO LIKE '%Regional%'
+	AND pph.ID_PLAN_DESARROLLO = $P{PDD}
+	AND pph.VIGENCIA = $P{ANIO}
+	UNION ALL
+	SELECT 
+		'Distrital' AS NOMBRE, 
+		ROUND(SUM(puh.RECURSOS)/1000000,2) AS MONTO
+	FROM V_DATOS_UBICACION du 
+	INNER JOIN SPDD_PA_POAI_V_UBICACION puh ON puh.ID_PA_UBICACION = du.ID_PA_UBICACION 
+	INNER JOIN SPDD_PA_POAI_V_ACTIVIDAD pah ON pah.ID_PA_POAI_V_ACT = puh.ID_PA_POAI_V_ACT 
+	INNER JOIN SPDD_PA_POAI_V_PROYECTO pph ON pph.ID_PA_POAI_V_PROY = pah.ID_PA_POAI_V_PROY 
+	WHERE du.NIVEL_GEOGRAFICO LIKE '%Distrital%'
+	AND pph.ID_PLAN_DESARROLLO = $P{PDD}
+	AND pph.VIGENCIA = $P{ANIO}
+)
+SELECT  NOMBRE,  MONTO,  (SELECT SUM(MONTO) FROM LOCALIZACIONES) AS TOTAL
+FROM    LOCALIZACIONES
+ORDER BY MONTO DESC]]>
+	</queryString>
+	<field name="NOMBRE" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="NOMBRE"/>
+		<property name="com.jaspersoft.studio.field.label" value="NOMBRE"/>
+		<fieldDescription><![CDATA[NOMBRE]]></fieldDescription>
+	</field>
+	<field name="MONTO" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="MONTO"/>
+		<property name="com.jaspersoft.studio.field.label" value="MONTO"/>
+		<fieldDescription><![CDATA[MONTO]]></fieldDescription>
+	</field>
+	<field name="TOTAL" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="TOTAL"/>
+		<property name="com.jaspersoft.studio.field.label" value="TOTAL"/>
+		<fieldDescription><![CDATA[TOTAL]]></fieldDescription>
+	</field>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<columnHeader>
+		<band height="30">
+			<staticText>
+				<reportElement mode="Opaque" x="0" y="0" width="200" height="30" backcolor="#CFDFF9" uuid="fc928151-2213-4d13-a563-44818a042c32">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<box topPadding="0" leftPadding="0" bottomPadding="0" rightPadding="0">
+					<pen lineWidth="0.25" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<text><![CDATA[LOCALIZACIONES]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="200" y="0" width="200" height="30" backcolor="#CFDFF9" uuid="2906cd3a-803c-42cf-8441-26785550058d">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<box topPadding="0" leftPadding="0" bottomPadding="0" rightPadding="0">
+					<pen lineWidth="0.25" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<text><![CDATA[MONTO]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="400" y="0" width="200" height="30" backcolor="#CFDFF9" uuid="9753c670-b600-468e-884d-f89364fef3f1">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<box topPadding="0" leftPadding="0" bottomPadding="0" rightPadding="0">
+					<pen lineWidth="0.25" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<text><![CDATA[PARTICIPACIÓN]]></text>
+			</staticText>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="20" splitType="Stretch">
+			<textField>
+				<reportElement mode="Opaque" x="0" y="0" width="200" height="20" backcolor="#FFF2CC" uuid="3d38fdfe-79ce-431f-91bf-cf0793aa0d74">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="7b668adf-6cf3-4d80-b301-619e0ae456f9"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{NOMBRE}]]></textFieldExpression>
+			</textField>
+			<textField pattern="$ #,##0.00">
+				<reportElement mode="Opaque" x="200" y="0" width="200" height="20" backcolor="#FFF2CC" uuid="977c7770-de66-41bb-a6aa-f9f0393fe4b9">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					<property name="com.jaspersoft.studio.unit.rightIndent" value="px"/>
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<box rightPadding="0">
+					<pen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<paragraph rightIndent="20"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($P{output}.contains("PDF"))?
+"$"+new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($F{MONTO}.setScale(2, RoundingMode.HALF_UP)):
+$F{MONTO}.setScale(2, RoundingMode.HALF_UP)]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00\%">
+				<reportElement mode="Opaque" x="400" y="0" width="200" height="20" backcolor="#FFF2CC" uuid="23b306ee-d969-40f2-b7fd-3326d229b352">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					<property name="com.jaspersoft.studio.unit.rightIndent" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<paragraph rightIndent="20"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($P{output}.contains("PDF"))?
+new DecimalFormat("#,##0.00",new DecimalFormatSymbols(Locale.GERMANY)).format($F{MONTO}.divide($F{TOTAL}, 4, RoundingMode.HALF_UP).multiply(new BigDecimal(100)).setScale(2, RoundingMode.HALF_UP))+"%":
+$F{MONTO}.divide($F{TOTAL}, 4, RoundingMode.HALF_UP).multiply(new BigDecimal(100)).setScale(2, RoundingMode.HALF_UP)]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

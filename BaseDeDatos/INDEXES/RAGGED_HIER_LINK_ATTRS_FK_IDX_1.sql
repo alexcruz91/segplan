@@ -1,0 +1,5 @@
+--------------------------------------------------------
+--  DDL for Index RAGGED_HIER_LINK_ATTRS_FK_IDX
+--------------------------------------------------------
+
+  CREATE INDEX "SPDD"."RAGGED_HIER_LINK_ATTRS_FK_IDX" ON "SPDD"."DMRS_RAGGED_HIER_LINK_ATTRS" ("RAGGED_HIER_LINK_OVID") PCTFREE 10 INITRANS 2 MAXTRANS 255 COMPUTE STATISTICS NOLOGGING  TABLESPACE "USERS"

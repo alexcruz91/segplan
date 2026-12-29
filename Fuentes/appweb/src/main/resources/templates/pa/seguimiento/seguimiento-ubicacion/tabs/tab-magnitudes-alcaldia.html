@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<meta charset="UTF-8">
+<body>
+<div class="abs-center mt-2 " style="font-size: 20px">
+		<span><b>Seguimiento magnitud y recursos
+		(Alcaldías)</b></span><br>
+		<div class="hr-1"></div>
+	</div>
+<br>
+
+	<div>
+		<div class="row">
+			<div class="col-md-2">
+				<button id="btnAgregarMagAlcaldia"
+					class="boton-agregar mt-2 mb-2" type="button">
+					<img src="css/img/icono-agregar.png" class="agregar"
+						alt="Icono agregar"> Agregar
+				</button>
+			</div>
+			<button href="" type="button" id="buttonEditarMPAlcaldia" class="edit" onclick="obtenerDatosMagnitud()">
+				<img src="css/img/icono-1-azul.png" class="editar">
+			</button>
+			<button href="" type="button" id="buttonEliminarMPAlcaldia" class="edit" onclick="eliminarSeguimientoMagnitudRecursosPlanificacionActualAlcaldia()">
+				<img src="css/img/icono-eliminar.png" class="editar">
+			</button>
+		</div>
+		
+	</div>
+	<div class="table-responsive">
+		<table id="tableSegMagnitudesAlcaldia" class="table-striped dtabla-hover-aux-tablas-dtabla"
+			style="width: 250%">
+			<thead>
+				<tr>
+					<th class="color-head text-nowrap">Reporte<br></th>
+					<th class="color-head text-nowrap">Año de financiación<br></th>
+					<th class="color-head" style="word-break: normal;">Magnitud
+						programada</th>
+					<th class="color-head" style="word-break: normal;">Recursos
+						programados</th>
+					<th class="color-head text-nowrap">Magnitud Contratada<br></th>
+					<th class="color-head text-nowrap">% Magnitud Contratado<br></th>
+					<th class="color-head text-nowrap">Compromisos<br></th>
+					<th class="color-head text-nowrap">%Compromisos<br></th>
+					<th class="color-head text-nowrap">Giros<br></th>
+					<th class="color-head text-nowrap">%Giros<br></th>
+				</tr>
+			</thead>
+			<tbody id="tableSeguimientoMagnitudesAlcaldiaUbicacionBody">
+			</tbody>
+		</table>
+	</div>
+
+	<br>
+	
+	<div class="abs-center mt-2 " style="font-size: 20px">
+		<span><b>Consolidado de recursos del
+		proyecto y la actividad</b></span><br>
+		<div class="hr-1"></div>
+	</div>
+	<br>
+	
+	<br>
+	<div class="table-responsive">
+		<table id="tableConsolidados" class="table-striped dtabla-hover-aux-tablas-dtabla"
+			style="width: 100%">
+			<thead>
+				<tr>
+					<th class="color-head text-nowrap"><br></th>
+					<th class="color-head text-nowrap">Compromiso<br></th>
+					<th class="color-head text-nowrap">Giros<br></th>
+				</tr>
+			</thead>
+			<tbody id="tableConsolidadosBody">
+			</tbody>
+		</table>
+	</div>
+
+	<br>
+
+	<div class="abs-center mt-2 " style="font-size: 20px">
+		<span><b>Seguimiento entregado de
+		actividad por ubicación de vigencia actual y anteriores</b></span><br>
+		<div class="hr-1"></div>
+	</div>
+	<br>
+
+	<div class="table-responsive">
+		<table id="tableSegEntregado" class="table-striped dtabla-hover-aux-tablas-dtabla"
+			style="width: 100%">
+			<thead>
+				<tr>
+					<th class="color-head text-nowrap">Año de financiación<br></th>
+					<th class="color-head text-nowrap">Magnitud  programada<br></th>
+					<th class="color-head text-nowrap">Magnitud contratada<br></th>
+					<th class="color-head text-nowrap">Entregado<br></th>
+					<th class="color-head text-nowrap">%Entregado<br></th>
+					<th class="color-head text-nowrap">Condiciones<br></th>
+				</tr>
+			</thead>
+			<tbody id="tableSegEntregadoBody">
+			</tbody>
+		</table>
+	</div><br>
+	<div class="abs-center mt-2 " style="font-size: 20px">
+		<span><b>Observaciones</b></span><br>
+		<div class="hr-1"></div>
+	</div>
+	<br>
+	<div class="col-lg-12 col-md-12">
+		<textarea rows="3" class="form-control textAreaGenerico" disabled id="obsMagnitudAlcaldia"></textarea>
+	</div>
+	<br>
+	<div class="float-right">
+	<button type="button" class="myFormButton agregar" id="boton-modal" onclick="verificarPorcentajeEjecucion()">
+		&nbsp;&nbsp;Finalizada por cumplimiento</button></div><br><br>
+</body>
+<div
+	th:include="pa/seguimiento/seguimiento-ubicacion/modales/modal-agregar-magnitud-recursos-alcaldia.html"></div>
+<div th:include="pa/seguimiento/seguimiento-ubicacion/modales/modal-finalizar-cumplimiento.html"></div>
+<script th:inline="javascript">
+
+document.getElementById("btnAgregarMagAlcaldia").addEventListener("click", function(event){
+	if((esAdmin || tienePermisosModificarDatos) && tieneGestionCrudHabilitada){
+		$('#select_condicion_3').attr('disabled',true);
+		$('#select_condicion_2').attr('disabled',true);
+		$('#select_condicion_1').attr('disabled',true);
+		$("#compAlcaldia").val('');
+		$("#magContAlcaldia").val('');
+		$("#girosAlcaldia").val('');
+		$("#magnitudEntAntAlc3").val('');
+		$("#magnitudEntAntAlc2").val('');
+		$("#magnitudEntVigAlc").val('');
+		$("#girosAlcaldia").attr('disabled', true);
+		$("#magnitudEntVigAlc").val('');
+		$("#agregaridUbiSeg").val(null)
+		$("#inputObservMagnitudAlcaldia").val('')
+		$('#modalAgregarMagnituRecursoAlcaldia').modal('show');
+		obtenerArgumentosLs();
+	}else if(!esAdmin && !tienePermisosModificarDatos){
+		let mensaje = "No tiene permisos para modificar datos de la entidad seleccionada";
+		Swal.fire({
+			title: "¡Información!",
+			text: mensaje,
+			confirmButtonText: 'Aceptar',
+			allowOutsideClick: () => false
+		});
+	}else{
+		let mensaje = "La entidad ya se encuentra cerrada para gestionar información";
+		Swal.fire({
+			title: "¡Información!",
+			text: mensaje,
+			confirmButtonText: 'Aceptar',
+			allowOutsideClick: () => false
+		})
+	}
+});
+
+function eliminarSeguimientoMagnitudRecursosPlanificacionActualAlcaldia() {
+	if((esAdmin || tienePermisosModificarDatos) && tieneGestionCrudHabilitada){
+		Swal.fire({
+			title: '¡Advertencia!',
+			text: "¿Está seguro de eliminar este registro?",
+			showCancelButton: true,
+			confirmButtonColor: '#3085d6',
+			cancelButtonColor: '#d33',
+			confirmButtonText: 'Aceptar',
+			cancelButtonText: 'Cancelar'
+		}).then((result) => {
+			if (result.value) {
+				let promesa = $.ajax({
+					type: "GET",
+					url:"/Segplan/eliminar-seguimiento-magnitudes-por-ubicacion-planificacion/"+GLOBAL_id_pa_ubicacion_seleccionada+"/"+idPlanificacion,
+					beforeSend: function () {
+						Swal.fire({
+							title: 'Cargando...',
+							position: 'top',
+							allowOutsideClick: () => !Swal.isLoading(),
+							onBeforeOpen: () => {
+								Swal.showLoading();
+							}
+						});
+					},
+					error: function () {
+						Swal.close();
+					}
+				});
+				$.when(promesa).done(function (response) {
+					Swal.close();
+					Swal.fire({
+						title: '¡Información!',
+						text: response.msgRespuesta,
+						confirmButtonText: 'Aceptar',
+						allowOutsideClick: () => false
+					}).then((resultado) =>{
+						if (resultado.value) {
+							cargarMagnitudesAlcaldia2(VIGENCIA_SELECCIONADA_GLOBAL,GLOBAL_id_pa_ubicacion_seleccionada);
+							sumaCompromisosingresadosNivelUbicacionDeActivDelProy(GLOBAL_id_pa_ubicacion_seleccionada);
+							cargarSegEntregadoActPorUbicVigActyAntAlcaldia(SEGUIMIENTO_GLOBAL);
+							obtenerObservacionAlcaldiaPorIdPaUbicacion(GLOBAL_id_pa_ubicacion_seleccionada);
+						}
+					});
+				});
+			}
+		})
+	}else if(!esAdmin && !tienePermisosModificarDatos){
+		let mensaje = "No tiene permisos para modificar datos de la entidad seleccionada";
+		Swal.fire({
+			title: "¡Información!",
+			text: mensaje,
+			confirmButtonText: 'Aceptar',
+			allowOutsideClick: () => false
+		});
+	}else{
+		let mensaje = "La entidad ya se encuentra cerrada para gestionar información";
+		Swal.fire({
+			title: "¡Información!",
+			text: mensaje,
+			confirmButtonText: 'Aceptar',
+			allowOutsideClick: () => false
+		})
+	}
+}
+
+function obtenerDatosMagnitud(){
+	if((esAdmin || tienePermisosModificarDatos) && tieneGestionCrudHabilitada){
+		let promesa = $.ajax({
+			type: "GET",
+			url:"/Segplan/paseguimiento/obtener_todos_pa_act_ubi_seg_mag_por_id_y_planificacion/"+GLOBAL_id_pa_ubicacion_seleccionada+"/"+idPlanificacion,
+			beforeSend: function () {
+				Swal.fire({
+					title: 'Cargando...',
+					position: 'top',
+					allowOutsideClick: () => !Swal.isLoading(),
+					onBeforeOpen: () => {
+						Swal.showLoading();
+					}
+				});
+			},
+			error: function () {
+				Swal.close();
+			}
+		});
+		$.when(promesa).done(function (response) {
+			Swal.close();
+			console.log(response)
+
+			$('#modalAgregarMagnituRecursoAlcaldia').modal('show');
+			obtenerArgumentosLs();
+
+			$("#agregaridUbiSeg").val(response.idUbiSeg)
+			$("#magContAlcaldia").val(response.magnitudContString == null ? '' :formatNumberSinOrigenSeparacionMiles(response.magnitudContString.replace(",",".")))
+			$("#compAlcaldia").val(response.comprimisoString == null ? '' :formatNumberSinOrigenSeparacionMiles(response.comprimisoString.replace(",",".")))
+			$("#girosAlcaldia").val(response.giroString == null ? '' :formatNumberSinOrigenSeparacionMiles(response.giroString.replace(",",".")))
+			if(response.comprimisoString != null && response.comprimisoString !==""){
+				$("#girosAlcaldia").attr('disabled',false);
+			}else{
+				$("#girosAlcaldia").attr('disabled',true);
+				$("#girosAlcaldia").val("");
+			}
+
+			var datos = response.listaPaActUbiSegMagVig
+			let anioSeleccionado = $("#select_anio_programacion").val();
+
+
+			if(anioSeleccionado == GLOBAL_PRIMER_ANIO_VIGENCIA){
+				$("#magnitudEntVigAlc").val(datos[0]===undefined ? "" : datos[0].magnitudEntString===null ? "": formatNumberSinOrigenSeparacionMiles(datos[0].magnitudEntString.replace(",",".")))
+				$("#magnitudEntAntAlc2").val("")
+				$("#magnitudEntAntAlc3").val("")
+				$("#select_condicion_3").val(datos[0]===undefined  ? "" : datos[0].idLsCondicion===null ? "":  datos[0].idLsCondicion).trigger("change");
+				$("#select_condicion_2").val("").trigger("change");
+				$("#select_condicion_1").val("").trigger("change");
+				if($("#magnitudEntVigAlc").val() == ""){
+					$("#select_condicion_3").attr('disabled',true);
+					$("#select_condicion_3").val("").trigger('change');
+				}else{
+					$("#select_condicion_3").attr('disabled',false);
+				}
+			}else if(anioSeleccionado == GLOBAL_PRIMER_ANIO_VIGENCIA + 1){
+				$("#magnitudEntVigAlc").val(datos[1]===undefined ? "" : datos[1].magnitudEntString===null ? "": formatNumberSinOrigenSeparacionMiles(datos[1].magnitudEntString.replace(",",".")))
+				$("#magnitudEntAntAlc2").val(datos[0]===undefined  ? "" : datos[0].magnitudEntString===null ? "":  formatNumberSinOrigenSeparacionMiles(datos[0].magnitudEntString.replace(",",".")))
+				$("#magnitudEntAntAlc3").val("")
+				$("#select_condicion_3").val(datos[1]===undefined ? "" : datos[1].idLsCondicion===null ? "": datos[1].idLsCondicion).trigger("change");
+				$("#select_condicion_2").val(datos[0]===undefined ? "" : datos[0].idLsCondicion===null ? "": datos[0].idLsCondicion).trigger("change");
+				$("#select_condicion_1").val("").trigger("change");
+				if($("#magnitudEntVigAlc").val() == ""){
+					$("#select_condicion_3").attr('disabled',true);
+					$("#select_condicion_3").val("").trigger('change');
+				}else{
+					$("#select_condicion_3").attr('disabled',false);
+				}
+				if($("#magnitudEntAntAlc2").val() == ""){
+					$("#select_condicion_2").attr('disabled',true);
+					$("#select_condicion_2").val("").trigger('change');
+				}else{
+					$("#select_condicion_2").attr('disabled',false);
+				}
+			}else{
+				if(datos[2]!==undefined && datos[2].vigencia == $('#vigenciaAgregarMagAlc').val() ){
+					$("#magnitudEntAntAlc3").val(datos[2]===undefined ? "" : datos[2].magnitudEntString===null ? "": formatNumberSinOrigenSeparacionMiles(datos[2].magnitudEntString.replace(",",".")))
+				}else if(datos[1]!==undefined && datos[1].vigencia == $('#vigenciaAgregarMagAlc').val()){
+					$("#magnitudEntAntAlc3").val(datos[1]===undefined ? "" : datos[1].magnitudEntString===null ? "": formatNumberSinOrigenSeparacionMiles(datos[1].magnitudEntString.replace(",",".")))
+				}else if(datos[0]!==undefined && datos[0].vigencia == $('#vigenciaAgregarMagAlc').val()){
+					$("#magnitudEntAntAlc3").val(datos[0]===undefined ? "" : datos[0].magnitudEntString===null ? "": formatNumberSinOrigenSeparacionMiles(datos[0].magnitudEntString.replace(",",".")))
+				}
+				if(datos[2]!==undefined && datos[2].vigencia == $('#vigenciaAgregarMagAlc2').val() ){
+					$("#magnitudEntAntAlc2").val(datos[2]===undefined ? "" : datos[2].magnitudEntString===null ? "": formatNumberSinOrigenSeparacionMiles(datos[2].magnitudEntString.replace(",",".")))
+				}else if(datos[1]!==undefined && datos[1].vigencia == $('#vigenciaAgregarMagAlc2').val()){
+					$("#magnitudEntAntAlc2").val(datos[1]===undefined ? "" : datos[1].magnitudEntString===null ? "": formatNumberSinOrigenSeparacionMiles(datos[1].magnitudEntString.replace(",",".")))
+				}else if(datos[0]!==undefined && datos[0].vigencia == $('#vigenciaAgregarMagAlc2').val()){
+					$("#magnitudEntAntAlc2").val(datos[0]===undefined ? "" : datos[0].magnitudEntString===null ? "": formatNumberSinOrigenSeparacionMiles(datos[0].magnitudEntString.replace(",",".")))
+				}
+				if(datos[2]!==undefined && datos[2].vigencia == $('#vigenciaAgregarMagAlc3').val() ){
+					$("#magnitudEntVigAlc").val(datos[2]===undefined ? "" : datos[2].magnitudEntString===null ? "": formatNumberSinOrigenSeparacionMiles(datos[2].magnitudEntString.replace(",",".")))
+				}else if(datos[1]!==undefined && datos[1].vigencia == $('#vigenciaAgregarMagAlc3').val()){
+					$("#magnitudEntVigAlc").val(datos[1]===undefined ? "" : datos[1].magnitudEntString===null ? "": formatNumberSinOrigenSeparacionMiles(datos[1].magnitudEntString.replace(",",".")))
+				}else if(datos[0]!==undefined && datos[0].vigencia == $('#vigenciaAgregarMagAlc3').val()){
+					$("#magnitudEntVigAlc").val(datos[0]===undefined ? "" : datos[0].magnitudEntString===null ? "": formatNumberSinOrigenSeparacionMiles(datos[0].magnitudEntString.replace(",",".")))
+				}
+				if(datos[2]!==undefined && datos[2].vigencia == $('#vigenciaAgregarMagAlc').val() ){
+					$("#select_condicion_1").val(datos[2]===undefined ? "" : datos[2].idLsCondicion===null ? "": datos[2].idLsCondicion).trigger("change");
+				}else if(datos[1]!==undefined && datos[1].vigencia == $('#vigenciaAgregarMagAlc').val()){
+					$("#select_condicion_1").val(datos[1]===undefined ? "" : datos[1].idLsCondicion===null ? "": datos[1].idLsCondicion).trigger("change");
+				}else if(datos[0]!==undefined && datos[0].vigencia == $('#vigenciaAgregarMagAlc').val()){
+					$("#select_condicion_1").val(datos[0]===undefined ? "" : datos[0].idLsCondicion===null ? "": datos[0].idLsCondicion).trigger("change");
+				}
+
+				if(datos[2]!==undefined && datos[2].vigencia == $('#vigenciaAgregarMagAlc2').val() ){
+					$("#select_condicion_2").val(datos[2]===undefined ? "" : datos[2].idLsCondicion===null ? "": datos[2].idLsCondicion).trigger("change");
+				}else if(datos[1]!==undefined && datos[1].vigencia == $('#vigenciaAgregarMagAlc2').val()){
+					$("#select_condicion_2").val(datos[1]===undefined ? "" : datos[1].idLsCondicion===null ? "": datos[1].idLsCondicion).trigger("change");
+				}else if(datos[0]!==undefined && datos[0].vigencia == $('#vigenciaAgregarMagAlc2').val()){
+					$("#select_condicion_2").val(datos[0]===undefined ? "" : datos[0].idLsCondicion===null ? "": datos[0].idLsCondicion).trigger("change");
+				}
+
+				if(datos[2]!==undefined && datos[2].vigencia == $('#vigenciaAgregarMagAlc3').val() ){
+					$("#select_condicion_3").val(datos[2]===undefined ? "" : datos[2].idLsCondicion===null ? "": datos[2].idLsCondicion).trigger("change");
+				}else if(datos[1]!==undefined && datos[1].vigencia == $('#vigenciaAgregarMagAlc3').val()){
+					$("#select_condicion_3").val(datos[1]===undefined ? "" : datos[1].idLsCondicion===null ? "": datos[1].idLsCondicion).trigger("change");
+				}else if(datos[0]!==undefined && datos[0].vigencia == $('#vigenciaAgregarMagAlc3').val()){
+					$("#select_condicion_3").val(datos[0]===undefined ? "" : datos[0].idLsCondicion===null ? "": datos[0].idLsCondicion).trigger("change");
+				}
+				if($("#magnitudEntVigAlc").val() == ""){
+					$("#select_condicion_3").attr('disabled',true);
+					$("#select_condicion_3").val("").trigger('change');
+				}else{
+					$("#select_condicion_3").attr('disabled',false);
+				}
+				if($("#magnitudEntAntAlc2").val() == ""){
+					$("#select_condicion_2").attr('disabled',true);
+					$("#select_condicion_2").val("").trigger('change');
+				}else{
+					$("#select_condicion_2").attr('disabled',false);
+				}
+				if($("#magnitudEntAntAlc3").val() == ""){
+					$("#select_condicion_1").attr('disabled',true);
+					$("#select_condicion_1").val("").trigger('change');
+				}else{
+					$("#select_condicion_1").attr('disabled',false);
+				}
+			}
+			// $('#select_condicion_1').change();
+			if(response.observacion != null) {
+				$("#inputObservMagnitudAlcaldia").val(response.observacion)
+			}else{
+				$("#inputObservMagnitudAlcaldia").val("")
+			}
+			// habilitarInhabilitarObservacionesAlcaldia();
+			// habilitarInhabilitarSeguimientoAlcaldia();
+			inhabilitarCamposPorVigencia(anioSeleccionado);
+
+		});
+	}else if(!esAdmin && !tienePermisosModificarDatos){
+		let mensaje = "No tiene permisos para modificar datos de la entidad seleccionada";
+		Swal.fire({
+			title: "¡Información!",
+			text: mensaje,
+			confirmButtonText: 'Aceptar',
+			allowOutsideClick: () => false
+		});
+	}else{
+		let mensaje = "La entidad ya se encuentra cerrada para gestionar información";
+		Swal.fire({
+			title: "¡Información!",
+			text: mensaje,
+			confirmButtonText: 'Aceptar',
+			allowOutsideClick: () => false
+		})
+	}
+}
+
+function habilitarInhabilitarObservacionesAlcaldia(){
+	let magContAlcaldia = $('#magContAlcaldia').val();
+	let compAlcaldia = $('#compAlcaldia').val();
+	let girosAlcaldia = $('#girosAlcaldia').val();
+	let magnitudEntAntAlc3 = $('#magnitudEntAntAlc3').val();
+	let select_condicion_1 = $('#select_condicion_1').val();
+	let magnitudEntAntAlc2 = $('#magnitudEntAntAlc2').val();
+	let select_condicion_2 = $('#select_condicion_2').val();
+	let magnitudEntVigAlc = $('#magnitudEntVigAlc').val();
+	let select_condicion_3 = $('#select_condicion_3').val();
+	if(magContAlcaldia == "" && compAlcaldia == "" && girosAlcaldia == ""
+			&& magnitudEntAntAlc3 == "" && select_condicion_1 == "" && magnitudEntAntAlc2 == ""
+			&& select_condicion_2 == "" && magnitudEntVigAlc == "" && select_condicion_3 == ""){
+		$('#inputObservMagnitudAlcaldia').attr('disabled',false);
+	}else{
+		$('#inputObservMagnitudAlcaldia').attr('disabled',true);
+	}
+}
+
+function habilitarInhabilitarSeguimientoAlcaldia(){
+	let inputObservMagnitud = $('#inputObservMagnitudAlcaldia').val();
+	if(inputObservMagnitud != ""){
+		$('#magContAlcaldia').attr('disabled',true);
+		$('#compAlcaldia').attr('disabled',true);
+		$('#girosAlcaldia').attr('disabled',true);
+		$('#magnitudEntAntAlc3').attr('disabled',true);
+		$('#magnitudEntAntAlc2').attr('disabled',true)
+		$('#magnitudEntVigAlc').attr('disabled',true)
+		$('#select_condicion_1').attr('disabled',true)
+		$('#select_condicion_2').attr('disabled',true);
+		$('#select_condicion_3').attr('disabled',true);
+	}else{
+		inhabilitarCamposPorVigencia($("#select_anio_programacion").val());
+	}
+
+}
+
+</script>
+
+</html>

@@ -1,0 +1,353 @@
+<!-- Siempre agregar estas lineas para no tener problemas con las tildes y ñ -->
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<title></title>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+</head>
+
+<body>
+	<div class="texto-archivo-plano">Políticas públicas</div>
+	<button id="btnAgregarPoliticas" class="boton-agregar mt-2 mb-2" type="button" data-toggle="modal" onclick="limpiarSelectAgregarPoliticas()">
+		<img src="css/img/icono-agregar.png" class="agregar" alt="Icono agregar"> Agregar
+	</button>
+	<div class="table-responsive mb-5" style="overflow: hidden"  id="tabla_grupos_etarios">
+		<table id="tablaPoliticasPublicas" class="table-striped" style="width: 174%">
+			<thead>
+				<tr>
+					<th class="color-head">Políticas públicas<br></th>
+					<th class="color-head text-nowrap">Acción<br></th>
+				</tr>
+			</thead>
+			<tbody id="bodyPoliticasPublicas">
+			</tbody>
+		</table>
+	</div>
+</body>
+<script>
+	//	let idProyPolitica = 18;
+	$(document).ready(function () {
+		$("#idSelectPoliticaPublicaPA").on('change', function () {
+			idPoliticaPublica = $(this).val();
+		});
+	});
+	function listarPoliticasPublicasPorIdUbicacion(idPaActUbicacion) {
+		//Para peticiones Ajax siempre Utilizar Promesas!
+		let promesaTabla = $.ajax({
+			type: "GET",
+			url: "/Segplan/obtener-politicas-publicas-por-ubicacion/".concat(idPaActUbicacion)+"/"+idPlanAperturaAnterior,
+			success: function (response) {
+			}
+		});
+		$.when(promesaTabla).done(function (response) {
+			renderizarDatos(response.lstObjectsDTO)
+		});
+	}
+
+	function cargarSelectPoliticasPublicas(id, idPaUbicacion) {
+		limpiarAgregarPolitica();
+		let datos = id;
+		$.ajax({
+			type: "POST",
+			url: "/Segplan/obtener_todos_bp_proy_inv_politica_filtrado",
+			data: { idProyInversion: datos, idPaUbicacion: idPaUbicacion },
+			success: function (response) {
+				llenarSelectPoliticasPublicas(response)
+			}
+		});
+	}
+
+	function limpiarSelectAgregarPoliticas() {
+		if((esAdmin || tienePermisosModificarDatos) && tieneGestionCrudHabilitada){
+			$('#idSelectPoliticaPublicaPA').val("").trigger('change');
+			//le quitamos el rojo cada vez que abrimos el modal
+			$("#idSelectPoliticaPublicaPA").next().find('.select2-selection').removeClass('requerido');
+			$('#modalAgregarPoliticaPublica').modal('show');
+		}else if(!esAdmin && !tienePermisosModificarDatos){
+			let mensaje = "";
+			if (clasificiacionALEntidad == clasificiacionAL ){
+				mensaje = "No tiene permisos para modificar datos de la alcaldía seleccionada";
+			}else{
+				mensaje = "No tiene permisos para modificar datos de la entidad seleccionada";
+			}
+			Swal.fire({
+				title: "¡Información!",
+				text: mensaje,
+				confirmButtonText: 'Aceptar',
+				allowOutsideClick: () => false
+			})
+		}else{
+			let mensaje = "La entidad ya se encuentra cerrada para gestionar información";
+			Swal.fire({
+				title: "¡Información!",
+				text: mensaje,
+				confirmButtonText: 'Aceptar',
+				allowOutsideClick: () => false
+			})
+		}
+	}
+
+	function guardarPoliticaPublicaPorUbicacion() {
+
+		if((esAdmin || tienePermisosModificarDatos) && tieneGestionCrudHabilitada){
+			//Obtenemos el valor del input Hidden con Jquery
+			let idPaActUbicacion = $('#idPaUbicacionPP').val();
+			let idPolitica = $('#idSelectPoliticaPublicaPA').val();
+
+			if (idPolitica != "") {
+				//Si no está vacío le quitamos el bordeado en rojo
+				$("#idSelectPoliticaPublicaPA").next().find('.select2-selection').removeClass('requerido');
+				limpiarAgregarPolitica();
+				//Declaramos la promesa
+				let promesaPP = $.ajax({
+					type: "POST",
+					url: "/Segplan/guardar_pa_act_ubi_politica",
+					data: { idPaUbicacion: idPaActUbicacion, idProyPolitica: idPolitica, idProyInv: GLOBAL_id_proyecto_inversion, tipoPlanAccion: GLOBAL_tipoPlanAccion, versionOrigen: planificacionActual },
+
+					beforeSend: function () {
+						Swal.fire({
+							title: 'Cargando...',
+							allowOutsideClick: () => !Swal.isLoading(),
+							onBeforeOpen: () => {
+								Swal.showLoading();
+							}
+						});
+					},
+					success: function (response) {
+					}
+				});
+				//Realizamos nuestras validaciones cuando nuestra petición haya terminado por completo ya que el succes o el complete no ha terminado por completo
+				//Por la asincronía de JS
+				$.when(promesaPP).done(function (response) {
+					//Siempre mostramos el mensaje que nos devuelve el back, ya que esto es necesario para la comunicación de errores al usuario
+					Swal.fire({
+						title: '¡Información!',
+						text: response.msgRespuesta,
+						confirmButtonText: 'Aceptar',
+						allowOutsideClick: () => false
+						//vamos a cargar la tabla si la respuesta fue correcta cuando el usuario le de click en el aceptar
+					}).then((result) => {
+						if (result.value) {
+							if(response.codigoRespuesta == 600){
+							window.location.href="/Segplan/home"
+						}else if (response.codigoRespuesta == 200) {
+								listarPoliticasPublicasPorIdUbicacion(GLOBAL_id_pa_ubicacion_seleccionada);
+								$('#modalAgregarPoliticaPublica').modal('hide');
+							}
+						}
+					});
+				});
+			} else {
+				$("#idSelectPoliticaPublicaPA").next().find('.select2-selection').addClass('requerido');
+
+				Swal.fire({
+					title: '¡Información!',
+					text: "Existen campos obligatorios que no se han registrado",
+					confirmButtonText: 'Aceptar',
+					allowOutsideClick: () => false
+				});
+			}
+		}else if(!esAdmin && !tienePermisosModificarDatos){
+			let mensaje = "No tiene permisos para modificar datos de la entidad seleccionada";
+			Swal.fire({
+				title: "¡Información!",
+				text: mensaje,
+				confirmButtonText: 'Aceptar',
+				allowOutsideClick: () => false
+			})
+		}else{
+			let mensaje = "La entidad ya se encuentra cerrada para gestionar información";
+			Swal.fire({
+				title: "¡Información!",
+				text: mensaje,
+				confirmButtonText: 'Aceptar',
+				allowOutsideClick: () => false
+			})
+		}
+	}
+
+	function llenarSelectPoliticasPublicas(response) {
+		$('#idSelectPoliticaPublicaPA').empty();
+		$('#idSelectPoliticaPublicaPA').append(new Option("Seleccione una opción", ""));
+		for (let i = 0; i < response.lstObjectsDTO.length; i++) {
+			$("#idSelectPoliticaPublicaPA").append('<option value="' + response.lstObjectsDTO[i].idProyPolitica + '" >' + response.lstObjectsDTO[i].stringPolPub + '</option>');
+		}
+	}
+
+	function limpiarAgregarPolitica() {
+		$("#idSelectPoliticaPublicaPA").next().find('.select2-selection').removeClass('requerido');
+	}
+
+	function eliminarPoliticaPublicaPorIdUbicacion(idUbiPol) {
+		if((esAdmin || tienePermisosModificarDatos) && tieneGestionCrudHabilitada){
+			Swal.fire({
+				title: '¡Advertencia!',
+				text: "¿Está seguro que desea eliminar este registro?",
+				icon: 'warning',
+				showCancelButton: true,
+				confirmButtonColor: '#3085d6',
+				cancelButtonColor: '#d33',
+				confirmButtonText: 'Aceptar',
+				cancelButtonText: 'Cancelar'
+			}).then((result) => {
+				if (result.value) {
+					let promesa = $.ajax({
+						url: '/Segplan/eliminar-pa-act-ubi-politica-reprogramacion/'.concat(idUbiPol).concat("/").concat(GLOBAL_id_pa_ubicacion_seleccionada)+"/"+GLOBAL_id_proyecto_inversion+"/"+GLOBAL_tipoPlanAccion+"/"+planificacionActual,
+						type: 'GET',
+						beforeSend: function () {
+							Swal.fire({
+								title: 'Cargando...',
+								allowOutsideClick: () => !Swal.isLoading(),
+								onBeforeOpen: () => {
+									Swal.showLoading();
+								}
+							});
+						}
+					});
+					$.when(promesa).done(function (datos) {
+						Swal.fire({
+							title: 'Información',
+							text: datos.msgRespuesta,
+							confirmButtonText: 'Aceptar',
+							allowOutsideClick: () => false
+						}).then((result) => {
+							if (result.value) {
+								if(datos.codigoRespuesta == 600){
+								window.location.href="/Segplan/home"
+							}else {
+								listarPoliticasPublicasPorIdUbicacion(GLOBAL_id_pa_ubicacion_seleccionada);
+							}
+						}
+					});
+				});
+			}
+		});
+		}else if(!esAdmin && !tienePermisosModificarDatos){
+			let mensaje = "No tiene permisos para modificar datos de la entidad seleccionada";
+			Swal.fire({
+				title: "¡Información!",
+				text: mensaje,
+				confirmButtonText: 'Aceptar',
+				allowOutsideClick: () => false
+			})
+		}else{
+			let mensaje = "La entidad ya se encuentra cerrada para gestionar información";
+			Swal.fire({
+				title: "¡Información!",
+				text: mensaje,
+				confirmButtonText: 'Aceptar',
+				allowOutsideClick: () => false
+			})
+		}
+	}
+
+	function renderizarDatos(datos) {
+		$("#tablaPoliticasPublicas").DataTable().destroy();
+		$("#tablaPoliticasPublicas tbody").empty();
+		datos.forEach(politica => {
+			let tabla;
+			if (esProfesional) {
+				tabla = `<tr id="${politica.idUbiPol}">
+                    <td  class="azul">${politica.nombrePolitica}</td>
+                    <td>
+                        <div class="centrarItems m-0 p-0 contenedor-botones-acciones">
+                            <button  disabled type="button" id="ButtonEliminarPoliticaPublica-${politica.idUbiPol}" onclick="eliminarPoliticaPublicaPorIdUbicacion(${politica.idUbiPol})" style="margin-left: 10px;" class="btnAction deletepp btnEliminarPoliticasPublicasBloquear m-0 p-0 contenedor-botones-acciones__btn-accion">
+                                <img src="css/img/icono-eliminar.png" class="eliminar-pp m-0 p-0 contenedor-botones-acciones__img" />
+                            </button>
+                        </div>
+                    </td>
+                </tr>`;
+			} else {
+				tabla = `<tr id="${politica.idUbiPol}">
+                    <td class="azul">${politica.nombrePolitica}</td>
+                    <td>
+                        <div class="centrarItems m-0 p-0 contenedor-botones-acciones">
+                            <button   type="button" id="ButtonEliminarPoliticaPublica-${politica.idUbiPol}" onclick="eliminarPoliticaPublicaPorIdUbicacion(${politica.idUbiPol})" style="margin-left: 10px;" class="btnAction deletepp btnEliminarPoliticasPublicasBloquear m-0 p-0 contenedor-botones-acciones__btn-accion">
+                                <img src="css/img/icono-eliminar.png" class="eliminar-pp m-0 p-0 contenedor-botones-acciones__img" />
+                            </button>
+                        </div>
+                    </td>
+                </tr>`;
+			}
+			$('#bodyPoliticasPublicas').append(tabla)
+		});
+		agregarFiltrosATablaPP();
+	}
+
+	function agregarFiltrosATablaPP() {
+		let tablaPoliticas = $("#tablaPoliticasPublicas");
+		tablaPoliticas.find('thead th').each(function () {
+			var title = $(this).text();
+			if (title !== "Acción") {
+				$(this).html(
+					'<div class="form-group" id="centrado2">' +
+					'<label for="th" class="blanco">' +
+					title +
+					"</label>" +
+					'<div class="centrado">' +
+					'<input class="form-control filter" id="nombre1" type="text"  placeholder="&#xf0b0; Filtrar ' +
+					title +
+					'" />' +
+					"</div>" +
+					"</div>"
+				);
+			}
+		});
+
+		tablaPoliticas = tablaPoliticas.DataTable({
+			"orderCellsTop": true,
+			"order": [0, 'desc'],
+			"columnDefs": [
+				{ "orderable": false, "targets": 1 }
+			],
+			"processing": true,
+			"ordering": true,
+			"destroy": true,
+			"language": {
+				"processing": 'Cargando...',
+				"info": '<div class="formato">_END_ de _TOTAL_ registros</div>',
+				"infoEmpty": '<div class="formato">0 de 0.</div>',
+				"infoFiltered": '<div class="formato">(filtrados de un total de _MAX_ registros)</div>',
+				"zeroRecords": "No se han encontrado coincidencias.",
+				"responsive": true,
+				"paginate": {
+					"first": '<img src="css/img/icono-flecha-doble-izquierda.png" class="flecha-paginador">',
+					"last": '<img src="css/img/icono-flecha-doble-derecha.png" class="flecha-paginador">',
+					"next": '<img src="css/img/icono-flecha-derecha.png" class="flecha-paginador">',
+					"previous": '<img src="css/img/icono-flecha-izquierda.png" class="flecha-paginador">'
+				},
+				"lengthMenu": "_MENU_",
+			},
+
+			"lengthMenu": [[5, 10, 25, 50, -1],
+			[ 5, 10, 25, 50, "Todos" ] ],
+			"pageLength": 5,
+			"pagingType": "full_numbers",
+			"dom": "<'row'<'col-sm-5 col-md-7'>>" +
+				"<'row'<'col-sm-8 col-md-7'tr>>" +
+				"<'row'<'col-sm-8 col-md-6'><'col-sm-2 col-md-1'l><'col-sm-1 col-md-2'i><'col-sm-1 col-md-3'p>>",
+
+		});
+		$('div.dataTables_length select').addClass("formato-2");
+		$.fn.DataTable.ext.pager.numbers_length = 5;
+
+		tablaPoliticas.columns().every(function () {
+			var that = this;
+
+			$('input', this.header()).on('keyup change clear', function () {
+				if (that.search() !== this.value) {
+					that
+						.search(this.value)
+						.draw();
+				}
+			});
+		});
+		$('.filter').on('click', function (e) {
+			e.stopPropagation();
+		});
+	}
+
+
+</script>

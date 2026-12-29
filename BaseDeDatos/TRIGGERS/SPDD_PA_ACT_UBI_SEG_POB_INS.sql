@@ -1,0 +1,15 @@
+--------------------------------------------------------
+--  DDL for Trigger SPDD_PA_ACT_UBI_SEG_POB_INS
+--------------------------------------------------------
+
+  CREATE OR REPLACE NONEDITIONABLE TRIGGER "SPDD"."SPDD_PA_ACT_UBI_SEG_POB_INS" 
+BEFORE INSERT ON SPDD.SPDD_PA_ACT_UBI_SEG_POB FOR EACH ROW
+BEGIN
+    SELECT NVL(MAX(ID_SEG_POB), 0) + 1
+    INTO :NEW.ID_SEG_POB
+    FROM SPDD.SPDD_PA_ACT_UBI_SEG_POB;
+END;
+
+
+
+ALTER TRIGGER "SPDD"."SPDD_PA_ACT_UBI_SEG_POB_INS" ENABLE

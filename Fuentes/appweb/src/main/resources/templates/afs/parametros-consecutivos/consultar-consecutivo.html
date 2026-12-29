@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head  th:include="/header :: headFragment">
+<meta charset="UTF-8">
+<title id="pageTitle">Administrar consecutivos</title>
+</head>
+<link rel="stylesheet" type="text/css" th:href="@{/css/afs/listas.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/modal/modal.css}">
+<script type="text/javascript" th:src="@{/js/nhspdd/datatable-consultas.js}"></script>
+<body>
+	<header th:replace="/home:: header"></header>
+
+	<nav aria-label="breadcrumb">
+		<ul class="breadcrumb" id="migas">
+			<li class="breadcrumb-item"><em class="fa fa-home">&nbsp;&nbsp;|&nbsp;&nbsp;</em><a
+				>Administración funcional</a></li>
+			<li class="breadcrumb-item">Entidades, tablas, parámetros y consecutivos</li>
+			<li class="breadcrumb-item active" aria-current="page" id="act">Consecutivos</li>
+		</ul>
+	</nav>
+
+
+
+	<div class="form-container3">
+
+		<div class="abs-center">
+			<span>Administrar consecutivos</span> <br>
+		</div>
+		<div class="hr-1"></div>
+		<br>
+		<div class="table-responsive">
+                    <div class="col-md-12">
+			<table id="dtablaConsecutivo" class="table-striped" style="width:100%">
+			<caption><div class="hr-2"></div></caption>
+				<thead>
+					<tr class="color">
+						<th scope="col" class="color-head">PDD<br></th>
+						<th scope="col" class="color-head">Nombres<br></th>
+						<th scope="col" class="color-head">Descripción<br></th>
+						<th scope="col" class="color-head">Secuencia<br></th>
+						<th scope="col" class="color-head">Vigencia<br></th>
+						<th scope="col" class="color-head">Entidad<br></th>
+						<th scope="col" class="subir text-nowrap" >Acción</th>
+					</tr>
+				</thead>
+				<tbody>
+		        <tr th:each="lista: ${listConsecutivo}">
+		        <td class="azul" th:text="${lista.stringPlanDesarrollo}" />
+				<td class="azul" th:text="${lista.nombre}" />
+				<td class="azul" th:text="${lista.descripcion}" />
+				<td style="text-align: right;" class="azul" th:text="${lista.secuencia}" />
+				<td style="text-align: right;" class="azul" th:text="${lista.vigencia}" />
+				<td class="azul" th:text="${lista.stringEntidad}" />
+				<td class="azul"><div style="text-align: center;"><button type="submit"
+				th:attr="onclick=|editarConsecutivo('${lista.idPlanDesarrollo}','${lista.idConsecutivo}',
+				'${lista.nombre}', '${lista.descripcion}','${lista.secuencia}','${lista.vigencia}'
+				,'${lista.codigoEntidad}')|" class="editarConse">
+									<img src="css/img/icono-1-azul.png" class="editar" alt="Icono para la edicion de formularios" />
+								</button></div></td>
+		        </tr>
+				</tbody>
+			</table>
+                    </div>
+		</div>
+		<br>
+	</div>
+	<br>
+	<footer th:replace="/home:: footer"></footer>
+</body>
+<div th:include="afs/parametros-consecutivos/modal-editar-consecutivo.html"></div>
+<div th:include="afs/autenticacion/modal-cambiar-contrasena.html"></div>
+<script th:inline="javascript">
+	$(document).ready(function() {
+		
+		cargarDatos();
+		/*<![CDATA[*/
+	    var mensaje= /*[[${mensaje}]]*/;
+		if (mensaje != null){
+	    Swal.fire({
+	        title: 'Información',
+	        text: mensaje,
+	        icon: 'warning',
+	        confirmButtonText: 'Aceptar',
+	        allowOutsideClick: () => false
+	    })
+		}
+		
+	    /*]]>*/
+		
+		$('#dtablaConsecutivo tbody').on('mouseover','tr',function(){
+	    $(this).find('.editarConse').find('.editar').attr("src","css/img/editar-rollover.png");
+		});
+	    $('#dtablaConsecutivo tbody').on('mouseleave','tr',function(){
+	    $(this).find('.editarConse').find('.editar').attr("src","css/img/icono-1-azul.png") ;		 	 
+		 });	
+	});
+	function cargarDatos(){
+
+    $('.filter').on('click', function(e) {
+		e.stopPropagation();
+	});
+        $("#dtablaConsecutivo_wrapper").css("width","99%");
+}
+
+	function editarConsecutivo(id, idConse, nombre, descripcion, secuencia,
+			vigencia, entidad) {
+		$('#editarConsecutivoModal').modal('show');
+		if(id=="null"){
+			$('#idPlanDesarrollo').val("");
+		}else{
+			$('#idPlanDesarrollo').val(id);
+		}
+	
+		$('#idConsecutivo').text($('#idConsecutivo').val(idConse));
+		$('#nombreConsecutivo').text($('#nombreConsecutivo').val(nombre));
+		$('#descripcionConsecutivo').text($('#descripcionConsecutivo').val(descripcion));
+		$('#secuencia').text($('#secuencia').val(secuencia));
+		$('#vigencia').text($('#vigencia').val(vigencia));
+		$('.required').removeClass('requerido');
+		$('#codigoEntidad').next().find('.select2-selection').removeClass('requerido');
+		if(entidad === "null"){
+			
+			$("#codigoEntidad").val(0).trigger('change');
+		}else{
+			$("#codigoEntidad").val(entidad).trigger('change');
+		}
+		
+	 	
+	}
+</script>
+</html>

@@ -1,0 +1,5 @@
+--------------------------------------------------------
+--  DDL for Sequence SEQ_SPDD_PDD_META_RESULTADO_ID
+--------------------------------------------------------
+
+   CREATE SEQUENCE  "SPDD"."SEQ_SPDD_PDD_META_RESULTADO_ID"  MINVALUE 149 MAXVALUE 9999999999999999999999999999 INCREMENT BY 1 START WITH 149 NOCACHE  NOORDER  NOCYCLE  NOKEEP  NOSCALE  GLOBAL

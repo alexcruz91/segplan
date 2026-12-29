@@ -1,0 +1,28 @@
+--------------------------------------------------------
+--  DDL for Table SPDD_PDL
+--------------------------------------------------------
+
+  CREATE TABLE "SPDD"."SPDD_PDL" ("ID_PLAN_LOCAL" NUMBER(5,0), "NOMBRE_PLAN" VARCHAR2(200 BYTE), "URL_PLAN" VARCHAR2(200 BYTE), "ID_LS_ADOPTADO" NUMBER(5,0), "ACTO_ADMINISTRATIVO" VARCHAR2(50 BYTE), "FECHA_ACTO" DATE, "YEAR_INICIO" VARCHAR2(4 BYTE), "ID_LS_ESTADO_PLAN" NUMBER(5,0), "NOMBRE_ALCALDE_LOCAL" VARCHAR2(100 BYTE), "CORREO_ALCALDE_LOCAL" VARCHAR2(100 BYTE), "YEAR_FINAL" VARCHAR2(4 BYTE), "ID_PLAN_DESARROLLO" NUMBER(5,0), "CODIGO_ENTIDAD" VARCHAR2(5 BYTE), "CONSECUTIVO" NUMBER(10,0), "COPIA_ESTRUCTURA" NUMBER(1,0)) SEGMENT CREATION IMMEDIATE PCTFREE 10 PCTUSED 40 INITRANS 1 MAXTRANS 255 NOCOMPRESS LOGGING STORAGE(INITIAL 65536 NEXT 1048576 MINEXTENTS 1 MAXEXTENTS 2147483645 PCTINCREASE 0 FREELISTS 1 FREELIST GROUPS 1 BUFFER_POOL DEFAULT FLASH_CACHE DEFAULT CELL_FLASH_CACHE DEFAULT) TABLESPACE "USERS" 
+
+   COMMENT ON COLUMN "SPDD"."SPDD_PDL"."ID_PLAN_LOCAL" IS 'Identificador único del plan de desarrollo local'
+   COMMENT ON COLUMN "SPDD"."SPDD_PDL"."NOMBRE_PLAN" IS 'Nombre del plan de desarrollo'
+   COMMENT ON COLUMN "SPDD"."SPDD_PDL"."URL_PLAN" IS 'url del plan de desarrollo'
+   COMMENT ON COLUMN "SPDD"."SPDD_PDL"."ID_LS_ADOPTADO" IS 'Lista básica en la cual se define si fue adopato por acuerdo o por decreto'
+   COMMENT ON COLUMN "SPDD"."SPDD_PDL"."ACTO_ADMINISTRATIVO" IS 'Número del acto administrativo asociado a la creación del plan distrital de desarrollo.'
+   COMMENT ON COLUMN "SPDD"."SPDD_PDL"."FECHA_ACTO" IS 'Fecha del acto administrativo asociado a la creación del plan distrital de desarrollo.'
+   COMMENT ON COLUMN "SPDD"."SPDD_PDL"."YEAR_INICIO" IS 'Anio de inicio del plan distrital de desarrollo.'
+   COMMENT ON COLUMN "SPDD"."SPDD_PDL"."ID_LS_ESTADO_PLAN" IS 'Estado del plan, asociado a una lista básica.'
+   COMMENT ON COLUMN "SPDD"."SPDD_PDL"."NOMBRE_ALCALDE_LOCAL" IS 'Nombre del alcalde.'
+   COMMENT ON COLUMN "SPDD"."SPDD_PDL"."CORREO_ALCALDE_LOCAL" IS 'Correo del alcalde'
+   COMMENT ON COLUMN "SPDD"."SPDD_PDL"."YEAR_FINAL" IS 'Anio final del plan distrital de desarrollo.'
+   COMMENT ON COLUMN "SPDD"."SPDD_PDL"."ID_PLAN_DESARROLLO" IS 'Identificador del PDD'
+   COMMENT ON COLUMN "SPDD"."SPDD_PDL"."CODIGO_ENTIDAD" IS 'Codigo de la alcaldia local a la cual pertenece el PDL'
+   COMMENT ON COLUMN "SPDD"."SPDD_PDL"."CONSECUTIVO" IS 'Consecutivo asignado al PDL'
+   COMMENT ON COLUMN "SPDD"."SPDD_PDL"."COPIA_ESTRUCTURA" IS 'Bandera para saber si la estructura del PDD ya fue copiada al PDL 1 SI 0 NO'
+   COMMENT ON TABLE "SPDD"."SPDD_PDL"  IS 'Tabla donde se almacenan los planes locales de desarrollo.'
+  GRANT SELECT ON "SPDD"."SPDD_PDL" TO "CON_BDG"
+  GRANT INSERT ON "SPDD"."SPDD_PDL" TO "SPDD_ADMIN"
+  GRANT SELECT ON "SPDD"."SPDD_PDL" TO "SPDD_ADMIN"
+  GRANT UPDATE ON "SPDD"."SPDD_PDL" TO "SPDD_ADMIN"
+  GRANT SELECT ON "SPDD"."SPDD_PDL" TO "SPDD_CONSULTA"
+  GRANT DELETE ON "SPDD"."SPDD_PDL" TO "SPDD_ADMIN"

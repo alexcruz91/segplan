@@ -1,0 +1,14 @@
+--------------------------------------------------------
+--  DDL for View V_BP_INICIATIVA_PROY_INV
+--------------------------------------------------------
+
+  CREATE OR REPLACE FORCE NONEDITIONABLE VIEW "SPDD"."V_BP_INICIATIVA_PROY_INV" ("ID_INICIATIVA", "CODIGO", "FECHA_CODIGO", "RADICADO", "NUMERO_RAD", "FECHA_RAD", "ID_LS_ORIGEN", "NOMBRE", "APLICA_LINEA", "ID_PLAN_DESARROLLO", "ID_LC_LINEA_INV", "PROBLEMATICA", "TOTAL_POBLACION", "ALTERNATIVA_SOLUCION", "NOMBRE_PROP", "TELEFONO_PROP", "IDENTIFICACION_PROP", "EMAIL_PROP", "ID_LS_ESTADO_INICIA", "OBSERVACION", "CODIGO_ENTIDAD", "ID_PROY_INVERSION", "CODIGO_PI") AS SELECT
+ic."ID_INICIATIVA",ic."CODIGO",ic."FECHA_CODIGO",ic."RADICADO",ic."NUMERO_RAD",ic."FECHA_RAD",ic."ID_LS_ORIGEN",ic."NOMBRE",ic."APLICA_LINEA",ic."ID_PLAN_DESARROLLO",ic."ID_LC_LINEA_INV",ic."PROBLEMATICA",ic."TOTAL_POBLACION",ic."ALTERNATIVA_SOLUCION",ic."NOMBRE_PROP",ic."TELEFONO_PROP",ic."IDENTIFICACION_PROP",ic."EMAIL_PROP",ic."ID_LS_ESTADO_INICIA",ic."OBSERVACION",ic."CODIGO_ENTIDAD",
+    pii.id_proy_inversion,
+    pi.codigo as codigo_pi
+FROM
+    spdd_bp_iniciativa_ciudadana   ic
+    LEFT JOIN spdd_bp_proy_inv_iniciativa    pii ON pii.id_iniciativa = ic.id_iniciativa
+    LEFT JOIN spdd_bp_proyecto_inversion     pi ON pi.id_proy_inversion = pii.id_proy_inversion
+  GRANT SELECT ON "SPDD"."V_BP_INICIATIVA_PROY_INV" TO "SPDD_ADMIN"
+  GRANT SELECT ON "SPDD"."V_BP_INICIATIVA_PROY_INV" TO "SPDD_CONSULTA"

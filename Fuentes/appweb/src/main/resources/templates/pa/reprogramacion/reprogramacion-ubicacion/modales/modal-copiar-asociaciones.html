@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<title></title>
+<meta charset="UTF-8">
+<meta name="viewport"
+	content="width=device-width, initial-scale=1, shrink-to-fit=no">
+</head>
+<!--modal-->
+<div class="modal fade" id="modalCopiarAsociaciones" tabindex="-1"
+	role="dialog" aria-labelledby="exampleModalCenterTitle"
+	aria-hidden="true">
+	<div class="modal-dialog modal-dialog-centered" role="document">
+		<div class="modal-content">
+			<div class="modal-header bg2">
+				<div class="row">
+					<div class="col-5 col-sm-5 col-md-5 col-lg-5">
+						<img id="logo-segPlan" th:src="@{/css/img/icono-seg.png}"
+							alt="icono seg">
+					</div>
+					<div class="col-7 col-sm-7 col-md-7 col-lg-7"
+						style="margin-top: 10px;">
+
+						<span class="tituloPresupuesto" style="margin-left: 10px;">
+							Copiar asociaciones</span>
+
+					</div>
+				</div>
+				<button type="button" class="close" data-dismiss="modal"
+					aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+			</div>
+			<div class="modal-body">
+				<div class="form-container2">
+
+					<div class="form-row">
+
+						<div class="form-group col-md-12">
+							<div class="texto ">
+								<label>Entidad origen:</label>
+							</div>
+							<input type="text" class="form-control entidadCopia" id="idTxtPlan"
+								readonly="readonly">
+						</div>
+
+
+						<div class="form-group col-md-12">
+							<div class="texto">
+								<label>Proyecto origen:</label>
+							</div>
+							<input type="text" class="form-control proyectoCopiaAsociaciones" id="idTxtPlan"
+								readonly="readonly">
+						</div>
+						
+						<div class="col-md-12">
+							<div class="texto">
+								<label>Actividad origen:*</label>
+							</div>
+							<div>
+								<select style="width: 100% !important"
+									class="form-control js-example-basic-single requeridoCopiarAsociaciones" id="selectActividadCopiaAsociaciones">
+									<option value="">Seleccione una opción</option>
+								</select>
+							</div>
+						</div>
+						<form id="copiarAsociaciones">
+						<input type="hidden" id="idPaUbicacionCopiaA" name="idPaUbicacion">
+						<input type="hidden" id="copiarTransversales" name="copiarTransversales">
+						<input type="hidden" id="copiarPoliticas" name="copiarPoliticas">
+						<input type="hidden" id="copiarEquipamientos" name="copiarEquipamientos">
+						<input type="hidden" id="idPaUbicacionOrigen" name="idPaUbicacionOrigen">
+						<input type="hidden" id="idProyCopiarAsociacion" name="idProyInv">
+						<input type="hidden" id="idPlanAccionCopiAsoci" name="tipoPlanAccion">
+						</form>
+						<div class="col-md-12">
+							<div class="texto">
+								<label>Ubicación origen:*</label>
+							</div>
+							<div>
+								<select style="width: 100% !important" 
+									class="form-control js-example-basic-single requeridoCopiarAsociaciones" id="selectUbicacionCopia">
+									<option value="">Seleccione una opción</option>
+								</select>
+							</div>
+						</div>
+					</div>
+					
+					<div class="form-row form-group " style="display: flex; align-items: center;">
+						 <div class="col-md-4 col-sm-3" style="display: flex; align-items: center;">
+						 <label for="resultado">Temas<br>Trasversales  &nbsp;</label>
+						  <input type="checkbox" id="tema" disabled>
+						  </div>
+						  <div  class="col-md-4" style="align-items: center;">
+						 <label for="resultado">Políticas públicas </label>
+						  <input type="checkbox" id="pp" disabled>
+						  </div>
+						  <div  class="col-md-4" style="align-items: center;">
+						 <label for="resultado">Equipamiento </label>
+						  <input type="checkbox" id="equipamento" disabled>
+						  </div>
+					</div>
+						
+						<br>
+						<div class="col-md-12">
+							<div class="hr"></div>
+						</div>
+						<br>
+					
+					
+					<div class="float-right">
+						<a href="#" data-dismiss="modal" id="cancelar">Cancelar</a> <span>&nbsp;&nbsp;</span>
+
+						<button type="button" class="myFormButton agregar copiarAsociaciones" name="save"
+							id="boton-modal">
+							<img src="css/img/icono-guardar.png" class="guardar"
+								alt="Icono guardar">&nbsp;&nbsp;Guardar
+						</button>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<script th:inline="javascript">
+		$(document).ready(function () {
+			$('.copiarAsociaciones').click(function (e) { 
+				let campos = $('.requeridoCopiarAsociaciones');
+				$('#idPlanAccionCopiAsoci').val(GLOBAL_tipoPlanAccion);
+				let bandera = false;
+				for (let i = 0; i < campos.length; i++) {
+					if($(campos[i]).val()==""){
+						bandera = true;
+						$(campos[i]).next().find(".select2-selection").addClass("requerido");
+					}else{
+						$(campos[i]).next().find(".select2-selection").removeClass("requerido");
+					}
+					
+				}
+				if(bandera){
+					Swal.fire({
+				                 title: "¡Advertencia!",
+				                 text: "Existen campos obligatorios que no se han registrado",
+				 
+				                 confirmButtonText: 'Aceptar',
+				                 allowOutsideClick: () => false
+			                })
+                    return false;
+				}else{
+
+					if(!$('#tema').is(':checked') && !$('#pp').is(':checked') && !$('#equipamento').is(':checked')){
+						Swal.fire({
+							title: "¡Advertencia!",
+							text: "Debe seleccionar mínimo un tema para llevar a cabo la acción",
+							confirmButtonText: 'Aceptar',
+							allowOutsideClick: () => false
+						})
+						return false;
+					}
+					if ($('#tema').is(':checked') ) {
+						$('#copiarTransversales').val(1);
+						
+					}else{
+						$('#copiarTransversales').val(0);
+					}
+					if ($('#pp').is(':checked') ) {
+						$('#copiarPoliticas').val(1);
+						
+					}else{
+						$('#copiarPoliticas').val(0);
+					}
+					if ($('#equipamento').is(':checked') ) {
+						$('#copiarEquipamientos').val(1);
+						
+					}else{
+						$('#copiarEquipamientos').val(0);
+					}
+					$('#copiarAsociaciones').submit();
+				}
+				
+			});
+			$('#copiarAsociaciones').submit(function (e) { 
+				e.preventDefault();
+				let data = $(this).serialize();
+		
+                         let busqueda = $.ajax({
+                            type: "POST",
+                            url: "/Segplan/copiarAsociaciones",
+                            data: data,
+                            beforeSend: function () {
+                                Swal.fire({
+                                title: 'Cargando...',
+                                position: 'top',
+                                allowOutsideClick: () => !Swal.isLoading(),
+                                onBeforeOpen: () => {
+                                Swal.showLoading();
+                                    }
+                                });
+                            },
+                            success: function (response) {
+            
+                            }
+                        });
+                        $.when(busqueda).done(function (datos){
+                            Swal.close();
+							Swal.fire({
+				                 title: "Información!",
+				                 text: datos.msgRespuesta,
+				 
+				                 confirmButtonText: 'Aceptar',
+				                 allowOutsideClick: () => false
+			                }).then((result) => {
+			  				if (result.value) {
+								if(datos.codigoRespuesta == 600){
+									window.location.href="/Segplan/home"
+								}
+								else if(datos.codigoRespuesta == 200){
+									$('#modalCopiarAsociaciones').modal('hide');
+								}
+				
+			 				 }
+							})
+                   
+						})
+			});
+			
+			$('#selectActividadCopiaAsociaciones').change(function () {
+				$('#tema').prop('checked', false);
+				$('#pp').prop('checked', false);
+				$('#equipamento').prop('checked', false);
+				$('#tema').attr('disabled',true);
+				$('#pp').attr('disabled',true);
+				$('#equipamento').attr('disabled',true);
+				let id = $(this).val();
+				if(id!=""){
+					let promesaProyecto = $.ajax({
+							type: "GET",
+							url: "/Segplan/consultarUbicacionesPorActividadAsociada/" + id + "/" + idPlanAperturaAnterior,
+							beforeSend: function () {
+								Swal.fire({
+									title: 'Cargando...',
+									position: 'top',
+									allowOutsideClick: () => !Swal.isLoading(),
+									onBeforeOpen: () => {
+									Swal.showLoading();
+									}
+								});
+							},
+							success: function (response) {
+
+							}
+					});
+					$.when(promesaProyecto).done(function (response) {
+						Swal.close();
+						$('#selectUbicacionCopia').empty();
+						$('#selectUbicacionCopia').append(new Option("Seleccione una opción",""))
+						response.lstObjectsDTO.forEach(element => {
+							if($('#idPaUbicacionCopiaA').val()!=element.idPaUbicacion){
+								if(element.direccion==null){
+									$('#selectUbicacionCopia').append(new Option(element.denominacion+","+element.idMetaPlan+","+element.metaPlanComp,element.idPaUbicacion));
+								}else{
+									$('#selectUbicacionCopia').append(new Option(element.direccion+","+element.denominacion+","+element.idMetaPlan+","+element.metaPlanComp,element.idPaUbicacion));
+								}
+								
+							}
+							
+						});
+					  })
+				}else{
+					$('#selectUbicacionCopia').empty();
+					$('#selectUbicacionCopia').append(new Option("Seleccione una opción",""))
+				}
+			  })
+			  $('#selectUbicacionCopia').change(function () { 
+					let id = $(this).val();
+				  $('#tema').prop('checked', false);
+				  $('#pp').prop('checked', false);
+				  $('#equipamento').prop('checked', false);
+				  $('#tema').attr('disabled',true);
+				  $('#pp').attr('disabled',true);
+				  $('#equipamento').attr('disabled',true);
+					if(id!=""){
+						let promesaProyecto = $.ajax({
+							type: "GET",
+							url: "/Segplan/consultarAsociacionesUbicacion/" + id ,
+							beforeSend: function () {
+								Swal.fire({
+									title: 'Cargando...',
+									position: 'top',
+									allowOutsideClick: () => !Swal.isLoading(),
+									onBeforeOpen: () => {
+										Swal.showLoading();
+									}
+								});
+							},
+							success: function (response) {
+
+							}
+						});
+						$.when(promesaProyecto).done(function (response) {
+							Swal.close();
+							let tienePP = response.lstObjectsDTO[0].tienePoliticaPublica;
+							let tieneEquipamento = response.lstObjectsDTO[0].tieneEquipamento;
+							let tieneTema = response.lstObjectsDTO[0].tieneTemasTransversales;
+							$('#tema').attr('disabled',!tieneTema);
+							$('#pp').attr('disabled',!tienePP);
+							$('#equipamento').attr('disabled',!tieneEquipamento);
+							$('#idPaUbicacionOrigen').val(id);
+						})
+					}
+				  
+			  });
+		});
+	</script>
+</div>

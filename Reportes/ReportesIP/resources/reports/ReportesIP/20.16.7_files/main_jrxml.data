@@ -1,0 +1,682 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.20.0.final using JasperReports Library version 6.4.3  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="20.16.07_PDF" pageWidth="792" pageHeight="612" orientation="Landscape" columnWidth="752" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" isSummaryWithPageHeaderAndFooter="true" uuid="aabcd80e-a7ae-4b1a-8536-18c3b7998f6a">
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="SPDD"/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w1" value="0"/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w2" value="1000"/>
+	<property name="com.jaspersoft.studio.property.dataset.dialog.DatasetDialog.sash.w1" value="502"/>
+	<property name="com.jaspersoft.studio.property.dataset.dialog.DatasetDialog.sash.w2" value="488"/>
+	<property name="ireport.jasperserver.url" value="http://10.5.49.3:8081/jasperserver/"/>
+	<property name="ireport.jasperserver.user" value="jasperadmin"/>
+	<property name="ireport.jasperserver.report.resource" value="/reports/ReportesIP/20.16.7_files/main_jrxml"/>
+	<property name="ireport.jasperserver.reportUnit" value="/reports/ReportesIP/20.16.7"/>
+	<style name="Style1">
+		<conditionalStyle>
+			<conditionExpression><![CDATA[$V{REPORT_COUNT}.intValue() % 2 == 0]]></conditionExpression>
+			<style mode="Opaque" forecolor="#000000" backcolor="#E8F9FF">
+				<box>
+					<pen lineWidth="1.0" lineColor="#FFFFFF"/>
+				</box>
+			</style>
+		</conditionalStyle>
+		<conditionalStyle>
+			<conditionExpression><![CDATA[$V{REPORT_COUNT}.intValue() % 2 == 1]]></conditionExpression>
+			<style mode="Opaque" forecolor="#000000" backcolor="#BEEBFE">
+				<box>
+					<pen lineWidth="1.0" lineColor="#FFFFFF"/>
+				</box>
+			</style>
+		</conditionalStyle>
+	</style>
+	<parameter name="PDD" class="java.lang.Integer"/>
+	<parameter name="ATRI_NVL" class="java.lang.Integer"/>
+	<queryString language="SQL">
+		<![CDATA[SELECT DISTINCT 
+'Plan de Desarrollo Distrital: '||fpdd.ID_PLAN_DESARROLLO||' - '||fpdd.NOMBRE_PLAN AS NOMBRE_PLAN
+,(SELECT ARGUMENTO FROM SPDD_PARAMETRO_GENERAl WHERE NOMBRE = 'NOMBRE_SISTEMA') AS NOMBRE_SISTEMA
+,(SELECT ARGUMENTO FROM SPDD_PARAMETRO_GENERAl WHERE NOMBRE = 'ENTIDAD_REPORTES') AS ENTIDAD_REPORTES
+,(SELECT ARGUMENTO FROM SPDD_PARAMETRO_GENERAl WHERE NOMBRE = 'SUBSECRETARIA_REPORTES') AS SUBSECRETARIA_REPORTES, 
+'Ponderación de los '||fnivel7.DESCRIPCION||' del Plan de Desarrollo Dristrital' AS NOMBRE_REPO,
+fnivel.DESCRIPCION AS NIVEL1, 
+fnivel.SUM_POND AS POND_NIVEL1,
+fatri1.NUMERO||' - '||fatri1.DENOMINACION AS SUB_NIVEL1,
+fatri1.PONDERACION AS POND_SUB_NIVEL1,
+(CASE WHEN fnivel2.DESCRIPCION IS NULL THEN '' ELSE fnivel2.DESCRIPCION END) AS NIVEL2, 
+fnivel2.SUM_POND AS POND_NIVEL2,
+(CASE WHEN fatri2.DENOMINACION IS NULL THEN '' ELSE fatri2.NUMERO||' - '||fatri2.DENOMINACION END) AS SUB_NIVEL2,
+fatri2.PONDERACION AS POND_SUB_NIVEL2,
+(CASE WHEN fnivel3.DESCRIPCION IS NULL THEN '' ELSE fnivel3.DESCRIPCION END) AS NIVEL3, 
+fnivel3.SUM_POND AS POND_NIVEL3,
+(CASE WHEN fatri3.DENOMINACION IS NULL THEN '' ELSE fatri3.NUMERO||' - '||fatri3.DENOMINACION END) AS SUB_NIVEL3,
+fatri3.PONDERACION AS POND_SUB_NIVEL3,
+(CASE WHEN fnivel4.DESCRIPCION IS NULL THEN '' ELSE fnivel4.DESCRIPCION END) AS NIVEL4, 
+fnivel4.SUM_POND AS POND_NIVEL4,
+(CASE WHEN fatri4.DENOMINACION IS NULL THEN '' ELSE fatri4.NUMERO||' - '||fatri4.DENOMINACION END) AS SUB_NIVEL4,
+fatri4.PONDERACION AS POND_SUB_NIVEL4,
+(CASE WHEN fnivel5.DESCRIPCION IS NULL THEN '' ELSE fnivel5.DESCRIPCION END) AS NIVEL5, 
+fnivel5.SUM_POND AS POND_NIVEL5,
+(CASE WHEN fatri5.DENOMINACION IS NULL THEN '' ELSE fatri5.NUMERO||' - '||fatri5.DENOMINACION END) AS SUB_NIVEL5,
+fatri5.PONDERACION AS POND_SUB_NIVEL5,
+(CASE WHEN fnivel6.DESCRIPCION IS NULL THEN '' ELSE fnivel6.DESCRIPCION END) AS NIVEL6, 
+fnivel6.SUM_POND AS POND_NIVEL6,
+(CASE WHEN fatri6.DENOMINACION IS NULL THEN '' ELSE fatri6.NUMERO||' - '||fatri6.DENOMINACION END) AS SUB_NIVEL6,
+fatri6.PONDERACION AS POND_SUB_NIVEL6,
+(CASE WHEN fnivel7.DESCRIPCION IS NULL THEN '' ELSE fnivel7.DESCRIPCION END) AS NIVEL7, 
+fnivel7.SUM_POND AS POND_NIVEL7,
+(CASE WHEN fatri7.DENOMINACION IS NULL THEN '' ELSE fatri7.NUMERO||' - '||fatri7.DENOMINACION END) AS SUB_NIVEL7,
+fatri7.PONDERACION AS POND_SUB_NIVEL7
+FROM SPDD.SPDD_PDD fpdd
+INNER JOIN SPDD.SPDD_PDD_NIVEL fnivel ON fpdd.ID_PLAN_DESARROLLO = fnivel.ID_PLAN_DESARROLLO
+INNER JOIN SPDD.SPDD_PDD_NIVEL_ATRIBUTO fatri1 ON fnivel.ID_PDD_NIVEL = fatri1.ID_PDD_NIVEL
+LEFT JOIN SPDD.SPDD_PDD_NIVEL_ATRIBUTO fatri2 ON fatri1.ID_ATRIBUTO = fatri2.ID_ATRIBUTO_PADRE 
+LEFT JOIN SPDD.SPDD_PDD_NIVEL fnivel2 ON fatri2.ID_PDD_NIVEL = fnivel2.ID_PDD_NIVEL 
+LEFT JOIN SPDD.SPDD_PDD_NIVEL_ATRIBUTO fatri3 ON fatri2.ID_ATRIBUTO = fatri3.ID_ATRIBUTO_PADRE 
+LEFT JOIN SPDD.SPDD_PDD_NIVEL fnivel3 ON fatri3.ID_PDD_NIVEL = fnivel3.ID_PDD_NIVEL 
+LEFT JOIN SPDD.SPDD_PDD_NIVEL_ATRIBUTO fatri4 ON fatri3.ID_ATRIBUTO = fatri4.ID_ATRIBUTO_PADRE 
+LEFT JOIN SPDD.SPDD_PDD_NIVEL fnivel4 ON fatri4.ID_PDD_NIVEL = fnivel4.ID_PDD_NIVEL 
+LEFT JOIN SPDD.SPDD_PDD_NIVEL_ATRIBUTO fatri5 ON fatri4.ID_ATRIBUTO = fatri5.ID_ATRIBUTO_PADRE 
+LEFT JOIN SPDD.SPDD_PDD_NIVEL fnivel5 ON fatri5.ID_PDD_NIVEL = fnivel5.ID_PDD_NIVEL 
+LEFT JOIN SPDD.SPDD_PDD_NIVEL_ATRIBUTO fatri6 ON fatri5.ID_ATRIBUTO = fatri6.ID_ATRIBUTO_PADRE 
+LEFT JOIN SPDD.SPDD_PDD_NIVEL fnivel6 ON fatri6.ID_PDD_NIVEL = fnivel6.ID_PDD_NIVEL 
+LEFT JOIN SPDD.SPDD_PDD_NIVEL_ATRIBUTO fatri7 ON fatri6.ID_ATRIBUTO = fatri7.ID_ATRIBUTO_PADRE 
+LEFT JOIN SPDD.SPDD_PDD_NIVEL fnivel7 ON fatri7.ID_PDD_NIVEL = fnivel7.ID_PDD_NIVEL 
+WHERE fnivel.COD_NIVEL = 1 AND fpdd.ID_PLAN_DESARROLLO = $P{PDD} AND NVL(fatri7.ID_ATRIBUTO,0) = CASE WHEN  $P{ATRI_NVL} IS NULL THEN NVL(fatri7.ID_ATRIBUTO,0) ELSE $P{ATRI_NVL} END 
+ORDER BY SUB_NIVEL1, SUB_NIVEL2, SUB_NIVEL3, SUB_NIVEL4, SUB_NIVEL5, SUB_NIVEL6, SUB_NIVEL7]]>
+	</queryString>
+	<field name="NOMBRE_PLAN" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="NOMBRE_PLAN"/>
+		<property name="com.jaspersoft.studio.field.label" value="NOMBRE_PLAN"/>
+	</field>
+	<field name="NOMBRE_REPO" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="NOMBRE_REPO"/>
+		<property name="com.jaspersoft.studio.field.label" value="NOMBRE_REPO"/>
+	</field>
+	<field name="NIVEL1" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="NIVEL1"/>
+		<property name="com.jaspersoft.studio.field.label" value="NIVEL1"/>
+	</field>
+	<field name="POND_NIVEL1" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="POND_NIVEL1"/>
+		<property name="com.jaspersoft.studio.field.label" value="POND_NIVEL1"/>
+	</field>
+	<field name="SUB_NIVEL1" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="SUB_NIVEL1"/>
+		<property name="com.jaspersoft.studio.field.label" value="SUB_NIVEL1"/>
+	</field>
+	<field name="POND_SUB_NIVEL1" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="POND_SUB_NIVEL1"/>
+		<property name="com.jaspersoft.studio.field.label" value="POND_SUB_NIVEL1"/>
+	</field>
+	<field name="NIVEL2" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="NIVEL2"/>
+		<property name="com.jaspersoft.studio.field.label" value="NIVEL2"/>
+	</field>
+	<field name="POND_NIVEL2" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="POND_NIVEL2"/>
+		<property name="com.jaspersoft.studio.field.label" value="POND_NIVEL2"/>
+	</field>
+	<field name="SUB_NIVEL2" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="SUB_NIVEL2"/>
+		<property name="com.jaspersoft.studio.field.label" value="SUB_NIVEL2"/>
+	</field>
+	<field name="POND_SUB_NIVEL2" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="POND_SUB_NIVEL2"/>
+		<property name="com.jaspersoft.studio.field.label" value="POND_SUB_NIVEL2"/>
+	</field>
+	<field name="NIVEL3" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="NIVEL3"/>
+		<property name="com.jaspersoft.studio.field.label" value="NIVEL3"/>
+	</field>
+	<field name="POND_NIVEL3" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="POND_NIVEL3"/>
+		<property name="com.jaspersoft.studio.field.label" value="POND_NIVEL3"/>
+	</field>
+	<field name="SUB_NIVEL3" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="SUB_NIVEL3"/>
+		<property name="com.jaspersoft.studio.field.label" value="SUB_NIVEL3"/>
+	</field>
+	<field name="POND_SUB_NIVEL3" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="POND_SUB_NIVEL3"/>
+		<property name="com.jaspersoft.studio.field.label" value="POND_SUB_NIVEL3"/>
+	</field>
+	<field name="NIVEL4" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="NIVEL4"/>
+		<property name="com.jaspersoft.studio.field.label" value="NIVEL4"/>
+	</field>
+	<field name="POND_NIVEL4" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="POND_NIVEL4"/>
+		<property name="com.jaspersoft.studio.field.label" value="POND_NIVEL4"/>
+	</field>
+	<field name="SUB_NIVEL4" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="SUB_NIVEL4"/>
+		<property name="com.jaspersoft.studio.field.label" value="SUB_NIVEL4"/>
+	</field>
+	<field name="POND_SUB_NIVEL4" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="POND_SUB_NIVEL4"/>
+		<property name="com.jaspersoft.studio.field.label" value="POND_SUB_NIVEL4"/>
+	</field>
+	<field name="NIVEL5" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="NIVEL5"/>
+		<property name="com.jaspersoft.studio.field.label" value="NIVEL5"/>
+	</field>
+	<field name="POND_NIVEL5" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="POND_NIVEL5"/>
+		<property name="com.jaspersoft.studio.field.label" value="POND_NIVEL5"/>
+	</field>
+	<field name="SUB_NIVEL5" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="SUB_NIVEL5"/>
+		<property name="com.jaspersoft.studio.field.label" value="SUB_NIVEL5"/>
+	</field>
+	<field name="POND_SUB_NIVEL5" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="POND_SUB_NIVEL5"/>
+		<property name="com.jaspersoft.studio.field.label" value="POND_SUB_NIVEL5"/>
+	</field>
+	<field name="NIVEL6" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="NIVEL6"/>
+		<property name="com.jaspersoft.studio.field.label" value="NIVEL6"/>
+	</field>
+	<field name="POND_NIVEL6" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="POND_NIVEL6"/>
+		<property name="com.jaspersoft.studio.field.label" value="POND_NIVEL6"/>
+	</field>
+	<field name="SUB_NIVEL6" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="SUB_NIVEL6"/>
+		<property name="com.jaspersoft.studio.field.label" value="SUB_NIVEL6"/>
+	</field>
+	<field name="POND_SUB_NIVEL6" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="POND_SUB_NIVEL6"/>
+		<property name="com.jaspersoft.studio.field.label" value="POND_SUB_NIVEL6"/>
+	</field>
+	<field name="NIVEL7" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="NIVEL7"/>
+		<property name="com.jaspersoft.studio.field.label" value="NIVEL7"/>
+	</field>
+	<field name="POND_NIVEL7" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="POND_NIVEL7"/>
+		<property name="com.jaspersoft.studio.field.label" value="POND_NIVEL7"/>
+	</field>
+	<field name="SUB_NIVEL7" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="SUB_NIVEL7"/>
+		<property name="com.jaspersoft.studio.field.label" value="SUB_NIVEL7"/>
+	</field>
+	<field name="POND_SUB_NIVEL7" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="POND_SUB_NIVEL7"/>
+		<property name="com.jaspersoft.studio.field.label" value="POND_SUB_NIVEL7"/>
+	</field>
+	<field name="NOMBRE_SISTEMA" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="NOMBRE_SISTEMA"/>
+		<property name="com.jaspersoft.studio.field.name" value="NOMBRE_SISTEMA"/>
+	</field>
+	<field name="ENTIDAD_REPORTES" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="ENTIDAD_REPORTES"/>
+		<property name="com.jaspersoft.studio.field.name" value="ENTIDAD_REPORTES"/>
+	</field>
+	<field name="SUBSECRETARIA_REPORTES" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="SUBSECRETARIA_REPORTES"/>
+		<property name="com.jaspersoft.studio.field.name" value="SUBSECRETARIA_REPORTES"/>
+	</field>
+	<variable name="Variable_1" class="java.lang.Integer"/>
+	<variable name="POND_SUB_NIVEL23" class="java.math.BigDecimal" resetType="Group" resetGroup="SubNivel1" calculation="Sum">
+		<variableExpression><![CDATA[$F{POND_SUB_NIVEL2}]]></variableExpression>
+	</variable>
+	<variable name="POND_SUB_NIVEL31" class="java.math.BigDecimal" resetType="Group" resetGroup="SubNivel2" calculation="Sum">
+		<variableExpression><![CDATA[$F{POND_SUB_NIVEL3}]]></variableExpression>
+	</variable>
+	<variable name="POND_SUB_NIVEL41" class="java.math.BigDecimal" resetType="Group" resetGroup="Group1" calculation="Sum">
+		<variableExpression><![CDATA[$F{POND_SUB_NIVEL4}]]></variableExpression>
+	</variable>
+	<variable name="POND_SUB_NIVEL51" class="java.math.BigDecimal" resetType="Group" resetGroup="Group2" calculation="Sum">
+		<variableExpression><![CDATA[$F{POND_SUB_NIVEL5}]]></variableExpression>
+	</variable>
+	<variable name="POND_SUB_NIVEL61" class="java.math.BigDecimal" resetType="Group" resetGroup="Group3" calculation="Sum">
+		<variableExpression><![CDATA[$F{POND_SUB_NIVEL6}]]></variableExpression>
+	</variable>
+	<variable name="POND_SUB_NIVEL71" class="java.math.BigDecimal" resetType="Group" resetGroup="Group4" calculation="Sum">
+		<variableExpression><![CDATA[$F{POND_SUB_NIVEL7}]]></variableExpression>
+	</variable>
+	<variable name="POND_SUB_NIVEL72" class="java.math.BigDecimal" resetType="Page" calculation="Sum">
+		<variableExpression><![CDATA[$F{POND_SUB_NIVEL7}]]></variableExpression>
+	</variable>
+	<variable name="Variable_2" class="java.lang.String" calculation="First">
+		<variableExpression><![CDATA[$F{NIVEL7}]]></variableExpression>
+	</variable>
+	<group name="SubNivel1">
+		<groupExpression><![CDATA[$F{SUB_NIVEL1}]]></groupExpression>
+		<groupHeader>
+			<band height="15">
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<textField isBlankWhenNull="true">
+					<reportElement mode="Opaque" x="-10" y="0" width="690" height="15" forecolor="#4497CB" backcolor="#F5F5F5" uuid="977b2dee-86a4-4b85-862c-43ee5418968c">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<box leftPadding="2"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="SansSerif" size="12" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{SUB_NIVEL1}]]></textFieldExpression>
+				</textField>
+				<textField evaluationTime="Group" evaluationGroup="SubNivel1">
+					<reportElement mode="Opaque" x="680" y="0" width="80" height="15" backcolor="#F5F5F5" uuid="4cb13c9a-b0ff-4b5d-b776-a6bc818571ed">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[($V{POND_SUB_NIVEL23}==null)?"-":$V{POND_SUB_NIVEL23}+"%"]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupHeader>
+	</group>
+	<group name="SubNivel2">
+		<groupExpression><![CDATA[$F{SUB_NIVEL2}]]></groupExpression>
+		<groupHeader>
+			<band height="15">
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<textField isBlankWhenNull="true">
+					<reportElement mode="Transparent" x="0" y="0" width="680" height="15" forecolor="#6CC049" backcolor="#A6A6A6" uuid="93043af0-0b45-4ed5-95b9-e677c4dd8017">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<box leftPadding="2"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="SansSerif" size="11" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{SUB_NIVEL2}]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement x="680" y="0" width="80" height="15" uuid="8a084694-9269-4871-9e80-1a5ad6564da9"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[($V{POND_SUB_NIVEL31}==null)?"-":$V{POND_SUB_NIVEL31}+"%"]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupHeader>
+	</group>
+	<group name="Group1">
+		<groupExpression><![CDATA[$F{SUB_NIVEL3}]]></groupExpression>
+		<groupHeader>
+			<band height="15">
+				<textField>
+					<reportElement x="10" y="0" width="670" height="15" forecolor="#6CC049" uuid="6660adf6-9014-4b81-ba17-613a0f113e82">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<textElement verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[($F{SUB_NIVEL3}==null)?"-":$F{SUB_NIVEL3}]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement x="680" y="0" width="80" height="15" uuid="8dddc0e4-aac3-4c5e-b734-0a492befd8c2"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[($V{POND_SUB_NIVEL41}==null)?"-":$V{POND_SUB_NIVEL41}+"%"]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupHeader>
+	</group>
+	<group name="Group2">
+		<groupExpression><![CDATA[$F{SUB_NIVEL4}]]></groupExpression>
+		<groupHeader>
+			<band height="15">
+				<textField>
+					<reportElement x="20" y="0" width="660" height="15" forecolor="#6CC049" uuid="09b9eada-385d-4606-a3e3-cb67ea960a09">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<textElement verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[($F{SUB_NIVEL4}==null)?"-":$F{SUB_NIVEL4}]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement x="680" y="0" width="80" height="15" uuid="300f268e-400e-4630-b933-15547ca58f59">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[($V{POND_SUB_NIVEL51}==null)?"-":$V{POND_SUB_NIVEL51}+"%"]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupHeader>
+	</group>
+	<group name="Group3">
+		<groupExpression><![CDATA[$F{SUB_NIVEL5}]]></groupExpression>
+		<groupHeader>
+			<band height="15">
+				<textField>
+					<reportElement x="30" y="0" width="650" height="15" forecolor="#6CC049" uuid="789308fe-3fc4-4732-af85-482a2f5e3931">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<textElement verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[($F{SUB_NIVEL5}==null)?"-":$F{SUB_NIVEL5}]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement x="680" y="0" width="80" height="15" uuid="fa474f52-9aa4-4547-bcb3-f3331ec43ec8">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[($V{POND_SUB_NIVEL61}==null)?"-":$V{POND_SUB_NIVEL61}+"%"]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupHeader>
+	</group>
+	<group name="Group4">
+		<groupExpression><![CDATA[$F{SUB_NIVEL6}]]></groupExpression>
+		<groupHeader>
+			<band height="15">
+				<textField>
+					<reportElement x="40" y="0" width="640" height="15" forecolor="#6CC049" uuid="86e2e05e-98c1-4b77-a6b8-11e001b473c5">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<textElement verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[($F{SUB_NIVEL6}==null)?"-":$F{SUB_NIVEL6}]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement x="680" y="0" width="80" height="15" uuid="a7523c5f-6339-43d2-9a77-342386f2e69d">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[($V{POND_SUB_NIVEL71}==null)?"-":$V{POND_SUB_NIVEL71}+"%"]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupHeader>
+	</group>
+	<group name="Group5">
+		<groupExpression><![CDATA[$F{SUB_NIVEL7}]]></groupExpression>
+		<groupHeader>
+			<band height="15">
+				<textField>
+					<reportElement x="50" y="0" width="630" height="15" forecolor="#6CC049" uuid="bc83722e-114d-4d36-abca-e6a5da87f8d4">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<textElement verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[($F{SUB_NIVEL7}==null)?"-":$F{SUB_NIVEL7}]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement x="680" y="0" width="80" height="15" uuid="997c2a94-6c05-45ac-9288-586b7698247f">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="SansSerif"/>
+					</textElement>
+					<textFieldExpression><![CDATA[($F{POND_SUB_NIVEL7}==null)?"-":$F{POND_SUB_NIVEL7}+"%"]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupHeader>
+	</group>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band height="84" splitType="Stretch">
+			<textField isStretchWithOverflow="true">
+				<reportElement x="190" y="20" width="570" height="20" uuid="d81758e0-635c-4f1e-80d6-5a6a59549189">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="11" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{NOMBRE_PLAN}]]></textFieldExpression>
+			</textField>
+			<image>
+				<reportElement x="-10" y="0" width="200" height="80" uuid="5ba8314c-fccc-49bb-b4a2-a3db97ea64ab"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<imageExpression><![CDATA["repo:LOGO_1.png"]]></imageExpression>
+			</image>
+			<textField>
+				<reportElement x="190" y="40" width="570" height="20" uuid="60ed45e4-3c69-4b15-bbb0-87e2367954dc">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="11" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{NOMBRE_REPO}]]></textFieldExpression>
+			</textField>
+		</band>
+	</title>
+	<pageHeader>
+		<band height="15" splitType="Stretch">
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+			<textField>
+				<reportElement x="-10" y="0" width="770" height="15" uuid="ce0e32c9-5274-46d4-8f29-f17c1b131633">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{NIVEL1}+" / "+$F{NIVEL2}+" / "
++(($F{SUB_NIVEL3}==null)?"-":$F{SUB_NIVEL3})+" / "
++(($F{SUB_NIVEL4}==null)?"-":$F{SUB_NIVEL4})+" / "
++(($F{SUB_NIVEL5}==null)?"-":$F{SUB_NIVEL5})+" / "
++(($F{SUB_NIVEL6}==null)?"-":$F{SUB_NIVEL6})+" / "
++(($F{SUB_NIVEL7}==null)?"-":$F{SUB_NIVEL7})+" / Ponderación"]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageHeader>
+	<columnHeader>
+		<band splitType="Stretch"/>
+	</columnHeader>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band height="36" splitType="Stretch">
+			<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
+			<staticText>
+				<reportElement mode="Opaque" x="-10" y="24" width="455" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="d34d2f00-24ac-47ef-b000-93850e440791"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[ ]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="445" y="0" width="100" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="630d7140-771e-4635-b555-23d6f65391e9"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif" size="7"/>
+				</textElement>
+				<text><![CDATA[Fecha de Impresión:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="445" y="12" width="230" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="aef91374-0af5-47ac-86ea-1256258d316b"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif" size="7"/>
+				</textElement>
+				<text><![CDATA[Código del Reporte:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="445" y="24" width="230" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="55680650-1efd-4cd3-bf4c-24bd06e54a69"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif" size="7"/>
+				</textElement>
+				<text><![CDATA[Fecha de la versión del diseño:]]></text>
+			</staticText>
+			<textField pattern="E d MMM yyyy h:mm:ss a">
+				<reportElement mode="Opaque" x="545" y="0" width="130" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="bfd4c81d-5915-4ffc-833a-5764768ff80c">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[new java.util.Date()]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement mode="Opaque" x="675" y="12" width="85" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="83b9ae0a-6997-479a-9b58-c1015b315bbb"/>
+				<box bottomPadding="0" rightPadding="14"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="7"/>
+				</textElement>
+				<text><![CDATA[16]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="675" y="24" width="85" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="abd20f97-736c-40e8-893d-1e2c91c2e034"/>
+				<box rightPadding="14"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="7"/>
+				</textElement>
+				<text><![CDATA[20/12/2020]]></text>
+			</staticText>
+			<textField>
+				<reportElement mode="Opaque" x="675" y="0" width="55" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="0c819c84-121f-4f51-b022-c386f54af243">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Página " + $V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+			<textField evaluationTime="Report">
+				<reportElement mode="Opaque" x="730" y="0" width="30" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="183fd890-32f1-4559-9db7-88a015745c64">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<box rightPadding="2"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[" de " + $V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement mode="Opaque" x="-10" y="0" width="555" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="9a6792ef-25a2-4985-a0a5-e779c1a9c7b9">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box leftPadding="2"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif" size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{ENTIDAD_REPORTES}+"/ "+$F{SUBSECRETARIA_REPORTES}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement style="Style1" mode="Opaque" x="-10" y="12" width="555" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="d42c5afc-6623-4feb-b5bf-26c418e6ed87"/>
+				<box leftPadding="2"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif" size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{NOMBRE_SISTEMA}]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageFooter>
+	<lastPageFooter>
+		<band height="136">
+			<staticText>
+				<reportElement mode="Opaque" x="-10" y="124" width="455" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="79904fc7-bf50-42cf-8d26-5f0245006bc7"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[ ]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="445" y="100" width="100" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="a338f6e6-2da2-4b4f-8623-ab98c4af2f31"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif" size="7"/>
+				</textElement>
+				<text><![CDATA[Fecha de Impresión:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="445" y="112" width="230" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="e6b86cd9-ed7f-42e2-b3e7-021b4a9aa5aa"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif" size="7"/>
+				</textElement>
+				<text><![CDATA[Código del Reporte:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="445" y="124" width="230" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="ecf829a8-aabc-4afc-860a-da9b1e3ca027"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif" size="7"/>
+				</textElement>
+				<text><![CDATA[Fecha de la versión del diseño:]]></text>
+			</staticText>
+			<textField pattern="E d MMM yyyy h:mm:ss a">
+				<reportElement mode="Opaque" x="545" y="100" width="130" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="b198deb6-28cf-4b45-b095-3f5483097099">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[new java.util.Date()]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement mode="Opaque" x="675" y="112" width="85" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="398df715-8924-4eef-abc3-8e86467b2e1c"/>
+				<box bottomPadding="0" rightPadding="14"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="7"/>
+				</textElement>
+				<text><![CDATA[16]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="675" y="124" width="85" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="0be01ac1-79ee-4caf-98d1-9e1b63ec94fe"/>
+				<box rightPadding="14"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="7"/>
+				</textElement>
+				<text><![CDATA[20/12/2020]]></text>
+			</staticText>
+			<textField>
+				<reportElement mode="Opaque" x="675" y="100" width="55" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="73b157b1-ab16-4240-9a0c-e0362bcfe689">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Página " + $V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+			<textField evaluationTime="Report">
+				<reportElement mode="Opaque" x="730" y="100" width="30" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="c0f21575-6de3-4452-8605-f4bede19f6d5">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<box rightPadding="2"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[" de " + $V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="580" y="0" width="100" height="15" uuid="8b634b87-4352-4f37-90ef-247ff743068b"/>
+				<box rightPadding="2"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="SansSerif"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Total "+$V{Variable_2}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="680" y="0" width="80" height="15" uuid="0a796364-19d6-4af6-ad17-a5dbbe09263d">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textFieldExpression><![CDATA[$V{POND_SUB_NIVEL72}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement mode="Opaque" x="-11" y="100" width="455" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="fa91e32e-29e6-420d-9e3f-7f7a0fde501f">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box leftPadding="2"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif" size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{ENTIDAD_REPORTES}+"/ "+$F{SUBSECRETARIA_REPORTES}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement style="Style1" mode="Opaque" x="-11" y="112" width="455" height="12" forecolor="#000000" backcolor="#FFFFFF" uuid="a1939972-228a-4ba4-b245-6f432810cdad"/>
+				<box leftPadding="2"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif" size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{NOMBRE_SISTEMA}]]></textFieldExpression>
+			</textField>
+		</band>
+	</lastPageFooter>
+</jasperReport>

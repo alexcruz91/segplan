@@ -1,0 +1,18 @@
+--------------------------------------------------------
+--  DDL for Trigger TRG_SPDD_PDD_COMP_ESP_ID_ESPEC
+--------------------------------------------------------
+
+  CREATE OR REPLACE NONEDITIONABLE TRIGGER "SPDD"."TRG_SPDD_PDD_COMP_ESP_ID_ESPEC" 
+	BEFORE INSERT 
+	ON SPDD."SPDD_PDD_COMP_ESP" 
+	FOR EACH ROW 
+	BEGIN 
+		SELECT SPDD."SEQ_SPDD_PDD_COMP_ESP_ID_ESPEC".NEXTVAL 
+		INTO :NEW."ID_ESPECIFICO" 
+		FROM DUAL; 
+	END;
+
+
+
+
+ALTER TRIGGER "SPDD"."TRG_SPDD_PDD_COMP_ESP_ID_ESPEC" ENABLE

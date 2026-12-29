@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:include="/header :: headFragment">
+<meta charset="UTF-8">
+<title id="pageTitle">Consultar proyectos-instrumentos</title>
+</head>
+<link rel="stylesheet" type="text/css" th:href="@{/css/afs/listas.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/filtros/yadcf-listas-pot.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/modal/modal.css}">
+<body>
+
+	<header th:replace=" /home::header"> </header>
+
+	<nav aria-label="breadcrumb">
+		<ul class="breadcrumb" id="migas">
+			<li class="breadcrumb-item"><em class="fa fa-home">&nbsp;&nbsp;|&nbsp;&nbsp;</em><a
+				>Administración funcional</a></li>
+			<li class="breadcrumb-item">Entidades, tablas, párametros y consecutivos</li>	
+			<li class="breadcrumb-item" aria-current="page"><a th:href="@{/consultar_lista_compuesta}">Listas compuestas</a></li>
+			<li class="breadcrumb-item active" aria-current="page" id="act">POT proyecto - instrumento</li>	
+		</ul>
+	</nav>
+
+	<div class="form-container3">
+
+		<div class="abs-center">
+			<span>POT Proyecto-instrumento</span><br>
+		</div>
+		<div class="hr-1"></div>
+		<br>
+		<div class="float-left">
+			<button type="button" class="boton-agregar"
+				th:attr="onclick=|crearPotProyecto()|">
+				<img src="css/img/icono-agregar.png" class="agregar" alt="Icono agregar">
+				Agregar
+			</button>
+		</div>
+		<br><br><br>
+		<div class="table-responsive">
+			<table id="dtabla" class="table-striped" style="width: 175%">
+				<caption><div class="hr-2"></div></caption>
+				<thead>
+					<tr class="color">
+						<th style="width: 7.5%" class="color-head text-nowrap">Código<br></th>
+						<th id="treinta" class="color-head">POT Proyecto<br></th>
+						<th id="treinta" class="color-head">Instrumento<br></th>
+						<th style="width: 10%" class="color-head text-nowrap">Estado<br></th>
+						<th id="ocho" class="color-head text-nowrap">Acción<br></th>
+					</tr>
+				</thead>
+				<tbody>
+                          <tr th:each="lista: ${listaPot}">
+							<td style="text-align: right;" class="azul" th:text="${lista.codigoPotProyecto}" />
+							<td class="azul" th:text="${lista.nombrePotProyecto}" />
+							<td class="azul" th:text="${lista.codigoYStringPotInstumentoConcatendo}" />
+							<td class="azul" th:text="${lista.stringEstado}" />
+							<td class="azul"><div style="text-align:center">
+							<button href="" type="button" id="ButtonEditar" class="edit"
+							th:attr="onclick=|editarPotProyecto('${lista.idProyectoInstrumento}',
+							'${lista.idPotProyecto}','${lista.idPotInstrumentoConcatenado}','${lista.estado}')|">
+							<img src="css/img/icono-1-azul.png" class="editar"></button></div>							
+							</td>
+
+						</tr>
+				</tbody>
+			</table>
+		</div>
+		<div class="float-right">
+			<a th:href="@{/consultar_lista_compuesta}"><button type="button"
+					class="boton-regresar">
+					<img src="css/img/volver-over.png" class="volver" alt="Iconos volver">&nbsp;&nbsp;
+					Volver
+				</button></a>
+		</div>
+		<br>
+	</div>
+	<br>
+	<br>
+	<footer th:replace="/home:: footer"></footer>
+</body>
+<div th:include="afs/listas/modal-editar-pot.html"></div>
+<div th:include="afs/listas/modal-agregar-pot.html"></div>
+<div th:include="afs/autenticacion/modal-cambiar-contrasena.html"></div>
+<script th:inline="javascript">
+	$(document).ready(function() {
+		
+		 /*<![CDATA[*/
+		 var mensajeRes = /*[[${messageRespuesta}]]*/;
+		 var listaPot = /*[[${listaPot}]]*/;
+		 var potProyecto = /*[[${potProyecto}]]*/;
+		 
+		
+		 
+		 var select = document.getElementById("idLsPotProyectoPot");
+		 var select1 = document.getElementById("idLsPotProyecto");
+		 select.innerHTML = '<option value="">Seleccione una opción</option>';
+		 if (potProyecto != null){
+		 for (var j = 0; j < potProyecto.length; j++) {
+				let opcion = document.createElement('option');
+				let opcion1 = document.createElement('option');
+				opcion.value = potProyecto[j].idObraProyPot;
+				opcion.text = potProyecto[j].codigo + " - " + potProyecto[j].obra;
+				
+				opcion1.value = potProyecto[j].idObraProyPot;
+				opcion1.text = potProyecto[j].codigo + " - " + potProyecto[j].obra;
+				
+				select.add(opcion);
+				select1.add(opcion1);
+			}	
+		 
+		 }
+		   if (mensajeRes != null){
+		   Swal.fire({
+				        title: 'Información',
+				        text: mensajeRes,
+				        icon: 'warning',
+				        confirmButtonText: 'Aceptar',
+				        allowOutsideClick: () => false
+				    })
+				    
+	        }
+		     
+		/*]]>*/
+		
+		cargarDatos();
+		 $('#dtabla tbody').on('mouseover','tr',function(){
+	    	    $(this).find('.edit').find('.editar').attr("src","css/img/editar-rollover.png");
+	    		});
+	    	    $('#dtabla tbody').on('mouseleave','tr',function(){
+	    	    $(this).find('.edit').find('.editar').attr("src","css/img/icono-1-azul.png") ;		 	 
+	    		 });	
+	});
+	
+	function crearPotProyecto() {
+
+        $("#idLsPotProyectoPot").val("").trigger('change');
+		$("#idLsInstrumentoPot").val("").trigger('change');
+	
+		 $('.requerido').removeClass('requerido');
+		$('#modalPotCrear').modal('show');
+	}
+    function cargarDatos() {
+    	
+    	$('#dtabla  thead th').each( function () {
+            var title = $(this).text();
+            if (title !== "Acción") {
+            $(this).html( '<div class="form-group" id="centrado2">' + '<label for="th" class="blanco">' + title + '</label>' + '<div class="centrado">' + '<input class="form-control filter" id="nombre1" type="text"  placeholder="&#xf0b0; Filtrar ' + title + '" />' + '</div>' + '</div>' );
+            }
+        } );
+    	
+    	 var tablePot = $('#dtabla').DataTable({
+    	    	"orderCellsTop": true,
+    	    	"order": [ 0, 'desc' ],
+    	    	"columnDefs": [
+    	    	    { "orderable": false, "targets":4}
+    	    	  ],
+    	    	"processing" : true,
+    	    	"ordering": true,
+    	        "language": {
+    	        	"processing" : 'Cargando...',
+    	            "info": '<div class="formato">_END_ de _TOTAL_ registros</div>',
+    	            "infoEmpty": '<div class="formato">0 de 0.</div>',
+    	            "infoFiltered": '<div class="formato">(filtrados de un total de _MAX_ registros)</div>',
+    	            "zeroRecords": "No se han encontrado coincidencias.",
+    	            "responsive": true,
+    	            "paginate": {
+    	                "first": '<img src="css/img/icono-flecha-doble-izquierda.png" class="flecha-paginador">',
+    	                "last":  '<img src="css/img/icono-flecha-doble-derecha.png" class="flecha-paginador">',
+    	                "next": '<img src="css/img/icono-flecha-derecha.png" class="flecha-paginador">',
+    	                "previous":'<img src="css/img/icono-flecha-izquierda.png" class="flecha-paginador">'
+    	            },
+    	            "lengthMenu": "_MENU_",
+    	        },
+
+    	        "lengthMenu" : [ [ 5, 10, 25, 50, -1 ],
+    	    		[ 5, 10, 25, 50, "Todos" ] ],
+    	        "pageLength": 5,
+    	        "pagingType": "full_numbers",
+    	        "dom": "<'row'<'col-sm-5 col-md-7'>>" +
+    	                "<'row'<'col-sm-8 col-md-7'tr>>" +
+    	                "<'row'<'col-sm-8 col-md-6'><'col-sm-2 col-md-1'l><'col-sm-1 col-md-2'i><'col-sm-1 col-md-3'p>>",
+
+    	    });
+    	    $('div.dataTables_length select').addClass("formato-2");
+    	    $.fn.DataTable.ext.pager.numbers_length = 5;
+    	
+    	    tablePot.columns().every(function () {
+    	        var that = this;
+
+    	        $('input', this.header()).on('keyup change clear', function () {
+    	            if (that.search() !== this.value) {
+    	                that
+    	                        .search(this.value)
+    	                        .draw();
+    	            }
+    	        });
+    	    });
+    	    $('.filter').on('click', function (e) {
+    			e.stopPropagation();
+    		});
+		
+
+	}
+	function editarPotProyecto(id, idLsPotProyecto, idLsInstrumento,  estado) {
+		
+		$('#idLsPotProyecto').next().find('.select2-selection').removeClass('requerido');
+		$('#idLsInstrumento').next().find('.select2-selection').removeClass('requerido');
+		
+		
+		$('#idProyectoInstrumento').text($('#idProyectoInstrumento').val(id));
+		$('#estado').text($('#estado').val(estado));
+		$("#idLsPotProyecto").val(idLsPotProyecto).trigger('change');
+		
+
+		var instrumentos = idLsInstrumento.split(";");
+		$("#idLsInstrumento").val(instrumentos).trigger('change');
+		
+		var est = document.getElementById("estado").value;
+
+		if (est == 1) {
+			$("input[type=checkbox]").prop("checked", true);
+
+		} else if (est == 0) {
+			$("input[type=checkbox]").prop("checked", false);
+		}
+		
+		$('#modalPotEditar').modal('show');
+
+	}
+</script>
+<script type="text/javascript"
+	th:src="@{/js/src/jquery.dataTables.yadcf.js}"></script>
+
+</html>

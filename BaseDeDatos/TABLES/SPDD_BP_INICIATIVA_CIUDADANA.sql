@@ -1,0 +1,35 @@
+--------------------------------------------------------
+--  DDL for Table SPDD_BP_INICIATIVA_CIUDADANA
+--------------------------------------------------------
+
+  CREATE TABLE "SPDD"."SPDD_BP_INICIATIVA_CIUDADANA" ("ID_INICIATIVA" NUMBER(10,0), "CODIGO" NUMBER(10,0), "FECHA_CODIGO" DATE, "RADICADO" NUMBER(1,0) DEFAULT 0, "FECHA_RAD" DATE, "ID_LS_ORIGEN" NUMBER(5,0), "NOMBRE" VARCHAR2(500 BYTE), "APLICA_LINEA" NUMBER(1,0) DEFAULT 0, "ID_PLAN_DESARROLLO" NUMBER(5,0), "ID_LC_LINEA_INV" NUMBER(5,0), "PROBLEMATICA" VARCHAR2(500 BYTE), "TOTAL_POBLACION" NUMBER(10,0), "ALTERNATIVA_SOLUCION" VARCHAR2(500 BYTE), "NOMBRE_PROP" VARCHAR2(200 BYTE), "TELEFONO_PROP" VARCHAR2(15 BYTE), "IDENTIFICACION_PROP" VARCHAR2(20 BYTE), "EMAIL_PROP" VARCHAR2(50 BYTE), "ID_LS_ESTADO_INICIA" NUMBER(5,0), "OBSERVACION" VARCHAR2(500 BYTE), "CODIGO_ENTIDAD" VARCHAR2(5 BYTE), "ID_PLAN_LOCAL" NUMBER(5,0), "NUMERO_RAD" NUMBER(15,0)) SEGMENT CREATION IMMEDIATE PCTFREE 10 PCTUSED 40 INITRANS 1 MAXTRANS 255 NOCOMPRESS LOGGING STORAGE(INITIAL 65536 NEXT 1048576 MINEXTENTS 1 MAXEXTENTS 2147483645 PCTINCREASE 0 FREELISTS 1 FREELIST GROUPS 1 BUFFER_POOL DEFAULT FLASH_CACHE DEFAULT CELL_FLASH_CACHE DEFAULT) TABLESPACE "USERS" 
+
+   COMMENT ON COLUMN "SPDD"."SPDD_BP_INICIATIVA_CIUDADANA"."ID_INICIATIVA" IS 'Identificador único del registro.'
+   COMMENT ON COLUMN "SPDD"."SPDD_BP_INICIATIVA_CIUDADANA"."CODIGO" IS 'Código autogenerado por la aplicación proveniente de la tabla SPDD_CONSECUTIVO.'
+   COMMENT ON COLUMN "SPDD"."SPDD_BP_INICIATIVA_CIUDADANA"."FECHA_CODIGO" IS 'Fecha del sistema en el monento de la creación del registro.'
+   COMMENT ON COLUMN "SPDD"."SPDD_BP_INICIATIVA_CIUDADANA"."RADICADO" IS 'Bandera de activación del radicado de la iniciativa. 1 SI 0 NO'
+   COMMENT ON COLUMN "SPDD"."SPDD_BP_INICIATIVA_CIUDADANA"."FECHA_RAD" IS 'Fecha del radicado.'
+   COMMENT ON COLUMN "SPDD"."SPDD_BP_INICIATIVA_CIUDADANA"."ID_LS_ORIGEN" IS 'Identificador de la lista simple de origen de la iniciativa. (Encuentros ciudadanos, Organización social, ciudadano)'
+   COMMENT ON COLUMN "SPDD"."SPDD_BP_INICIATIVA_CIUDADANA"."NOMBRE" IS 'Nombre de la iniciativa.'
+   COMMENT ON COLUMN "SPDD"."SPDD_BP_INICIATIVA_CIUDADANA"."APLICA_LINEA" IS 'Indica si la iniciativa aplica linea de inversión. 1 SI 0 NO'
+   COMMENT ON COLUMN "SPDD"."SPDD_BP_INICIATIVA_CIUDADANA"."ID_PLAN_DESARROLLO" IS 'Identificador del plan de desarrollo distrital vigente.'
+   COMMENT ON COLUMN "SPDD"."SPDD_BP_INICIATIVA_CIUDADANA"."ID_LC_LINEA_INV" IS 'Identificador de la línea de inversión, proveniente de la lista compuesta almacenada en la tabla SPDD_LINEA_INVERSION.'
+   COMMENT ON COLUMN "SPDD"."SPDD_BP_INICIATIVA_CIUDADANA"."PROBLEMATICA" IS 'Poblemática o necesidad identificada.'
+   COMMENT ON COLUMN "SPDD"."SPDD_BP_INICIATIVA_CIUDADANA"."TOTAL_POBLACION" IS 'Total de la población afectada, es número entero'
+   COMMENT ON COLUMN "SPDD"."SPDD_BP_INICIATIVA_CIUDADANA"."ALTERNATIVA_SOLUCION" IS 'Campo donde se ingresa la alternativa de solución.'
+   COMMENT ON COLUMN "SPDD"."SPDD_BP_INICIATIVA_CIUDADANA"."NOMBRE_PROP" IS 'Campo para ingresar el nombre u organización proponente de la iniciativa.'
+   COMMENT ON COLUMN "SPDD"."SPDD_BP_INICIATIVA_CIUDADANA"."TELEFONO_PROP" IS 'Campo para ingresar el teléfono del proponente de la iniciativa.'
+   COMMENT ON COLUMN "SPDD"."SPDD_BP_INICIATIVA_CIUDADANA"."IDENTIFICACION_PROP" IS 'Campo para ingresar la identificación del proponente de la iniciativa.'
+   COMMENT ON COLUMN "SPDD"."SPDD_BP_INICIATIVA_CIUDADANA"."EMAIL_PROP" IS 'Campo para ingresar el email del proponente de la iniciativa.'
+   COMMENT ON COLUMN "SPDD"."SPDD_BP_INICIATIVA_CIUDADANA"."ID_LS_ESTADO_INICIA" IS 'Campo proveniente de una lista simple en la cual se maneja el estado de la inciativa ciudadana (viable, no viable).'
+   COMMENT ON COLUMN "SPDD"."SPDD_BP_INICIATIVA_CIUDADANA"."OBSERVACION" IS 'Campo en el cual se diligencia las observaciones a las iniciativas, cuando se marcan en estado no viable.'
+   COMMENT ON COLUMN "SPDD"."SPDD_BP_INICIATIVA_CIUDADANA"."CODIGO_ENTIDAD" IS 'Código de la entidad a la cual está asociada la iniciativa ciudadana'
+   COMMENT ON COLUMN "SPDD"."SPDD_BP_INICIATIVA_CIUDADANA"."ID_PLAN_LOCAL" IS 'ID del plan de desarrollo local'
+   COMMENT ON COLUMN "SPDD"."SPDD_BP_INICIATIVA_CIUDADANA"."NUMERO_RAD" IS 'Numero del radicado, el cual se diligencia si la iniciativa ha sido radicada.'
+   COMMENT ON TABLE "SPDD"."SPDD_BP_INICIATIVA_CIUDADANA"  IS 'Tabla en la cual se almacenan las iniciativas ciudadanas en el módulo de banco de proyectos. (NHSPDD_BP_CUS002_Agregar Iniciativas Ciudadanas)'
+  GRANT SELECT ON "SPDD"."SPDD_BP_INICIATIVA_CIUDADANA" TO "CON_BDG"
+  GRANT DELETE ON "SPDD"."SPDD_BP_INICIATIVA_CIUDADANA" TO "SPDD_ADMIN"
+  GRANT INSERT ON "SPDD"."SPDD_BP_INICIATIVA_CIUDADANA" TO "SPDD_ADMIN"
+  GRANT SELECT ON "SPDD"."SPDD_BP_INICIATIVA_CIUDADANA" TO "SPDD_ADMIN"
+  GRANT UPDATE ON "SPDD"."SPDD_BP_INICIATIVA_CIUDADANA" TO "SPDD_ADMIN"
+  GRANT SELECT ON "SPDD"."SPDD_BP_INICIATIVA_CIUDADANA" TO "SPDD_CONSULTA"

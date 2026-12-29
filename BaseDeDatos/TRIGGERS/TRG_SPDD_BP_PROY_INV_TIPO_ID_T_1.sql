@@ -1,0 +1,18 @@
+--------------------------------------------------------
+--  DDL for Trigger TRG_SPDD_BP_PROY_INV_TIPO_ID_T
+--------------------------------------------------------
+
+  CREATE OR REPLACE NONEDITIONABLE TRIGGER "SPDD"."TRG_SPDD_BP_PROY_INV_TIPO_ID_T" 
+	BEFORE INSERT 
+	ON SPDD."SPDD_BP_PROY_INV_TIPO" 
+	FOR EACH ROW 
+	BEGIN 
+		SELECT SPDD."SEQ_SPDD_BP_PROY_INV_TIPO_ID_T".NEXTVAL 
+		INTO :NEW."ID_TIPO" 
+		FROM DUAL; 
+	END;
+
+
+
+
+ALTER TRIGGER "SPDD"."TRG_SPDD_BP_PROY_INV_TIPO_ID_T" ENABLE

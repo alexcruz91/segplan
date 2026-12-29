@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:include="/header :: headFragment">
+<meta charset="UTF-8">
+<title id="pageTitle">Informes de Avance Plan de Desarrollo</title>
+</head>
+<link rel="stylesheet" type="text/css" th:href="@{/css/afs/listas.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/modal/modal.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/ip/estructura-pdd.css}">
+<link th:href="@{/css/modal/select2.css}" rel="stylesheet">
+<script src="js/ext/select2.min.js"></script>
+
+<body>
+	<header th:replace="/home:: header"></header>
+	<nav aria-label="breadcrumb">
+		<ul class="breadcrumb" id="migas">
+			<li class="breadcrumb-item"><em class="fa fa-home">&nbsp;&nbsp;|&nbsp;&nbsp;</em><a>Instrumentos de Planeación</a></li>
+			<li class="breadcrumb-item" aria-current="page">Reportes</li>
+			<li class="breadcrumb-item active" aria-current="page" id="act">Informes de Avance Plan de Desarrollo</li>
+		</ul>
+	</nav>
+	<div class="form-container3">
+		<div class="abs-center" style="font-size:25px">
+            <span>Informes de Avance Plan de Desarrollo</span><br>
+            <div class="hr-1"></div>
+        </div>
+		<br> <br>
+			<div class="row mt-3">
+				<div class="col-sm-4">
+					<div class="texto-archivo-plano mt-2 input-2">
+						<label>PDD: <b style="color: grey">*</b></label>
+					</div>
+					<select id="select_pdd" style="width: 100% !important;" class="form-control js-example-basic-single">
+					</select>
+				</div>
+				<div class="col-sm-4">
+					<div class="texto-archivo-plano mt-2 input-2">
+						<label>Vigencia: <b style="color: grey">*</b></label>
+					</div>
+					<select id="select_vigencia" style="width: 100% !important;" class="form-control js-example-basic-single">
+					</select>
+				</div>
+				<div class="col-sm-4">
+					<div class="texto-archivo-plano mt-2 input-2">
+						<label id="nombreNivel1">Nivel 1</label>
+					</div>
+					<select id="select_nivel1" style="width: 100% !important;" class="form-control js-example-basic-single">
+					</select>
+				</div>
+			</div>
+			<div class="row mt-3">
+				<div class="col-sm-4">
+					<div class="texto-archivo-plano mt-2 input-2">
+						<label id="nombreNivel2">Nivel 2</label>
+					</div>
+					<select id="select_nivel2" style="width: 100% !important;" class="form-control js-example-basic-single">
+					</select>
+				</div>
+				<div class="col-sm-4" id="colNivel3">
+					<div class="texto-archivo-plano mt-2 input-2">
+						<label id="nombreNivel3">Proyecto Estratégico:</label>
+					</div>
+					<select id="select_nivel3" style="width: 100% !important;" class="form-control js-example-basic-single">
+					</select>
+				</div>
+				<div class="col-sm-4">
+					<div class="texto-archivo-plano mt-2 input-2">
+						<label>Meta Resultado:</label>
+					</div>
+					<select id="select_metar" style="width: 100% !important;" class="form-control js-example-basic-single">
+					</select>
+				</div>
+			</div>
+			<div class="row mt-3">
+				<div class="col-sm-4">
+					<div class="texto-archivo-plano mt-2 input-2">
+						<label>Meta Producto:</label>
+					</div>
+					<select id="select_metap" style="width: 100% !important;" class="form-control js-example-basic-single">
+					</select>
+				</div>
+				<div class="col-sm-4">
+					<div class="texto-archivo-plano mt-2 input-2">
+						<label>Fecha de Corte:</label>
+					</div>
+					<select id="select_fecha" style="width: 100% !important;" class="form-control js-example-basic-single">
+					</select>
+				</div>
+			</div>
+		<br>
+		<div class="row containerButonReporteIP">
+			<div class="col-sm-12 ">
+				<button class="btnReporteIP mt-1" onclick="generarReportePDF()">PDF</button>
+				<button class="btnReporteIP mt-1" onclick="generarReporteExcel()">Excel</button>
+				<button class="btnReporteIP mt-1" onclick="generarReporteArchivoPlano()">Archivo Plano</button>
+			</div>
+		</div>
+
+		<br>
+		<br>
+<script th:inline="javascript">
+    let idPdd = 0;
+    let idVigencia = 0;
+    let idNivel1 = 0;
+    let idNivel2 = 0;
+    let idNivel3 = 0;
+    let idMetar = -1;
+    let idMetap = -1;
+    let idFecha = 0;
+	let valorFecha = "";
+	let validateLevel = 0;
+
+
+	$(document).ready(function() {
+        $('.js-example-basic-single').select2({
+            language : {
+                noResults : function() {return "No hay resultado";},
+                searching : function() {return "Buscando..";}
+            }
+        });
+	    cargarPdd();
+	    $('#select_pdd').next().find('.select2-selection').removeClass('requerido');
+		$("#select_pdd").on('change', function () {
+            idNivel1 = 0; idMetar = -1; idVigencia = 0;
+			$('#select_pdd').next().find('.select2-selection').removeClass('requerido');
+            idPdd = $(this).val();
+            cargarNivel1(idPdd);
+            cargarVigencia(idPdd);
+			cargarFecha(0,0);
+            cargarNombresNiveles(idPdd);
+            $("#select_nivel2").html("");
+            idNivel2 = 0;
+            $("#select_nivel3").html("");
+            idNivel3 = 0;
+			$("#select_metar").html("");
+			idMetar = -1;
+            $("#select_metap").html("");
+            idMetap = -1;
+		});
+		$("#select_vigencia").on('change', function () {
+            $('#select_vigencia').next().find('.select2-selection').removeClass('requerido');
+			idVigencia = $(this).val();
+			if(idVigencia === "0"){
+				MarcaRequerido('select_vigencia');
+			}
+			cargarFecha(idPdd, idVigencia)
+		});
+		$("#select_nivel1").on('change', function () {
+            idNivel2 = 0;
+			idNivel1 = $(this).val();
+            cargarNivel2(idNivel1);
+			if(idNivel1 === "0"){
+				$("#select_nivel2").html("");
+				idNivel2 = 0;
+				$("#select_nivel3").html("");
+				idNivel3 = 0;
+				$("#select_metar").html("");
+				idMetar = -1;
+				$("#select_metap").html("");
+				idMetap = -1;
+			}
+		});
+        $("#select_nivel2").on('change', function () {
+            idNivel3 = 0;
+			idNivel2 = $(this).val();
+			if(idNivel2 !== "0"){
+				cargarNivel3(idNivel2);
+			}else{
+				idNivel3 = 0;
+				$("#select_nivel3").html("");
+			}
+			if(validateLevel === 0 && idNivel2 !== "0"){
+				cargarMetar(idNivel2);
+			}else{
+				$("#select_metar").html("");
+				idMetar = -1;
+				$("#select_metap").html("");
+				idMetap = -1;
+			}
+
+		});
+        $("#select_nivel3").on('change', function () {
+			idNivel3 = $(this).val();
+			let level3 = 0;
+			if(idNivel2 === "0" && idNivel3 === "-1"){
+				level3 = 1;
+				$("#select_nivel3").html("");
+				idNivel3 = 0;
+				$("#select_metar").html("");
+				idMetar = -1;
+				$("#select_metap").html("");
+				idMetap = -1;
+			}
+
+			if(idNivel3 !== undefined && idNivel3 !== "0" && level3 === 0){
+				cargarMetar(idNivel3);
+			}else{
+				$("#select_metar").html("");
+				idMetar = -1;
+				$("#select_metap").html("");
+				idMetap = -1;
+			}
+		});
+        $("#select_metar").on('change', function () {
+            idMetap = -1;
+			idMetar = $(this).val();
+            cargarMetap(idMetar);
+		});
+        $("#select_metap").on('change', function () {
+			idMetap = $(this).val();
+		});
+        $("#select_fecha").on('change', function () {
+			idFecha = $(this).val();
+			valorFecha = $( "#select_fecha option:selected" ).text();
+		});
+    });
+
+    function cargarPdd(){
+        console.log("/Segplan/obtener-todos-pdd-pddactivo-reportes-ip");
+        $.ajax({
+            type: "GET",
+         	url: "/Segplan/obtener-todos-pdd-pddactivo-reportes-ip",
+			beforeSend: msgCargando(),
+            success: function (response) {
+				Swal.close();
+                llenarSelectPdd(response)
+            }
+        });
+	}
+
+	function llenarSelectPdd(response){
+        let opt = '<option value="0">Seleccione una opción</option>';
+        for (let i = 0; i < response.lstObjectsDTO.length; i++) {
+            if (i==0) {
+                idPdd = response.lstObjectsDTO[i].valor;
+            }
+            opt +='<option value="' + response.lstObjectsDTO[i].valor + '" >' + response.lstObjectsDTO[i].nombre + '</option>';
+        }
+        $("#select_pdd").html(opt);
+        $("#select_pdd option[value="+ idPdd +"]").attr("selected",true);
+        cargarNivel1(idPdd);
+        cargarVigencia(idPdd);
+        cargarNombresNiveles(idPdd);
+	}
+
+    function cargarNombresNiveles(pdd){
+        console.log("/Segplan/obtener-niveles-reportes-ip/"+pdd);
+        $.ajax({
+            type: "GET",
+         	url: "/Segplan/obtener-niveles-reportes-ip/"+pdd,
+			beforeSend: msgCargando(),
+            success: function (response) {
+				Swal.close();
+                $("#nombreNivel1").html("Nivel 1 " + response.lstObjectsDTO[0].nombre);
+                $("#nombreNivel2").html("Nivel 2 " + response.lstObjectsDTO[1].nombre);
+                if (typeof response.lstObjectsDTO[2] === 'undefined') {
+                    $('#colNivel3').hide();
+					validateLevel = 0;
+                } else{
+                    $("#nombreNivel3").html("Nivel 3 " + response.lstObjectsDTO[2].nombre);
+                    $('#colNivel3').show();
+					validateLevel = 1;
+                }
+            }
+        });
+	}
+
+    function cargarNivel1(pdd){
+        console.log("/Segplan/obtener-nivel1-r19-reportes-ip/"+pdd);
+        $.ajax({
+            type: "GET",
+         	url: "/Segplan/obtener-nivel1-r19-reportes-ip/"+pdd,
+			beforeSend: msgCargando(),
+            success: function (response) {
+				Swal.close();
+				if(pdd !== "0") {
+					llenarSelectTodos(response, 'select_nivel1');
+				}
+            }
+        });
+	}
+
+    function cargarNivel2(nivel1){
+        $.ajax({
+            type: "GET",
+         	url: "/Segplan/obtener-nivel2-r19-reportes-ip/"+nivel1,
+			beforeSend: msgCargando(),
+            success: function (response) {
+				Swal.close();
+				if(nivel1 !== "0"){
+					llenarSelectTodos(response, 'select_nivel2');
+				}
+            }
+        });
+	}
+
+    function cargarNivel3(nivel2){
+        console.log("/Segplan/obtener-nivel3Xpdd-reportes-ip/"+nivel2);
+        $.ajax({
+            type: "GET",
+         	url: "/Segplan/obtener-nivel3Xpdd-reportes-ip/"+nivel2,
+			beforeSend: msgCargando(),
+            success: function (response) {
+				Swal.close();
+				if(nivel2 !== "0") {
+					llenarSelectTodos(response, 'select_nivel3');
+				}
+            }
+        });
+	}
+
+	function llenarSelectTodos(response, xid){
+        let opt = '<option value="0">Seleccione una opción</option><option value="-1">Todos</option>';
+        for (let i = 0; i < response.lstObjectsDTO.length; i++) {
+            opt+= '<option value="' + response.lstObjectsDTO[i].valor + '" >' + response.lstObjectsDTO[i].nombre + '</option>';
+        }
+        $("#"+xid).html(opt);
+	}
+
+	function llenarSelectTodosCero(response, xid){
+		let opt = '<option value="-1">Seleccione una opción</option><option value="0">Todos</option>';
+		for (let i = 0; i < response.lstObjectsDTO.length; i++) {
+			opt+= '<option value="' + response.lstObjectsDTO[i].valor + '" >' + response.lstObjectsDTO[i].nombre + '</option>';
+		}
+		$("#"+xid).html(opt);
+	}
+
+    function cargarVigencia(pdd){
+        console.log("/Segplan/obtener-vigenciaXpdd-reportes-ip/"+pdd);
+        $.ajax({
+            type: "GET",
+         	url: "/Segplan/obtener-vigenciaXpdd-reportes-ip/"+pdd,
+			beforeSend: msgCargando(),
+            success: function (response) {
+				Swal.close();
+                llenarSelectNoTodos(response, 'select_vigencia');
+            }
+        });
+	}
+
+    function cargarMetar(idAtributo){
+		if(idAtributo < 0){
+			idAtributo = $('#select_nivel1').val();
+		}
+		let idPdd = $('#select_pdd').val();
+        console.log("/Segplan/obtener-metas-resultado-reportes-ip-por-proy-estrategico/"+idAtributo+"/"+idPdd);
+        $.ajax({
+            type: "GET",
+         	url: "/Segplan/obtener-metas-resultado-reportes-ip-por-proy-estrategico/"+idAtributo+"/"+idPdd,
+			beforeSend: msgCargando(),
+            success: function (response) {
+				Swal.close();
+				llenarSelectTodosCero(response, 'select_metar');
+            }
+        });
+	}
+
+    function cargarMetap(metar){
+        console.log("/Segplan/obtener-metas-producto-reportes-ip/"+metar);
+        $.ajax({
+            type: "GET",
+         	url: "/Segplan/obtener-metas-producto-reportes-ip/"+metar,
+			beforeSend: msgCargando(),
+            success: function (response) {
+				Swal.close();
+				llenarSelectTodosCero(response, 'select_metap');
+            }
+        });
+	}
+
+    function cargarFecha(pdd, vigencia){
+        $.ajax({
+            type: "GET",
+			url: "/Segplan/obtener-fechas-corte-seguimiento-distrital/"+pdd+"/"+vigencia,
+			beforeSend: msgCargando(),
+            success: function (response) {
+				Swal.close();
+                llenarSelectFecha(response, 'select_fecha');
+            }
+        });
+	}
+
+	function llenarSelectNoTodos(response, xid){
+        let opt = '<option value="0">Seleccione una opción</option>';
+        for (let i = 0; i < response.lstObjectsDTO.length; i++) {
+            opt+= '<option value="' + response.lstObjectsDTO[i].valor + '" >' + response.lstObjectsDTO[i].nombre + '</option>';
+        }
+        $("#"+xid).html(opt);
+	}
+
+	function llenarSelectFecha(response, xid){
+		let opt = '<option value="0">Seleccione una opción</option>';
+		for (let i = 0; i < response.lstObjectsDTO.length; i++) {
+			opt+= '<option value="' + response.lstObjectsDTO[i].idPlanificacion + '" >' + response.lstObjectsDTO[i].fechaReporte + '</option>';
+			valorFecha = response.lstObjectsDTO[i].fechaReporte;
+		}
+		if(response.lstObjectsDTO.length === 0){
+			valorFecha = "";
+		}
+		$("#"+xid).html(opt);
+	}
+
+	function MarcaRequerido(parametro) {
+		$('#'+parametro).next().find('.select2-selection').addClass('requerido');
+	}
+
+
+
+	function generarReportePDF() {
+
+		if(idVigencia === 0 && idPdd !== "0"){
+			MarcaRequerido('select_vigencia');
+		}else if(idPdd === "0" && idVigencia !== 0){
+			MarcaRequerido('select_pdd');
+		}else if(idPdd === "0" && idVigencia === 0){
+			MarcaRequerido('select_vigencia');
+			MarcaRequerido('select_pdd');
+		}else if(idVigencia === "0"){
+			MarcaRequerido('select_vigencia');
+		}
+
+		if(idPdd !== 0 && idPdd !== "0" && idVigencia !== 0 && idVigencia !== "0"){
+			if(idPdd !== 0 && idPdd !== "0" && idVigencia !== 0 && idVigencia !== "0" && (idNivel1 === 0 || idNivel1 === "0")){
+				reporteIpPdd("0");
+			}else if(idPdd !== 0 && idPdd !== "0" && idVigencia !== 0 && idVigencia !== "0" && idNivel1 !== 0 && (idNivel2 === 0 || idNivel2 === "0")){
+				if(idNivel1 !== "0") {
+					reporteIpEje("0");
+				}
+			}else if(idPdd !== 0 && idPdd !== "0" && idVigencia !== 0 && idVigencia !== "0" && idNivel1 !== 0 && idNivel2 !== 0 && (idNivel3 === 0 || idNivel3 === "0") && (idMetar == "-1" || idMetar == "-1")){
+				if(idNivel2 !== "0") {
+					reporteIpPrograma("0");
+				}
+			}else if(idPdd !== 0 && idPdd !== "0" && idVigencia !== 0 && idVigencia !== "0" && idNivel1 !== 0 && idNivel2 !== 0 && idNivel3 !== 0 && idMetar == "-1"){
+				if(idNivel3 !== "0"){
+					reporteIpProyecto("0");
+				}
+			}else if(idPdd !== 0 && idPdd !== "0" && idVigencia !== 0 && idVigencia !== "0" && idNivel1 !== 0 && idNivel2 !== 0 && idMetar != "-1" && idMetap == "-1"){
+				if(idMetar !== "-1"){
+					reporteIpMetaResultado("0");
+				}
+			}else if(idPdd !== 0 && idPdd !== "0" && idVigencia !== 0 && idVigencia !== "0" && idNivel1 !== 0 && idNivel2 !== 0 && idMetar != "-1" && idMetap != "-1"){
+				if(idMetap !== "-1"){
+					reporteIpMetaProducto("0");
+				}
+			}
+		}
+	}
+
+	function reporteIpPdd(tipoarchivo){
+		$.ajax({
+			type: "POST",
+			url: "/Segplan/obtener_reporte_ip_filtro_pdd",
+			responseType: 'Content-Type',
+			beforeSend: msgCargando(),
+			data:{
+				idPdd: $('#select_pdd').val(),
+				year: $('#select_vigencia').val(),
+				fechaCorte: valorFecha,
+				idPlanificacion: idFecha,
+				tipoDoc: tipoarchivo
+			},
+			success: function (response) {
+				Swal.close();
+				if (response.codigoRespuesta === 200) {
+					var arrrayBuffer = base64ToArrayBuffer(response.reporteEnBytes); //data is the base64 encoded string
+					function base64ToArrayBuffer(base64) {
+						var binaryString = window.atob(base64);
+						var binaryLen = binaryString.length;
+						var bytes = new Uint8Array(binaryLen);
+						for (var i = 0; i < binaryLen; i++) {
+							var ascii = binaryString.charCodeAt(i);
+							bytes[i] = ascii;
+						}
+						return bytes;
+					}
+					if(tipoarchivo === "0"){
+						var blob = new Blob([arrrayBuffer], {type: "application/pdf"});
+					}else if(tipoarchivo === "1"){
+						var blob = new Blob([arrrayBuffer], {type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+					}else if(tipoarchivo === "2"){
+						var blob = new Blob([arrrayBuffer], {type: "text/csv"});
+					}
+					var link = document.createElement('a');
+					link.href = window.URL.createObjectURL(blob);
+					link.download = response.nombrePlantilla;
+					link.click();
+				} else if(response.codigoRespuesta === 500) {
+					Swal.fire({
+						title: "¡Información!",
+						text: "No se encuentra información para los criterios de búsqueda ingresados",
+						confirmButtonText: 'Aceptar',
+						allowOutsideClick: () => false
+					});
+				}else{
+					Swal.fire({
+						title: '¡Información!',
+						text: 'Ha ocurrido un error!',
+						confirmButtonText: 'Aceptar',
+						allowOutsideClick: () => false
+					});
+				}
+			}
+		});
+	}
+
+	function reporteIpEje(tipoarchivo){
+		$.ajax({
+			type: "POST",
+			url: "/Segplan/obtener_reporte_ip_filtro_eje",
+			responseType: 'Content-Type',
+			beforeSend: msgCargando(),
+			data:{
+				idPdd: $('#select_pdd').val(),
+				year: $('#select_vigencia').val(),
+				fechaCorte: valorFecha,
+				idPlanificacion: idFecha,
+				idNivel1: idNivel1,
+				tipoDoc: tipoarchivo
+			},
+			success: function (response) {
+				Swal.close();
+				if (response.codigoRespuesta === 200) {
+					var arrrayBuffer = base64ToArrayBuffer(response.reporteEnBytes); //data is the base64 encoded string
+					function base64ToArrayBuffer(base64) {
+						var binaryString = window.atob(base64);
+						var binaryLen = binaryString.length;
+						var bytes = new Uint8Array(binaryLen);
+						for (var i = 0; i < binaryLen; i++) {
+							var ascii = binaryString.charCodeAt(i);
+							bytes[i] = ascii;
+						}
+						return bytes;
+					}
+					if(tipoarchivo === "0"){
+						var blob = new Blob([arrrayBuffer], {type: "application/pdf"});
+					}else if(tipoarchivo === "1"){
+						var blob = new Blob([arrrayBuffer], {type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+					}else if(tipoarchivo === "2"){
+						var blob = new Blob([arrrayBuffer], {type: "text/csv"});
+					}
+					var link = document.createElement('a');
+					link.href = window.URL.createObjectURL(blob);
+					link.download = response.nombrePlantilla;
+					link.click();
+				} else if(response.codigoRespuesta === 500) {
+					Swal.fire({
+						title: "¡Información!",
+						text: "No se encuentra información para los criterios de búsqueda ingresados",
+						confirmButtonText: 'Aceptar',
+						allowOutsideClick: () => false
+					});
+				}else{
+					Swal.fire({
+						title: '¡Información!',
+						text: 'Ha ocurrido un error!',
+						confirmButtonText: 'Aceptar',
+						allowOutsideClick: () => false
+					});
+				}
+			}
+		});
+	}
+
+	function reporteIpPrograma(tipoarchivo){
+		$.ajax({
+			type: "POST",
+			url: "/Segplan/obtener_reporte_ip_filtro_programa",
+			responseType: 'Content-Type',
+			beforeSend: msgCargando(),
+			data:{
+				idPdd: $('#select_pdd').val(),
+				year: $('#select_vigencia').val(),
+				fechaCorte: valorFecha,
+				idPlanificacion: idFecha,
+				idNivel1: idNivel1,
+				idNivel2: idNivel2,
+				tipoDoc: tipoarchivo
+			},
+			success: function (response) {
+				Swal.close();
+				if (response.codigoRespuesta === 200) {
+					var arrrayBuffer = base64ToArrayBuffer(response.reporteEnBytes); //data is the base64 encoded string
+					function base64ToArrayBuffer(base64) {
+						var binaryString = window.atob(base64);
+						var binaryLen = binaryString.length;
+						var bytes = new Uint8Array(binaryLen);
+						for (var i = 0; i < binaryLen; i++) {
+							var ascii = binaryString.charCodeAt(i);
+							bytes[i] = ascii;
+						}
+						return bytes;
+					}
+					if(tipoarchivo === "0"){
+						var blob = new Blob([arrrayBuffer], {type: "application/pdf"});
+					}else if(tipoarchivo === "1"){
+						var blob = new Blob([arrrayBuffer], {type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+					}else if(tipoarchivo === "2"){
+						var blob = new Blob([arrrayBuffer], {type: "text/csv"});
+					}
+					var link = document.createElement('a');
+					link.href = window.URL.createObjectURL(blob);
+					link.download = response.nombrePlantilla;
+					link.click();
+				} else if(response.codigoRespuesta === 500) {
+					Swal.fire({
+						title: "¡Información!",
+						text: "No se encuentra información para los criterios de búsqueda ingresados",
+						confirmButtonText: 'Aceptar',
+						allowOutsideClick: () => false
+					});
+				}else{
+					Swal.fire({
+						title: '¡Información!',
+						text: 'Ha ocurrido un error!',
+						confirmButtonText: 'Aceptar',
+						allowOutsideClick: () => false
+					});
+				}
+			}
+		});
+	}
+
+	function reporteIpProyecto(tipoarchivo){
+		$.ajax({
+			type: "POST",
+			url: "/Segplan/obtener_reporte_ip_filtro_proyecto",
+			responseType: 'Content-Type',
+			beforeSend: msgCargando(),
+			data:{
+				idPdd: $('#select_pdd').val(),
+				year: $('#select_vigencia').val(),
+				fechaCorte: valorFecha,
+				idPlanificacion: idFecha,
+				idNivel1: idNivel1,
+				idNivel2: idNivel2,
+				idNivel3: idNivel3,
+				tipoDoc: tipoarchivo
+			},
+			success: function (response) {
+				Swal.close();
+				if (response.codigoRespuesta === 200) {
+					var arrrayBuffer = base64ToArrayBuffer(response.reporteEnBytes); //data is the base64 encoded string
+					function base64ToArrayBuffer(base64) {
+						var binaryString = window.atob(base64);
+						var binaryLen = binaryString.length;
+						var bytes = new Uint8Array(binaryLen);
+						for (var i = 0; i < binaryLen; i++) {
+							var ascii = binaryString.charCodeAt(i);
+							bytes[i] = ascii;
+						}
+						return bytes;
+					}
+					if(tipoarchivo === "0"){
+						var blob = new Blob([arrrayBuffer], {type: "application/pdf"});
+					}else if(tipoarchivo === "1"){
+						var blob = new Blob([arrrayBuffer], {type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+					}else if(tipoarchivo === "2"){
+						var blob = new Blob([arrrayBuffer], {type: "text/csv"});
+					}
+					var link = document.createElement('a');
+					link.href = window.URL.createObjectURL(blob);
+					link.download = response.nombrePlantilla;
+					link.click();
+				} else if(response.codigoRespuesta === 500) {
+					Swal.fire({
+						title: "¡Información!",
+						text: "No se encuentra información para los criterios de búsqueda ingresados",
+						confirmButtonText: 'Aceptar',
+						allowOutsideClick: () => false
+					});
+				}else{
+					Swal.fire({
+						title: '¡Información!',
+						text: 'Ha ocurrido un error!',
+						confirmButtonText: 'Aceptar',
+						allowOutsideClick: () => false
+					});
+				}
+			}
+		});
+	}
+
+	function reporteIpMetaResultado(tipoarchivo){
+		$.ajax({
+			type: "POST",
+			url: "/Segplan/obtener_reporte_ip_filtro_meta_resultado",
+			responseType: 'Content-Type',
+			beforeSend: msgCargando(),
+			data:{
+				idPdd: $('#select_pdd').val(),
+				year: $('#select_vigencia').val(),
+				fechaCorte: valorFecha,
+				idPlanificacion: idFecha,
+				idMetaResultado: idMetar,
+				idNivel1: idNivel1,
+				idNivel2: idNivel2,
+				idNivel3: idNivel3,
+				tipoDoc: tipoarchivo
+			},
+			success: function (response) {
+				Swal.close();
+				if (response.codigoRespuesta === 200) {
+					var arrrayBuffer = base64ToArrayBuffer(response.reporteEnBytes); //data is the base64 encoded string
+					function base64ToArrayBuffer(base64) {
+						var binaryString = window.atob(base64);
+						var binaryLen = binaryString.length;
+						var bytes = new Uint8Array(binaryLen);
+						for (var i = 0; i < binaryLen; i++) {
+							var ascii = binaryString.charCodeAt(i);
+							bytes[i] = ascii;
+						}
+						return bytes;
+					}
+					if(tipoarchivo === "0"){
+						var blob = new Blob([arrrayBuffer], {type: "application/pdf"});
+					}else if(tipoarchivo === "1"){
+						var blob = new Blob([arrrayBuffer], {type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+					}else if(tipoarchivo === "2"){
+						var blob = new Blob([arrrayBuffer], {type: "text/csv"});
+					}
+					var link = document.createElement('a');
+					link.href = window.URL.createObjectURL(blob);
+					link.download = response.nombrePlantilla;
+					link.click();
+				} else if(response.codigoRespuesta === 500) {
+					Swal.fire({
+						title: "¡Información!",
+						text: "No se encuentra información para los criterios de búsqueda ingresados",
+						confirmButtonText: 'Aceptar',
+						allowOutsideClick: () => false
+					});
+				}else{
+					Swal.fire({
+						title: '¡Información!',
+						text: 'Ha ocurrido un error!',
+						confirmButtonText: 'Aceptar',
+						allowOutsideClick: () => false
+					});
+				}
+			}
+		});
+	}
+
+	function reporteIpMetaProducto(tipoarchivo){
+		$.ajax({
+			type: "POST",
+			url: "/Segplan/obtener_reporte_ip_filtro_meta_producto",
+			responseType: 'Content-Type',
+			beforeSend: msgCargando(),
+			data:{
+				idPdd: $('#select_pdd').val(),
+				year: $('#select_vigencia').val(),
+				fechaCorte: valorFecha,
+				idPlanificacion: idFecha,
+				idMetaProducto: idMetap,
+				tipoDoc: tipoarchivo
+			},
+			success: function (response) {
+				Swal.close();
+				if (response.codigoRespuesta === 200) {
+					var arrrayBuffer = base64ToArrayBuffer(response.reporteEnBytes); //data is the base64 encoded string
+					function base64ToArrayBuffer(base64) {
+						var binaryString = window.atob(base64);
+						var binaryLen = binaryString.length;
+						var bytes = new Uint8Array(binaryLen);
+						for (var i = 0; i < binaryLen; i++) {
+							var ascii = binaryString.charCodeAt(i);
+							bytes[i] = ascii;
+						}
+						return bytes;
+					}
+					if(tipoarchivo === "0"){
+						var blob = new Blob([arrrayBuffer], {type: "application/pdf"});
+					}else if(tipoarchivo === "1"){
+						var blob = new Blob([arrrayBuffer], {type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+					}else if(tipoarchivo === "2"){
+						var blob = new Blob([arrrayBuffer], {type: "text/csv"});
+					}
+					var link = document.createElement('a');
+					link.href = window.URL.createObjectURL(blob);
+					link.download = response.nombrePlantilla;
+					link.click();
+				} else if(response.codigoRespuesta === 500) {
+					Swal.fire({
+						title: "¡Información!",
+						text: "No se encuentra información para los criterios de búsqueda ingresados",
+						confirmButtonText: 'Aceptar',
+						allowOutsideClick: () => false
+					});
+				}else{
+					Swal.fire({
+						title: '¡Información!',
+						text: 'Ha ocurrido un error!',
+						confirmButtonText: 'Aceptar',
+						allowOutsideClick: () => false
+					});
+				}
+			}
+		});
+	}
+
+	function generarReporteExcel() {
+
+		if(idVigencia === 0 && idPdd !== "0"){
+			MarcaRequerido('select_vigencia');
+		}else if(idPdd === "0" && idVigencia !== 0){
+			MarcaRequerido('select_pdd');
+		}else if(idPdd === "0" && idVigencia === 0){
+			MarcaRequerido('select_vigencia');
+			MarcaRequerido('select_pdd');
+		}else if(idVigencia === "0"){
+			MarcaRequerido('select_vigencia');
+		}
+
+		if(idPdd !== 0 && idPdd !== "0" && idVigencia !== 0 && idVigencia !== "0"){
+			if(idPdd !== 0 && idPdd !== "0" && idVigencia !== 0 && idVigencia !== "0" && (idNivel1 === 0 || idNivel1 === "0")){
+				reporteIpPdd("1");
+			}else if(idPdd !== 0 && idPdd !== "0" && idVigencia !== 0 && idVigencia !== "0" && idNivel1 !== 0 && (idNivel2 === 0 || idNivel2 === "0")){
+				if(idNivel1 !== "0") {
+					reporteIpEje("1");
+				}
+			}else if(idPdd !== 0 && idPdd !== "0" && idVigencia !== 0 && idVigencia !== "0" && idNivel1 !== 0 && idNivel2 !== 0 && (idNivel3 === 0 || idNivel3 === "0") && idMetar == "-1"){
+				if(idNivel2 !== "0") {
+					reporteIpPrograma("1");
+				}
+			}else if(idPdd !== 0 && idPdd !== "0" && idVigencia !== 0 && idVigencia !== "0" && idNivel1 !== 0 && idNivel2 !== 0 && idNivel3 !== 0 && idMetar == "-1"){
+				if(idNivel3 !== "0"){
+					reporteIpProyecto("1");
+				}
+			}else if(idPdd !== 0 && idPdd !== "0" && idVigencia !== 0 && idVigencia !== "0" && idNivel1 !== 0 && idNivel2 !== 0 && idMetar != "-1" && idMetap == "-1"){
+				if(idMetar != "-1"){
+					reporteIpMetaResultado("1");
+				}
+			}else if(idPdd !== 0 && idPdd !== "0" && idVigencia !== 0 && idVigencia !== "0" && idNivel1 !== 0 && idNivel2 !== 0 && idMetar != "-1" && idMetap != "-1"){
+				if(idMetap != "-1"){
+					reporteIpMetaProducto("1");
+				}
+			}
+		}
+	}
+
+	function generarReporteArchivoPlano() {
+
+		if(idVigencia === 0 && idPdd !== "0"){
+			MarcaRequerido('select_vigencia');
+		}else if(idPdd === "0" && idVigencia !== 0){
+			MarcaRequerido('select_pdd');
+		}else if(idPdd === "0" && idVigencia === 0){
+			MarcaRequerido('select_vigencia');
+			MarcaRequerido('select_pdd');
+		}else if(idVigencia === "0"){
+			MarcaRequerido('select_vigencia');
+		}
+
+		if(idPdd !== 0 && idPdd !== "0" && idVigencia !== 0 && idVigencia !== "0"){
+			if(idPdd !== 0 && idPdd !== "0" && idVigencia !== 0 && idVigencia !== "0" && (idNivel1 === 0 || idNivel1 === "0")){
+				reporteIpPdd("2");
+			}else if(idPdd !== 0 && idPdd !== "0" && idVigencia !== 0 && idVigencia !== "0" && idNivel1 !== 0 && (idNivel2 === 0 || idNivel2 === "0")){
+				if(idNivel1 !== "0") {
+					reporteIpEje("2");
+				}
+			}else if(idPdd !== 0 && idPdd !== "0" && idVigencia !== 0 && idVigencia !== "0" && idNivel1 !== 0 && idNivel2 !== 0 && (idNivel3 === 0 || idNivel3 === "0") && idMetar == "-1"){
+				if(idNivel2 !== "0") {
+					reporteIpPrograma("2");
+				}
+			}else if(idPdd !== 0 && idPdd !== "0" && idVigencia !== 0 && idVigencia !== "0" && idNivel1 !== 0 && idNivel2 !== 0 && idNivel3 !== 0 && (idMetar == "-1" || idMetar == "-1")){
+				if(idNivel3 !== "0"){
+					reporteIpProyecto("2");
+				}
+			}else if(idPdd !== 0 && idPdd !== "0" && idVigencia !== 0 && idVigencia !== "0" && idNivel1 !== 0 && idNivel2 !== 0 && idMetar !== 0 && idMetap == "-1"){
+				if(idMetar != "-1"){
+					reporteIpMetaResultado("2");
+				}
+			}else if(idPdd !== 0 && idPdd !== "0" && idVigencia !== 0 && idVigencia !== "0" && idNivel1 !== 0 && idNivel2 !== 0 && idMetar != "-1" && idMetap != "-1"){
+				if(idMetap != "-1"){
+					reporteIpMetaProducto("2");
+				}
+			}
+		}
+	}
+
+	function validarSeleccionPdd() {
+        if(idPdd == 0){
+            $('#select_pdd').next().find('.select2-selection').addClass('requerido');
+        }
+        if(idVigencia == 0){
+            $('#select_vigencia').next().find('.select2-selection').addClass('requerido');
+        }
+        Swal.fire({
+            title: "¡Información!",
+            text: "Existen campos obligatorios que no se han registrado",
+            confirmButtonText: 'Aceptar',
+            allowOutsideClick: () => false
+        });
+    }
+
+
+    function msgCargando(){
+        Swal.fire({
+            title: 'Cargando...',
+            position: 'top',
+            allowOutsideClick: () => !Swal.isLoading(),
+            onBeforeOpen: () => { Swal.showLoading(); }
+        });
+    }
+
+</script>
+	</div>
+	<br/>
+	<footer th:replace="/home:: footer"></footer>
+</body>
+</html>

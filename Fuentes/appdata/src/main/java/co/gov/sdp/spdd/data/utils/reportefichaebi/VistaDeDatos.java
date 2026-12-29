@@ -1,0 +1,41 @@
+package co.gov.sdp.spdd.data.utils.reportefichaebi;
+
+/**
+ * Clase de variables constantes para la vista de datos
+ * @author Alexander Chiran
+ * @version 1.0 08/05/21
+ */
+public class VistaDeDatos {
+	
+	public static final String V_EBI_IDENTIFICACION_PROYECTO= "V_EBI_IDENTIFICACION_PROYECTO";
+	public static final String V_EBI_CLASIFICACION_PROYECTO= "V_EBI_CLASIFICACION_PROYECTO";
+	public static final String V_EBI_INICIATIVAS= "V_EBI_INICIATIVAS";
+	public static final String V_EBI_APORTES= "V_EBI_APORTES";
+	public static final String V_EBI_OTROS_APORTES= "V_EBI_OTROS_APORTES";
+	public static final String V_EBI_IDENTIFICACION_DEL_PROBLEMA= "V_EBI_IDENTIFICACION_PROBLEMA";
+	public static final String V_EBI_OBJETIVO_GENERAL= "V_EBI_OBJETIVO_GENERAL";
+	public static final String V_EBI_OBJETIVO_ESPECIFICO= "V_EBI_OBJETIVO_ESPECIFICO";
+	public static final String V_EBI_META_PLAN_DESARROLLO= "V_EBI_META_PLAN_DESARROLLO";
+	public static final String V_EBI_PRODUCTO_MGA= "V_EBI_PRODUCTO_MGA";
+	public static final String V_EBI_ACTIVIDAD= "V_EBI_ACTIVIDAD";
+	public static final String V_EBI_FUENTE_FINANCIACION= "V_EBI_FUENTE_FINANCIACION";
+	public static final String V_EBI_COMP_INVERSION_FLUJO_FINCANCIERO= "V_COMP_INVER_FLUJO_FINANCIERO";
+	public static final String V_EBI_EJECUTADO_ANIOS_ANTERIORES= "V_EBI_EJECUTADO_ANIOS_ANTERIOR";
+	public static final String V_EBI_PROYECCION_ANIOS_POSTERIORES= "V_EBI_PROYECCION_ANIOS_POSTERI";
+	// observaciones ?????
+	public static final String V_EBI_POBLACION_OBJETIVO= "V_EBI_POBLACION_OBJETIVO";
+	public static final String V_EBI_GRUPOS_SITUA_CONDI_SECTORES= "V_EBI_GRUPO_SITUA_CONDI_SECTOR";	
+	public static final String V_EBI_ENFOQUE_GENERO= "V_EBI_ENFOQUE_GENERO";
+	public static final String V_EBI_UBICACION_INVERSION= "V_EBI_UBICACION_INVERSION";
+	public static final String V_EBI_GERENCIA_PROYECTO= "V_EBI_GERENCIA_PROYECTO";
+	public static final String V_EBI_FORMULACION_Y_ESTUDIO= "V_EBI_FORMULACION_Y_ESTUDIO";
+	public static final String V_EBI_CONCEPTO_VIABILIDAD_ENTIDAD= "V_EBI_CONCE_VIABILIDAD_ENTIDAD";
+	public static final String V_EBI_ARCHIVO_RESPALDO_VIABILIDAD= "V_EBI_ARCHIVO_RESPALDO_VIABILI";
+	public static final String V_EBI_CONCEPTO_VIABILIDAD_ENTIDAD_SUS_OBS= "V_CONPTO_VIABI_ENTIDAD_SUS_OBS";
+	public static final String V_EBI_RESPONSABLE_CONCEPTO_VIABILIDAD_ENTIDAD= "V_EBI_RESPO_CONC_VIABI_ENTIDAD";
+	public static final String V_EBI_CONCEPTO_VIABILIDAD_SECTOR= "V_EBI_CONCEPTO_VIABILID_SECTOR";
+	public static final String V_EBI_CONCEPTO_VIABILIDAD_SECTOR_SUS_OBS= "V_EBI_CON_VIABI_SECTOR_SUS_OBS";
+	public static final String V_EBI_RESPONSABLE_CONCEPTO_VIABILIDAD_SECTOR= "V_EBI_RESPO_CONCE_VIABI_SECTOR";
+	
+
+}
